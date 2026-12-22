@@ -137,7 +137,7 @@ The [schema of ICGEM](https://github.com/Daetha/ICGEMxsd) refuses the first four
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
 | `/dataset/export/…`, `/dataset/icgem_export/…` | open to everybody | needs the API key and only knows submissions of the last 30 days | The files contain email addresses, and the numbers can be guessed. |
-| `/update/ror` | reads the CSV file of ROR. Its columns have different names since December 2025, so all organisations lose their names with the next update. | reads the JSON file | It is the main file of ROR and has a documented format. |
+| `/update/ror` | reads the CSV file of ROR at Zenodo. Its columns have different names since December 2025, so all organisations lose their names with the next update. | takes the list from ERNIE, or the JSON file of ROR if ERNIE does not have it | ERNIE has the list already. The JSON file is the main file of ROR and has a documented format. |
 | `/vocabs/thesauri/availability` | repeats what ERNIE says | a thesaurus that ERNIE offers but does not deliver is not available | The form would show a thesaurus that cannot be opened. |
 | `id` of entries that ERNIE has but ELMO's installation does not | the next free number in the database, or `null` until the entry has been stored | 1000 + the number at ERNIE | Without a database, the number has to be the same after every restart. |
 | `rights_id` of licenses | number in the database | number at ERNIE | same reason |

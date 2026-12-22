@@ -66,7 +66,7 @@ pub fn app(settings: Settings) -> Result<Router, String> {
     }
     if settings.fetch_lists {
         let server = server.clone();
-        tokio::spawn(async move { server.catalogues.fetch_missing(&server.data_dir).await });
+        tokio::spawn(async move { server.catalogues.keep_current(&server.data_dir).await });
     }
     let assets = read_assets_name(&settings.web_dir)?;
     let page = Arc::new(Page {

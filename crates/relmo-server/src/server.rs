@@ -68,6 +68,7 @@ impl Server {
             catalogues: Catalogues::new(
                 cache_dir.clone(),
                 client,
+                settings.ernie.clone(),
                 settings.services.clone(),
                 settings.timezone_key.clone(),
             ),

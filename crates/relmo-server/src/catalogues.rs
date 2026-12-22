@@ -1,5 +1,5 @@
-//! Large lists that do not come from ERNIE: research organisations, funders, time
-//! zones and the vocabulary of the multi-scale laboratories.
+//! Large lists: research organisations, funders, time zones and the vocabulary of the
+//! multi-scale laboratories. ERNIE has the organisations, the others come from elsewhere.
 //!
 //! An administrator updates them through the API. The files keep ELMO's names and
 //! format. All but the organisations are also delivered to the browser.
@@ -13,12 +13,16 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::ernie::{self, Access};
 use crate::settings::Secret;
 use crate::storage;
 use crate::upstream::{Client, Services, encode};
 
 /// Time for a download. The list of all organisations has more than 30 MB.
 const TIMEOUT: Duration = Duration::from_secs(300);
+
+/// How often to look whether a list is missing or too old.
+const LOOK_AGAIN: Duration = Duration::from_secs(60 * 60);
 
 /// The largest page that Crossref delivers.
 const FUNDERS_PER_REQUEST: usize = 1000;
@@ -58,6 +62,7 @@ pub struct Catalogues {
     /// Updated lists.
     directory: PathBuf,
     client: Client,
+    ernie: Option<Access>,
     services: Services,
     timezone_key: Option<Secret>,
     organisations: RwLock<Arc<Vec<Searchable>>>,
@@ -69,12 +74,14 @@ impl Catalogues {
     pub fn new(
         directory: PathBuf,
         client: Client,
+        ernie: Option<Access>,
         services: Services,
         timezone_key: Option<Secret>,
     ) -> Self {
         let catalogues = Self {
             directory,
             client,
+            ernie,
             services,
             timezone_key,
             organisations: RwLock::default(),
@@ -103,8 +110,24 @@ impl Catalogues {
         *known = changed;
     }
 
+    /// Fetches missing lists now and whenever one disappears, and the organisations from
+    /// ERNIE once a day. Never ends.
+    pub async fn keep_current(&self, data_dir: &Path) {
+        loop {
+            self.fetch_missing(data_dir).await;
+            tokio::time::sleep(LOOK_AGAIN).await;
+            let changed = storage::modified(&self.organisations_file());
+            let age = changed.and_then(|changed| changed.elapsed().ok());
+            if age.is_some_and(|age| age > ernie::MAX_AGE)
+                && let Some(Err(error)) = self.organisations_from_ernie().await
+            {
+                tracing::warn!("the list of organisations stays as it is: {error}");
+            }
+        }
+    }
+
     /// Fetches the lists that are neither in the cache nor in `data_dir`.
-    pub async fn fetch_missing(&self, data_dir: &Path) {
+    async fn fetch_missing(&self, data_dir: &Path) {
         let is_missing = |name: &str| {
             !self.public_directory().join(name).is_file() && !data_dir.join(name).is_file()
         };
@@ -189,8 +212,45 @@ impl Catalogues {
         hits.into_iter().flatten().take(limit).cloned().collect()
     }
 
-    /// Fetches all organisations from ROR's latest data dump.
+    /// Fetches all organisations from ERNIE, or from ROR if ERNIE does not have them.
     pub async fn update_organisations(&self) -> Result<usize, String> {
+        match self.organisations_from_ernie().await {
+            Some(Ok(count)) => return Ok(count),
+            Some(Err(error)) => tracing::warn!("asking ROR for the organisations: {error}"),
+            None => {}
+        }
+        self.organisations_from_ror().await
+    }
+
+    fn replace_organisations(&self, organisations: Vec<Organisation>) -> Result<usize, String> {
+        let count = organisations.len();
+        save(&self.organisations_file(), &organisations)?;
+        self.use_organisations(organisations);
+        Ok(count)
+    }
+
+    /// `None` if this installation has no ERNIE.
+    async fn organisations_from_ernie(&self) -> Option<Result<usize, String>> {
+        let access = self.ernie.as_ref()?;
+        let fetch = async || {
+            let address = format!("{}/api/v1/ror-affiliations/elmo", access.url);
+            let answer = (self.client)
+                .get_with_key(&address, &access.key, TIMEOUT)
+                .await
+                .map_err(|error| error.message)?;
+            if answer.status != 200 {
+                return Err(format!("status {}", answer.status));
+            }
+            let organisations =
+                off_the_runtime(move || organisations_of_ernie(&answer.body)).await??;
+            self.replace_organisations(organisations)
+        };
+        let result = fetch().await;
+        Some(result.map_err(|error| format!("ERNIE has no organisations: {error}")))
+    }
+
+    /// Fetches all organisations from ROR's latest data dump.
+    async fn organisations_from_ror(&self) -> Result<usize, String> {
         #[derive(Deserialize)]
         struct Records {
             hits: Hits,
@@ -232,10 +292,7 @@ impl Catalogues {
             .ok_or("Failed to download ROR data dump")?;
 
         let organisations = off_the_runtime(move || organisations_from_dump(&archive)).await??;
-        let count = organisations.len();
-        save(&self.organisations_file(), &organisations)?;
-        self.use_organisations(organisations);
-        Ok(count)
+        self.replace_organisations(organisations)
     }
 
     /// Fetches the funders from Crossref page by page.
@@ -408,6 +465,41 @@ fn read_organisations(file: &Path) -> Result<Vec<Organisation>, String> {
     serde_json::from_slice(&content).map_err(|error| format!("{}: {error}", file.display()))
 }
 
+/// Reads ERNIE's list. Older files are the list itself, newer ones have it as `data`.
+fn organisations_of_ernie(content: &[u8]) -> Result<Vec<Organisation>, String> {
+    #[derive(Deserialize)]
+    struct Snapshot {
+        data: Vec<Entry>,
+    }
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Entry {
+        ror_id: String,
+        pref_label: String,
+        #[serde(default)]
+        other_label: Vec<String>,
+    }
+
+    let entries = if content.trim_ascii_start().starts_with(b"[") {
+        serde_json::from_slice(content)
+    } else {
+        serde_json::from_slice::<Snapshot>(content).map(|snapshot| snapshot.data)
+    };
+    let entries = entries.map_err(|error| format!("unknown format: {error}"))?;
+    let organisation = |entry: Entry| Organisation {
+        // The first of the other names is the name itself.
+        other: (entry.other_label.into_iter())
+            .filter(|name| *name != entry.pref_label)
+            .collect(),
+        id: entry.ror_id,
+        name: entry.pref_label,
+    };
+    if entries.is_empty() {
+        return Err("the list is empty".to_owned());
+    }
+    Ok(entries.into_iter().map(organisation).collect())
+}
+
 /// Reads the JSON file in the archive that ROR publishes at Zenodo. Next to it is a CSV file
 /// that is only there "for convenience" and changes its columns.
 fn organisations_from_dump(archive: &[u8]) -> Result<Vec<Organisation>, String> {
@@ -501,6 +593,30 @@ mod tests {
     use std::io::Write;
 
     use super::*;
+
+    #[test]
+    fn organisations_come_from_ernie() {
+        let list = json!([{
+            "prefLabel": "GFZ Helmholtz Centre for Geosciences",
+            "rorId": "https://ror.org/04z8jg394",
+            "otherLabel": ["GFZ Helmholtz Centre for Geosciences", "GFZ"],
+        }]);
+        let snapshot =
+            json!({ "lastUpdated": "2026-12-22T00:00:00+00:00", "total": 1, "data": list });
+        for answer in [list, snapshot] {
+            assert_eq!(
+                organisations_of_ernie(answer.to_string().as_bytes()).unwrap(),
+                [Organisation {
+                    id: "https://ror.org/04z8jg394".into(),
+                    name: "GFZ Helmholtz Centre for Geosciences".into(),
+                    other: vec!["GFZ".into()],
+                }]
+            );
+        }
+        for answer in ["[]", r#"{"error": "ROR is disabled"}"#, "<html>"] {
+            assert!(organisations_of_ernie(answer.as_bytes()).is_err());
+        }
+    }
 
     #[test]
     fn organisations_come_from_the_dump_of_ror() {
