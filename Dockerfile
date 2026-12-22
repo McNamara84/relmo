@@ -21,6 +21,7 @@ RUN mkdir -p /storage/cache
 
 # ====== Stage 3: only what runs ======
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
+LABEL org.opencontainers.image.source="https://github.com/McNamara84/relmo"
 WORKDIR /relmo
 COPY --from=build /src/target/release/relmo-server ./
 COPY --from=build /src/dist dist
@@ -31,4 +32,5 @@ COPY --from=build --chown=nonroot:nonroot /storage storage
 VOLUME /relmo/storage
 ENV RELMO_LISTEN=0.0.0.0:8080
 EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD ["/relmo/relmo-server", "healthcheck"]
 ENTRYPOINT ["/relmo/relmo-server"]

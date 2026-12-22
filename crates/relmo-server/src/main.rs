@@ -1,6 +1,6 @@
 use std::process::ExitCode;
 
-use relmo_server::{Settings, app};
+use relmo_server::{Settings, app, check_health};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -8,7 +8,15 @@ async fn main() -> ExitCode {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     tracing_subscriber::fmt().with_env_filter(filter).init();
 
-    match run().await {
+    let argument = std::env::args().nth(1);
+    let result = match argument.as_deref() {
+        None => run().await,
+        Some("healthcheck") => settings().and_then(|settings| check_health(settings.listen)),
+        Some(other) => Err(format!(
+            "\"{other}\" is not a command, only \"healthcheck\""
+        )),
+    };
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             tracing::error!("{error}");
@@ -17,8 +25,12 @@ async fn main() -> ExitCode {
     }
 }
 
+fn settings() -> Result<Settings, String> {
+    Settings::from_env(|name| std::env::var(name).ok())
+}
+
 async fn run() -> Result<(), String> {
-    let settings = Settings::from_env(|name| std::env::var(name).ok())?;
+    let settings = settings()?;
     let address = settings.listen;
     tracing::info!(
         variant = ?settings.variant,
