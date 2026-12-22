@@ -1,0 +1,9 @@
+.git/
+.github/
+.env
+dist/
+docs/
+node_modules/
+target/
+test-results/
+playwright-report/
