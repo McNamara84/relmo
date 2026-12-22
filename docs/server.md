@@ -40,12 +40,12 @@ The form suggests the keywords in `keywords.json`. RELMO adds those of new submi
 | List | Source | Updated by |
 | --- | --- | --- |
 | Vocabularies, licenses and GCMD, ICS and GEMET thesauri | ERNIE | after 24 hours, or `POST /api/v2/admin/cache/refresh` |
-| Organisations (ROR) | Zenodo | `GET /api/v2/update/ror` |
+| Organisations (ROR) | ERNIE, or the data dump of ROR at Zenodo if ERNIE does not have them | after 24 hours, or `GET /api/v2/update/ror` |
 | Funders | Crossref | `GET /api/v2/update/crossref` |
 | Time zones | TimeZoneDB, needs `TIMEZONE_API_KEY` | `GET /api/v2/update/timezones` |
 | MSL vocabularies | GitHub of Utrecht University | `GET /api/v2/update/vocabs/msl` |
 
-All these addresses need the header `X-API-Key` with the value of `ELMO_API_KEY`. At the start, RELMO downloads the lists of organisations, funders and time zones if they are missing. This takes a few minutes in the background; `RELMO_FETCH_LISTS=false` switches it off.
+All these addresses need the header `X-API-Key` with the value of `ELMO_API_KEY`. RELMO downloads the lists of organisations, funders and time zones in the background if they are missing. This takes a few minutes. `RELMO_FETCH_LISTS=false` switches this off, together with the daily update of the organisations.
 
 If ERNIE does not answer, the last known lists apply, and after that those of ELMO's installation (`crates/relmo-server/src/seeds.json`). Licenses are the exception: they are only accepted if ERNIE has confirmed them, as in ELMO.
 

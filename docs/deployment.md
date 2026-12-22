@@ -41,7 +41,7 @@ This is needed once, after the first merge that has created the branch `deploy/s
    | `TIMEZONE_API_KEY` | new and optional, updates the list of time zones |
    | `SIMULATE_EMAIL` | see below |
 
-3. **Deploy the stack.** The containers are "healthy" after a few seconds. In the first minutes, `relmo` downloads the lists of organisations and funders for all editions, so it needs access to Zenodo and Crossref. The log says if that fails.
+3. **Deploy the stack.** The containers are "healthy" after a few seconds. In the first minutes, `relmo` downloads the lists of organisations and funders for all editions, so it needs access to ERNIE and Crossref, and to Zenodo if ERNIE does not have the organisations. The log says if that fails.
 
 You do not have to be an administrator of Portainer for this. If an ordinary user deploys the stack, Portainer refuses several settings, among them `security_opt`, `cap_drop`, `privileged`, `devices`, `sysctls` and folders of the host as volumes. The file must therefore do without them.
 

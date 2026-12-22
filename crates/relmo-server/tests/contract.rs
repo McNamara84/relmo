@@ -359,3 +359,22 @@ scenarios! {
     export: "export",
     drafts: "drafts",
 }
+
+/// ELMO knows nothing about this list of ERNIE. It always asks ROR, see `updates`.
+#[tokio::test]
+async fn organisations_come_from_ernie_if_it_has_them() {
+    let upstream = Upstream::start().await;
+    upstream.change("withOrganisations");
+    let folder = Folder::new();
+    let app = app(folder.settings(&upstream)).unwrap();
+    let get = async |path: &str| -> Value {
+        let request = Request::get(path).header("X-API-Key", API_KEY);
+        let request = request.body(Body::empty()).unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        let body = response.into_body().collect().await.unwrap().to_bytes();
+        serde_json::from_slice(&body).unwrap()
+    };
+    assert_eq!(get("/api/v2/update/ror").await["count"], 1);
+    let found = get("/api/v2/affiliations/search?q=ike").await;
+    assert_eq!(found[0]["id"], "https://ror.org/000000005");
+}

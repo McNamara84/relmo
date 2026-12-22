@@ -14,6 +14,23 @@ use super::{NO_STORE, Query, failure, raw_json};
 use crate::ernie::List;
 use crate::server::Server;
 
+/// Name in the list of what is available, name in the address, and the list itself.
+const THESAURI: [(&str, &str, List); 5] = [
+    (
+        "science_keywords",
+        "gcmd-science-keywords",
+        List::ScienceKeywords,
+    ),
+    ("platforms", "gcmd-platforms", List::Platforms),
+    ("instruments", "gcmd-instruments", List::InstrumentKeywords),
+    (
+        "chronostratigraphy",
+        "chronostrat-timescale",
+        List::Chronostratigraphy,
+    ),
+    ("gemet", "gemet", List::Gemet),
+];
+
 pub fn routes() -> Router<Arc<Server>> {
     Router::new()
         .route("/vocabs/thesauri/availability", get(availability))
@@ -28,7 +45,16 @@ async fn availability(State(server): State<Arc<Server>>) -> Response {
         );
         return ([NO_STORE], answer).into_response();
     };
-    let availability = ernie.read::<Value>(List::ThesauriAvailability).await;
+    let mut availability = ernie.read::<Value>(List::ThesauriAvailability).await;
+    if let Some(availability) = &mut availability {
+        // ERNIE also offers thesauri that it then does not have.
+        for (key, _, list) in THESAURI {
+            let state = &mut availability[key]["available"];
+            if *state == json!(true) && !ernie.has(list).await {
+                *state = json!(false);
+            }
+        }
+    }
     let availability = availability.unwrap_or_else(|| {
         let thesaurus = |name: &str, is_available: bool| {
             json!({ "available": is_available, "displayName": name })
@@ -50,13 +76,9 @@ async fn thesaurus(
     query: Query,
     headers: HeaderMap,
 ) -> Response {
-    let list = match name.as_str() {
-        "gcmd-science-keywords" => List::ScienceKeywords,
-        "gcmd-platforms" => List::Platforms,
-        "gcmd-instruments" => List::InstrumentKeywords,
-        "chronostrat-timescale" => List::Chronostratigraphy,
-        "gemet" => List::Gemet,
-        _ => return failure(StatusCode::NOT_FOUND, "Not Found"),
+    let known = THESAURI.iter().find(|(_, file, _)| *file == name);
+    let Some((_, _, list)) = known.copied() else {
+        return failure(StatusCode::NOT_FOUND, "Not Found");
     };
     let is_probe = query.get("probe").is_some_and(|probe| probe == "1");
     let snapshot = match &server.ernie {

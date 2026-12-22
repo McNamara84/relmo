@@ -1,11 +1,11 @@
-//! Large lists that do not come from ERNIE: research organisations, funders, time
-//! zones and the vocabulary of the multi-scale laboratories.
+//! Large lists: research organisations, funders, time zones and the vocabulary of the
+//! multi-scale laboratories. ERNIE has the organisations, the others come from elsewhere.
 //!
 //! An administrator updates them through the API. The files keep ELMO's names and
 //! format. All but the organisations are also delivered to the browser.
 
 use std::fs;
-use std::io::{Cursor, Read};
+use std::io::{BufReader, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, SystemTime};
@@ -13,6 +13,7 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::ernie::{self, Access};
 use crate::settings::Secret;
 use crate::storage;
 use crate::upstream::{Client, Services, encode};
@@ -20,14 +21,17 @@ use crate::upstream::{Client, Services, encode};
 /// Time for a download. The list of all organisations has more than 30 MB.
 const TIMEOUT: Duration = Duration::from_secs(300);
 
+/// How often to look whether a list is missing or too old.
+const LOOK_AGAIN: Duration = Duration::from_secs(60 * 60);
+
 /// The largest page that Crossref delivers.
 const FUNDERS_PER_REQUEST: usize = 1000;
 const CROSSREF_PAUSE: Duration = Duration::from_secs(1);
 const CROSSREF_RETRIES: u32 = 3;
 const CROSSREF_RETRY_PAUSE: Duration = Duration::from_secs(5);
 
-/// The unpacked list of organisations has 200 MB. More than this is not our file.
-const LARGEST_CSV: u64 = 1_000_000_000;
+/// The unpacked list of organisations has some 300 MB. More than this is not our file.
+const LARGEST_DUMP: u64 = 2_000_000_000;
 
 /// The MSL vocabulary is looked for in these versions, the known one first.
 const MSL_VERSIONS: [u8; 11] = [3, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
@@ -58,6 +62,7 @@ pub struct Catalogues {
     /// Updated lists.
     directory: PathBuf,
     client: Client,
+    ernie: Option<Access>,
     services: Services,
     timezone_key: Option<Secret>,
     organisations: RwLock<Arc<Vec<Searchable>>>,
@@ -69,12 +74,14 @@ impl Catalogues {
     pub fn new(
         directory: PathBuf,
         client: Client,
+        ernie: Option<Access>,
         services: Services,
         timezone_key: Option<Secret>,
     ) -> Self {
         let catalogues = Self {
             directory,
             client,
+            ernie,
             services,
             timezone_key,
             organisations: RwLock::default(),
@@ -103,13 +110,35 @@ impl Catalogues {
         *known = changed;
     }
 
+    /// Fetches missing lists now and whenever one disappears, and the organisations from
+    /// ERNIE once a day. Never ends.
+    pub async fn keep_current(&self, data_dir: &Path) {
+        loop {
+            self.fetch_missing(data_dir).await;
+            tokio::time::sleep(LOOK_AGAIN).await;
+            let changed = storage::modified(&self.organisations_file());
+            let age = changed.and_then(|changed| changed.elapsed().ok());
+            if age.is_some_and(|age| age > ernie::MAX_AGE)
+                && let Some(Err(error)) = self.organisations_from_ernie().await
+            {
+                tracing::warn!("the list of organisations stays as it is: {error}");
+            }
+        }
+    }
+
     /// Fetches the lists that are neither in the cache nor in `data_dir`.
-    pub async fn fetch_missing(&self, data_dir: &Path) {
+    async fn fetch_missing(&self, data_dir: &Path) {
         let is_missing = |name: &str| {
             !self.public_directory().join(name).is_file() && !data_dir.join(name).is_file()
         };
         let mut results = Vec::new();
-        if !self.organisations_file().is_file() {
+        // Files of the first version have no names, because ROR had changed its format.
+        let has_organisations = !self
+            .organisations
+            .read()
+            .expect("nothing panics here")
+            .is_empty();
+        if !has_organisations {
             results.push(("organisations", self.update_organisations().await.map(drop)));
         }
         if is_missing("funders.json") {
@@ -183,8 +212,45 @@ impl Catalogues {
         hits.into_iter().flatten().take(limit).cloned().collect()
     }
 
-    /// Fetches all organisations from ROR's latest data dump.
+    /// Fetches all organisations from ERNIE, or from ROR if ERNIE does not have them.
     pub async fn update_organisations(&self) -> Result<usize, String> {
+        match self.organisations_from_ernie().await {
+            Some(Ok(count)) => return Ok(count),
+            Some(Err(error)) => tracing::warn!("asking ROR for the organisations: {error}"),
+            None => {}
+        }
+        self.organisations_from_ror().await
+    }
+
+    fn replace_organisations(&self, organisations: Vec<Organisation>) -> Result<usize, String> {
+        let count = organisations.len();
+        save(&self.organisations_file(), &organisations)?;
+        self.use_organisations(organisations);
+        Ok(count)
+    }
+
+    /// `None` if this installation has no ERNIE.
+    async fn organisations_from_ernie(&self) -> Option<Result<usize, String>> {
+        let access = self.ernie.as_ref()?;
+        let fetch = async || {
+            let address = format!("{}/api/v1/ror-affiliations/elmo", access.url);
+            let answer = (self.client)
+                .get_with_key(&address, &access.key, TIMEOUT)
+                .await
+                .map_err(|error| error.message)?;
+            if answer.status != 200 {
+                return Err(format!("status {}", answer.status));
+            }
+            let organisations =
+                off_the_runtime(move || organisations_of_ernie(&answer.body)).await??;
+            self.replace_organisations(organisations)
+        };
+        let result = fetch().await;
+        Some(result.map_err(|error| format!("ERNIE has no organisations: {error}")))
+    }
+
+    /// Fetches all organisations from ROR's latest data dump.
+    async fn organisations_from_ror(&self) -> Result<usize, String> {
         #[derive(Deserialize)]
         struct Records {
             hits: Hits,
@@ -226,10 +292,7 @@ impl Catalogues {
             .ok_or("Failed to download ROR data dump")?;
 
         let organisations = off_the_runtime(move || organisations_from_dump(&archive)).await??;
-        let count = organisations.len();
-        save(&self.organisations_file(), &organisations)?;
-        self.use_organisations(organisations);
-        Ok(count)
+        self.replace_organisations(organisations)
     }
 
     /// Fetches the funders from Crossref page by page.
@@ -402,74 +465,99 @@ fn read_organisations(file: &Path) -> Result<Vec<Organisation>, String> {
     serde_json::from_slice(&content).map_err(|error| format!("{}: {error}", file.display()))
 }
 
-/// Reads the CSV file in the archive that ROR publishes at Zenodo.
+/// Reads ERNIE's list. Older files are the list itself, newer ones have it as `data`.
+fn organisations_of_ernie(content: &[u8]) -> Result<Vec<Organisation>, String> {
+    #[derive(Deserialize)]
+    struct Snapshot {
+        data: Vec<Entry>,
+    }
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Entry {
+        ror_id: String,
+        pref_label: String,
+        #[serde(default)]
+        other_label: Vec<String>,
+    }
+
+    let entries = if content.trim_ascii_start().starts_with(b"[") {
+        serde_json::from_slice(content)
+    } else {
+        serde_json::from_slice::<Snapshot>(content).map(|snapshot| snapshot.data)
+    };
+    let entries = entries.map_err(|error| format!("unknown format: {error}"))?;
+    let organisation = |entry: Entry| Organisation {
+        // The first of the other names is the name itself.
+        other: (entry.other_label.into_iter())
+            .filter(|name| *name != entry.pref_label)
+            .collect(),
+        id: entry.ror_id,
+        name: entry.pref_label,
+    };
+    if entries.is_empty() {
+        return Err("the list is empty".to_owned());
+    }
+    Ok(entries.into_iter().map(organisation).collect())
+}
+
+/// Reads the JSON file in the archive that ROR publishes at Zenodo. Next to it is a CSV file
+/// that is only there "for convenience" and changes its columns.
 fn organisations_from_dump(archive: &[u8]) -> Result<Vec<Organisation>, String> {
     let mut archive = zip::ZipArchive::new(Cursor::new(archive))
         .map_err(|error| format!("Failed to open ZIP file: {error}"))?;
     let name = archive
         .file_names()
         .flatten()
-        .find(|name| name.ends_with("-ror-data.csv"))
+        .find(|name| name.ends_with("ror-data.json"))
         .map(String::from)
-        .ok_or("CSV file not found in ZIP archive")?;
+        .ok_or("JSON file not found in ZIP archive")?;
     let file = archive
         .by_name(&name)
-        .map_err(|error| format!("Failed to open CSV file: {error}"))?;
-    organisations_from_csv(file.take(LARGEST_CSV))
-        .map_err(|error| format!("Failed to read CSV file: {error}"))
-}
-
-fn organisations_from_csv(content: impl Read) -> Result<Vec<Organisation>, csv::Error> {
-    let mut reader = csv::ReaderBuilder::new()
-        .flexible(true)
-        .from_reader(content);
-    let headers = reader.headers()?.clone();
-    let position = |column: &str| headers.iter().position(|header| header == column);
-    let columns = ["id", "name", "aliases", "labels", "acronyms"].map(position);
-
-    let mut organisations = Vec::new();
-    for row in reader.records() {
-        let row = row?;
-        let [id, name, aliases, labels, acronyms] = columns.map(|column| {
-            column
-                .and_then(|column| row.get(column))
-                .unwrap_or_default()
-        });
-        let mut other: Vec<String> = Vec::new();
-        for name in list(aliases)
-            .chain(list(labels).map(without_language))
-            .chain(list(acronyms))
-        {
-            if !name.is_empty() && !other.iter().any(|known| known == name) {
-                other.push(name.to_owned());
-            }
-        }
-        organisations.push(Organisation {
-            id: id.to_owned(),
-            name: name.to_owned(),
-            other,
-        });
+        .map_err(|error| format!("Failed to open JSON file: {error}"))?;
+    let organisations = organisations_from_json(BufReader::new(file.take(LARGEST_DUMP)))
+        .map_err(|error| format!("Failed to read JSON file: {error}"))?;
+    if organisations.is_empty() {
+        return Err("The JSON file contains no organisations".to_owned());
     }
     Ok(organisations)
 }
 
-fn list(cell: &str) -> impl Iterator<Item = &str> {
-    cell.split(['|', ';']).map(str::trim)
-}
+/// Reads version 2 of the format, see <https://ror.readme.io/v2/docs/data-structure>.
+fn organisations_from_json(content: impl Read) -> serde_json::Result<Vec<Organisation>> {
+    #[derive(Deserialize)]
+    struct Record {
+        id: String,
+        names: Vec<Name>,
+        #[serde(default)]
+        status: String,
+    }
+    #[derive(Deserialize)]
+    struct Name {
+        value: String,
+        types: Vec<String>,
+    }
 
-/// "de: Universität Potsdam" and "Universität Potsdam (de)" become "Universität Potsdam".
-fn without_language(label: &str) -> &str {
-    let is_code =
-        |code: &str| code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_alphabetic());
-    let label = match label.split_once(':') {
-        Some((code, name)) if is_code(code) => name.trim_start(),
-        _ => label,
+    let records: Vec<Record> = serde_json::from_reader(content)?;
+    let organisation = |record: Record| {
+        let is = |name: &Name, wanted: &str| name.types.iter().any(|kind| kind == wanted);
+        let name = record.names.iter().find(|name| is(name, "ror_display"))?;
+        let mut other: Vec<String> = Vec::new();
+        for kind in ["alias", "label", "acronym"] {
+            for known in record.names.iter().filter(|known| is(known, kind)) {
+                if known.value != name.value && !other.contains(&known.value) {
+                    other.push(known.value.clone());
+                }
+            }
+        }
+        Some(Organisation {
+            name: name.value.clone(),
+            id: record.id,
+            other,
+        })
     };
-    label
-        .strip_suffix(')')
-        .and_then(|label| label.rsplit_once('('))
-        .filter(|(_, code)| is_code(code))
-        .map_or(label, |(name, _)| name.trim_end())
+    // ROR withdraws entries that were a mistake.
+    let valid = (records.into_iter()).filter(|record| record.status != "withdrawn");
+    Ok(valid.filter_map(organisation).collect())
 }
 
 /// For example "UTC+01:00 (Europe/Berlin)".
@@ -502,21 +590,80 @@ fn msl_term(term: &Value) -> Value {
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+
     use super::*;
 
     #[test]
-    fn labels_lose_their_language() {
+    fn organisations_come_from_ernie() {
+        let list = json!([{
+            "prefLabel": "GFZ Helmholtz Centre for Geosciences",
+            "rorId": "https://ror.org/04z8jg394",
+            "otherLabel": ["GFZ Helmholtz Centre for Geosciences", "GFZ"],
+        }]);
+        let snapshot =
+            json!({ "lastUpdated": "2026-12-22T00:00:00+00:00", "total": 1, "data": list });
+        for answer in [list, snapshot] {
+            assert_eq!(
+                organisations_of_ernie(answer.to_string().as_bytes()).unwrap(),
+                [Organisation {
+                    id: "https://ror.org/04z8jg394".into(),
+                    name: "GFZ Helmholtz Centre for Geosciences".into(),
+                    other: vec!["GFZ".into()],
+                }]
+            );
+        }
+        for answer in ["[]", r#"{"error": "ROR is disabled"}"#, "<html>"] {
+            assert!(organisations_of_ernie(answer.as_bytes()).is_err());
+        }
+    }
+
+    #[test]
+    fn organisations_come_from_the_dump_of_ror() {
+        let records = json!([
+            {
+                "id": "https://ror.org/04z8jg394",
+                "names": [
+                    { "lang": null, "types": ["acronym"], "value": "GFZ" },
+                    { "lang": "en", "types": ["alias"], "value": "GFZ Potsdam" },
+                    { "lang": "en", "types": ["ror_display", "label"], "value": "GFZ Helmholtz Centre for Geosciences" },
+                    { "lang": "de", "types": ["label"], "value": "GFZ Helmholtz-Zentrum für Geoforschung" },
+                ],
+                "status": "active",
+                "locations": [{ "geonames_id": 2852458 }],
+            },
+            {
+                "id": "https://ror.org/000000000",
+                "names": [{ "types": ["ror_display"], "value": "A mistake" }],
+                "status": "withdrawn",
+            },
+        ]);
+        let dump = |name: &str, content: &str| {
+            let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+            for (name, content) in [("v2.16-2026-11-19-ror-data.csv", "id\n"), (name, content)] {
+                let options = zip::write::SimpleFileOptions::default();
+                archive.start_file(name, options).unwrap();
+                archive.write_all(content.as_bytes()).unwrap();
+            }
+            organisations_from_dump(&archive.finish().unwrap().into_inner())
+        };
+        let name = "v2.16-2026-11-19-ror-data.json";
         assert_eq!(
-            without_language("de: Universität Potsdam"),
-            "Universität Potsdam"
+            dump(name, &records.to_string()).unwrap(),
+            [Organisation {
+                id: "https://ror.org/04z8jg394".into(),
+                name: "GFZ Helmholtz Centre for Geosciences".into(),
+                other: [
+                    "GFZ Potsdam",
+                    "GFZ Helmholtz-Zentrum für Geoforschung",
+                    "GFZ"
+                ]
+                .map(String::from)
+                .into(),
+            }]
         );
-        assert_eq!(
-            without_language("Universität Potsdam (de)"),
-            "Universität Potsdam"
-        );
-        assert_eq!(without_language("Institute (GFZ)"), "Institute (GFZ)");
-        assert_eq!(without_language("CERN: Geneva"), "CERN: Geneva");
-        assert_eq!(without_language(""), "");
+        assert!(dump(name, "[]").is_err());
+        assert!(dump("readme.txt", "").is_err());
     }
 
     #[test]

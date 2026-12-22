@@ -294,6 +294,11 @@ impl Ernie {
         slot.snapshot.as_ref().map(|snapshot| snapshot.last_updated)
     }
 
+    /// Whether there is anything to show for this list. Only asks ERNIE if there is nothing yet.
+    pub async fn has(&self, list: List) -> bool {
+        self.last_updated(list).await.is_some() || self.get(list).await.is_some()
+    }
+
     /// The list in a type of our own. `None` if there is no list or if it looks different.
     pub async fn read<T: DeserializeOwned>(&self, list: List) -> Option<T> {
         let snapshot = self.get(list).await?;
