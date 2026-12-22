@@ -17,8 +17,10 @@ for (const [name, address] of [
     for (const view of ["guide", "privacy"]) {
       await page.goto(address + view);
       await expect(page.locator("#guide h2").first()).toBeVisible();
+      await page.fontsLoaded();
       await page.getByRole("link", { name: "Back to the form" }).click();
       await expect(page).toHaveURL(address);
+      await expect(page.locator("#authors")).toBeVisible();
     }
     expect(requests.length).toBeGreaterThan(8);
     expect(requests.filter((url) => !url.startsWith(address) && !url.startsWith("data:"))).toEqual([]);

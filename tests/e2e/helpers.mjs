@@ -91,6 +91,15 @@ export const test = base.extend({
       }
     });
     page.allowProblems = () => (problems.ignored = true);
+    // Firefox reports an error if a page is left while it still loads a font.
+    page.fontsLoaded = () => page.evaluate(() => document.fonts.ready.then(() => {}));
+    for (const name of ["goto", "reload"]) {
+      const leave = page[name].bind(page);
+      page[name] = async (...options) => {
+        await page.fontsLoaded();
+        return leave(...options);
+      };
+    }
     await standIn(page);
     await use(page);
     if (!problems.ignored) {
