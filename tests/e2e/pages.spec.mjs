@@ -12,7 +12,6 @@ test("help for a field is a part of the guide", async ({ page }) => {
 });
 
 test("every help button has a text", async ({ page }) => {
-  test.slow();
   await open(page);
   await page.locator("#authors").getByRole("button", { name: "Add person" }).click();
   await page.locator("#contributors").getByRole("button", { name: "Add person" }).click();
@@ -20,8 +19,9 @@ test("every help button has a text", async ({ page }) => {
   await page.getByRole("button", { name: "Add another title" }).click();
   const buttons = page.getByRole("button", { name: /^Help: / });
   await expect(buttons.first()).toBeVisible();
-  for (const button of await buttons.all()) {
-    await button.click();
+  // Clicks and searching for the role every time would take WebKit more than a minute.
+  for (const id of await buttons.evaluateAll((all) => all.map((button) => button.id))) {
+    await page.locator(`#${id}`).press("Enter");
     await expect(page.locator("#help .guide")).toHaveText(/\w{3}/);
     await page.keyboard.press("Escape");
   }

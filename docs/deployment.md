@@ -34,7 +34,9 @@ This is needed once, after the first merge that has created the branch `deploy/s
 
 3. **Deploy the stack.** The container is "healthy" after a few seconds. In the first minutes it downloads the lists of organisations and funders, so it needs access to Zenodo and Crossref. The log says if that fails.
 
-The stack uses the network `traefik`, which already exists for ELMO. If Portainer may not pull the image, the package is not public: GitHub → Packages → `relmo` → Package settings → Change visibility.
+You do not have to be an administrator of Portainer for this. If an ordinary user deploys the stack, Portainer refuses several settings, among them `security_opt`, `cap_drop`, `privileged`, `devices`, `sysctls` and folders of the host as volumes. The file must therefore do without them.
+
+The stack uses the network `traefik`, which already exists for ELMO. If Portainer answers `network "traefik": forbidden to join this network`, an administrator has to open that network under **Networks → traefik → Access control** for you. If Portainer may not pull the image, the package is not public: GitHub → Packages → `relmo` → Package settings → Change visibility.
 
 The key for Google Maps has to allow the address `https://env.rz-vm182.gfz.de/relmo/*`.
 

@@ -33,10 +33,10 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_SENDER: ${SMTP_SENDER:-}
     restart: unless-stopped
+    # Portainer refuses "cap_drop" and "security_opt" from users who are not administrators,
+    # even where they only take rights away. RELMO does without: it does not run as root, and
+    # the image contains no program that could gain rights.
     read_only: true
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
     networks:
       - frontend
     labels:
