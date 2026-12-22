@@ -19,9 +19,9 @@ docker compose up --build
 
 RELMO then runs at <http://localhost:8080/relmo/>. The first build takes a few minutes. Without ERNIE and a mail server you can fill in, save and load datasets, but not submit them.
 
-## Stage and Prod
+## Stage
 
-Every merge into `main` that passes the tests runs a few minutes later at <https://env.rz-vm182.gfz.de/relmo/>, [`/relmo-msl/`](https://env.rz-vm182.gfz.de/relmo-msl/) and [`/relmo-gem/`](https://env.rz-vm182.gfz.de/relmo-gem/). Releases go to `https://dataservices.gfz.de/relmo/`. [Stage and Prod](docs/deployment.md) describes how that works and how to set it up in Portainer.
+Every merge into `main` that passes the tests runs a few minutes later at <https://env.rz-vm182.gfz.de/relmo/>, [`/relmo-msl/`](https://env.rz-vm182.gfz.de/relmo-msl/) and [`/relmo-gem/`](https://env.rz-vm182.gfz.de/relmo-gem/). [Stage](docs/deployment.md) describes how that works and how to set it up in Portainer.
 
 ## Development
 
@@ -61,7 +61,7 @@ The browser tests replace all other services: `tests/e2e/ernie.mjs` answers for 
 | `storage` | Appears when the server runs: drafts, submissions and lists of other services |
 | `static` | Logos, icons, guide, privacy policy and changelog |
 | `tools` | Make the real ELMO write the [files](tools/elmo-reference/README.md) and [answers](tools/elmo-contract/README.md) that the tests compare with |
-| `docs` | [Deviations from ELMO](docs/deviations-from-elmo.md), [Running under a subpath](docs/subpath.md), [The server and its files](docs/server.md), [Stage and Prod](docs/deployment.md) |
+| `docs` | [Deviations from ELMO](docs/deviations-from-elmo.md), [Running under a subpath](docs/subpath.md), [The server and its files](docs/server.md), [Stage](docs/deployment.md) |
 
 ## Settings
 
