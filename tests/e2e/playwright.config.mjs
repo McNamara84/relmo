@@ -22,7 +22,7 @@ export default defineConfig({
   outputDir: "../../test-results",
   use: {
     baseURL: `http://${CONFIGURED}/relmo/`,
-    locale: "de-DE",
+    locale: "en-GB",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], ...chromium, viewport: { width: 1280, height: 900 } } },

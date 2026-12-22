@@ -1,11 +1,11 @@
 import { NO_KEY } from "./addresses.mjs";
 import { expect, open, test } from "./helpers.mjs";
 
-const openMap = (page, index = 0) => page.getByRole("button", { name: "Auf der Karte wählen" }).nth(index).click();
+const openMap = (page, index = 0) => page.getByRole("button", { name: "Choose on the map" }).nth(index).click();
 const coordinates = (page, id = 0) =>
   Promise.all(["lat-min", "lng-min", "lat-max", "lng-max"].map((name) => page.locator(`#coverage-${id}-${name}`).inputValue()));
 const drawn = (page) => page.evaluate(() => window.stubMap.overlays.size);
-const accept = (page) => page.getByRole("button", { name: "Übernehmen", exact: true }).click();
+const accept = (page) => page.getByRole("button", { name: "Accept", exact: true }).click();
 
 /** Clicks relative to the middle of the map. The stub shows two pixels per degree. */
 async function clickMap(page, x, y, options) {
@@ -20,17 +20,17 @@ test("a point by clicking", async ({ page }) => {
   await openMap(page);
   await expect(page.locator("#map-canvas")).toHaveAttribute("data-map-type", "satellite");
   await clickMap(page, 0, 0);
-  await expect(page.getByText("Noch nichts gewählt")).toBeVisible();
+  await expect(page.getByText("Nothing chosen yet")).toBeVisible();
 
-  await page.getByText("Punkt", { exact: true }).click();
+  await page.getByText("Point", { exact: true }).click();
   await clickMap(page, 20, 10);
-  await expect(page.locator(".map-result")).toContainText("Punkt: 47.");
+  await expect(page.locator(".map-result")).toContainText("Point: 47.");
   await clickMap(page, -20, 10);
   expect(await drawn(page)).toBe(1);
   await accept(page);
 
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Auf der Karte wählen" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Choose on the map" })).toBeFocused();
   const [south, west, north, east] = await coordinates(page);
   expect(Number(south)).toBeCloseTo(47.379, 0);
   expect(Number(west)).toBeCloseTo(3.066, 0);
@@ -40,9 +40,9 @@ test("a point by clicking", async ({ page }) => {
 test("a rectangle by clicking two corners in any order", async ({ page }) => {
   await open(page);
   await openMap(page);
-  await page.getByText("Rechteck", { exact: true }).click();
+  await page.getByText("Rectangle", { exact: true }).click();
   await clickMap(page, 20, 10);
-  await expect(page.getByText("gegenüberliegende Ecke")).toBeVisible();
+  await expect(page.getByText("opposite corner")).toBeVisible();
   await clickMap(page, -20, -30);
   await accept(page);
   const values = (await coordinates(page)).map(Number);
@@ -57,7 +57,7 @@ test("a rectangle by clicking two corners in any order", async ({ page }) => {
 test("a double click zooms and does not draw", async ({ page }) => {
   await open(page);
   await openMap(page);
-  await page.getByText("Punkt", { exact: true }).click();
+  await page.getByText("Point", { exact: true }).click();
   await clickMap(page, 20, 10, { clickCount: 2 });
   expect(await drawn(page)).toBe(0);
 });
@@ -65,33 +65,33 @@ test("a double click zooms and does not draw", async ({ page }) => {
 test("everything works with the keyboard alone", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones have no keyboard");
   await open(page);
-  await page.getByRole("button", { name: "Auf der Karte wählen" }).focus();
+  await page.getByRole("button", { name: "Choose on the map" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Punkt in Kartenmitte" })).toBeEnabled();
-  await page.getByRole("button", { name: "Punkt in Kartenmitte" }).focus();
+  await expect(page.getByRole("button", { name: "Point at map centre" })).toBeEnabled();
+  await page.getByRole("button", { name: "Point at map centre" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".map-result")).toHaveText("Punkt: 52.379, 13.066");
+  await expect(page.locator(".map-result")).toHaveText("Point: 52.379, 13.066");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Ausschnitt übernehmen" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Use visible area" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".map-result")).toHaveText("Rechteck: 40, 0 bis 60, 30");
-  await page.getByRole("button", { name: "Übernehmen", exact: true }).focus();
+  await expect(page.locator(".map-result")).toHaveText("Rectangle: 40, 0 to 60, 30");
+  await page.getByRole("button", { name: "Accept", exact: true }).focus();
   await page.keyboard.press("Enter");
   expect(await coordinates(page)).toEqual(["40", "0", "60", "30"]);
 });
 
 test("Escape first takes back the corner, then closes without changes", async ({ page }) => {
   await open(page);
-  await page.getByLabel("Breitengrad min").fill("1");
-  await page.getByLabel("Längengrad min").fill("2");
+  await page.getByLabel("Latitude min").fill("1");
+  await page.getByLabel("Longitude min").fill("2");
   await openMap(page);
-  await page.getByText("Rechteck", { exact: true }).click();
+  await page.getByText("Rectangle", { exact: true }).click();
   await clickMap(page, 0, 0);
   await page.keyboard.press("Escape");
-  await expect(page.getByText("Klicken Sie auf die erste Ecke.")).toBeVisible();
+  await expect(page.getByText("Click the first corner.")).toBeVisible();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Leeren" }).click();
-  await expect(page.getByText("Noch nichts gewählt")).toBeVisible();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByText("Nothing chosen yet")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(await coordinates(page)).toEqual(["1", "2", "", ""]);
@@ -99,11 +99,11 @@ test("Escape first takes back the corner, then closes without changes", async ({
 
 test("the map shows the other entries with their numbers", async ({ page }) => {
   await open(page);
-  await page.getByLabel("Breitengrad min").fill("1");
-  await page.getByLabel("Längengrad min").fill("2");
-  await page.getByRole("button", { name: "Abdeckung hinzufügen" }).click();
+  await page.getByLabel("Latitude min").fill("1");
+  await page.getByLabel("Longitude min").fill("2");
+  await page.getByRole("button", { name: "Add coverage" }).click();
   await openMap(page, 1);
-  await page.getByRole("button", { name: "Punkt in Kartenmitte" }).click();
+  await page.getByRole("button", { name: "Point at map centre" }).click();
   await expect(page.locator(".map-pin")).toHaveText(["1", "2"]);
   await accept(page);
   expect(await coordinates(page, 0)).toEqual(["1", "2", "", ""]);
@@ -112,10 +112,10 @@ test("the map shows the other entries with their numbers", async ({ page }) => {
 
 test("typed coordinates are checked", async ({ page }) => {
   await open(page);
-  const latitude = page.getByLabel("Breitengrad min");
+  const latitude = page.getByLabel("Latitude min");
   await latitude.fill("91");
   await latitude.blur();
-  await expect(latitude).toHaveAccessibleDescription(/zwischen -90.00 und \+90.00/);
+  await expect(latitude).toHaveAccessibleDescription(/between -90.00 and \+90.00/);
   await latitude.fill("-90");
   await expect(latitude).not.toHaveAttribute("aria-invalid", "true");
 });
@@ -123,7 +123,7 @@ test("typed coordinates are checked", async ({ page }) => {
 test("without a key the form explains what still works", async ({ page }) => {
   await open(page, `http://${NO_KEY}/relmo/`);
   await openMap(page);
-  await expect(page.getByRole("alert")).toContainText("nicht eingerichtet");
+  await expect(page.getByRole("alert")).toContainText("is not set up");
   await expect(page.locator("#map-canvas")).toBeHidden();
 });
 
@@ -132,12 +132,12 @@ test("a rejected key and a missing connection are explained", async ({ page }) =
   await page.route("https://maps.googleapis.com/**", (route) => route.abort(), { times: 1 });
   await open(page);
   await openMap(page);
-  await expect(page.getByRole("alert")).toContainText("konnte nicht geladen werden");
-  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+  await page.getByRole("button", { name: "Cancel" }).click();
 
   // The second attempt loads the script anew.
   await openMap(page);
-  await expect(page.getByRole("button", { name: "Punkt in Kartenmitte" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Point at map centre" })).toBeEnabled();
   await page.evaluate(() => window.gm_authFailure());
-  await expect(page.getByRole("alert")).toContainText("Schlüssel dieses Servers abgelehnt");
+  await expect(page.getByRole("alert")).toContainText("rejected the key of this server");
 });

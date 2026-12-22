@@ -1,64 +1,64 @@
 # RELMO
 
-RELMO ist die Portierung des Metadaten-Editors [ELMO](https://github.com/McNamara84/elmo) nach Rust. Oberfläche und Server entstehen mit [Dioxus](https://dioxuslabs.com) und [Axum](https://github.com/tokio-rs/axum). Der Funktionsumfang soll am Ende dem von ELMO entsprechen.
+RELMO is the port of the metadata editor [ELMO](https://github.com/McNamara84/elmo) to Rust. User interface and server are built with [Dioxus](https://dioxuslabs.com) and [Axum](https://github.com/tokio-rs/axum). In the end it should offer the same functions as ELMO.
 
-**Stand:** technischer Prototyp (Etappe 0). Er zeigt Autorenkarten, Thesaurusbaum, Google Maps und den Betrieb unter einem Unterpfad. Eingaben werden weder gespeichert noch versendet.
+**Status:** technical prototype (phase 0). It shows author cards, a thesaurus tree, Google Maps and operation under a subpath. Nothing you enter is saved or sent.
 
-## Ausprobieren mit Docker
+## Try it with Docker
 
 ```sh
-cp .env.example .env      # Google-Maps-Schlüssel eintragen, sonst fehlt nur die Karte
+cp .env.example .env      # enter the Google Maps key, without it only the map is missing
 docker compose up --build
 ```
 
-RELMO läuft dann unter <http://localhost:8080/relmo/>. Der erste Build dauert einige Minuten.
+RELMO then runs at <http://localhost:8080/relmo/>. The first build takes a few minutes.
 
-## Entwickeln
+## Development
 
-Nötig sind [Rust](https://rustup.rs) (die Version steht in `rust-toolchain.toml` und wird von selbst geladen) und Node.js (Version in `.nvmrc`).
+You need [Rust](https://rustup.rs) (`rust-toolchain.toml` names the version, which is downloaded automatically) and Node.js (version in `.nvmrc`).
 
 ```sh
 npm ci
-npm run build -- --dev    # nennt beim ersten Mal den Befehl, der wasm-bindgen installiert
+npm run build -- --dev    # the first time, it names the command that installs wasm-bindgen
 RELMO_BASE_PATH=/relmo cargo run --package relmo-server
 ```
 
-Ohne `--dev` entsteht die kleine, optimierte Fassung für den Betrieb.
+Without `--dev` you get the small, optimised build for production.
 
 ### Tests
 
 ```sh
-cargo test --workspace --exclude relmo-web    # Fachregeln und Server
+cargo test --workspace --exclude relmo-web    # domain rules and server
 npx playwright install chromium firefox webkit
-npm run test:e2e                              # im Browser, nach "npm run build"
+npm run test:e2e                              # in the browser, after "npm run build"
 ```
 
-Die Browsertests ersetzen Google Maps durch ein Gegenstück (`tests/e2e/google-maps-stub.js`). Sie brauchen deshalb keinen Schlüssel, sagen aber nichts über Googles eigenes Verhalten aus.
+The browser tests replace Google Maps with a stub (`tests/e2e/google-maps-stub.js`). They therefore need no key, but say nothing about how Google's own code behaves.
 
-## Aufbau
+## Structure
 
-| Ordner | Inhalt |
+| Folder | Content |
 | --- | --- |
-| `crates/relmo-core` | Datenmodell und Regeln, ohne Bezug zu Browser oder Server |
-| `crates/relmo-web` | Oberfläche, läuft als WebAssembly im Browser |
-| `crates/relmo-server` | Webserver |
-| `lang` | Übersetzungen aus ELMO, neue Texte unter `relmo`. Jede weitere Datei erscheint im Sprachmenü. |
-| `data/thesauri` | Vokabulare im Format von ELMO |
-| `static` | Logos und Symbole |
-| `docs` | [Abweichungen von ELMO](docs/abweichungen.md), [Betrieb unter einem Unterpfad](docs/unterpfad.md) |
+| `crates/relmo-core` | Data model and rules, independent of browser and server |
+| `crates/relmo-web` | User interface, runs as WebAssembly in the browser |
+| `crates/relmo-server` | Web server |
+| `lang` | Translations from ELMO, new texts under `relmo`. Every further file appears in the language menu. |
+| `data/thesauri` | Vocabularies in the format of ELMO |
+| `static` | Logos and icons |
+| `docs` | [Deviations from ELMO](docs/deviations-from-elmo.md), [Running under a subpath](docs/subpath.md) |
 
-## Einstellungen
+## Settings
 
-| Variable | Bedeutung | Vorgabe |
+| Variable | Meaning | Default |
 | --- | --- | --- |
-| `RELMO_BASE_PATH` | Pfad der Instanz, zum Beispiel `/relmo-msl`. Ohne Angabe gilt `X-Forwarded-Prefix` des Proxys. | leer |
-| `RELMO_VARIANT` | `standard`, `msl`, `igsn` oder `gem`. Im Prototyp ändert sich nur die Kennzeichnung im Kopf. | `standard` |
-| `INSTANCE_TITLE` | Titel in Kopf und Browser-Tab | `RELMO – GFZ Metadata Editor` |
-| `GOOGLE_MAPS_API_KEY` | Schlüssel für Google Maps. Er steht lesbar in der Seite und muss bei Google auf die eigenen Adressen beschränkt sein. | leer |
-| `GOOGLE_MAPS_MAP_ID` | Karten-ID für die Markierungen. Ohne Angabe gilt Googles Test-ID, die nicht für den Betrieb gedacht ist. | leer |
-| `RELMO_LISTEN` | Adresse und Port | `127.0.0.1:8080` |
-| `RELMO_WEB_DIR`, `RELMO_LANG_DIR`, `RELMO_DATA_DIR` | Ordner mit Oberfläche, Übersetzungen und Vokabularen | `dist`, `lang`, `data` |
+| `RELMO_BASE_PATH` | Path of the instance, for example `/relmo-msl`. If empty, the proxy's `X-Forwarded-Prefix` applies. | empty |
+| `RELMO_VARIANT` | `standard`, `msl`, `igsn` or `gem`. In the prototype this only changes the label in the header. | `standard` |
+| `INSTANCE_TITLE` | Title in the header and the browser tab | `RELMO – GFZ Metadata Editor` |
+| `GOOGLE_MAPS_API_KEY` | Key for Google Maps. It is readable in the page and has to be restricted to your own addresses at Google. | empty |
+| `GOOGLE_MAPS_MAP_ID` | Map ID for the markers. If empty, Google's test ID applies, which is not meant for production. | empty |
+| `RELMO_LISTEN` | Address and port | `127.0.0.1:8080` |
+| `RELMO_WEB_DIR`, `RELMO_LANG_DIR`, `RELMO_DATA_DIR` | Folders with the user interface, translations and vocabularies | `dist`, `lang`, `data` |
 
-## Lizenz
+## License
 
-GPL-3.0, siehe [LICENSE](LICENSE). Die Schrift Source Sans 3 steht unter der SIL Open Font License, die Symbole von [Lucide](https://lucide.dev) unter der ISC-Lizenz.
+GPL-3.0, see [LICENSE](LICENSE). The font Source Sans 3 is licensed under the SIL Open Font License, the icons from [Lucide](https://lucide.dev) under the ISC License.

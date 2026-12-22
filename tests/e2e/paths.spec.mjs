@@ -9,7 +9,7 @@ for (const [name, address] of [
     const requests = [];
     page.on("request", (request) => requests.push(request.url()));
     await open(page, address);
-    await page.getByRole("button", { name: "Thesaurus öffnen" }).click();
+    await page.getByRole("button", { name: "Open Thesaurus" }).click();
     await expect(page.getByRole("tree")).toBeVisible();
     expect(requests.length).toBeGreaterThan(8);
     expect(requests.filter((url) => !url.startsWith(address) && !url.startsWith("data:"))).toEqual([]);

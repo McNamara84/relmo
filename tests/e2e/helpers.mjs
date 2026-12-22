@@ -37,14 +37,28 @@ export async function open(page, address = "") {
   await expect(page.locator("#authors")).toBeVisible();
 }
 
+/** Finds the text for a key such as `authors.addPerson` in one of the translations. */
+export function texts(language) {
+  const catalog = JSON.parse(readFileSync(new URL(`../../lang/${language}.json`, import.meta.url), "utf8"));
+  return (key) => {
+    const text = key.split(".").reduce((part, name) => part?.[name], catalog);
+    if (typeof text !== "string") throw new Error(`${language}.json has no text for ${key}`);
+    return text;
+  };
+}
+
 /** Adds persons with these last names and closes their cards. */
 export async function addPersons(page, ...names) {
   for (const name of names) {
-    await page.getByRole("button", { name: "Person hinzufügen" }).click();
-    await expect(page.getByLabel("Nachname").last()).toBeFocused();
-    await page.keyboard.type(name);
-    await page.getByRole("button", { name: `Autoreneintrag bearbeiten: ${name}` }).click();
+    await addPerson(page, name);
   }
+}
+
+export async function addPerson(page, name, t = texts("en")) {
+  await page.getByRole("button", { name: t("authors.addPerson") }).click();
+  await expect(page.locator('[id$="-last-name"]').last()).toBeFocused();
+  await page.keyboard.type(name);
+  await page.getByRole("button", { name: `${t("authors.editEntry")}: ${name}` }).click();
 }
 
 export function authorNames(page) {

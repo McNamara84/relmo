@@ -2,7 +2,7 @@ import { expect, open, test } from "./helpers.mjs";
 
 test.beforeEach(async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Thesaurus öffnen" }).click();
+  await page.getByRole("button", { name: "Open Thesaurus" }).click();
   await expect(page.getByRole("treeitem")).toHaveCount(11);
 });
 
@@ -26,19 +26,19 @@ test("browsing with mouse or finger", async ({ page }) => {
   await item(page, "sedimentary rock").locator(".tree-box").click();
   await expect(item(page, "sedimentary rock")).toHaveAttribute("aria-checked", "true");
 
-  await page.getByRole("button", { name: "Fertig" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Thesaurus öffnen" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Open Thesaurus" })).toBeFocused();
   await expect(page.locator("#keywords .tag")).toHaveText([
     "Material › sedimentary rock › breccia",
     "Material › sedimentary rock",
   ]);
-  await page.getByRole("button", { name: "breccia entfernen" }).click();
+  await page.getByRole("button", { name: "Remove breccia" }).click();
   await expect(page.locator("#keywords .tag")).toHaveCount(1);
 });
 
 test("browsing with the keyboard", async ({ page }) => {
-  await expect(page.getByLabel("Vokabular durchsuchen")).toBeFocused();
+  await expect(page.getByLabel("Search the vocabulary")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("tree")).toBeFocused();
   expect(await active(page)).toBe("Material");
@@ -69,22 +69,22 @@ test("the active row stays visible while moving", async ({ page }) => {
 });
 
 test("searching", async ({ page }) => {
-  const search = page.getByLabel("Vokabular durchsuchen");
+  const search = page.getByLabel("Search the vocabulary");
   await search.fill("BRECCIA");
   await expect(page.locator('.tree-row[data-hit="true"]').first()).toContainText("breccia");
   await expect(item(page, "Material")).toHaveAttribute("aria-expanded", "true");
   const hits = await page.locator('.tree-row[data-hit="true"]').count();
-  await expect(page.getByRole("dialog")).toContainText(`${hits} Treffer`);
+  await expect(page.getByRole("dialog")).toContainText(`${hits} matches`);
 
   await search.fill("xyzzy");
-  await expect(page.getByText("Kein Begriff passt zu Ihrer Suche.")).toBeVisible();
-  await page.getByRole("button", { name: "Suche leeren" }).click();
+  await expect(page.getByText("No concept matches your search.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
   await expect(search).toBeFocused();
   await expect(page.getByRole("treeitem")).toHaveCount(11);
 });
 
 test("a large result appears quickly", async ({ page }) => {
-  const search = page.getByLabel("Vokabular durchsuchen");
+  const search = page.getByLabel("Search the vocabulary");
   await search.fill("er");
   await expect(page.locator('.tree-row[data-hit="true"]').first()).toBeVisible();
   const time = await search.evaluate(async (input) => {
@@ -105,8 +105,8 @@ test("a vocabulary that fails to load can be tried again", async ({ page }) => {
   page.allowProblems();
   await page.keyboard.press("Escape");
   await page.route("**/msl-vocabularies.json", (route) => route.fulfill({ status: 503 }), { times: 1 });
-  await page.getByRole("button", { name: "Thesaurus öffnen" }).click();
-  await expect(page.getByRole("alert")).toContainText("konnte nicht geladen werden");
-  await page.getByRole("button", { name: "Erneut versuchen" }).click();
+  await page.getByRole("button", { name: "Open Thesaurus" }).click();
+  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+  await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("tree")).toBeVisible();
 });
