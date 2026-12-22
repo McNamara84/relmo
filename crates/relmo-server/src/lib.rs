@@ -10,6 +10,7 @@ mod doi;
 mod drafts;
 mod ernie;
 mod form;
+mod health;
 mod housekeeping;
 mod keywords;
 mod mail;
@@ -41,6 +42,7 @@ use tower_http::trace::TraceLayer;
 
 pub use base_path::BasePath;
 pub use ernie::Access;
+pub use health::check_health;
 pub use mail::{Delivery, Security, Smtp};
 use server::Server;
 pub use session::Limits;

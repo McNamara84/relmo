@@ -6,7 +6,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use http_body_util::BodyExt;
-use relmo_server::{Settings, app};
+use relmo_server::{Settings, app, check_health};
 use tower::ServiceExt;
 
 fn build(name: &str, base_path: Option<&str>) -> Router {
@@ -133,4 +133,15 @@ async fn files_carry_cache_and_security_headers() {
         fetch(&app, "/lang/../Cargo.toml", None).await.0,
         StatusCode::NOT_FOUND
     );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_health_check_notices_a_dead_server() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(axum::serve(listener, build("health", Some("/relmo"))).into_future());
+    assert_eq!(check_health(address), Ok(()));
+    server.abort();
+    let _ = server.await;
+    assert!(check_health(address).is_err());
 }
