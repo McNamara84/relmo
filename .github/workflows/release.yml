@@ -1,0 +1,60 @@
+name: Release
+
+# A published release brings the image to Prod that CI has tested and published for the same
+# commit. Nothing is built again.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prod:
+    name: Deploy to Prod
+    if: github.repository == 'McNamara84/relmo' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The release is the latest one and has the version of the application
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "The tag $TAG does not fit the version $version in Cargo.toml." >&2
+            exit 1
+          fi
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          if [ "$TAG" != "$latest" ]; then
+            echo "$latest is newer than $TAG." >&2
+            exit 1
+          fi
+      - name: Find the image that was tested
+        id: image
+        env:
+          IMAGE: ghcr.io/mcnamara84/relmo
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          # Only commits that passed all tests on main have one.
+          docker pull "$IMAGE:sha-$(git rev-parse HEAD)"
+          docker image inspect "$IMAGE:sha-$(git rev-parse HEAD)" --format '{{ json .RepoDigests }}' \
+            | jq --raw-output --arg image "$IMAGE@" '"reference=" + (map(select(startswith($image))) | first)' \
+            >> "$GITHUB_OUTPUT"
+      - name: Point Prod to it
+        env:
+          IMAGE: ${{ steps.image.outputs.reference }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/deploy.sh prod "$IMAGE"

@@ -1,6 +1,10 @@
-# Stage
+# Stage and Prod
 
-RELMO runs next to ELMO on Stage. As with ELMO, GitHub builds the image and Portainer starts it, one container for each edition:
+RELMO runs next to ELMO. Every merge into `main` goes to Stage, every [release](#prod) to Prod.
+
+## Stage
+
+As with ELMO, GitHub builds the image and Portainer starts it, one container for each edition:
 
 | Edition | Address | Volume |
 | --- | --- | --- |
@@ -10,12 +14,12 @@ RELMO runs next to ELMO on Stage. As with ELMO, GitHub builds the image and Port
 
 1. Somebody merges into `main`.
 2. CI runs all tests, scans the image for vulnerabilities and publishes exactly this image as `ghcr.io/mcnamara84/relmo`.
-3. CI writes `docker-compose.stage.yml` with the digest of the image to the branch `deploy/stage` (`scripts/deploy-stage.sh`). The branch contains nothing else. Nobody should change it by hand.
+3. CI writes `docker-compose.stage.yml` with the digest of the image to the branch `deploy/stage` (`scripts/deploy.sh`). The branch contains nothing else. Nobody should change it by hand.
 4. Portainer looks at the branch every few minutes and restarts RELMO if there is something new.
 
 If a test fails, Stage stays as it is.
 
-## Setting it up in Portainer
+### Setting it up in Portainer
 
 This is needed once, after the first merge that has created the branch `deploy/stage`.
 
@@ -49,11 +53,11 @@ The stack uses the network `traefik`, which already exists for ELMO. If Portaine
 
 The key for Google Maps has to allow the addresses `https://env.rz-vm182.gfz.de/relmo/*` and `https://env.rz-vm182.gfz.de/relmo-msl/*`. The edition GEM only shows a map if a file contains a coverage.
 
-### Mails
+#### Mails
 
 On Stage, RELMO only pretends to send mails, so that no test ends up with the curators. The log then says that there would have been a mail, and the submission is in the volume of the edition. To send real mails, set `XML_SUBMIT_ADDRESS`, `XML_SUBMIT_ADDRESS_MSL`, `ICGEM_SUBMIT_ADDRESS` and `FEEDBACK_ADDRESS` to a test address first, and then `SIMULATE_EMAIL` to `false`. The confirmation goes to the contact persons of the dataset, so use your own address there.
 
-## Trying it out
+### Trying it out
 
 - <https://env.rz-vm182.gfz.de/relmo/api/v2/general/alive> answers.
 - The lists for resource types and licenses come from ERNIE, organisations are suggested for affiliations.
@@ -62,8 +66,38 @@ On Stage, RELMO only pretends to send mails, so that no test ends up with the cu
 - MSL offers the laboratories of ERNIE, grouped by domain, and only its own resource types.
 - GEM fills in the characteristics from the header of a `.gfc` file and saves a file for ICGEM.
 
-## Going back
+### Going back
 
 Every commit on `deploy/stage` names the image of an earlier state. To return to it, set the variable `RELMO_STAGE_IMAGE` to that image, for example `ghcr.io/mcnamara84/relmo@sha256:…`, and update the stack. As long as the variable is set, new versions have no effect.
 
 Drafts, submissions and keywords are in the volume of the edition, see [The server and its files](server.md). They survive updates, but not the deletion of the volume.
+
+## Prod
+
+During the beta test, RELMO is available on Prod next to ELMO, under <https://dataservices.gfz.de/relmo/>, `/relmo-msl/` and `/relmo-gem/`. Submissions are real: the curators and, for models of the gravity field, ICGEM receive them like those from ELMO.
+
+### Releasing
+
+1. A pull request sets the new version in `Cargo.toml` and `Cargo.lock` and its date in `static/help/changelog.json`.
+2. After the merge, CI brings this state to Stage. Try it out there.
+3. Publish a [release](https://github.com/McNamara84/relmo/releases/new) for this commit of `main`, with a tag such as `v0.1.0`. A release marked as pre-release changes nothing.
+4. The workflow `Release` looks for the image that CI has published for this commit and writes `docker-compose.prod.yml` with its digest to the branch `deploy/prod`. It stops if the tag does not fit the version, if there is a newer release, or if the commit has not passed the tests on `main`.
+5. Portainer updates RELMO from that branch.
+
+### Setting it up in Portainer
+
+This works as on Stage, after the first release that has created the branch `deploy/prod`. These things are different:
+
+| Field or variable | Value |
+| --- | --- |
+| Repository reference | `refs/heads/deploy/prod` |
+| Compose path | `docker-compose.prod.yml` |
+| `FEEDBACK_ADDRESS`, `SMTP_HOST`, `SMTP_SENDER` | needed as well, the stack does not start without them |
+| `SIMULATE_EMAIL` | has no effect, mails are always sent |
+| `ICGEM_SUBMIT_ADDRESS`, `ICGEM_UPLOAD_URL` | if empty, `icgem@gfz.de` and `https://icgem.gfz.de/upload` as for ELMO GEM |
+
+Take over the other values from ELMO's stack on Prod. The key for Google Maps has to allow `https://dataservices.gfz.de/relmo/*` and `https://dataservices.gfz.de/relmo-msl/*`.
+
+ERNIE has to refresh the lists of RELMO as well when somebody changes a vocabulary, with `POST https://dataservices.gfz.de/relmo/api/v2/admin/cache/refresh` and the key `ELMO_API_KEY`. The editions share these lists, so one address is enough. Without that, RELMO fetches them again after 24 hours.
+
+To go back to an earlier release, set `RELMO_PROD_IMAGE` as described for Stage.

@@ -1,0 +1,120 @@
+# RELMO on Prod, next to ELMO as long as the beta test lasts:
+#   https://dataservices.gfz.de/relmo/       standard edition
+#   https://dataservices.gfz.de/relmo-msl/   multi-scale laboratories
+#   https://dataservices.gfz.de/relmo-gem/   models of the gravity field
+#
+# Portainer reads this file from the branch "deploy/prod", where a release has replaced the
+# image with the one that passed the tests. docs/deployment.md describes how to set it up.
+# The variables have the same names and values as those of ELMO's stack.
+
+x-edition: &edition
+  image: "${RELMO_PROD_IMAGE:-ghcr.io/mcnamara84/relmo:deployment-template}"
+  restart: unless-stopped
+  # Portainer refuses "cap_drop" and "security_opt" from users who are not administrators,
+  # even where they only take rights away. RELMO does without: it does not run as root, and
+  # the image contains no program that could gain rights.
+  read_only: true
+  networks:
+    - frontend
+
+x-environment: &environment
+  TZ: Europe/Berlin
+  # Without these two, nothing can be submitted.
+  ERNIE_URL: ${ERNIE_URL:?}
+  ERNIE_API_KEY: ${ERNIE_API_KEY:?}
+  ELMO_API_KEY: ${ELMO_API_KEY:-}
+  TIMEZONE_API_KEY: ${TIMEZONE_API_KEY:-}
+  GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+  GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
+  DATACITE_JSONLD_CONTEXT_URL: ${DATACITE_JSONLD_CONTEXT_URL:-}
+  FUNDER_PID: ${FUNDER_PID:-CFID}
+  # Unlike on Stage, submissions reach the curators.
+  SIMULATE_EMAIL: "false"
+  XML_SUBMIT_ADDRESS: ${XML_SUBMIT_ADDRESS:?}
+  FEEDBACK_ADDRESS: ${FEEDBACK_ADDRESS:?}
+  CONTACT_ADDRESS_REPOSITORY: ${CONTACT_ADDRESS_REPOSITORY:-datapub@gfz.de}
+  SMTP_HOST: ${SMTP_HOST:?}
+  SMTP_PORT: ${SMTP_PORT:-}
+  SMTP_SECURE: ${SMTP_SECURE:-}
+  SMTP_AUTH: ${SMTP_AUTH:-}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_SENDER: ${SMTP_SENDER:?}
+
+# Each edition has a volume of its own for drafts, submissions and keywords. The lists of
+# ERNIE, ROR and Crossref are the same for all, so only the first one fetches them.
+#
+# PathPrefix(`/relmo`) alone would also match /relmo-msl. RELMO knows its path, so Traefik
+# passes it on instead of removing it as for ELMO.
+services:
+  relmo:
+    <<: *edition
+    environment:
+      <<: *environment
+      RELMO_BASE_PATH: /relmo
+      RELMO_VARIANT: standard
+      INSTANCE_TITLE: "RELMO – GFZ Metadata Editor (open beta testing)"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.relmo-prod.rule=Host(`dataservices.gfz.de`) && (Path(`/relmo`) || PathPrefix(`/relmo/`))"
+      - "traefik.http.routers.relmo-prod.entrypoints=https"
+      - "traefik.http.routers.relmo-prod.service=relmo-prod"
+      - "traefik.http.services.relmo-prod.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik"
+    volumes:
+      - relmo_storage:/relmo/storage
+      - relmo_cache:/relmo/storage/cache
+
+  relmo-msl:
+    <<: *edition
+    environment:
+      <<: *environment
+      RELMO_BASE_PATH: /relmo-msl
+      RELMO_VARIANT: msl
+      RELMO_FETCH_LISTS: "false"
+      INSTANCE_TITLE: "RELMO MSL Edition – GFZ Metadata Editor (open beta testing)"
+      # Other curators than for the rest, if there are any.
+      XML_SUBMIT_ADDRESS: ${XML_SUBMIT_ADDRESS_MSL:-${XML_SUBMIT_ADDRESS:?}}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.relmo-prod-msl.rule=Host(`dataservices.gfz.de`) && (Path(`/relmo-msl`) || PathPrefix(`/relmo-msl/`))"
+      - "traefik.http.routers.relmo-prod-msl.entrypoints=https"
+      - "traefik.http.routers.relmo-prod-msl.service=relmo-prod-msl"
+      - "traefik.http.services.relmo-prod-msl.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik"
+    volumes:
+      - relmo_msl_storage:/relmo/storage
+      - relmo_cache:/relmo/storage/cache
+
+  relmo-gem:
+    <<: *edition
+    environment:
+      <<: *environment
+      RELMO_BASE_PATH: /relmo-gem
+      RELMO_VARIANT: gem
+      RELMO_FETCH_LISTS: "false"
+      INSTANCE_TITLE: "RELMO for ICGEM (open beta testing)"
+      ICGEM_SUBMIT_ADDRESS: ${ICGEM_SUBMIT_ADDRESS:-icgem@gfz.de}
+      ICGEM_UPLOAD_URL: ${ICGEM_UPLOAD_URL:-https://icgem.gfz.de/upload}
+      SEND_RESEARCHER_CONFIRMATION_EMAIL: ${SEND_RESEARCHER_CONFIRMATION_EMAIL:-true}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.relmo-prod-gem.rule=Host(`dataservices.gfz.de`) && (Path(`/relmo-gem`) || PathPrefix(`/relmo-gem/`))"
+      - "traefik.http.routers.relmo-prod-gem.entrypoints=https"
+      - "traefik.http.routers.relmo-prod-gem.service=relmo-prod-gem"
+      - "traefik.http.services.relmo-prod-gem.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik"
+    volumes:
+      - relmo_gem_storage:/relmo/storage
+      - relmo_cache:/relmo/storage/cache
+
+volumes:
+  relmo_storage:
+  relmo_msl_storage:
+  relmo_gem_storage:
+  relmo_cache:
+
+networks:
+  frontend:
+    external: true
+    name: traefik
