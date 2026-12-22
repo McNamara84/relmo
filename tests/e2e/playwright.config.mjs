@@ -1,0 +1,41 @@
+import { defineConfig, devices } from "@playwright/test";
+
+import { CONFIGURED, NO_KEY, PROXY, PROXIED } from "./addresses.mjs";
+
+const root = new URL("../..", import.meta.url).pathname;
+const server = (address, env) => ({
+  command: "cargo run --quiet --locked --package relmo-server",
+  cwd: root,
+  url: `http://${address}/api/v2/general/alive`,
+  env: { RELMO_LISTEN: address, RUST_LOG: "warn", ...env },
+  timeout: 180_000,
+});
+
+// Set this where Playwright cannot download its own browser.
+const chromium = { launchOptions: { executablePath: process.env.RELMO_CHROMIUM || undefined } };
+
+export default defineConfig({
+  testDir: ".",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
+  outputDir: "../../test-results",
+  use: {
+    baseURL: `http://${CONFIGURED}/relmo/`,
+    locale: "en-GB",
+  },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"], ...chromium, viewport: { width: 1280, height: 900 } } },
+    { name: "phone", use: { ...devices["Pixel 7"], ...chromium } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1280, height: 900 } } },
+    { name: "safari", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 900 } } },
+    { name: "iphone", use: { ...devices["iPhone 15"] } },
+  ],
+  // One build, three ways to run it.
+  webServer: [
+    server(CONFIGURED, { RELMO_BASE_PATH: "/relmo", GOOGLE_MAPS_API_KEY: "test-key" }),
+    server(NO_KEY, { RELMO_BASE_PATH: "/relmo" }),
+    server(PROXIED, { RELMO_VARIANT: "msl", INSTANCE_TITLE: "RELMO for MSL" }),
+    { command: `node proxy.mjs ${PROXY} ${PROXIED} /relmo-msl`, url: `http://${PROXY}/relmo-msl/` },
+  ],
+});

@@ -1,0 +1,18 @@
+# Starts RELMO on http://localhost:8080/relmo/ for trying it out.
+# Values come from a file ".env" next to this one, see .env.example.
+
+services:
+  relmo:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      RELMO_BASE_PATH: ${RELMO_BASE_PATH:-/relmo}
+      RELMO_VARIANT: ${RELMO_VARIANT:-standard}
+      INSTANCE_TITLE: ${INSTANCE_TITLE:-}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
