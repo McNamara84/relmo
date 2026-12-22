@@ -169,7 +169,7 @@ export async function save(page, format = "XML") {
 
 /** Loads a file with this content into the form. */
 export async function load(page, text, name = "dataset.xml") {
-  await page.getByRole("button", { name: "Load", exact: true }).click();
+  await page.locator("#action-load").click();
   await page.locator("#load-file").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from(text) });
   await expect(page.getByRole("dialog")).toBeHidden();
 }

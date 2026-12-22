@@ -580,7 +580,9 @@
             "keys": "Die Pfeiltasten bewegen durch den Baum, die Leertaste wählt aus.",
             "done": "Fertig",
             "retry": "Erneut versuchen",
-            "others": "Schlagwörter aus anderen Thesauri"
+            "others": "Schlagwörter aus anderen Thesauri",
+            "general": "Allgemeine Schlagwörter",
+            "domains": "Fachspezifische Schlagwörter"
         },
         "map": {
             "add": "Abdeckung hinzufügen",
@@ -676,6 +678,10 @@
             "nothing": "Nichts gefunden.",
             "found": "{count} Treffer",
             "position": "Treffer {position} von {count}"
+        },
+        "laboratories": {
+            "placeholder": "Liste öffnen oder tippen …",
+            "otherDomains": "Weitere Fachgebiete"
         }
     }
 }

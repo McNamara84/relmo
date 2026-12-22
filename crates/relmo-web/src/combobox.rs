@@ -15,6 +15,8 @@ pub struct Suggestion {
     pub detail: String,
     /// Whether it was chosen before. `None` where that does not matter.
     pub is_chosen: Option<bool>,
+    /// The heading that this line belongs to. Lines of the same group follow one another.
+    pub group: String,
 }
 
 /// An input with a list of suggestions, after the pattern of the WAI-ARIA Authoring
@@ -109,6 +111,11 @@ pub fn Combobox(
         event.prevent_default();
     };
 
+    // The lines of a group with their positions in the whole list.
+    let lines: Vec<_> = suggestions.into_iter().enumerate().collect();
+    let groups = lines.chunk_by(|(_, one), (_, other)| one.group == other.group);
+    let groups: Vec<_> = groups.map(<[_]>::to_vec).collect();
+
     rsx! {
         div { class: "combobox",
             input {
@@ -157,27 +164,31 @@ pub fn Combobox(
                 hidden: !is_open,
                 // Otherwise the input would lose the focus and close the list.
                 onmousedown: move |event| event.prevent_default(),
-                ul { id: "{id}-list", role: "listbox", "aria-label": "{label}",
-                    for (index , suggestion) in suggestions.into_iter().enumerate() {
-                        li {
-                            key: "{index}",
-                            id: line_id(index),
-                            class: "combobox-line",
-                            role: "option",
-                            "aria-selected": suggestion.is_chosen.unwrap_or(active_line == Some(index)).to_string(),
-                            "data-active": (active_line == Some(index)).to_string(),
-                            onclick: move |_| choose(index),
-                            if let Some(is_chosen) = suggestion.is_chosen {
-                                span { class: "tree-box", "data-checked": "{is_chosen}",
-                                    if is_chosen {
-                                        Glyph { icon: Icon::Check, class: "size-4" }
+                div { id: "{id}-list", role: "listbox", "aria-label": "{label}",
+                    for lines in groups {
+                        LineGroup { key: "{lines[0].1.group}", name: lines[0].1.group.clone(),
+                            for (index , suggestion) in lines {
+                                li {
+                                    key: "{index}",
+                                    id: line_id(index),
+                                    class: "combobox-line",
+                                    role: "option",
+                                    "aria-selected": suggestion.is_chosen.unwrap_or(active_line == Some(index)).to_string(),
+                                    "data-active": (active_line == Some(index)).to_string(),
+                                    onclick: move |_| choose(index),
+                                    if let Some(is_chosen) = suggestion.is_chosen {
+                                        span { class: "tree-box", "data-checked": "{is_chosen}",
+                                            if is_chosen {
+                                                Glyph { icon: Icon::Check, class: "size-4" }
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                            span { class: "min-w-0 break-words",
-                                "{suggestion.text}"
-                                if !suggestion.detail.is_empty() {
-                                    span { class: "block text-sm text-muted", "{suggestion.detail}" }
+                                    span { class: "min-w-0 break-words",
+                                        "{suggestion.text}"
+                                        if !suggestion.detail.is_empty() {
+                                            span { class: "block text-sm text-muted", "{suggestion.detail}" }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -196,6 +207,22 @@ pub fn Combobox(
                     }
                 }
             }
+        }
+    }
+}
+
+/// Lines below a common heading, or without one if the group has no name.
+#[component]
+fn LineGroup(name: String, children: Element) -> Element {
+    let has_name = !name.is_empty();
+    rsx! {
+        ul {
+            role: if has_name { "group" } else { "none" },
+            "aria-label": has_name.then(|| name.clone()),
+            if has_name {
+                li { class: "combobox-group", role: "none", "aria-hidden": "true", "{name}" }
+            }
+            {children}
         }
     }
 }

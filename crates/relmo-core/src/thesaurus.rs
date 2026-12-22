@@ -11,6 +11,24 @@ use crate::vocabulary::KeywordThesaurus;
 /// Between the names of a path, as ELMO writes them.
 pub const SEPARATOR: &str = " > ";
 
+/// The vocabularies of the multi-scale laboratories that fit all their domains. The
+/// others belong to one domain each, as in ELMO.
+const GENERAL_VOCABULARIES: [&str; 5] = [
+    "materials",
+    "geologicalage",
+    "porefluids",
+    "geologicalsetting",
+    "subsurface",
+];
+
+/// Reads `https://epos-msl.uu.nl/voc/materials/1.3/`, in any version.
+fn is_general(id: &str) -> bool {
+    let name = id
+        .split_once("/voc/")
+        .and_then(|(_, rest)| rest.split('/').next());
+    name.is_some_and(|name| GENERAL_VOCABULARIES.contains(&name))
+}
+
 /// The file format that ELMO uses for all thesauri.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,6 +86,8 @@ pub struct Row {
 pub struct Thesaurus {
     pub last_updated: String,
     nodes: Vec<Node>,
+    /// Index behind the general vocabularies of the multi-scale laboratories.
+    general_end: Option<usize>,
 }
 
 /// Concepts that match a search, together with the way to them.
@@ -93,15 +113,35 @@ impl Matches {
 
 impl Thesaurus {
     pub fn parse(json: &str) -> Result<Self, serde_json::Error> {
-        let file: File = serde_json::from_str(json)?;
+        Ok(Self::new(serde_json::from_str(json)?))
+    }
+
+    /// Reads the vocabularies of the multi-scale laboratories, the general ones first.
+    pub fn parse_msl(json: &str) -> Result<Self, serde_json::Error> {
+        let mut file: File = serde_json::from_str(json)?;
+        file.data.sort_by_key(|root| !is_general(&root.id));
+        let mut thesaurus = Self::new(file);
+        let is_domain = |node: &Node| node.parent.is_none() && !is_general(&node.id);
+        let end = thesaurus.nodes.iter().position(is_domain);
+        thesaurus.general_end = Some(end.unwrap_or(thesaurus.len()));
+        Ok(thesaurus)
+    }
+
+    fn new(file: File) -> Self {
         let mut nodes = Vec::new();
         for root in file.data {
             push(&mut nodes, root, None, 0);
         }
-        Ok(Self {
+        Self {
             last_updated: file.last_updated,
             nodes,
-        })
+            general_end: None,
+        }
+    }
+
+    /// Where the concepts end that fit all domains, if the thesaurus has two such halves.
+    pub fn general_end(&self) -> Option<usize> {
+        self.general_end
     }
 
     pub fn len(&self) -> usize {
@@ -415,6 +455,24 @@ mod tests {
     }
 
     #[test]
+    fn the_general_vocabularies_come_first() {
+        let root = |name: &str| {
+            let id = format!("https://epos-msl.uu.nl/voc/{name}/2.0/");
+            format!(r#"{{"id": "{id}", "text": "{name}", "children": [{{"id": "", "text": ""}}]}}"#)
+        };
+        let names = ["rockphysics", "materials", "newdomain", "subsurface"];
+        let file = format!(r#"{{"data": [{}]}}"#, names.map(root).join(","));
+        let thesaurus = Thesaurus::parse_msl(&file).unwrap();
+        let rows = thesaurus.rows(&HashSet::new(), None);
+        let order = rows
+            .iter()
+            .map(|row| thesaurus.node(row.node).text.as_str());
+        assert!(order.eq(["materials", "subsurface", "rockphysics", "newdomain"]));
+        assert_eq!(thesaurus.general_end(), Some(4));
+        assert_eq!(sample().general_end(), None);
+    }
+
+    #[test]
     fn suggests_names_with_the_same_start_first() {
         let thesaurus = sample();
         assert_eq!(thesaurus.suggest("s", 9), [1, 7, 4]);
@@ -425,8 +483,13 @@ mod tests {
     #[test]
     fn reads_the_real_vocabulary() {
         let thesaurus =
-            Thesaurus::parse(include_str!("../../../data/thesauri/msl-vocabularies.json")).unwrap();
-        assert_eq!(thesaurus.rows(&HashSet::new(), None).len(), 11);
+            Thesaurus::parse_msl(include_str!("../../../data/thesauri/msl-vocabularies.json"))
+                .unwrap();
+        let roots = thesaurus.rows(&HashSet::new(), None);
+        assert_eq!(roots.len(), 11);
+        let end = thesaurus.general_end().unwrap();
+        let general = roots.iter().filter(|row| row.node < end);
+        assert_eq!(general.count(), GENERAL_VOCABULARIES.len());
         assert!(thesaurus.len() > 2_500);
         let everything: HashSet<usize> = (0..thesaurus.len()).collect();
         assert_eq!(thesaurus.rows(&everything, None).len(), thesaurus.len());

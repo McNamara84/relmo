@@ -33,6 +33,7 @@ test("the guide shows what belongs to this edition", async ({ page }) => {
   const guide = page.getByRole("article");
   await expect(guide).toContainText("GCMD Science Keywords");
   await expect(guide).not.toContainText("Originating Laboratory");
+  await expect(guide).not.toContainText("EPOS Multi-Scale Laboratories");
   await expect(guide).not.toContainText("Characteristics of the model");
   // ERNIE does not offer this thesaurus at the moment.
   await expect(guide.getByRole("heading", { name: "GEMET Thesaurus" })).toHaveCount(0);

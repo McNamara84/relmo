@@ -19,7 +19,17 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Affiliations from ORCID | replace the entered ones, even if ORCID has none | only replace them if ORCID has some | Nothing should get lost. |
 | Thesaurus, search | searches for the input as a whole | from 2 characters, the words may be in a different order | "rock igneous" finds "igneous rock". |
 | Related work, type | is checked against ERNIE's patterns | same, but types from a file that ERNIE does not offer are kept and not checked | Loading and saving a file should not change it. |
+| MSL, laboratories | one row with a list for each laboratory | one list that can be searched by name, affiliation and domain, for any number of laboratories | |
+| MSL, vocabularies | two trees below each other | one tree with two headings | The arrow keys reach all of them. |
 | Messages below fields | appear at different moments | appear when somebody has left the field or tried to submit | It is irritating to read about a mistake while still typing. |
+
+### Editions
+
+| Area | ELMO | RELMO | Reason |
+| --- | --- | --- | --- |
+| IGSN | The release 2.2.2 leaves out thesauri, free keywords, coverage and related work. On `dev`, the switches for that are no longer in the compose files, but the tests still expect the short form. | leaves these sections out | |
+| A file from another edition | everything that this edition has no field for is lost without a message | the form also shows the sections that the file needs, until it is cleared | Nothing should get lost, and nobody should submit what they cannot see. |
+| Laboratories in a file that are not in ERNIE's list | leave an empty row | stay as they are in the file | same reason |
 
 ### Saving, loading and submitting
 
@@ -110,6 +120,4 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 
 ## Not yet part of the form
 
-- MSL: laboratories, the MSL vocabulary and its own list of resource types.
-- IGSN: the reduced form.
 - GEM: properties of gravity field models, data sources and the file for ICGEM.

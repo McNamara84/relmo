@@ -1,5 +1,5 @@
 <!-- The guide in English. The form shows its parts as help for single fields and finds them by their ids.
-     data-only names the edition that a part belongs to. data-list marks places for lists from ERNIE. -->
+     data-only names the section of the form or the edition that a part belongs to. data-list marks places for lists from ERNIE. -->
 <div id="help-introduction">
   <h2>Introduction</h2>
   <p>You can use the metadata editor in English, German and French. Choose the language in the menu at the top right. However, the form must be filled out in English.</p>
@@ -144,7 +144,7 @@
     <p><strong>Optional field.</strong></p>
   </div>
 </div>
-<div data-only="msl">
+<div data-only="laboratories">
   <div id="help-originatinglaboratory">
     <div id="help-originatinglaboratory-fg">
       <h2>Originating Laboratory</h2>
@@ -285,7 +285,7 @@
     <p>Other description information that does not fit into an existing category.</p>
   </div>
 </div>
-<div data-only="msl">
+<div data-only="msl-keywords">
   <div id="help-mslkeywords">
     <div id="help-mslKeywords-keyword">
       <h2>EPOS Multi-Scale Laboratories Keywords</h2>
@@ -301,11 +301,11 @@
     </div>
   </div>
 </div>
-<div id="help-thesauriKeywords">
+<div id="help-thesauriKeywords" data-only="thesauri">
   <h2>Thesauri Keywords</h2>
   <p>Thesauri provide controlled vocabularies for describing your dataset with standardised keywords. They help make metadata more consistent, searchable and discoverable.</p>
 </div>
-<div data-thesaurus="platforms">
+<div data-only="thesauri" data-thesaurus="platforms">
   <div id="help-platformsKeywords">
     <div id="help-gcmd-platforms-keyword">
       <h2>GCMD Platforms Keywords</h2>
@@ -314,7 +314,7 @@
     </div>
   </div>
 </div>
-<div data-thesaurus="instruments">
+<div data-only="thesauri" data-thesaurus="instruments">
   <div id="help-instrumentsKeywords">
     <div id="help-gcmd-instruments-keyword">
       <h2>GCMD Instruments Keywords</h2>
@@ -323,7 +323,7 @@
     </div>
   </div>
 </div>
-<div data-thesaurus="science_keywords">
+<div data-only="thesauri" data-thesaurus="science_keywords">
   <div id="help-scienceKeywords">
     <div id="help-scienceKeywords-keyword">
       <h2>GCMD Science Keywords</h2>
@@ -339,7 +339,7 @@
     </div>
   </div>
 </div>
-<div data-thesaurus="chronostratigraphy">
+<div data-only="thesauri" data-thesaurus="chronostratigraphy">
   <div id="help-chronostratigraphy">
     <div id="help-chronostratigraphy-keyword">
       <h2>ICS Chronostratigraphy</h2>
@@ -348,7 +348,7 @@
     </div>
   </div>
 </div>
-<div data-thesaurus="gemet">
+<div data-only="thesauri" data-thesaurus="gemet">
   <div id="help-gemet">
     <div id="help-gemet-keyword">
       <h2>GEMET Thesaurus</h2>
@@ -357,7 +357,7 @@
     </div>
   </div>
 </div>
-<div id="help-freeKeywords">
+<div id="help-freeKeywords" data-only="free-keywords">
   <h2>Free Keywords</h2>
   <p>Free keywords are user-defined tags that complement predefined thesaurus terms. They allow for individual description and categorization of your content and improve its discoverability. Before adding a free keyword, please check if a suitable term already exists in one of the thesauri above. For larger sets of keywords, you can also import free keywords with <strong>Upload CSV File</strong>.</p>
 </div>
@@ -377,7 +377,7 @@
     <p>The date until which the dataset is under embargo. Only by arrangement. If the dataset is not under embargo, leave this field empty.</p>
   </div>
 </div>
-<div id="help-tsc">
+<div id="help-tsc" data-only="coverage">
   <div id="help-stc-fg">
     <h2>Spatial and Temporal coverage</h2>
     <p>Geographic location and time period covered by the dataset. Includes coordinates (latitude/longitude), dates, times, and time zones. Essential for data discovery and relevance assessment. Enables users to search for datasets in specific regions or time frames. Please provide accurate information to enhance the findability and usability of your research data in our repository.</p>
@@ -442,7 +442,7 @@
     <p>Only instruments from the catalogue can be selected. If your instrument is not listed, please contact the data management team.</p>
   </div>
 </div>
-<div id="help-relatedwork">
+<div id="help-relatedwork" data-only="related-work">
   <div id="help-relatedwork-fg">
     <h2>Related Work</h2>
     <p>A type is selected automatically only when its format matches and it can be determined uniquely. DOI-shaped identifiers are checked using registry metadata to distinguish DOI, IGSN and RAiD. If the lookup fails or several types fit, choose the type manually. A valid ISBN-13 may also be an EAN13, so an unqualified number can remain without an automatic selection. Your manual choice is kept until you edit the identifier.</p>

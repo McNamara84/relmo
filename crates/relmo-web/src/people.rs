@@ -519,6 +519,7 @@ fn Roles(
         text: role.label(),
         detail: String::new(),
         is_chosen: Some(roles.contains(role)),
+        ..Suggestion::default()
     });
     let tags = roles.iter().map(|role| Tag {
         key: role.as_str().to_owned(),

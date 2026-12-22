@@ -580,7 +580,9 @@
             "keys": "Les flèches parcourent l’arbre, la barre d’espace sélectionne.",
             "done": "Terminé",
             "retry": "Réessayer",
-            "others": "Mots-clés d’autres thésaurus"
+            "others": "Mots-clés d’autres thésaurus",
+            "general": "Mots-clés généraux",
+            "domains": "Mots-clés propres à un domaine"
         },
         "map": {
             "add": "Ajouter une couverture",
@@ -676,6 +678,10 @@
             "nothing": "Aucun résultat.",
             "found": "{count} résultats",
             "position": "Résultat {position} sur {count}"
+        },
+        "laboratories": {
+            "placeholder": "Parcourir la liste ou saisir un nom …",
+            "otherDomains": "Autres domaines"
         }
     }
 }

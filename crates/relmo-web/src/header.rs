@@ -78,6 +78,11 @@ pub fn Header(config: ClientConfig, text: Option<Text>) -> Element {
                     if let Some(name) = variant_name(config.variant) {
                         span { class: "badge badge-brand", "{name}" }
                     }
+                    if text.is_none() && config.variant == Variant::Msl {
+                        a { class: "logo-epos", href: "https://epos-msl.uu.nl/", target: "_blank", rel: "noopener noreferrer",
+                            img { src: "logos/epos-logo.png", width: "1384", height: "468", alt: "EPOS Multi-Scale Laboratories ({new_tab})" }
+                        }
+                    }
                     if text.is_some() {
                         a { class: "link ml-auto", href: "./", {i18n.t("relmo.toForm")} }
                     }

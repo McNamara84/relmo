@@ -47,6 +47,7 @@ pub fn Instruments() -> Element {
         text: rows[*index].name.clone(),
         detail: types(&rows[*index]),
         is_chosen: Some(is_chosen(&rows[*index])),
+        ..Suggestion::default()
     });
     let status = found.is_empty().then(|| i18n.t("relmo.list.none"));
     let tags = instruments.read();

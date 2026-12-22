@@ -4,9 +4,11 @@ use std::collections::{BTreeMap, HashSet};
 use std::mem::take;
 
 use dioxus::prelude::*;
+use relmo_core::config::{Part, Variant};
 use relmo_core::coverage::Coverage;
 use relmo_core::dataset::{
-    Author, Contributor, Dataset, Description, Funding, Instrument, Keyword, RelatedWork, Title,
+    Author, Contributor, Dataset, Description, Funding, Instrument, Keyword, Laboratory,
+    RelatedWork, Title,
 };
 use relmo_core::list::Rows;
 use relmo_core::validation::{self, Issue, Mistake, Place, Rules};
@@ -48,12 +50,16 @@ impl Group {
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct Form {
+    variant: Variant,
+    /// The sections of the form that not every edition has.
+    pub parts: Signal<Vec<Part>>,
     /// Every value that stands for itself. The lists in here stay empty.
     pub general: Signal<Dataset>,
     /// The main title comes first and is always there.
     pub titles: Signal<Rows<Title>>,
     pub authors: Signal<Rows<Contributor>>,
     pub contributors: Signal<Rows<Contributor>>,
+    pub laboratories: Signal<Vec<Laboratory>>,
     pub descriptions: Signal<Vec<Description>>,
     pub keywords: Signal<Vec<Keyword>>,
     pub free_keywords: Signal<Vec<String>>,
@@ -78,12 +84,15 @@ pub struct Form {
 
 impl Form {
     /// Sets up the context. Call once, in the root component.
-    pub fn provide() -> Self {
+    pub fn provide(variant: Variant) -> Self {
         let mut form = use_context_provider(|| Self {
+            variant,
+            parts: Signal::default(),
             general: Signal::default(),
             titles: Signal::default(),
             authors: Signal::default(),
             contributors: Signal::default(),
+            laboratories: Signal::default(),
             descriptions: Signal::default(),
             keywords: Signal::default(),
             free_keywords: Signal::default(),
@@ -110,8 +119,10 @@ impl Form {
     }
 
     pub fn clear(&mut self) {
+        let free_keywords = self.variant.free_keywords().iter();
         self.fill(Dataset {
             language: LANGUAGE.to_owned(),
+            free_keywords: free_keywords.map(|it| (*it).to_owned()).collect(),
             ..Dataset::default()
         });
         self.is_new.set(true);
@@ -119,6 +130,7 @@ impl Form {
 
     /// Puts a dataset in place of everything that was entered.
     pub fn fill(&mut self, mut dataset: Dataset) {
+        self.parts.set(Part::needed(self.variant, &dataset));
         let is_main = |title: &Title| title.kind == TitleType::MainTitle;
         // All other titles keep their order.
         dataset.titles.sort_by_key(|title| !is_main(title));
@@ -146,6 +158,7 @@ impl Form {
         self.contributors
             .write()
             .replace(take(&mut dataset.contributors));
+        self.laboratories.set(take(&mut dataset.laboratories));
         self.descriptions.set(take(&mut dataset.descriptions));
         self.keywords.set(take(&mut dataset.keywords));
         self.free_keywords.set(take(&mut dataset.free_keywords));
@@ -173,6 +186,7 @@ impl Form {
             titles: self.titles.read().values(),
             authors: authors.into_iter().map(Author::from).collect(),
             contributors: self.contributors.read().values(),
+            laboratories: self.laboratories.read().clone(),
             descriptions: self.descriptions.read().clone(),
             keywords: self.keywords.read().clone(),
             free_keywords: self.free_keywords.read().clone(),
