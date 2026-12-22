@@ -113,4 +113,4 @@ RELMO understands the names that ELMO uses in its compose files. A value that ma
 
 ## License
 
-GPL-3.0, see [LICENSE](LICENSE). The font Source Sans 3 is licensed under the SIL Open Font License, the icons from [Lucide](https://lucide.dev) under the ISC License.
+GPL-3.0, see [LICENSE](LICENSE). Parts taken over from ELMO were first published under the MIT License, see [NOTICE.md](NOTICE.md). The font Source Sans 3 is licensed under the SIL Open Font License, the icons from [Lucide](https://lucide.dev) under the ISC License.
