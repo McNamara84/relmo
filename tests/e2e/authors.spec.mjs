@@ -1,17 +1,18 @@
-import { addPersons, authorNames, expect, open, test } from "./helpers.mjs";
+import { addPersons, authorNames, expect, field, open, section, suggestions, test } from "./helpers.mjs";
 
 test.beforeEach(async ({ page }) => open(page));
 
+const authors = (page) => section(page, "Authors");
+const add = (page, what) => authors(page).getByRole("button", { name: `Add ${what}` }).click();
+
 test("a person with contact details", async ({ page }) => {
-  await expect(page.getByText("at least 1 contact required")).toBeVisible();
-  await page.getByRole("button", { name: "Add person" }).click();
+  await expect(authors(page).getByText("at least 1 contact required")).toBeVisible();
+  await add(page, "person");
   await page.keyboard.type("Sample");
   await page.getByLabel("First Name").fill("Erika");
-  await page.getByLabel("ORCID").pressSequentially("https://orcid.org/0000-0002-1825-0097");
-  await expect(page.getByLabel("ORCID")).toHaveValue("0000-0002-1825-0097");
 
   await page.getByLabel("Contact person").check();
-  await expect(page.getByText("at least 1 contact required")).toBeHidden();
+  await expect(authors(page).getByText("at least 1 contact required")).toBeHidden();
   const email = page.getByLabel("Email address");
   await email.fill("erika@gfz");
   await expect(email).not.toHaveAttribute("aria-invalid", "true");
@@ -21,17 +22,78 @@ test("a person with contact details", async ({ page }) => {
   await email.fill("erika.sample@gfz.de");
   await expect(email).not.toHaveAttribute("aria-invalid", "true");
 
-  await page.getByLabel("Affiliations").fill("GFZ Potsdam");
+  // The website works without its protocol.
+  const website = page.getByLabel("Website");
+  await website.fill("example.org/erika");
+  await website.blur();
+  await expect(website).not.toHaveAttribute("aria-invalid", "true");
+  await website.fill("not a website");
+  await website.blur();
+  await expect(website).toHaveAttribute("aria-invalid", "true");
+});
+
+test("affiliations with and without a ROR ID", async ({ page }) => {
+  await add(page, "person");
+  await page.keyboard.type("Sample");
+  const input = page.getByRole("combobox", { name: "Affiliations" });
+  await input.fill("GFZ");
+  await expect(suggestions(page)).toContainText(["GFZ Helmholtz Centre for Geosciences"]);
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  // Leaving the field keeps the text, even if the same click closes the card.
-  await page.getByLabel("Affiliations").fill("University of Potsdam");
-  await page.getByRole("button", { name: "Edit author entry: Sample, Erika" }).click();
-  await expect(page.locator("#author-0")).toContainText("ORCID 0000-0002-1825-0097 · GFZ Potsdam · University of Potsdam");
+  await expect(page.getByRole("link", { name: "ROR 04z8jg394" })).toBeVisible();
+
+  await input.fill("Institute of Examples");
+  await expect(page.getByText("No ROR matches.").first()).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Edit author entry: Sample" }).click();
+  await expect(page.locator("#author-0")).toContainText("GFZ Helmholtz Centre for Geosciences · Institute of Examples");
+});
+
+test("an ORCID fills in the name and current affiliations", async ({ page }) => {
+  await add(page, "person");
+  await field(page, "ORCID").pressSequentially("https://orcid.org/0000-0002-1825-0097");
+  await expect(field(page, "ORCID")).toHaveValue("0000-0002-1825-0097");
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Last Name")).toHaveValue("Carberry");
+  await expect(page.getByLabel("First Name")).toHaveValue("Josiah");
+  await expect(page.getByRole("link", { name: "ROR 04z8jg394" })).toBeVisible();
+  await expect(page.locator("#author-0")).not.toContainText("Brown University");
+});
+
+test("an ORCID is found by name", async ({ page }) => {
+  await add(page, "person");
+  await page.getByRole("button", { name: "Search ORCID" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search ORCID" });
+  await dialog.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(dialog).toContainText("Please enter at least a first or last name.");
+  await dialog.getByLabel("Last Name").fill("Carberry");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toContainText("Brown University");
+  await dialog.getByRole("button", { name: "Accept: Carberry, Josiah" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(field(page, "ORCID")).toHaveValue("0000-0002-1825-0097");
+  await expect(page.getByLabel("Last Name")).toHaveValue("Carberry");
+});
+
+test("the form works while ORCID and ROR are away", async ({ page }) => {
+  page.allowProblems();
+  await page.route("https://pub.orcid.org/**", (route) => route.abort());
+  await page.route("**/api/v2/affiliations/search**", (route) => route.fulfill({ status: 503, json: {} }));
+  await add(page, "person");
+  await page.getByRole("button", { name: "Search ORCID" }).click();
+  await page.getByRole("dialog").getByLabel("Last Name").fill("Carberry");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("temporarily unavailable");
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox", { name: "Affiliations" }).fill("Somewhere");
+  await expect(page.getByText("Search unavailable.").first()).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Remove affiliation: Somewhere" })).toBeVisible();
 });
 
 test("an ORCID with a wrong check digit is reported", async ({ page }) => {
-  await page.getByRole("button", { name: "Add person" }).click();
-  const orcid = page.getByLabel("ORCID");
+  await add(page, "person");
+  const orcid = field(page, "ORCID");
   await orcid.pressSequentially("0000abc000218250098");
   await expect(orcid).toHaveValue("0000-0002-1825-0098");
   await orcid.blur();
@@ -39,7 +101,7 @@ test("an ORCID with a wrong check digit is reported", async ({ page }) => {
 });
 
 test("the type is locked as soon as something would get lost", async ({ page }) => {
-  await page.getByRole("button", { name: "Add person" }).click();
+  await add(page, "person");
   await page.getByText("Institution", { exact: true }).click();
   await expect(page.getByLabel("Author Institution Name")).toBeVisible();
   await page.getByText("Person", { exact: true }).last().click();
@@ -52,7 +114,7 @@ test("sorting with the keyboard keeps the focus and is announced", async ({ page
   const handle = page.getByRole("button", { name: "Drag & drop to change order: Alpha" });
   await handle.focus();
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator("[aria-live]")).toHaveText("Alpha: position 2 of 3");
+  await expect(page.locator(".sr-only[aria-live]")).toHaveText("Alpha: position 2 of 3");
   await expect(handle).toBeFocused();
   await page.keyboard.press("ArrowDown");
   expect(await authorNames(page)).toEqual(["Beta", "Gamma", "Alpha"]);
@@ -128,11 +190,31 @@ test("removing an entry moves the focus to its neighbour", async ({ page }) => {
   await page.getByRole("button", { name: "Remove author entry: Alpha" }).click();
   await expect(page.getByRole("button", { name: "Edit author entry: Beta" })).toBeFocused();
   await page.getByRole("button", { name: "Remove author entry: Beta" }).click();
-  await expect(page.getByRole("button", { name: "Add person" })).toBeFocused();
+  await expect(authors(page).getByRole("button", { name: "Add person" })).toBeFocused();
 });
 
 test("closed cards show that something is missing", async ({ page }) => {
-  await page.getByRole("button", { name: "Add institution" }).click();
+  await add(page, "institution");
   await page.getByRole("button", { name: "Edit author entry: Entry without a name" }).click();
   await expect(page.locator("#author-0")).toContainText("Details missing");
+});
+
+test("contributors need a role that fits to them", async ({ page }) => {
+  const contributors = section(page, "Contributors");
+  await contributors.getByRole("button", { name: "Add Person" }).click();
+  await contributors.getByLabel("Last Name").fill("Helper");
+  const roles = contributors.getByRole("combobox", { name: "Role(s)" });
+  await roles.click();
+  await expect(suggestions(page).filter({ hasText: "Hosting Institution" })).toBeHidden();
+  await suggestions(page).filter({ hasText: "Contact Person" }).click();
+  await contributors.getByLabel("Email address").fill("helper@example.org");
+  await expect(authors(page).getByText("at least 1 contact required")).toBeHidden();
+
+  await contributors.getByRole("button", { name: "Add Institution" }).click();
+  await contributors.getByLabel("Institution Name").fill("Laboratory");
+  await contributors.getByRole("combobox", { name: "Role(s)" }).last().click();
+  await expect(suggestions(page).filter({ hasText: "Contact Person" })).toBeHidden();
+  await page.keyboard.press("Escape");
+  await contributors.getByRole("button", { name: "Edit contributor entry: Laboratory" }).click();
+  await expect(contributors.getByRole("listitem", { name: "Laboratory" })).toContainText("Details missing");
 });

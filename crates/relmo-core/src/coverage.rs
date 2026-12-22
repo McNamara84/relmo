@@ -36,6 +36,11 @@ pub struct Coverage {
     pub time_end: String,
     /// Offset from UTC such as `+01:00`. Belongs to the times.
     pub timezone: String,
+    /// The offset at the end, if it is a different one because of daylight saving time.
+    pub timezone_end: String,
+    /// The place that the offsets come from, such as `Europe/Berlin`. Files do not
+    /// contain it.
+    pub zone: String,
 }
 
 impl Coverage {
@@ -55,6 +60,7 @@ impl Coverage {
             &mut self.date_end,
             &mut self.time_end,
             &mut self.timezone,
+            &mut self.timezone_end,
         ] {
             *field = field.trim().to_owned();
         }
@@ -64,17 +70,27 @@ impl Coverage {
             }
         }
         // The form always has a time zone selected, so it says nothing on its own.
-        if self.time_start.is_empty() && self.time_end.is_empty() {
+        if !self.has_time() {
             self.timezone.clear();
         }
+        if !self.has_time() || self.timezone_end == self.timezone {
+            self.timezone_end.clear();
+        }
+        self.zone.clear();
     }
 
     pub(crate) fn is_empty(&self) -> bool {
         *self
             == Self {
                 timezone: self.timezone.clone(),
+                timezone_end: self.timezone_end.clone(),
+                zone: self.zone.clone(),
                 ..Self::default()
             }
+    }
+
+    pub fn has_time(&self) -> bool {
+        !self.time_start.trim().is_empty() || !self.time_end.trim().is_empty()
     }
 
     pub fn has_date(&self) -> bool {
@@ -92,7 +108,12 @@ impl Coverage {
     }
 
     pub(crate) fn end(&self) -> String {
-        moment(&self.date_end, &self.time_end, &self.timezone)
+        let timezone = if self.timezone_end.is_empty() {
+            &self.timezone
+        } else {
+            &self.timezone_end
+        };
+        moment(&self.date_end, &self.time_end, timezone)
     }
 
     pub fn has_coordinates(&self) -> bool {
@@ -234,9 +255,33 @@ mod tests {
     }
 
     #[test]
+    fn summer_and_winter_can_have_different_offsets() {
+        let mut entry = Coverage {
+            date_start: "2026-01-01".into(),
+            time_start: "08:00".into(),
+            date_end: "2026-07-01".into(),
+            time_end: "08:00".into(),
+            timezone: "+01:00".into(),
+            timezone_end: "+02:00".into(),
+            zone: "Europe/Berlin".into(),
+            ..Coverage::default()
+        };
+        entry.normalize();
+        assert_eq!(
+            entry.period().unwrap(),
+            "2026-01-01T08:00:00+01:00/2026-07-01T08:00:00+02:00"
+        );
+        entry.timezone_end = "+01:00".into();
+        entry.normalize();
+        assert_eq!(entry.timezone_end, "");
+        assert_eq!(entry.end(), "2026-07-01T08:00:00+01:00");
+    }
+
+    #[test]
     fn a_time_zone_alone_says_nothing() {
         let mut entry = Coverage {
             timezone: "+01:00".into(),
+            zone: "Europe/Berlin".into(),
             ..Coverage::default()
         };
         assert!(entry.is_empty());

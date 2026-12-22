@@ -1,0 +1,370 @@
+//! The bar at the bottom: clearing, loading, saving and submitting the dataset.
+
+use dioxus::prelude::*;
+use relmo_core::config::{ClientConfig, Variant};
+use relmo_core::export::{self, Context};
+use relmo_core::import::{self, ImportError};
+use relmo_core::submission::{Event, EventKind};
+
+use crate::drafts::{DraftStatus, Drafts};
+use crate::feedback::FeedbackDialog;
+use crate::files::FileField;
+use crate::form::Form;
+use crate::i18n::I18n;
+use crate::icons::{Glyph, Icon};
+use crate::submit::SubmitButton;
+use crate::ui::{Assistant, BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Busy, Dialog, TextField};
+use crate::{api, browser, doi};
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Format {
+    Xml,
+    JsonLd,
+}
+
+impl Format {
+    fn extension(self) -> &'static str {
+        match self {
+            Self::Xml => "xml",
+            Self::JsonLd => "jsonld",
+        }
+    }
+
+    fn media_type(self) -> &'static str {
+        match self {
+            Self::Xml => "application/xml",
+            Self::JsonLd => "application/ld+json",
+        }
+    }
+
+    fn button(self) -> &'static str {
+        match self {
+            Self::Xml => "action-save-xml",
+            Self::JsonLd => "action-save-jsonld",
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Open {
+    Nothing,
+    Clear,
+    Load,
+    Save(Format),
+    Feedback,
+}
+
+#[component]
+pub fn ActionBar(config: ClientConfig) -> Element {
+    let i18n = use_context::<I18n>();
+    let mut form = use_context::<Form>();
+    let drafts = use_context::<Drafts>();
+    let mut assistant = use_context::<Assistant>();
+    let mut open = use_signal(|| Open::Nothing);
+    let mut close = move |button: &str| {
+        open.set(Open::Nothing);
+        assistant.focus(button);
+    };
+    let mut ask_for_name = move |format| {
+        if !form.has_open_input(i18n, assistant) {
+            open.set(Open::Save(format));
+        }
+    };
+
+    rsx! {
+        div { class: "action-bar", role: "region", "aria-label": i18n.t("relmo.actions"),
+            div { class: "page-width action-bar-content",
+                div { class: "action-buttons",
+                    button {
+                        id: "action-clear",
+                        r#type: "button",
+                        class: BUTTON_DANGER,
+                        title: i18n.t("buttons.clearTooltip"),
+                        "aria-haspopup": "dialog",
+                        onclick: move |_| open.set(Open::Clear),
+                        Glyph { icon: Icon::Eraser }
+                        {i18n.t("buttons.clear")}
+                    }
+                    button {
+                        id: "action-load",
+                        r#type: "button",
+                        class: BUTTON,
+                        title: i18n.t("buttons.loadTooltip"),
+                        "aria-haspopup": "dialog",
+                        onclick: move |_| open.set(Open::Load),
+                        Glyph { icon: Icon::Upload }
+                        {i18n.t("buttons.load")}
+                    }
+                    button {
+                        id: Format::Xml.button(),
+                        r#type: "button",
+                        class: BUTTON,
+                        title: i18n.t("buttons.saveAsTooltip"),
+                        "aria-haspopup": "dialog",
+                        onclick: move |_| ask_for_name(Format::Xml),
+                        Glyph { icon: Icon::Save }
+                        {i18n.t("buttons.saveAs")}
+                    }
+                    button {
+                        id: Format::JsonLd.button(),
+                        r#type: "button",
+                        class: BUTTON,
+                        title: i18n.t("buttons.saveAsJsonLdTooltip"),
+                        "aria-haspopup": "dialog",
+                        onclick: move |_| ask_for_name(Format::JsonLd),
+                        Glyph { icon: Icon::Save }
+                        {i18n.t("buttons.saveAsJsonLd")}
+                    }
+                    SubmitButton { config: config.clone() }
+                    button {
+                        id: "action-feedback",
+                        r#type: "button",
+                        class: BUTTON,
+                        title: i18n.t("modals.feedback.buttonTooltip"),
+                        "aria-haspopup": "dialog",
+                        onclick: move |_| open.set(Open::Feedback),
+                        Glyph { icon: Icon::Feedback }
+                        {i18n.t("modals.feedback.button")}
+                    }
+                }
+                DraftStatus {}
+            }
+        }
+        match open() {
+            Open::Nothing => rsx! {},
+            Open::Clear => rsx! {
+                ClearDialog {
+                    onclose: move |()| close("action-clear"),
+                    onclear: move |()| {
+                        form.clear();
+                        drafts.delete();
+                        close("form");
+                        browser::scroll_to_top();
+                    },
+                }
+            },
+            Open::Load => rsx! {
+                LoadDialog { variant: config.variant, onclose: move |button: &'static str| close(button) }
+            },
+            Open::Save(format) => rsx! {
+                SaveDialog {
+                    format,
+                    onclose: move |()| close(format.button()),
+                    onsave: move |name: String| {
+                        close(format.button());
+                        spawn(save(form, drafts, i18n, assistant, format, name));
+                    },
+                }
+            },
+            Open::Feedback => rsx! {
+                FeedbackDialog { onclose: move |()| close("action-feedback") }
+            },
+        }
+    }
+}
+
+#[component]
+fn ClearDialog(onclose: EventHandler<()>, onclear: EventHandler<()>) -> Element {
+    let i18n = use_context::<I18n>();
+    rsx! {
+        Dialog {
+            id: "clear",
+            title: i18n.t("confirmations.clear.title"),
+            onclose,
+            footer: rsx! {
+                button { r#type: "button", class: BUTTON, onclick: move |_| onclose.call(()), {i18n.t("confirmations.clear.cancel")} }
+                button { r#type: "button", class: BUTTON_DANGER, onclick: move |_| onclear.call(()), {i18n.t("confirmations.clear.confirm")} }
+            },
+            p { {i18n.t("confirmations.clear.message")} }
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ Saving ---- */
+
+#[component]
+fn SaveDialog(format: Format, onclose: EventHandler<()>, onsave: EventHandler<String>) -> Element {
+    let i18n = use_context::<I18n>();
+    let mut name = use_signal(|| format!("dataset_{}", browser::timestamp()));
+    let mut is_missing = use_signal(|| false);
+    use_effect(|| browser::select("save-name"));
+
+    let save = move || {
+        let name = name.peek().trim().to_owned();
+        if name.is_empty() {
+            is_missing.set(true);
+            browser::select("save-name");
+        } else {
+            onsave.call(name);
+        }
+    };
+    let title = match format {
+        Format::Xml => "modals.save.saveAs",
+        Format::JsonLd => "modals.save.saveAsJsonLd",
+    };
+    rsx! {
+        Dialog {
+            id: "save",
+            title: i18n.t(title),
+            onclose,
+            footer: rsx! {
+                button { r#type: "button", class: BUTTON, onclick: move |_| onclose.call(()), {i18n.t("general.cancel")} }
+                button {
+                    r#type: "button",
+                    class: BUTTON_PRIMARY,
+                    onclick: {
+                        let mut save = save;
+                        move |_| save()
+                    },
+                    {i18n.t("modals.save.save")}
+                }
+            },
+            TextField {
+                id: "save-name",
+                label: i18n.t("modals.save.filename"),
+                value: name(),
+                hint: format!(".{}", format.extension()),
+                error: is_missing().then(|| i18n.t("alerts.filenameError")),
+                oninput: move |text| {
+                    name.set(text);
+                    is_missing.set(false);
+                },
+                onenter: {
+                    let mut save = save;
+                    move |()| save()
+                },
+            }
+        }
+    }
+}
+
+/// Writes the file. As in ELMO, nothing has to be complete for that.
+async fn save(
+    form: Form,
+    drafts: Drafts,
+    i18n: I18n,
+    mut assistant: Assistant,
+    format: Format,
+    name: String,
+) {
+    drafts.flush().await;
+    let context = match api::start().await {
+        Ok(start) => start.export,
+        // While the server is away, a file is all the more important.
+        Err(_) => Context::new(browser::today()),
+    };
+    let dataset = form.dataset();
+    let (text, message) = match format {
+        Format::Xml => (export::envelope(&dataset, &context), "alerts.savingSuccess"),
+        Format::JsonLd => (
+            export::jsonld(&dataset, &context),
+            "alerts.savingSuccessJsonLd",
+        ),
+    };
+    let extension = format!(".{}", format.extension());
+    let name = name.strip_suffix(&extension).unwrap_or(&name);
+    browser::download(&format!("{name}{extension}"), format.media_type(), &text);
+    drafts.mark_file();
+    let heading = i18n.t("alerts.savingSuccessHeading");
+    assistant.notify(false, format!("{heading} {}", i18n.t(message)));
+    api::log(Event {
+        kind: EventKind::Save,
+        status: format.extension().to_owned(),
+        seconds: Some(browser::seconds_since_start()),
+    })
+    .await;
+}
+
+/* ----------------------------------------------------------------- Loading ---- */
+
+#[derive(Clone, Debug, PartialEq)]
+enum Loading {
+    Waiting,
+    Running,
+    Failed(String),
+    /// The file belongs to another edition of the form.
+    GravityModel,
+}
+
+/// `onclose` gets the id of the element that comes next.
+#[component]
+fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element {
+    let i18n = use_context::<I18n>();
+    let mut form = use_context::<Form>();
+    let mut assistant = use_context::<Assistant>();
+    let mut state = use_signal(|| Loading::Waiting);
+    let cancel = move || onclose.call("action-load");
+
+    let mut fail = move |key: &str| state.set(Loading::Failed(i18n.t(key)));
+    let load = move |file: web_sys::File| async move {
+        let name = file.name();
+        let endings = [".xml", ".jsonld", ".json"];
+        if !endings.iter().any(|it| name.to_lowercase().ends_with(it)) {
+            fail("modals.upload.invalidFileType");
+            return;
+        }
+        state.set(Loading::Running);
+        let Some(text) = browser::text_of(&file).await else {
+            fail("modals.upload.errorReading");
+            return;
+        };
+        match import::read(&text) {
+            Ok(dataset) => {
+                form.fill(dataset);
+                let success = i18n.t("modals.upload.successToast");
+                assistant.notify(false, format!("{name} {success}"));
+                onclose.call("form");
+                browser::scroll_to_top();
+                // This dialog and everything that it started are gone by then.
+                dioxus::core::spawn_forever(async move {
+                    doi::check(form).await;
+                });
+            }
+            Err(ImportError::GravityModel) if variant != Variant::Gem => {
+                state.set(Loading::GravityModel);
+            }
+            Err(error) => {
+                let text = i18n.t("modals.upload.errorProcessing");
+                state.set(Loading::Failed(format!("{text} ({error})")));
+            }
+        }
+    };
+    if *state.read() == Loading::GravityModel {
+        return rsx! {
+            Dialog {
+                id: "gravity-model",
+                title: i18n.t("modals.icgemWrongApp.title"),
+                onclose: move |()| cancel(),
+                footer: rsx! {
+                    button { r#type: "button", class: BUTTON_PRIMARY, onclick: move |_| cancel(), {i18n.t("modals.icgemWrongApp.close")} }
+                },
+                p { class: "whitespace-pre-line", {i18n.t("modals.icgemWrongApp.body")} }
+            }
+        };
+    }
+    rsx! {
+        Dialog {
+            id: "load",
+            title: i18n.t("modals.upload.modalTitle"),
+            onclose: move |()| cancel(),
+            footer: rsx! {
+                button { r#type: "button", class: BUTTON, onclick: move |_| cancel(), {i18n.t("general.cancel")} }
+            },
+            FileField {
+                id: "load-file",
+                label: i18n.t("modals.upload.title"),
+                accept: ".xml,.jsonld,.json",
+                error: match state() {
+                    Loading::Failed(text) => Some(text),
+                    _ => None,
+                },
+                onchoose: load,
+            }
+            if *state.read() == Loading::Running {
+                div { class: "mt-3",
+                    Busy { text: i18n.t("modals.upload.loading") }
+                }
+            }
+        }
+    }
+}

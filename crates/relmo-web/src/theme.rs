@@ -31,11 +31,7 @@ impl Theme {
         match self {
             Self::Light => false,
             Self::Dark => true,
-            Self::Auto => browser::window()
-                .match_media(PREFERS_DARK)
-                .ok()
-                .flatten()
-                .is_some_and(|query| query.matches()),
+            Self::Auto => browser::matches(PREFERS_DARK),
         }
     }
 

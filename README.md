@@ -2,7 +2,7 @@
 
 RELMO is the port of the metadata editor [ELMO](https://github.com/McNamara84/elmo) to Rust. User interface and server are built with [Dioxus](https://dioxuslabs.com) and [Axum](https://github.com/tokio-rs/axum). In the end it should offer the same functions as ELMO.
 
-**Status:** technical prototype of the form (phase 0), the complete domain core (phase 1: data model, rules for submitting, reading and writing DataCite 4.7, ISO 19115 and JSON-LD) and the server (phase 2: ELMO's API, drafts, submissions by mail). The form does not use the server yet, so nothing you enter is saved or sent.
+**Status:** the standard edition is complete: the form with all its sections, drafts, saving, loading, submitting, help and guide. What only the editions MSL, IGSN and GEM have is still missing.
 
 ## Try it with Docker
 
@@ -11,7 +11,7 @@ cp .env.example .env      # works as it is, but without a Google Maps key there 
 docker compose up --build
 ```
 
-RELMO then runs at <http://localhost:8080/relmo/>. The first build takes a few minutes.
+RELMO then runs at <http://localhost:8080/relmo/>. The first build takes a few minutes. Without ERNIE and a mail server you can fill in, save and load datasets, but not submit them.
 
 ## Development
 
@@ -37,7 +37,7 @@ Some of the tests in `crates/relmo-core/tests/elmo` compare RELMO with files tha
 
 `crates/relmo-server/tests/contract.rs` does the same for the API: it sends more than 300 requests and compares the answers with those that ELMO gave. [tools/elmo-contract](tools/elmo-contract/README.md) describes how to record them. The tests need no access to other services and send no mail.
 
-The browser tests replace Google Maps with a stub (`tests/e2e/google-maps-stub.js`). They therefore need no key, but say nothing about how Google's own code behaves.
+The browser tests replace all other services: `tests/e2e/ernie.mjs` answers for ERNIE, `tests/e2e/google-maps-stub.js` for Google Maps, and `tests/e2e/helpers.mjs` for ORCID, ROR, Crossref and DataCite. They therefore need no keys, but say nothing about how the real services behave. Every view is checked with [axe](https://github.com/dequelabs/axe-core) in light and dark mode.
 
 ## Structure
 
@@ -49,7 +49,7 @@ The browser tests replace Google Maps with a stub (`tests/e2e/google-maps-stub.j
 | `lang` | Translations from ELMO, new texts under `relmo`. Every further file appears in the language menu. |
 | `data/thesauri` | Vocabularies in the format of ELMO |
 | `storage` | Appears when the server runs: drafts, submissions and lists of other services |
-| `static` | Logos and icons |
+| `static` | Logos, icons, guide, privacy policy and changelog |
 | `tools` | Make the real ELMO write the [files](tools/elmo-reference/README.md) and [answers](tools/elmo-contract/README.md) that the tests compare with |
 | `docs` | [Deviations from ELMO](docs/deviations-from-elmo.md), [Running under a subpath](docs/subpath.md), [The server and its files](docs/server.md) |
 
@@ -60,7 +60,7 @@ RELMO understands the names that ELMO uses in its compose files. A value that ma
 | Variable | Meaning | Default |
 | --- | --- | --- |
 | `RELMO_BASE_PATH` | Path of the instance, for example `/relmo-msl`. If empty, the proxy's `X-Forwarded-Prefix` applies. | empty |
-| `RELMO_VARIANT` | `standard`, `msl`, `igsn` or `gem`. If empty, ELMO's switches `SHOW_MSL_MODE` and `SHOW_GGMS_PROPERTIES` decide. In the form this only changes the label in the header so far. | `standard` |
+| `RELMO_VARIANT` | `standard`, `msl`, `igsn` or `gem`. If empty, ELMO's switches `SHOW_MSL_MODE` and `SHOW_GGMS_PROPERTIES` decide. So far, the form has all sections only for `standard`. | `standard` |
 | `INSTANCE_TITLE` | Title in the header and the browser tab | `RELMO – GFZ Metadata Editor` |
 | `GOOGLE_MAPS_API_KEY` | Key for Google Maps. It is readable in the page and has to be restricted to your own addresses at Google. | empty |
 | `GOOGLE_MAPS_MAP_ID` | Map ID for the markers. If empty, Google's test ID applies, which is not meant for production. | empty |
@@ -89,6 +89,7 @@ RELMO understands the names that ELMO uses in its compose files. A value that ma
 | `SMTP_SENDER` | Address of the sender | needed with `SMTP_HOST` |
 | `SIMULATE_EMAIL` | `true` only writes to the log that there would have been a mail | `false` |
 | `SHOW_CONTACT_INSTITUTION` | Whether an institution can be the contact person | `false` |
+| `FUNDER_PID` | `CFID` offers funders with their Crossref Funder ID, `ROR` with their ROR ID | `CFID` |
 
 **Protection against bots**
 
@@ -112,4 +113,4 @@ RELMO understands the names that ELMO uses in its compose files. A value that ma
 
 ## License
 
-GPL-3.0, see [LICENSE](LICENSE). The font Source Sans 3 is licensed under the SIL Open Font License, the icons from [Lucide](https://lucide.dev) under the ISC License.
+GPL-3.0, see [LICENSE](LICENSE). Parts taken over from ELMO were first published under the MIT License, see [NOTICE.md](NOTICE.md). The font Source Sans 3 is licensed under the SIL Open Font License, the icons from [Lucide](https://lucide.dev) under the ISC License.

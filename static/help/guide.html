@@ -1,0 +1,665 @@
+<!-- The guide in English. The form shows its parts as help for single fields and finds them by their ids.
+     data-only names the edition that a part belongs to. data-list marks places for lists from ERNIE. -->
+<div id="help-introduction">
+  <h2>Introduction</h2>
+  <p>You can use the metadata editor in English, German and French. Choose the language in the menu at the top right. However, the form must be filled out in English.</p>
+  <p>Use the <strong>Mode</strong> menu to choose <strong>Light</strong>, <strong>Dark</strong> or <strong>Automatic</strong>. Automatic follows the colour preference of your system and changes with it. Your choice is saved in this browser and also applies to this guide.</p>
+  <p>Use the <strong>Help</strong> menu to switch the help buttons next to fields and headings off and on. Your choice is saved in this browser. The <strong>Help</strong> menu and the links to this guide always remain available.</p>
+  <p>Select the version number at the bottom of the page to open the changelog. Information about the metadata editor is available under <strong>Help → About</strong>.</p>
+</div>
+<div id="help-file-exchange">
+  <h2>Save, Load and Submit</h2>
+  <p>Use <strong>Save as XML</strong> to download the current state of the form as an XML file. This is the recommended format, because it contains everything that you have entered. The form does not have to be complete.</p>
+  <p>Use <strong>Save as JSON-LD</strong> to download the DataCite metadata as JSON-LD. This format only contains what the DataCite linked-data model can represent. Other details are left out and stay empty when you load the file again.</p>
+  <p>The <strong>Load</strong> dialog accepts both kinds of files. The file replaces everything in the form.</p>
+  <h3>Autosave</h3>
+  <p>The editor saves a draft on the server 15 seconds after your last change. The bottom of the page shows when that happened. If you come back later with the same browser, you can restore the draft or discard it. Drafts are deleted after 30 days, after a successful submission and when you clear the form.</p>
+  <h3>Submit</h3>
+  <p>Use <strong>Submit</strong> to send the metadata to the data curation team of GFZ Data Services. If something is missing, a list leads you to the fields. Afterwards you can say how urgent the publication is, name the address of your data and attach a data description.</p>
+</div>
+<div id="help-resourceinformation">
+  <div id="help-resourceinformation-fg">
+    <h2>Resource Information</h2>
+    <p>Provide essential details like Publication Year, Resource Type, Language, and Title (mandatory). Leave the DOI empty unless you submit a new version of a published dataset; GFZ registers it after submission. Use the YYYY format for years (1901–2155). The title describes the data, not the article.</p>
+    <h3>Re-using metadata from an existing DOI</h3>
+    <p>If an existing publication has similar metadata, enter its DOI or doi.org link in the search field at the top of this section. RELMO looks up its public metadata at <a href="https://datacite.org/" target="_blank" rel="noopener noreferrer">DataCite</a> and can fill supported fields after you confirm the preview. This can save time when publications from the same project or versions of a dataset share details.</p>
+    <ul>
+      <li>Only publications with a public DataCite record can be used for metadata import.</li>
+      <li>Imported values, including title types, follow the public DataCite record. They can differ from those shown on the publication's landing page.</li>
+      <li>Author affiliations are also imported when they have no ROR ID.</li>
+      <li>Contact persons listed in the imported record are marked automatically. If a contact can be matched unambiguously to an author, that author is marked; otherwise, the contact appears in Contributors.</li>
+      <li>Email and website remain empty after import. Enter the contact details for this submission manually. A contact email address is required; the website is optional.</li>
+      <li>Review the imported fields; some details may need to be changed or entered manually.</li>
+      <li>The source DOI remains visible in the search field after import. The submission DOI field stays empty.</li>
+    </ul>
+    <h3>Publisher</h3>
+    <p>Please note that the publisher will be named in the dataset citation, as requested by the DataCite citation guidelines. By default, the publisher is GFZ Data Services. However, if this should not be the case (e.g. in some cooperation projects), please contact us for further advice.</p>
+  </div>
+  <div id="help-resourceinformation-doi">
+    <h3>DOI</h3>
+    <p>The DOI is a unique identifier in the format 10.ORGANISATION/ID. The separate DOI search at the top of this section can import metadata without copying that DOI into this submission field.</p>
+    <p><strong>Leave the submission DOI empty to request a new GFZ Data Services DOI.</strong> Use Edit only when submitting a new major version of an existing GFZ DOI beginning with 10.5880. RELMO verifies it against public DataCite metadata and passes that DOI to manual curation for review. DataCite recommends a new identifier for a major version change; the curation team decides how to register the new version. RELMO does not automatically update the published DataCite record. If the DOI is not found, contact the data curation team. Other publishers' DOIs cannot be used in this field.</p>
+    <div data-only="gem">
+      <p>Leave this field empty if your model does not have a DOI yet: GFZ Data Services then receives the usual submission mail and reserves a DOI; the ICGEM team waits for that DOI before uploading the model to the ICGEM database. If you enter an existing DOI, only the ICGEM team is notified and the upload can start straight away.</p>
+    </div>
+  </div>
+  <div id="help-resourceinformation-publicationyear">
+    <h3>Publication Year</h3>
+    <p>The year when the data was or will be made publicly available. In the case of datasets, “publish” is understood to mean making the data available on a specific date to the community of researchers. Values between 1901 and 2155 are allowed in the format YYYY.</p>
+    <ul>
+      <li>If that date cannot be determined, use the date of registration.</li>
+      <li>If an embargo period is in effect, use the date when the embargo period ends.</li>
+      <li>If there is no standard publication year value, use the date that would be preferred from a citation perspective.</li>
+    </ul>
+  </div>
+  <div id="help-resourceinformation-resourcetype">
+    <h3>Resource Type</h3>
+    <p>Please specify the type of the dataset here.</p>
+    <p>Available Resource Types are:</p>
+    <div data-list="resource-types"></div>
+    <p>Where applicable, the definitions are based on the <a href="https://datacite-metadata-schema.readthedocs.io/en/4.7/appendices/appendix-1/resourceTypeGeneral/" target="_blank" rel="noopener noreferrer">DataCite resource type definitions</a> to ensure compatibility.</p>
+  </div>
+  <div id="help-resourceinformation-version">
+    <h3>Version</h3>
+    <p>The version number of the resource. RELMO accepts <em>major.minor</em>, with one or more digits on each side of the dot, for example <strong>1.4</strong> or <strong>12.3</strong>. A value such as 1.2.3 is not accepted. This is a rule of this editor that follows the suggested practice in the <a href="https://datacite-metadata-schema.readthedocs.io/en/4.7/properties/version/" target="_blank" rel="noopener noreferrer">DataCite 4.7 documentation</a>; the DataCite schema itself does not require this notation.</p>
+    <p><strong>Optional field. If unsure, leave blank.</strong> When submitting an existing GFZ DOI, RELMO proposes and requires the next major version: 2.4 becomes 3.0; a DOI without a published version starts at 1.0. This submission is passed to manual curation, which reviews the registration of the new version. Passing the existing DOI does not guarantee that the new major version will keep that DOI.</p>
+    <p>DataCite recommends registering a new identifier for a major version change. The resource's stewards decide which changes are major or minor. AlternateIdentifier, RelatedIdentifier and Description can provide additional information about versions and changes.</p>
+  </div>
+  <div id="help-resourceinformation-language">
+    <h3>Language of dataset</h3>
+    <p>The primary language of the dataset. Choose from a list of supported languages. Default is English.</p>
+  </div>
+  <div id="help-resourceinformation-title">
+    <h3>Title</h3>
+    <p>The title of the dataset. Please note that the title shall describe the data and not repeat the title of the corresponding article! The first field is reserved for the main title. You can specify one additional title if your dataset is known by another name or in another language.</p>
+  </div>
+  <div id="help-resourceinformation-titletype">
+    <h4>Title Type</h4>
+    <p>Indicates the type of title being provided. It is required for every title except the main title.</p>
+    <ul>
+      <li><strong>Alternative Title:</strong> Another title by which the dataset is known.</li>
+      <li><strong>Subtitle:</strong> A supplementary title that provides additional information about the main title.</li>
+      <li><strong>Translated Title:</strong> A version of the title in another language.</li>
+      <li><strong>Other:</strong> A title type that does not fit into the other available categories.</li>
+    </ul>
+  </div>
+</div>
+<div id="help-rights">
+  <h2>Licenses and Rights</h2>
+  <p>Rights information for the dataset. Following the Guidelines for the Handling of Research Data of the GFZ German Research Centre for Geosciences for open science, we recommend a Creative Commons Attribution 4.0 (CC-BY) license whenever possible.</p>
+  <p>Choose a Resource Type first. The license dropdown shows the licenses currently allowed by ERNIE for that resource type and this editor. CC-BY-4.0 is selected automatically only when it is allowed and no license has been selected.</p>
+  <p>An imported or previously selected license that is no longer allowed remains available for drafts and exports. Select an allowed license before submitting. If no licenses can be loaded, try again later; no replacement license is assigned.</p>
+  <p>The following examples explain common licenses. Their availability is determined by the current dropdown:</p>
+  <ul>
+    <li><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>: Authorises the free use, distribution and adaptation of the work as long as the author is named.</li>
+    <li><a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial 4.0 International</a>: Allows use, distribution, and adaptation of the work for non-commercial purposes only. <strong>This license requires prior consultation. Please clarify the usage with us in advance.</strong></li>
+    <li><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Creative Commons Zero v1.0 Universal</a>: Waives all rights to the work so that it can be used without any restrictions.</li>
+    <li><a href="https://joinup.ec.europa.eu/sites/default/files/custom-page/attachment/2020-03/EUPL-1.2%20EN.txt" target="_blank" rel="noopener noreferrer">European Union Public License 1.2</a>: An open source copyleft licence developed by the European Union to promote the distribution and use of software within the EU.</li>
+    <li><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache License 2.0</a> (for Software): Allows the free use and distribution of the source code as long as the licence conditions are complied with.</li>
+    <li><a href="https://opensource.org/licenses/BSD-3-Clause" target="_blank" rel="noopener noreferrer">BSD 3-Clause License</a> (for Software): A permissive license allowing redistribution and use in source and binary forms, with or without modification, as long as certain conditions are met.</li>
+    <li><a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT License</a> (for Software): Allows free use, distribution and editing of the source code as long as the copyright information is retained.</li>
+    <li><a href="https://www.gnu.org/licenses/gpl-3.0-standalone.html" target="_blank" rel="noopener noreferrer">GNU General Public License v3.0 or later</a> (for Software): An open source copyleft licence that ensures that the source code remains freely available and that changes must be published under the same licence.</li>
+  </ul>
+</div>
+<div id="help-authors">
+  <div id="help-authors-fg">
+    <h2>Author(s)</h2>
+    <p>Please enter all authors of the dataset in this list. Persons need a last name; a first name and an ORCID are optional. Entering an ORCID fills in name and affiliations from the ORCID profile when available. Institutions need a name.</p>
+    <p>Use <strong>Add person</strong> and <strong>Add institution</strong> to add entries. The pencil opens an entry and closes it again. As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID and contact details lock the type to protect these fields.</p>
+    <p>You can change the order by dragging an entry or with its arrow buttons. The dataset citation uses this order.</p>
+    <p><strong>Please provide at least one contact in Authors or Contributors.</strong> A person author becomes a contact with the option <strong>Contact person</strong>. Contributors become a contact with the role Contact Person.</p>
+  </div>
+  <div id="help-author-orcid">
+    <h3>ORCID</h3>
+    <p>Uniquely identifies an individual or legal entity, according to various schemes. Please enter a valid ORCID in the format XXXX-XXXX-XXXX-XXXX (i.e. 0000-0001-5727-2427). If you do not have an ORCID iD yet, you can learn about it and register <a href="https://orcid.org/register" target="_blank" rel="noopener noreferrer">here</a>. If you enter a valid ORCID, an attempt will be made to fill in the remaining required fields automatically. The result depends on the information provided in the ORCID profile.</p>
+    <p>You can also search for an ORCID by name. The search button opens a dialog that lists up to ten persons from the ORCID registry. You can search by first name, by last name or by both.</p>
+    <p><strong>Optional field.</strong></p>
+  </div>
+  <div id="help-author-affiliation">
+    <h3>Affiliation</h3>
+    <p>The organisational or institutional affiliation of a person or institution author.</p>
+    <p>Suggestions from ROR appear automatically after three characters. Select a result to add it with its ROR ID. Use the arrow keys to highlight a suggestion and Enter to select it. Without a highlighted suggestion, Enter adds your text without a ROR ID, just like “Add without a ROR”. Escape closes the suggestions without changing your text.</p>
+    <p>Use the buttons next to an affiliation to edit, reorder or remove it. Before saving or submitting, confirm or discard any unfinished text. You can always close the entry; unfinished text remains available when you open it again and in drafts.</p>
+    <p>Editing the text of an affiliation keeps its ROR ID. To add another organisation, enter it as a new affiliation.</p>
+    <h3>ROR ID</h3>
+    <p>Affiliation data is based on the <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. The ROR ID uniquely identifies organisations worldwide and ensures clear and consistent attribution. When a ROR result is selected, the displayed affiliation label may be edited while the stored ROR ID remains attached to that affiliation. For more information about ROR, visit <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+  <div id="help-author-institution-fg">
+    <h3>Institution author(s)</h3>
+    <p>Institution authors are organizations, projects, or groups that should appear as authors of the dataset. Add them with <strong>Add institution</strong>. The institution name identifies the author; affiliations describe related departments, institutes, or subunits.</p>
+    <p><strong>Note on the difference between Organization Name and Affiliation:</strong><br> The <strong>Organization Name</strong> refers to the institution or organization listed as the author. An <strong>Affiliation</strong>, on the other hand, describes a specific connection within or between organizations. Multiple organizations can be represented by the same affiliation, and one organization can have several affiliations.</p>
+  </div>
+  <div id="help-contactperson-email">
+    <h3>Contact Person(s)</h3>
+    <p>Person with knowledge of how to access, troubleshoot, or otherwise field issues related to the resource. May also be "Point of Contact" in an organisation that controls access to the resource. Please select at least one contact in Authors or Contributors.</p>
+    <p>Mark a person author with <strong>Contact person</strong>, or choose the Contact Person role on a contributor. A contact needs a name and valid email address before submission. A website is optional.</p>
+    <p>When you re-use metadata from a DOI, RELMO also imports the published contact roles. Email and website remain empty. Enter the appropriate email address for this submission and, optionally, a website.</p>
+    <h4>Email</h4>
+    <p>Please provide a valid email address (e.g. name@institution.org). This address may be used by others to contact the responsible person for questions about the dataset.</p>
+    <p><strong>Required field.</strong></p>
+  </div>
+  <div id="help-contactperson-website">
+    <h4>Website</h4>
+    <p>Professional or specialized website, excluding any private websites. The specification of a website, such as that of your institution, offers further contact options in case of questions.</p>
+    <p><strong>Optional field.</strong></p>
+  </div>
+</div>
+<div data-only="msl">
+  <div id="help-originatinglaboratory">
+    <div id="help-originatinglaboratory-fg">
+      <h2>Originating Laboratory</h2>
+      <p>Please specify the laboratory from which the data originates. This is essential for retrieval of data publications from a laboratory and improving the findability of your data.<br> You can choose from a list of the EPOS multi-scale laboratories. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">This list</a> is provided and maintained by Utrecht University.</p>
+    </div>
+    <div id="help-originatinglaboratory-name">
+      <h3>Name of the originating laboratory</h3>
+      <p>Click on the input field to browse the list of multi-scale laboratories or start typing to filter.</p>
+    </div>
+  </div>
+</div>
+<div id="help-contributors">
+  <div id="help-contributors-fg">
+    <h2>Contributors</h2>
+    <p>Use <strong>Add Person</strong> or <strong>Add Institution</strong> to add contributors in the order in which they should appear in the metadata. You can reorder, edit or remove each entry. This section is optional.</p>
+    <p>As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID, contact details and roles lock the type.</p>
+    <p>Choose the Contact Person role for a contributor person to make them a contact. A contact needs a name and valid email address before submission. The contact requirement is shared with Authors.</p>
+    <div data-only="institution-contact">
+      <p>Contributor institutions may also have the Contact Person role.</p>
+    </div>
+  </div>
+</div>
+<div id="help-contributorpersons">
+  <div id="help-contributorpersons-fg">
+    <h2>Contributor person fields</h2>
+    <p>A contributor person is a person responsible for collecting, managing, distributing, or otherwise contributing to the development of the resource. Use Add Person in the Contributors section.</p>
+    <p>Contributors let you acknowledge additional persons or institutions related to the dataset whom you would normally not mention as authors. These are not named in the citation but are always related to the dataset and findable just as all the other metadata fields.</p>
+    <p><strong>Optional field.</strong></p>
+  </div>
+  <div id="help-contributorpersons-orcid">
+    <h3>ORCID</h3>
+    <p>Uniquely identifies an individual or legal entity, according to various schemes. Please enter a valid ORCID in form of XXXX-XXXX-XXXX-XXXX (i.e. 0000-0001-5727-2427). You can find your colleagues' ORCID on the <a href="https://orcid.org/orcid-search/search" target="_blank" rel="noopener noreferrer">ORCID search page</a>. If you enter a valid ORCID, an attempt will be made to fill in the remaining required fields automatically. The result depends on the information provided in the ORCID profile.</p>
+    <p>You can also search for an ORCID by name. The search button opens a dialog that lists up to ten persons from the ORCID registry. You can search by first name, by last name or by both.</p>
+    <p><strong>Optional field.</strong></p>
+  </div>
+  <div id="help-contributorpersons-role">
+    <h3>Roles</h3>
+    <p>The role of the contributing person(s) in the creation of the resource. Please choose one or more roles from the controlled list provided by DataCite.</p>
+    <ul>
+      <li><strong>Data Collector:</strong> Person responsible for finding or gathering/collecting data under the guidelines of the author(s) or Principal Investigator (PI).</li>
+      <li><strong>Data Curator:</strong> Person tasked with reviewing, enhancing, cleaning, or standardizing metadata and the associated data submitted for storage, use, and maintenance within a data center or repository; While the "DataManager" is concerned with digital maintenance, the DataCurator's role encompasses quality assurance focused on content and metadata. This includes checking whether the submitted dataset is complete, with all files and components as described by submitter, whether the metadata is standardized to appropriate systems and schema, whether specialized metadata is needed to add value and ensure access across disciplines, and determining how the metadata might map to search engines, database products, and automated feeds.</li>
+      <li><strong>Data Manager:</strong> Person responsible for maintaining the finished resource. The work done by this person ensures that the resource is periodically "refreshed" in terms of software/hardware support, is kept available or is protected from unauthorized access, is stored in accordance with industry standards, and is handled in accordance with the records management requirements applicable to it.</li>
+      <li><strong>Editor:</strong> A person who oversees the details related to the publication format of the resource. Note: if the Editor is to be credited in place of multiple authors, the Editor's name may be supplied as Author, with "(Ed.)" appended to the name.</li>
+      <li><strong>Producer:</strong> Typically a person or organisation responsible for the artistry and form of a media product. In the data industry, this may be a company.</li>
+      <li><strong>Project Leader:</strong> Person officially designated as head of project team or sub-project team instrumental in the work necessary to development of the resource.</li>
+      <li><strong>Project Manager:</strong> Person officially designated as manager of a project. Project may consist of one or many project teams and sub-teams. The manager of a project normally has more administrative responsibility than actual work involvement.</li>
+      <li><strong>Member:</strong> Person on the membership list of a designated project/project team. This vocabulary may or may not indicate the quality, quantity, or substance of the person's involvement.</li>
+      <li><strong>Related Person:</strong> A person without a specifically defined role in the development of the resource, but who is someone the author wishes to recognize. This person could be an author's intellectual mentor, a person providing intellectual leadership in the discipline or subject domain, etc.</li>
+      <li><strong>Researcher:</strong> A person involved in analyzing data or the results of an experiment or formal study. May indicate an intern or assistant to one of the authors who helped with research but who was not so “key” as to be listed as an author.</li>
+      <li><strong>Rights Holder:</strong> Person owning or managing property rights, including intellectual property rights over the resource.</li>
+      <li><strong>Sponsor:</strong> Person that issued a contract or under the auspices of which a work has been written, printed, published, developed, etc. Includes organisations that provide in-kind support, through donation, provision of people or a facility or instrumentation necessary for the development of the resource, etc.</li>
+      <li><strong>Supervisor:</strong> Designated administrator over one or more groups/teams working to produce a resource or over one or more steps of a development process.</li>
+      <li><strong>WorkPackage Leader:</strong> A Work Package is a recognized data product, not all of which is included in publication. The package, instead, may include notes, discarded documents, etc. The Work Package Leader is responsible for ensuring the comprehensive contents, versioning, and availability of the Work Package during the development of the resource.</li>
+      <li><strong>Other:</strong> Any person making a significant contribution to the development and/or maintenance of the resource, but whose contribution does not fit any of the other roles.</li>
+    </ul>
+  </div>
+  <div id="help-contributorpersons-affiliation">
+    <h3>Affiliation</h3>
+    <p>The organisational or institutional affiliation of the person/s.</p>
+    <p>Suggestions from ROR appear automatically after three characters. Select a result to add it with its ROR ID. Use the arrow keys to highlight a suggestion and Enter to select it. Without a highlighted suggestion, Enter adds your text without a ROR ID, just like “Add without a ROR”. Escape closes the suggestions without changing your text.</p>
+    <p>Use the buttons next to an affiliation to edit, reorder or remove it. Editing the text keeps its ROR ID.</p>
+    <p>Before saving or submitting, confirm or discard any unfinished text. You can always close the entry; unfinished text remains available when you open it again and in drafts.</p>
+    <h3>ROR ID</h3>
+    <p>Affiliation data is based on the <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. The ROR ID uniquely identifies organisations worldwide and ensures clear and consistent attribution. For more information about ROR, visit <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+</div>
+<div id="help-contributorinstitutions">
+  <div id="help-contributorinstitutions-fg">
+    <h2>Contributor institution fields</h2>
+    <p>A contributor institution is an organisation responsible for collecting, managing, distributing, or otherwise contributing to the development of the resource. Use Add Institution in the Contributors section.</p>
+    <p>Contributors let you acknowledge additional persons or institutions related to the dataset whom you would normally not mention as authors. These are not named in the citation but are always related to the dataset and findable just as all the other metadata fields.</p>
+    <p><strong>Optional field.</strong></p>
+  </div>
+  <div id="help-contributorinstitutions-organisationname">
+    <h3>Organisation Name</h3>
+    <p>The name of the institution.</p>
+  </div>
+  <div id="help-contributorinstitutions-organisationrole">
+    <h3>Roles</h3>
+    <p>The role of the contributor organisation/s in the creation of the resource. Please choose one or more roles from the controlled list values provided by DataCite:</p>
+    <ul>
+      <li><strong>Data Collector:</strong> Institution responsible for finding or gathering/collecting data under the guidelines of the author(s) or Principal Investigator (PI).</li>
+      <li><strong>Data Manager:</strong> Institution responsible for maintaining the finished resource. The work done by this person ensures that the resource is periodically "refreshed" in terms of software/hardware support, is kept available or is protected from unauthorized access, is stored in accordance with industry standards, and is handled in accordance with the records management requirements applicable to it.</li>
+      <li><strong>Distributor:</strong> Institution tasked with responsibility to generate/disseminate copies of the resource in either electronic or print form. Works stored in more than one archive/repository may credit each as a distributor.</li>
+      <li><strong>Hosting Institution:</strong> Typically, the organisation allowing the resource to be available on the internet through the provision of its hardware/software/operating support. May also be used for an organisation that stores the data offline. If your data was derived from a laboratory, please include the name of the laboratory (with affiliation) as contributor with the role “HostingInstitution”. There may be two hosting institutions if the data or work is stored in both. Often a data centre.</li>
+      <li><strong>Producer:</strong> Typically an organisation responsible for the artistry and form of a media product. In the data industry, this may be a company.</li>
+      <li><strong>Registration Agency:</strong> Institution/organisation officially appointed by a Registration Authority to handle specific tasks within a defined area of responsibility. DataCite is a Registration Agency for the International DOI Foundation (IDF). One of DataCite's tasks is to assign DOI prefixes to the allocating agents who then assign the full, specific character string to data clients, provide metadata back to the DataCite registry, etc.</li>
+      <li><strong>Registration Authority:</strong> A standards-setting body from which Registration Agencies obtain official recognition and guidance. The IDF serves as the Registration Authority for the International Standards Organisation (ISO) in the area/domain of Digital Object Identifiers.</li>
+      <li><strong>Research Group:</strong> Typically refers to a group of individuals with a lab, department, or division; the group has a particular, defined focus of activity. May operate at a narrower level of scope; may or may not hold less administrative responsibility than a project team.</li>
+      <li><strong>Rights Holder:</strong> Institution owning or managing property rights, including intellectual property rights over the resource.</li>
+      <li><strong>Sponsor:</strong> Organisation that issued a contract or under the auspices of which a work has been written, printed, published, developed, etc. Includes organisations that provide in-kind support, through donation, provision of people or a facility or instrumentation necessary for the development of the resource, etc.</li>
+      <li><strong>Other:</strong> Any institution making a significant contribution to the development and/or maintenance of the resource, but whose contribution does not fit any of the other roles.</li>
+    </ul>
+  </div>
+  <div id="help-contributorinstitutions-affiliation">
+    <h3>Affiliation</h3>
+    <p>The organisational or institutional affiliation of the Institution.</p>
+    <p>Suggestions from ROR appear automatically after three characters. Select a result to add it with its ROR ID. Use the arrow keys to highlight a suggestion and Enter to select it. Without a highlighted suggestion, Enter adds your text without a ROR ID, just like “Add without a ROR”. Escape closes the suggestions without changing your text.</p>
+    <p>Use the buttons next to an affiliation to edit, reorder or remove it. Editing the text keeps its ROR ID.</p>
+    <p>Before saving or submitting, confirm or discard any unfinished text. You can always close the entry; unfinished text remains available when you open it again and in drafts.</p>
+    <h3>ROR ID</h3>
+    <p>Affiliation data is based on the <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. The ROR ID uniquely identifies organisations worldwide and ensures clear and consistent attribution. For more information about ROR, visit <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+</div>
+<div id="help-descriptions">
+  <div id="help-descriptions-fg">
+    <h2>Descriptions</h2>
+    <p>Filling in the description fields greatly improves the discoverability of your data publication.<br> The abstract is a mandatory field, because it is (just like the abstract of a paper) highly valuable to other scholars in finding your data and then determining whether or not the resource is worth investigating further, re-using, or validating.<br> <strong>Please keep in mind that the descriptions should describe the resource itself and not the corresponding article.</strong></p>
+  </div>
+  <div id="help-description-abstract">
+    <h3>Abstract</h3>
+    <p>A brief description of the resource and the context in which the resource was created. <strong>Please keep in mind that this abstract is describing the resource itself and should not simply be the abstract of a corresponding article.</strong><br> When writing the abstract, please keep in mind:</p>
+    <ul>
+      <li>The audience is the broader scientific community, not only your own subdomain.</li>
+      <li>Although your abstract must be focused on the data, we recommend beginning with the description of the original purpose of data collection and a short introduction to the project or method. Please do not provide the abstract of the paper here.</li>
+      <li>Please provide a technical description of the data generation (e.g. sampling method, location, method of analysis, detection limits, data processing steps, conversions, etc.), partners/partner institutions, and a summary of datasets included in this data publication (e.g. “7 boreholes reaching depths from 2-14 m” or “This dataset encompasses broadband seismic data from c. 20 stations in Northern Chile, recorded since 2006” or “… paleomagnetic and rock magnetic dataset from two Calypso giant piston cores collected at the crest of the Bellsund (GS191-01PC) and Isfjorden (GS191-02PC) sediment drifts during the Eurofleets-2 PREPARED cruise, on board the R/V G.O. Sars (Lucchi et al., 2014).”).</li>
+      <li>Please specify the data formats and form (e.g. do you have several individual datasets or combined files, e.g. as zip folder?). In case of complex (zip)-folder structures, we recommend to provide the file overview in the data description or as additional document “List of files” (e.g. <a href="https://doi.org/10.5880/GFZ.4.1.2019.005" target="_blank" rel="noopener noreferrer">https://doi.org/10.5880/GFZ.4.1.2019.005</a>)</li>
+    </ul>
+  </div>
+  <div id="help-description-methods" data-description-slug="Methods">
+    <h3>Methods</h3>
+    <p>The methodology employed for the study or research.</p>
+  </div>
+  <div id="help-description-technicalinfo" data-description-slug="TechnicalInfo">
+    <h3>Technical Information</h3>
+    <p>Detailed information that may be associated with design, implementation, operation, use, and/or maintenance of a process, system, or instrument.</p>
+  </div>
+  <div id="help-description-seriesinformation" data-description-slug="SeriesInformation">
+    <h3>Series Information</h3>
+    <p>Information about a repeating series, such as volume, issue, number.</p>
+  </div>
+  <div id="help-description-tableofcontents" data-description-slug="TableOfContents">
+    <h3>Table of Contents</h3>
+    <p>A listing of the contents of the resource.</p>
+  </div>
+  <div id="help-description-other" data-description-slug="Other">
+    <h3>Other</h3>
+    <p>Other description information that does not fit into an existing category.</p>
+  </div>
+</div>
+<div data-only="msl">
+  <div id="help-mslkeywords">
+    <div id="help-mslKeywords-keyword">
+      <h2>EPOS Multi-Scale Laboratories Keywords</h2>
+      <p>Use <strong>Open Thesaurus</strong> to select keywords from the tree, or start typing to get suggestions. By adding terms like these, you make it much easier for us to find your data and to make it discoverable in this catalogue and the EPOS data portal.</p>
+      <p>The selectable keywords are taken from <a target="_blank" href="https://epos-msl.uu.nl/keyword-selector" rel="noopener noreferrer">EPOS Multi-Scale Laboratories vocabularies</a>, available on <a target="_blank" href="https://github.com/UtrechtUniversity/msl_vocabularies" rel="noopener noreferrer">GitHub</a>.</p>
+    </div>
+    <div id="help-mslKeywords-keywordviewer">
+      <h3>Keyword Viewer</h3>
+      <p>Please try to choose your keywords as specific as possible. Always check if there is a more fitting keyword further down the hierarchy.</p>
+      <p>Click a keyword that has an arrow to see the more specific keywords below it. Keywords without an arrow are chosen by clicking them. To choose a keyword with an arrow, click its checkbox.</p>
+      <p>With the keyboard, the arrow keys move through the tree and open and close its branches. The space bar chooses a keyword.</p>
+      <p>You can also use the search at the top. It searches the keywords and their definitions.</p>
+    </div>
+  </div>
+</div>
+<div id="help-thesauriKeywords">
+  <h2>Thesauri Keywords</h2>
+  <p>Thesauri provide controlled vocabularies for describing your dataset with standardised keywords. They help make metadata more consistent, searchable and discoverable.</p>
+</div>
+<div data-thesaurus="platforms">
+  <div id="help-platformsKeywords">
+    <div id="help-gcmd-platforms-keyword">
+      <h2>GCMD Platforms Keywords</h2>
+      <p>Use <strong>Open Thesaurus</strong> to select keywords from the tree, or start typing to get suggestions.</p>
+      <p>GCMD Platforms are important for identifying the sources of data collection. We recommend selecting relevant platform keywords to provide context about how your dataset was acquired.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="instruments">
+  <div id="help-instrumentsKeywords">
+    <div id="help-gcmd-instruments-keyword">
+      <h2>GCMD Instruments Keywords</h2>
+      <p>Use <strong>Open Thesaurus</strong> to select keywords from the tree, or start typing to get suggestions.</p>
+      <p>GCMD Instruments help specify the tools used for data collection. We encourage you to select appropriate instrument keywords to give users a clear understanding of how your data was measured or observed.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="science_keywords">
+  <div id="help-scienceKeywords">
+    <div id="help-scienceKeywords-keyword">
+      <h2>GCMD Science Keywords</h2>
+      <p>Use <strong>Open Thesaurus</strong> to select keywords from the tree, or start typing to get suggestions.</p>
+      <p>GCMD Science Keywords are essential for filtering options within the GFZ Metadata Portal. Therefore, we highly recommend selecting at least one GCMD Science Keyword to describe your dataset (you are welcome to add more if relevant).</p>
+    </div>
+    <div id="help-keywords-keywordviewer">
+      <h3>Keyword Viewer</h3>
+      <p>Please try to choose your keywords as specific as possible. Always check if there is a more fitting keyword further down the hierarchy.</p>
+      <p>Click a keyword that has an arrow to see the more specific keywords below it. Keywords without an arrow are chosen by clicking them. To choose a keyword with an arrow, click its checkbox.</p>
+      <p>With the keyboard, the arrow keys move through the tree and open and close its branches. The space bar chooses a keyword.</p>
+      <p>You can also use the search at the top. It searches the keywords and their definitions.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="chronostratigraphy">
+  <div id="help-chronostratigraphy">
+    <div id="help-chronostratigraphy-keyword">
+      <h2>ICS Chronostratigraphy</h2>
+      <p>Use <strong>Open Thesaurus</strong> to select keywords from the tree, or start typing to get suggestions.</p>
+      <p>The International Chronostratigraphic Chart provides a standardised framework of geological time units. Select chronostratigraphic terms to indicate the geological age or time period relevant to your dataset.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="gemet">
+  <div id="help-gemet">
+    <div id="help-gemet-keyword">
+      <h2>GEMET Thesaurus</h2>
+      <p>Use <strong>Open Thesaurus</strong> to select keywords from the tree, or start typing to get suggestions.</p>
+      <p>GEMET (General European Multilingual Environmental Thesaurus) provides environmental terminology for categorising your dataset. Select GEMET terms to improve the discoverability of environment-related research data.</p>
+    </div>
+  </div>
+</div>
+<div id="help-freeKeywords">
+  <h2>Free Keywords</h2>
+  <p>Free keywords are user-defined tags that complement predefined thesaurus terms. They allow for individual description and categorization of your content and improve its discoverability. Before adding a free keyword, please check if a suitable term already exists in one of the thesauri above. For larger sets of keywords, you can also import free keywords with <strong>Upload CSV File</strong>.</p>
+</div>
+<div id="help-dates">
+  <div id="help-dates-fg">
+    <h2>Dates</h2>
+    <p>This group of fields refers to important data in the life cycle of the dataset. Please enter the information as precisely as possible to ensure the chronological classification and availability of the dataset.</p>
+  </div>
+  <div id="help-date-created">
+    <h3>Date created</h3>
+    <p>The date on which the dataset was created. The date should be between 01.01.1900 and 31.12.2100.</p>
+    <p><strong>Optional field.</strong> If the dataset is submitted, RELMO automatically adds the submission date as <code>dateType="Submitted"</code> in the DataCite metadata.</p>
+    <p>If the dataset combines data from different sources, use the date when it was compiled. If it is a simulation or a reanalysis, use the date when that was completed.</p>
+  </div>
+  <div id="help-date-embargo">
+    <h3>Embargo until</h3>
+    <p>The date until which the dataset is under embargo. Only by arrangement. If the dataset is not under embargo, leave this field empty.</p>
+  </div>
+</div>
+<div id="help-tsc">
+  <div id="help-stc-fg">
+    <h2>Spatial and Temporal coverage</h2>
+    <p>Geographic location and time period covered by the dataset. Includes coordinates (latitude/longitude), dates, times, and time zones. Essential for data discovery and relevance assessment. Enables users to search for datasets in specific regions or time frames. Please provide accurate information to enhance the findability and usability of your research data in our repository.</p>
+  </div>
+  <div id="help-stc-fg-map">
+    <h3>Using the Map</h3>
+    <p>You can choose the spatial coverage on a map. Open it with <strong>Choose on the map</strong> and select a drawing tool:</p>
+    <ul>
+      <li><strong>Point:</strong> Click the place on the map.</li>
+      <li><strong>Rectangle:</strong> Click two opposite corners. The Escape key cancels the drawing.</li>
+      <li><strong>Move:</strong> Move the map without drawing anything.</li>
+    </ul>
+    <p>With the keyboard, focus the map, move it with the arrow keys and zoom with plus and minus. Then use <strong>Point at map centre</strong> or <strong>Use visible area</strong>.</p>
+    <h4>Map Navigation</h4>
+    <ul>
+      <li><strong>Zoom:</strong> Use the plus and minus buttons, or scroll while holding <kbd>Ctrl</kbd> (Windows) or <kbd>Cmd</kbd> (Mac). On a touch screen, use two fingers.</li>
+      <li><strong>Search:</strong> Enter the name of a place to jump there.</li>
+      <li><strong>Satellite view:</strong> Switch between map and satellite in the corner of the map.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-geographicalcoverage">
+    <h3>Geographic Coverage</h3>
+    <p>You can enter a single point with <code>Latitude Min</code> and <code>Longitude Min</code> or a bounding box with <code>Latitude Min</code>, <code>Latitude Max</code>, <code>Longitude Min</code> and <code>Longitude Max</code>.</p>
+    <p>You can also use the map to set the coordinates for points and rectangles, and search for the names of places there.</p>
+    <ul>
+      <li><strong>Latitude Min:</strong> Geographic latitude of a single coordinate or the smaller geographic latitude of a rectangle as a floating point number with a dot as the separator. Only positive and negative numbers in the range from -90.00 to +90.00 are allowed.</li>
+      <li><strong>Latitude Max:</strong> Geographic latitude of a rectangle as a floating point number with a dot as the separator. Optional field. Only positive and negative numbers in the range from -90.00 to +90.00 are allowed.</li>
+      <li><strong>Longitude Min:</strong> Geographic longitude of a single coordinate or the smaller geographic longitude of a rectangle as a floating point number with a dot as the separator. Only positive and negative numbers in the range from -180.00 to +180.00 are allowed.</li>
+      <li><strong>Longitude Max:</strong> Geographic longitude of a rectangle as a floating point number with a dot as the separator. Optional field. Only positive and negative numbers in the range from -180.00 to +180.00 are allowed.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-description">
+    <h3>Description</h3>
+    <p>Free text field for explaining the geographic and temporal context.</p>
+  </div>
+  <div id="help-tsc-temporalcoverage">
+    <h3>Temporal Coverage</h3>
+    <p>Both Start and End Date should be between 01.01.1900 and 31.12.2100.</p>
+    <ul>
+      <li><strong>Start Date:</strong> Date of the beginning of the temporal coverage of the dataset.</li>
+      <li><strong>Start Time:</strong> Optional. Times only work together: if you enter one of them, both dates and both times are needed.</li>
+      <li><strong>End Date:</strong> Date of the end of the temporal coverage of the dataset.</li>
+      <li><strong>End Time:</strong> Optional. Times only work together: if you enter one of them, both dates and both times are needed.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-timezone">
+    <h3>Timezone</h3>
+    <p>The time zone for start and end times. The editor works out the offset from UTC for each of the two dates, so daylight saving time is taken into account.</p>
+  </div>
+</div>
+<div id="help-usedinstruments">
+  <div id="help-usedinstruments-fg">
+    <h2>Used Instruments</h2>
+    <p>Select the instruments that were used to collect or generate your research data. Start typing to search the PID4INST instrument catalogue and select instruments from the autocomplete suggestions.</p>
+    <p>Each instrument is identified by a persistent identifier (PID) from the PID4INST registry. The selected instruments will be stored as related identifiers with the relation type "IsCollectedBy" in the DataCite metadata.</p>
+    <p>This field is optional.</p>
+  </div>
+  <div id="help-usedinstruments-input">
+    <h3>Instrument Search</h3>
+    <p>Open the list or type to see matching instruments from the PID4INST catalogue. Instruments are displayed as "Name (Instrument Types)" to help you identify the correct one. You can select multiple instruments from the list.</p>
+    <p>Search covers instrument names and types. Names that match exactly or start with your input appear first, followed by other name matches and then matches in instrument types.</p>
+    <p>Only instruments from the catalogue can be selected. If your instrument is not listed, please contact the data management team.</p>
+  </div>
+</div>
+<div id="help-relatedwork">
+  <div id="help-relatedwork-fg">
+    <h2>Related Work</h2>
+    <p>A type is selected automatically only when its format matches and it can be determined uniquely. DOI-shaped identifiers are checked using registry metadata to distinguish DOI, IGSN and RAiD. If the lookup fails or several types fit, choose the type manually. A valid ISBN-13 may also be an EAN13, so an unqualified number can remain without an automatic selection. Your manual choice is kept until you edit the identifier.</p>
+    <p>Please enter resources related to your data. This helps connecting your data to other work like articles, samples, etc. Identifiers must be globally unique.</p>
+    <p>Use <strong>Add related work</strong> to add an entry. The pencil opens an entry and closes it again. You can change the order by dragging an entry or with its arrow buttons.</p>
+    <p>Downloaded files keep this order.</p>
+    <p>Note: related references may always be added to the metadata of a dataset (thus improving the data description and discovery), even after the registration of the DOI. We encourage you to inform us if you want to add new references to the published datasets.</p>
+    <p><strong>Optional field.</strong></p>
+  </div>
+  <div id="help-relatedwork-relation">
+    <h3>Relation Type</h3>
+    <p>The following different relation types are available for selection:</p>
+    <div data-list="relations"></div>
+  </div>
+  <div id="help-relatedwork-identifier">
+    <h3>Identifier</h3>
+    <p>Identifiers of related resources. These must be globally unique identifiers.</p>
+  </div>
+  <div id="help-relatedwork-identifiertype">
+    <h3>Identifier Type</h3>
+    <p>The type of the Related Identifier.</p>
+    <div data-list="identifier-types"></div>
+  </div>
+</div>
+<div id="help-fundingreference">
+  <div id="help-fundingreference-fg">
+    <h2>Funding Reference</h2>
+    <p>Information about financial support (funding) for the resource being registered. It is a best practice to supply funding information when financial support has been received.</p>
+  </div>
+  <div id="help-fundingreference-funder">
+    <h3>Funder</h3>
+    <p>The name of the funding provider. To receive suggestions, please enter at least the first two letters. If possible, please choose from the controlled list. You can also manually enter the funding provider. Please use the funder name in the corresponding national language (e.g. "Deutsche Forschungsgemeinschaft" for DFG, "Vetenskapsrådet" for the Swedish Research Council). Several grant numbers by the same funder should be entered as individual entries (several lines).</p>
+  </div>
+  <div id="help-fundingreference-grantnumber">
+    <h3>Grant Number</h3>
+    <p>Free text field for entering the grant number assigned by the funding provider.</p>
+  </div>
+  <div id="help-fundingreference-grantname">
+    <h3>Grant Name</h3>
+    <p>Free text field for entering the title or name of the grant.</p>
+  </div>
+  <div id="help-fundingreference-awarduri">
+    <h3>Award URI</h3>
+    <p>Optional link or identifier to detailed information about the award. This can be a URL pointing to the grant on the funder's website or a DOI.</p>
+  </div>
+</div>
+<div data-only="gem">
+  <div id="help-model-characteristics">
+    <div id="help-model-characteristics-fg">
+      <h2>Characteristics of the model</h2>
+      <p>This section defines the essential characteristics of Global Gravitational Models (GGMs) and describes GGMs published via the ICGEM (International Center for Global Earth Models) service.</p>
+      <p>ICGEM provides the opportunity to publish a Global Gravitational model. Model publication is a unique effort of scientific work, so ICGEM provides long-term support for the model developers.</p>
+      <p>The model is published on the ICGEM website and is available for download, calculation, and visualization. The data file of the model is provided with metadata and published with a DOI via GFZ Data Services. Rich and structured metadata is essential for the model findability and reusability.</p>
+      <p>This editor is a tool to provide metadata for GGM model publications. It is adapted from GFZ Data Services metadata editor, which connects ICGEM to the data publication workflow in the GFZ.</p>
+      <p>ICGEM database is an archive and information hub, centered around gravity field models. It collects properties that describe the mathematical and technical specifications of your gravity field model.</p>
+      <p><strong>Validation Logic:</strong> In order to upload the model, we ask you to provide the following information: Model Type, Mathematical Representation, Model Name, and File Format. Please make sure to provide them.</p>
+    </div>
+    <div id="help-model-type">
+      <h3>Model Type</h3>
+      <p>A higher level classification of the Global Gravitational Models (GGM). The types are represented on the ICGEM website and include:</p>
+      <ul>
+        <li><strong>static</strong> – models of the mean gravity field potential computed from satellite-based and surface gravity measurements collected over years or decades. The long wavelengths typically are determined from satellite data with global coverage, while the spatial details of the gravity field (short wavelengths or high frequencies) are collected via terrestrial, airborne, and shipborne gravity measurements as well as radar altimetry.</li>
+        <li><strong>temporal</strong> – models derived from input data covering specific time periods, enabling monitoring of temporal changes in the gravity field.</li>
+        <li><strong>topographic</strong> – models representing the gravitational potential generated by the attraction of Earth's topographic masses. Gravity is computed based on very high resolution digital elevation models describing the Earth's shape and mass densities within the topography. These models are not based on actual gravity measurements.</li>
+        <li><strong>simulated</strong> – models based on simulated data and not on real measurements.</li>
+      </ul>
+      <p>Based on Ince et al. (2019): ICGEM – 15 years of successful collection and distribution of global gravitational models, associated services, and future plans. Earth System Science Data, 11, pp. 647–674. DOI: <a href="https://doi.org/10.5194/essd-11-647-2019" target="_blank" rel="noopener noreferrer">10.5194/essd-11-647-2019</a></p>
+    </div>
+    <div id="help-math-representation">
+      <h3>Mathematical Representation</h3>
+      <p>The mathematical representation of a gravity field model refers to the set of functions used to express the gravitational potential, which are solutions of Laplace’s equation in a given coordinate system. The coordinate system determines the type of harmonics — <strong>spherical</strong> or <strong>ellipsoidal</strong> — and thus defines the mathematical form of the model.</p>
+      <p>Based on STR by Barthelmes (2013): <a href="https://doi.org/10.2312/GFZ.b103-0902-26" target="_blank" rel="noopener noreferrer">https://doi.org/10.2312/GFZ.b103-0902-26</a></p>
+      <p>This field is mandatory because it is not possible to use the model without this information.</p>
+    </div>
+    <div id="help-celestial-body">
+      <h3>Celestial Body</h3>
+      <p>Specify the celestial body for which the gravity field model was computed. The default selection is <strong>Earth</strong>, but models for other planetary bodies are also supported.</p>
+    </div>
+    <div id="help-file-format">
+      <h3>File Format</h3>
+      <p>All models on the ICGEM are published in the <strong>ICGEM file format</strong>. See description at <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf</a></p>
+      <p>This field is mandatory. To support time-limited validity periods for time-varying coefficients, a new parameter has been introduced: <code>format=icgem2.0</code>.</p>
+      <p><strong>Note:</strong> You cannot mix coefficients formatted as icgem1.0 and icgem2.0. Please ensure all model files use the same format version.</p>
+    </div>
+    <div id="help-model-name">
+      <h3>Model Name</h3>
+      <p>The unique identifier <strong>name of your gravity field model</strong> to be represented on the ICGEM website. This should be a concise and descriptive name that follows standard conventions in the gravity field community. No spaces are allowed. As well as title, this name will be displayed on the landing page.</p>
+      <p><strong>Requirements:</strong></p>
+      <ul>
+        <li>No spaces allowed in the model name</li>
+        <li>Use underscores or hyphens to separate words if needed</li>
+        <li>Should be unique and descriptive</li>
+        <li>Examples: GO_CONS_GCF_2_SPW_R5, Tongji-Grace02s, LUH-GRACE-FO-2020</li>
+      </ul>
+    </div>
+    <div id="help-product-type">
+      <h3>Product Type</h3>
+      <p>Static and temporal models produced based on direct gravity observations (for instance, from satellite gravity missions) have the product type <code>gravity field</code>.</p>
+      <p>If the model is topographic and was produced using forward modelling, then the product type is <code>topographic gravity field</code>.</p>
+    </div>
+  </div>
+  <div id="help-datasources">
+    <div id="help-datasources-fg">
+      <h2>Data Sources</h2>
+      <p><strong>Overview of this form group</strong> This section allows you to specify one or many data sources that were used in the development of the model being published. A Data Source is understood as an object containing or producing information relevant for understanding of the gravity field, information from which is used in the development of the published model. Such information is crucial for understanding the context of the model. You can add multiple data sources if needed.</p>
+      <p><strong>Satellite data sources</strong> Satellites playing a major role in global gravity field modelling are considered data sources. Multiple satellites entered in one row are considered separate data sources downstream. Grouping satellites will make them share the description. To specify which measuring devices from the satellites were used in calculation, you can refer to the GCMD Instruments form group further down in this editor.</p>
+    </div>
+    <div id="help-datasource-type">
+      <h3>Type</h3>
+      <p>Select the category of the data source from the following options:</p>
+      <ul>
+        <li><strong>S = Satellite:</strong> Satellite gravity-related observations including SLR.</li>
+        <li><strong>G = Ground data:</strong> Data measured by gravimeters or ground data derived from gravity models.</li>
+        <li><strong>A = Altimetry:</strong> Gravity data determined from Altimetry grid data or data produced from radar altimeters.</li>
+        <li><strong>T = Elevation/Terrain:</strong> Gravity modelled from topography data. Relevant for Topographic gravity field models</li>
+        <li><strong>M = Reference Model:</strong> Another physical Earth model that is used as a reference in the development of the published model. In this category the reference model taken “as is”. For temporal models, it is recommended to include Gravitational background model(s).</li>
+      </ul>
+      <p>The letter type codes are taken from the classification used on the ICGEM website.</p>
+    </div>
+    <div id="help-datasource-details">
+      <h3>Details</h3>
+      <p>This field allows you to enter the sub-category of the data source you selected. For any additional details you would like to document, please use field "Description".</p>
+    </div>
+    <div id="help-datasources-identifier">
+      <h3>Identifier</h3>
+      <p>Identifier of the reference model that is included as a data source. For model published on the ICGEM, please use the model DOI. Other models can be identified by a DOI of an article or a presentation about the model. If not available, a URL of model description can be used. These must be globally unique identifiers.</p>
+    </div>
+    <div id="help-datasources-identifiertype">
+      <h3>Identifier Type</h3>
+      <p>The type of the Related Identifier.</p>
+      <p>The same automatic detection rules apply as in Related Work: identifier types and accepted formats are provided by ERNIE, and a type is selected only when its format matches and it can be determined uniquely. DOI-shaped identifiers are checked using registry metadata to distinguish DOI, IGSN and RAiD. If the lookup fails or the identifier is ambiguous, choose the type manually. Your manual choice is kept until you edit the identifier.</p>
+      <ul>
+        <li><strong>ARK:</strong> A URI designed to support long-term access to information objects. In general, ARK syntax is of the form (brackets, []. indicate optional elements).</li>
+        <li><strong>DOI:</strong> A character string used to uniquely identify an object. Format should be 10.ORGANISATION/ID.</li>
+        <li><strong>Handle:</strong> This refers specifically to an ID in the Handle system operated by the Corporation for National Research Initiatives (CNRI).</li>
+        <li><strong>IGSN:</strong> A code that uniquely identifies samples from our natural environment and related features-of-interest.</li>
+        <li><strong>LSID:</strong> A unique identifier for data in the Life Science domain. Format: urn:lsid:authority:namespace:identifier:revision.</li>
+        <li><strong>URL:</strong> Also known as web address, a URL is a specific character string that constitutes a reference to a resource. The syntax is: scheme://domain:port/path?query_string#fragment_id.</li>
+        <li><strong>URN:</strong> A Uniform Resource Name (URN) is a type of URI that uses the syntax: urn:&lt;NID&gt;:&lt;NSS&gt;. The leading urn: sequence is case-insensitive, &lt;NID&gt; is the namespace identifier, &lt;NSS&gt; is the namespace-specific string.</li>
+      </ul>
+    </div>
+  </div>
+  <div id="help-technical">
+    <h2>Characteristics of the model</h2>
+    <p>This section is fully based on the technical specifications of the model. They are provided in the model file header. According to the <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">ICGEM file format description</a>, these variables are required, as they are essential for the use of the model.</p>
+    <p>To simplify the data entry, you can click the button near the title of this form group. This will open a window, where you can upload the file or copy-paste the file header into the provided text area. The contents of the file header will be entered into the form automatically.</p>
+    <div id="help-tide-system">
+      <h3>Tide system</h3>
+      <p>A tide system defines how permanent tidal effects from the Sun and Moon are treated in a gravity field or geoid model. Options include:</p>
+      <ul>
+        <li><strong>Tide-free</strong>: (or nontidal): The model is for a tide-free Earth with all (direct and indirect) permanent effects of the Sun and Moon removed.</li>
+        <li><strong>Mean-tide</strong>: The model considers the presence of the Sun and the Moon (direct and indirect permanent effects).</li>
+        <li><strong>Zero-tide</strong>: Model for which the permanent direct effects of the Sun and Moon are removed, but the indirect effect component related to the elastic deformation of the Earth is retained.</li>
+      </ul>
+    </div>
+    <div id="help-errors">
+      <h3>Errors</h3>
+      <p>Error handling information. Signifies if error information is included in the model file. Options include:</p>
+      <ul>
+        <li><strong>calibrated</strong>: the uncertainties in the spherical harmonic coefficients are included in the model file. A calibrating factor or a calibration scheme derived from external data is applied. For this option, an error calibration approach is provided.</li>
+        <li><strong>formal</strong>: the estimated uncertainties in the spherical harmonic coefficients representing internal accuracy are included in the model file</li>
+        <li><strong>no</strong>: no uncertainties or zero values are included.</li>
+      </ul>
+    </div>
+    <div id="help-degree">
+      <h3>Degree</h3>
+      <p>The maximum degree expansion of the model simply represents the maximum spatial resolution that can be reached in the model output. (Ince, E.S., Abrykosov, O., Förste, C. et al. Forward Gravity Modelling to Augment High-Resolution Combined Gravity Field Models. Surv Geophys 41, 767–804 (2020). <a href="https://doi.org/10.1007/s10712-020-09590-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10712-020-09590-9</a>, page 2)</p>
+    </div>
+    <div id="help-radius">
+      <h3>Radius</h3>
+      <p>The radius is entered in the format used in the model file:</p>
+      <ul>
+        <li>Decimal point is possible. if point is provided, digits after point are required.</li>
+        <li>Scientific notation is possible, exponent base 10 is provided after e or E.</li>
+        <li>Negative values are not allowed.</li>
+        <li>Examples: 6.3781363000e+06, 0.6378136000E+07</li>
+      </ul>
+    </div>
+    <div id="help-reference-ellipsoid">
+      <h3>Reference ellipsoid values</h3>
+      <p>The reference ellipsoid is defined by its semimajor axis <em>a</em> and one of the following: semimajor axis <em>b</em> or flattening <em>f</em> or reciprocal flattening <em>f<sup>-1</sup></em>.</p>
+    </div>
+    <div id="help-second-variable">
+      <h3>Second variable</h3>
+      <p>Specifies the second defining parameter of the reference ellipsoid. Choose between the semiminor axis <em>b</em>, flattening, or reciprocal flattening.</p>
+    </div>
+  </div>
+  <div id="help-no-model-type">
+    <h2>Model specific variables</h2>
+    <p>This section is dedicated to variables specific for each model type. Please choose a model type above to start input.</p>
+  </div>
+  <div id="help-static">
+    <h2>Static Model Help</h2>
+    <p>This section provides documentation for the variables, which are relevant for static models:</p>
+    <h3>Time-variable coefficients</h3>
+    <p>If some coefficients in your static models provide values for different time periods, please provide the information about it here in a free text format.</p>
+  </div>
+  <div id="help-temporal">
+    <h2>Temporal Model Help</h2>
+    <p>This section provides documentation for the variables, which are relevant for temporal models:</p>
+    <h3>Unit of publication</h3>
+    <p>The unit of publication for temporal models is one release. The DOI number will be assigned to each release of the model.</p>
+    <div id="help-temporal-time-coverage">
+      <h3>Start/stop date</h3>
+      <p>The time frame of a model being published: from the begin of the release to the most recent available data.</p>
+    </div>
+    <div id="help-temporal-release-frequency">
+      <h3>Temporal resolution</h3>
+      <p>The time period between two data products of the model. It denotes the minimal temporal changes that can be observed with the model (only applicable to temporal models). In case, the values in the dropdown menu do not fit your model, please choose "other" and provide the information in the additional field. Please convert the resolution to days. For example, if a new release is available every 3 weeks, please provide 21 days.</p>
+    </div>
+  </div>
+  <div id="help-topographic">
+    <h2>Topographic Model Help</h2>
+    <p>This section provides help for topographic models.</p>
+    <h3>Approximation</h3>
+    <p>Approximated surface in gravity inversion. Do not confuse with “mathematical_representation” field. Mathematical representation is derived from inversion.</p>
+    <h3>Density</h3>
+    <p>Density information sources include density models, layer specific or the constant. Density information description allows you to specify your selection. The citation of density model can be provided here. If density information is layer-specific, layer-specific density values can be given here. What is more, the density information can be provided for crust and mantle separately.</p>
+  </div>
+</div>

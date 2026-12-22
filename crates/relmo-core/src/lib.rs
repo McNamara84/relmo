@@ -3,15 +3,18 @@
 //! This crate knows neither Dioxus nor Axum. The browser and the server use the
 //! same code, so a value that the form accepts is a value that the server accepts.
 
-pub mod authors;
 pub mod config;
 pub mod coverage;
 pub mod dataset;
 pub mod export;
 pub mod i18n;
+pub mod identifier;
 pub mod import;
 pub mod list;
 pub mod orcid;
+pub mod people;
+pub mod profile;
+pub mod search;
 pub mod submission;
 pub mod text;
 pub mod thesaurus;

@@ -4,7 +4,7 @@ All variants run from the same Docker image under different paths, such as `/rel
 
 1. The user interface is built directly with `cargo` and `wasm-bindgen`, not with `dx`. This way, only relative addresses are created (`scripts/build-web.mjs`).
 2. `relmo-server` inserts the element `<base href="…">` every time the start page is requested.
-3. The Dioxus features `asset` and `router` stay switched off because both create absolute addresses. If RELMO later needs several pages with their own addresses, the navigation has to read the base path from the page at runtime.
+3. The Dioxus features `asset` and `router` stay switched off because both create absolute addresses. The guide (`/guide`) and the privacy policy (`/privacy`) are the same page as the form. The user interface compares the address with the base path and decides what it shows.
 
 Both common setups work:
 

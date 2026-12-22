@@ -24,6 +24,7 @@ FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872
 WORKDIR /relmo
 COPY --from=build /src/target/release/relmo-server ./
 COPY --from=build /src/dist dist
+COPY LICENSE NOTICE.md ./
 COPY lang lang
 COPY data data
 COPY --from=build --chown=nonroot:nonroot /storage storage

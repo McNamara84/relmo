@@ -5,6 +5,12 @@ use std::collections::HashSet;
 
 use serde::Deserialize;
 
+use crate::dataset::Keyword;
+use crate::vocabulary::KeywordThesaurus;
+
+/// Between the names of a path, as ELMO writes them.
+pub const SEPARATOR: &str = " > ";
+
 /// The file format that ELMO uses for all thesauri.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -114,11 +120,6 @@ impl Thesaurus {
         self.nodes[index].end > index + 1
     }
 
-    /// Top-level concepts only name the vocabulary, unless they stand alone.
-    pub fn is_selectable(&self, index: usize) -> bool {
-        self.nodes[index].depth > 0 || !self.has_children(index)
-    }
-
     /// Names from the top-level concept down to this one, joined as in ELMO.
     pub fn path(&self, index: usize) -> String {
         let mut names = vec![self.nodes[index].text.as_str()];
@@ -128,7 +129,66 @@ impl Thesaurus {
             current = self.nodes[parent].parent;
         }
         names.reverse();
-        names.join(" > ")
+        names.join(SEPARATOR)
+    }
+
+    /// The concept as a keyword of a dataset.
+    pub fn keyword(&self, index: usize, thesaurus: KeywordThesaurus) -> Keyword {
+        let node = self.nodes[index].clone();
+        Keyword {
+            thesaurus,
+            text: self.path(index),
+            id: node.id,
+            scheme: node.scheme,
+            scheme_uri: node.scheme_uri,
+            language: node.language,
+        }
+    }
+
+    /// Finds the concept that a keyword from a file stands for: by its whole path, by its
+    /// address, or by the end of its path, because some files leave out the first names.
+    pub fn find(&self, keyword: &Keyword) -> Option<usize> {
+        let text = keyword.text.trim();
+        let ends_with = |index: &usize| {
+            let own = &self.nodes[*index].text;
+            text == own || text.ends_with(&format!("{SEPARATOR}{own}"))
+        };
+        // Working out all paths is slow, so only those with the same end count.
+        let similar: Vec<_> = (0..self.len()).filter(ends_with).collect();
+        let has_id = |index: &usize| {
+            let id = &self.nodes[*index].id;
+            *id == keyword.id
+                || gemet_number(id).is_some_and(|it| gemet_number(&keyword.id) == Some(it))
+        };
+        let by_path = similar
+            .iter()
+            .copied()
+            .find(|index| self.path(*index) == text);
+        let by_id = || (!keyword.id.is_empty()).then(|| (0..self.len()).find(has_id))?;
+        let by_end = || {
+            let end = format!("{SEPARATOR}{text}");
+            similar
+                .iter()
+                .copied()
+                .find(|index| self.path(*index).ends_with(&end))
+        };
+        by_path
+            .or_else(by_id)
+            .or_else(by_end)
+            .filter(|_| !text.is_empty())
+    }
+
+    /// Concepts to suggest for a text that somebody types: first those whose own name
+    /// starts with it.
+    pub fn suggest(&self, query: &str, most: usize) -> Vec<usize> {
+        let folded = query.trim().to_lowercase();
+        let Some(matches) = self.search(query) else {
+            return Vec::new();
+        };
+        let mut hits: Vec<_> = matches.hits.into_iter().collect();
+        hits.sort_by_key(|index| (!self.nodes[*index].folded_text.starts_with(&folded), *index));
+        hits.truncate(most);
+        hits
     }
 
     /// Finds all concepts that contain every word of the query. `None` for an empty query.
@@ -200,6 +260,13 @@ impl Thesaurus {
             }
         }
     }
+}
+
+/// Files name GEMET's concepts, but ERNIE's tree names groups with the same number.
+fn gemet_number(address: &str) -> Option<&str> {
+    let path = address.split_once("://www.eionet.europa.eu/gemet/")?.1;
+    let number = (path.strip_prefix("concept/")).or_else(|| path.strip_prefix("group/"))?;
+    Some(number.trim_end_matches('/')).filter(|number| !number.is_empty())
 }
 
 fn push(nodes: &mut Vec<Node>, raw: RawNode, parent: Option<usize>, depth: usize) {
@@ -305,17 +372,54 @@ mod tests {
         assert_eq!(thesaurus.search("  "), None);
     }
 
+    fn keyword(text: &str, id: &str) -> Keyword {
+        Keyword {
+            thesaurus: KeywordThesaurus::Msl,
+            text: text.to_owned(),
+            id: id.to_owned(),
+            scheme: String::new(),
+            scheme_uri: String::new(),
+            language: String::new(),
+        }
+    }
+
     #[test]
-    fn only_standalone_top_level_concepts_are_selectable() {
+    fn finds_the_concept_of_a_keyword() {
         let thesaurus = sample();
-        let selectable: Vec<bool> = (0..thesaurus.len())
-            .map(|index| thesaurus.is_selectable(index))
-            .collect();
-        assert_eq!(
-            selectable,
-            [false, true, true, true, true, false, true, true]
-        );
         assert_eq!(thesaurus.path(3), "Material > sedimentary rock > coal");
+        for (text, id, found) in [
+            ("Material > sedimentary rock > coal", "", Some(3)),
+            // The path wins over the address, as in ELMO.
+            ("Material > sedimentary rock > coal", "w", Some(3)),
+            ("an old name", "w", Some(6)),
+            ("sedimentary rock > coal", "", Some(3)),
+            ("coal", "", Some(3)),
+            ("rock > coal", "", None),
+            ("charcoal", "", None),
+            ("", "", None),
+        ] {
+            assert_eq!(thesaurus.find(&keyword(text, id)), found, "{text} {id}");
+        }
+        assert_eq!(thesaurus.keyword(3, KeywordThesaurus::Msl).id, "c");
+    }
+
+    #[test]
+    fn finds_the_groups_of_gemet() {
+        let gemet =
+            r#"{"data":[{"id":"http://www.eionet.europa.eu/gemet/group/96","text":"air"}]}"#;
+        let thesaurus = Thesaurus::parse(gemet).unwrap();
+        let concept = "https://www.eionet.europa.eu/gemet/concept/96/";
+        assert_eq!(thesaurus.find(&keyword("AIR", concept)), Some(0));
+        let other = "https://www.eionet.europa.eu/gemet/concept/9";
+        assert_eq!(thesaurus.find(&keyword("AIR", other)), None);
+    }
+
+    #[test]
+    fn suggests_names_with_the_same_start_first() {
+        let thesaurus = sample();
+        assert_eq!(thesaurus.suggest("s", 9), [1, 7, 4]);
+        assert_eq!(thesaurus.suggest("ROCK", 1), [1]);
+        assert!(thesaurus.suggest(" ", 9).is_empty());
     }
 
     #[test]

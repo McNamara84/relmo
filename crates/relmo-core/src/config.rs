@@ -45,6 +45,12 @@ pub struct ClientConfig {
     pub languages: Vec<String>,
     pub maps_api_key: Option<String>,
     pub maps_map_id: Option<String>,
+    /// Whether an institution can be the contact of a dataset.
+    pub institutions_as_contact: bool,
+    /// Whether funders are identified by ROR instead of the Crossref Funder ID.
+    pub funders_from_ror: bool,
+    /// Where researchers can send a file that is not complete.
+    pub submission_address: Option<String>,
 }
 
 #[cfg(test)]

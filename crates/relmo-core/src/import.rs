@@ -1,7 +1,9 @@
-//! Reads the files that ELMO, RELMO and DataCite write.
+//! Reads the files that ELMO, RELMO and DataCite write, and DataCite's records of a DOI.
 //!
 //! The result is a normalized dataset. Everything that the form has no field for is
 //! left out, as in ELMO.
+
+mod record;
 
 use std::fmt;
 
@@ -18,12 +20,16 @@ use crate::vocabulary::{
 };
 use crate::xml::Element;
 
+const ICGEM: &str = "http://icgem.gfz.de/schema";
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum ImportError {
     /// Neither XML nor JSON. Holds what the parser says.
     Syntax(String),
     /// A readable file without DataCite metadata.
     NoMetadata,
+    /// A model of the gravity field in the format of ICGEM.
+    GravityModel,
 }
 
 impl fmt::Display for ImportError {
@@ -31,11 +37,14 @@ impl fmt::Display for ImportError {
         match self {
             Self::Syntax(message) => write!(out, "the file is damaged: {message}"),
             Self::NoMetadata => out.write_str("the file contains no DataCite metadata"),
+            Self::GravityModel => out.write_str("the file describes a model of the gravity field"),
         }
     }
 }
 
 impl std::error::Error for ImportError {}
+
+pub use record::from_record;
 
 /// Reads XML or JSON-LD, whichever the text is.
 pub fn read(text: &str) -> Result<Dataset, ImportError> {
@@ -51,6 +60,9 @@ pub fn read(text: &str) -> Result<Dataset, ImportError> {
 fn read_xml(text: &str) -> Result<Dataset, ImportError> {
     let document =
         roxmltree::Document::parse(text).map_err(|error| ImportError::Syntax(error.to_string()))?;
+    if document.root_element().tag_name().namespace() == Some(ICGEM) {
+        return Err(ImportError::GravityModel);
+    }
     let elements = || document.descendants().filter(roxmltree::Node::is_element);
     let resource = elements()
         .find(|node| {
@@ -497,11 +509,12 @@ fn coverage(place: &Element, period: &str) -> Coverage {
     coverage.time_start = time_start;
     coverage.date_end = date_end;
     coverage.time_end = time_end;
-    coverage.timezone = if start_zone.is_empty() {
-        end_zone
+    if start_zone.is_empty() {
+        coverage.timezone = end_zone;
     } else {
-        start_zone
-    };
+        coverage.timezone = start_zone;
+        coverage.timezone_end = end_zone;
+    }
     coverage
 }
 
@@ -557,6 +570,10 @@ mod tests {
         ] {
             assert_eq!(read(text), Err(ImportError::NoMetadata), "{text}");
         }
+        assert_eq!(
+            read("<icgem:model xmlns:icgem='http://icgem.gfz.de/schema'/>"),
+            Err(ImportError::GravityModel)
+        );
     }
 
     #[test]

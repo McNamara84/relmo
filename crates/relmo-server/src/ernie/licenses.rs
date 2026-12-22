@@ -120,15 +120,16 @@ fn is_spdx(scheme: Option<&str>) -> bool {
     scheme.is_some_and(|scheme| scheme == SPDX || scheme == SPDX.trim_end_matches('/'))
 }
 
-/// Whether the license that a dataset names is the allowed one.
-pub fn is_same(chosen: &relmo_core::dataset::License, allowed: &License) -> bool {
-    let uri = Some(chosen.uri.trim()).filter(|uri| !uri.is_empty());
-    let scheme = Some(chosen.scheme_uri.trim()).filter(|scheme| !scheme.is_empty());
-    if chosen.identifier.trim().is_empty() {
-        return uri.is_some() && uri == allowed.uri.as_deref();
+impl From<License> for relmo_core::dataset::License {
+    fn from(license: License) -> Self {
+        Self {
+            scheme: license.scheme_name().unwrap_or_default().to_owned(),
+            name: license.name,
+            identifier: license.identifier,
+            uri: license.uri.unwrap_or_default(),
+            scheme_uri: license.scheme_uri.unwrap_or_default(),
+        }
     }
-    identity(chosen.identifier.trim(), scheme) == allowed.identity()
-        && (uri.is_none() || uri == allowed.uri.as_deref())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -573,28 +574,5 @@ mod tests {
         assert_eq!(find("Data Paper"), Some("data-paper"));
         assert_eq!(find("DataPaper"), Some("data-paper"));
         assert_eq!(find("Sample"), None);
-    }
-
-    #[test]
-    fn a_chosen_license_is_recognised() {
-        let allowed = &decode(format!("[{BY}]").as_bytes()).unwrap()[0];
-        let chosen = |identifier: &str, uri: &str, scheme: &str| relmo_core::dataset::License {
-            identifier: identifier.to_owned(),
-            uri: uri.to_owned(),
-            scheme_uri: scheme.to_owned(),
-            ..Default::default()
-        };
-        let by = "https://creativecommons.org/licenses/by/4.0/";
-        assert!(is_same(
-            &chosen("cc-by-4.0", "", "https://spdx.org/licenses"),
-            allowed
-        ));
-        assert!(is_same(&chosen("", by, ""), allowed));
-        assert!(!is_same(&chosen("CC-BY-4.0", by, ""), allowed));
-        assert!(!is_same(
-            &chosen("CC-BY-4.0", "https://other.example/", SPDX),
-            allowed
-        ));
-        assert!(!is_same(&chosen("", "", ""), allowed));
     }
 }

@@ -96,8 +96,23 @@ test("about shows the version and returns the focus", async ({ page }) => {
   await open(page);
   await openMenu(page, "Help");
   await page.getByRole("button", { name: "About" }).click();
-  await expect(page.getByRole("dialog", { name: "About" })).toContainText("RELMO 0.");
+  await expect(page.getByRole("dialog", { name: "About RELMO" })).toContainText("RELMO 0.");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("button", { name: "Help", exact: true })).toBeFocused();
+});
+
+test("the help can be switched off", async ({ page }) => {
+  await open(page);
+  const buttons = page.getByRole("button", { name: /^Help: / });
+  await expect(buttons.first()).toBeVisible();
+  await openMenu(page, "Help");
+  await page.getByRole("button", { name: "Off", exact: true }).click();
+  await expect(buttons).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#authors")).toBeVisible();
+  await expect(buttons).toHaveCount(0);
+  await openMenu(page, "Help");
+  await page.getByRole("button", { name: "On", exact: true }).click();
+  await expect(buttons.first()).toBeVisible();
 });
