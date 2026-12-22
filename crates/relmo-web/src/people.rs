@@ -55,6 +55,16 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
     });
     let count = list.read().len();
     let contacts = contacts(form, &config);
+    let is_checked = (form.is_checked)();
+    let mut problems = Vec::new();
+    if is_checked && group == Group::Authors {
+        if count == 0 {
+            problems.push(i18n.t(Mistake::AuthorMissing.message_key()));
+        }
+        if contacts == 0 {
+            problems.push(i18n.t(Mistake::ContactMissing.message_key()));
+        }
+    }
     let label = |singular: &str, plural: &str, count: usize| {
         i18n.t(&format!(
             "{texts}.{}",
@@ -84,15 +94,16 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
             },
             meta: rsx! {
                 span { class: "badge", {format!("{count} {}", label("entrySingular", "entryPlural", count))} }
-                if contacts == 0 {
-                    span { class: "badge badge-warning",
-                        Glyph { icon: Icon::Warning, class: "size-4" }
-                        {i18n.t("authors.contactRequired")}
-                    }
-                } else {
+                if contacts > 0 {
                     span { class: "badge badge-brand",
                         Glyph { icon: Icon::Mail, class: "size-4" }
                         {format!("{contacts} {}", i18n.t(if contacts == 1 { "authors.contactSingular" } else { "authors.contactPlural" }))}
+                    }
+                } else if group == Group::Authors {
+                    // Contributors are optional.
+                    span { class: if is_checked { "badge badge-danger" } else { "badge badge-warning" },
+                        Glyph { icon: Icon::Warning, class: "size-4" }
+                        {i18n.t("authors.contactRequired")}
                     }
                 }
             },
@@ -114,8 +125,23 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
                     }
                 }
             }
+            if !problems.is_empty() {
+                div { id: "{add_button}-error", class: "mt-4 flex flex-col gap-1",
+                    for problem in problems.iter() {
+                        p { key: "{problem}", class: "field-error",
+                            Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
+                            span { "{problem}" }
+                        }
+                    }
+                }
+            }
             div { class: "mt-4 flex flex-wrap gap-2",
-                button { id: add_button, r#type: "button", class: BUTTON, onclick: move |_| add(Party::Person(Person::default())),
+                button {
+                    id: add_button,
+                    r#type: "button",
+                    class: BUTTON,
+                    "aria-describedby": (!problems.is_empty()).then(|| format!("{add_button}-error")),
+                    onclick: move |_| add(Party::Person(Person::default())),
                     Glyph { icon: Icon::AddPerson }
                     {i18n.t(&format!("{texts}.addPerson"))}
                 }
@@ -439,7 +465,6 @@ fn PersonFields(here: Entry, person: Person, mistakes: Vec<Mistake>) -> Element 
             id: here.part("first-name"),
             label: i18n.t("general.firstName"),
             value: person.first_name.clone(),
-            required: here.group == Group::Contributors,
             error: message(i18n, &mistakes, &[Mistake::FirstName]),
             oninput: move |value| here.edit_person(|person| person.first_name = value),
         }

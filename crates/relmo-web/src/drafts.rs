@@ -1,9 +1,12 @@
 //! Saves what was typed on the server, so that nobody loses it.
 
-use dioxus::core::Task;
+use std::rc::Rc;
+
+use dioxus::core::{Runtime, Task};
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 use relmo_core::config::Variant;
+use wasm_bindgen::prelude::Closure;
 
 use crate::api::{self, Draft, Found};
 use crate::form::Form;
@@ -12,7 +15,11 @@ use crate::ui::{Assistant, BUTTON_DANGER, BUTTON_PRIMARY, Dialog};
 use crate::{browser, doi};
 
 /// Milliseconds without a change before a draft is saved.
-const PAUSE: u32 = 15_000;
+const PAUSE: u32 = 3_000;
+/// Whoever types without a pause does not wait longer than these milliseconds.
+const LONGEST_WAIT: f64 = 10_000.0;
+/// Milliseconds before the next attempt if the server cannot be reached.
+const RETRY: u32 = 30_000;
 /// Milliseconds between two looks at whether the last request is finished.
 const PATIENCE: u32 = 100;
 
@@ -50,6 +57,8 @@ pub struct Drafts {
     /// as a draft.
     saved: Signal<Draft>,
     timer: Signal<Option<Task>>,
+    /// When the oldest change was made that is not saved yet, in milliseconds since 1970.
+    waits_since: Signal<Option<f64>>,
     is_saving: Signal<bool>,
     /// A draft from an earlier visit, as long as nobody has decided about it.
     offer: Signal<Option<Found>>,
@@ -65,11 +74,35 @@ impl Drafts {
             id: Signal::default(),
             saved: Signal::new(form.draft()),
             timer: Signal::default(),
+            waits_since: Signal::default(),
             is_saving: Signal::default(),
             offer: Signal::default(),
         });
         use_effect(move || drafts.compare(&form.draft()));
+        // The browser waits for none of these, so they must not begin with a task.
+        let hide = use_callback(move |()| drafts.save_at_once());
+        let leave = use_callback(move |()| {
+            drafts.save_at_once();
+            drafts.has_changes()
+        });
+        use_hook(|| {
+            let runtime = Runtime::current();
+            let hide = Closure::new({
+                let runtime = Rc::clone(&runtime);
+                move || runtime.in_scope(ScopeId::ROOT, || hide.call(()))
+            });
+            let leave = Closure::new(move || runtime.in_scope(ScopeId::ROOT, || leave.call(())));
+            browser::watch_leaving(&hide, &leave);
+            // The page needs them as long as it is there.
+            hide.forget();
+            leave.forget();
+        });
         drafts
+    }
+
+    /// Whether something in the form would be lost without the page.
+    fn has_changes(self) -> bool {
+        self.offer.peek().is_none() && self.form.draft() != *self.saved.peek()
     }
 
     fn key(self) -> &'static str {
@@ -104,16 +137,37 @@ impl Drafts {
         }
         self.stop_timer();
         if *draft == *self.saved.peek() {
+            self.waits_since.set(None);
             return;
         }
         self.status.set(Status::Waiting);
+        let now = browser::now();
+        let since = self.waits_since.peek().unwrap_or(now);
+        self.waits_since.set(Some(since));
+        let rest = (since + LONGEST_WAIT - now).max(0.0);
+        self.save_in(PAUSE.min(rest as u32));
+    }
+
+    fn save_in(mut self, pause: u32) {
+        self.stop_timer();
         let task = spawn(async move {
-            TimeoutFuture::new(PAUSE).await;
+            TimeoutFuture::new(pause).await;
             // From here on nobody may cancel it.
             self.timer.set(None);
             self.save().await;
         });
         self.timer.set(Some(task));
+    }
+
+    /// Saves what is new without waiting for anything, because the page may be gone soon.
+    fn save_at_once(self) {
+        if !self.has_changes() || *self.is_saving.peek() {
+            return;
+        }
+        self.stop_timer();
+        if let Some(rest) = self.send() {
+            dioxus::core::spawn_forever(rest);
+        }
     }
 
     fn stop_timer(mut self) {
@@ -130,24 +184,42 @@ impl Drafts {
         }
     }
 
-    async fn save(mut self) {
+    async fn save(self) {
         self.wait().await;
+        if let Some(rest) = self.send() {
+            rest.await;
+        }
+    }
+
+    /// Sends the draft if there is something new. The rest is waiting for the answer.
+    fn send(mut self) -> Option<impl Future<Output = ()> + use<>> {
         let draft = self.form.draft();
         if draft == *self.saved.peek() {
-            return;
+            return None;
         }
+        self.waits_since.set(None);
         self.is_saving.set(true);
-        self.status.set(Status::Saving);
-        let id = self.id.peek().clone();
-        let result = api::save_draft(id.as_deref(), draft.clone()).await;
-        self.is_saving.set(false);
-        match result {
-            Ok(saved) => {
-                self.saved.set(draft);
-                self.keep(saved.id, saved.updated_at);
-            }
-            Err(failure) => self.status.set(Status::Failed(failure.to_string())),
+        // While the server cannot be reached, every attempt would be news.
+        if !matches!(&*self.status.peek(), Status::Failed(_)) {
+            self.status.set(Status::Saving);
         }
+        let answer = api::save_draft(self.id.peek().as_deref(), draft.clone());
+        Some(async move {
+            let result = answer.await;
+            self.is_saving.set(false);
+            match result {
+                Ok(saved) => {
+                    self.saved.set(draft);
+                    self.keep(saved.id, saved.updated_at);
+                }
+                Err(failure) => {
+                    self.status.set(Status::Failed(failure.to_string()));
+                    if self.timer.peek().is_none() {
+                        self.save_in(RETRY);
+                    }
+                }
+            }
+        })
     }
 
     fn keep(mut self, id: String, at: String) {

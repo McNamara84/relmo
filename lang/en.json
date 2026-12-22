@@ -567,7 +567,8 @@
             "timeStart": "Start time",
             "dateEnd": "End date",
             "timeEnd": "End time",
-            "zoneEnd": "UTC{offset} at the end of the period"
+            "zoneEnd": "UTC{offset} at the end of the period",
+            "latitudeOrder": "The maximum latitude must not be smaller than the minimum latitude."
         },
         "tree": {
             "search": "Search the vocabulary",
@@ -617,7 +618,8 @@
         },
         "filled": "filled in",
         "list": {
-            "none": "Nothing matches your search."
+            "none": "Nothing matches your search.",
+            "more": "{shown} of {total} matches. Type more to find the others."
         },
         "file": {
             "hint": "Drop the file here or click to choose it."
@@ -678,7 +680,8 @@
             "next": "Next match",
             "nothing": "Nothing found.",
             "found": "{count} matches",
-            "position": "Match {position} of {count}"
+            "position": "Match {position} of {count}",
+            "translation": "This page is a translation. The English version is authoritative."
         },
         "laboratories": {
             "placeholder": "Browse the list or start typing …",
@@ -740,6 +743,32 @@
                 "nothing": "There is nothing in this text that belongs into the form. Please choose a .gfc file or paste its header."
             },
             "removeSource": "Remove data source {position}"
+        },
+        "leftOut": {
+            "title": "Some details were not taken over",
+            "intro": "The form has no fields for the following details. They will be missing when you save or submit the dataset.",
+            "more": "and {count} more",
+            "publisher": "Publisher (always GFZ Data Services here)",
+            "alternateIdentifiers": "Alternate identifiers",
+            "resourceType": "Resource type in own words",
+            "titleTypes": "Types of titles",
+            "dates": "Further dates",
+            "sizes": "Sizes",
+            "formats": "File formats",
+            "licenses": "Further licenses",
+            "descriptions": "Descriptions of another type",
+            "nameIdentifiers": "Identifiers of persons other than ORCID, and of institutions",
+            "affiliationIdentifiers": "Identifiers of affiliations that are not from ROR",
+            "keywordSchemes": "Vocabularies of keywords (the keywords are now free keywords)",
+            "shapes": "Polygons and further shapes of a place",
+            "relatedItems": "Related items with a description of their own (relatedItem)",
+            "relatedWorkTypes": "Resource types of related works",
+            "close": "OK"
+        },
+        "undo": "Undo",
+        "load": {
+            "damaged": "This file is damaged. It cannot be read from line {line}, column {column} on.",
+            "noMetadata": "This file contains no DataCite metadata."
         }
     }
 }

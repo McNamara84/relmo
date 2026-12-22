@@ -4,7 +4,9 @@
 (() => {
   const PIXELS_PER_DEGREE = 2;
   const literal = (position) => ({ lat: Number(position.lat), lng: Number(position.lng) });
-  const latLng = (position) => ({ toJSON: () => literal(position) });
+  // Google never gives out more than 180 degrees either.
+  const wrapped = (lng) => ((((lng + 180) % 360) + 360) % 360) - 180;
+  const latLng = ({ lat, lng }) => ({ toJSON: () => literal({ lat, lng: wrapped(lng) }) });
 
   class Overlay {
     constructor(options) {
@@ -95,6 +97,7 @@
   class PlaceAutocompleteElement extends HTMLElement {
     connectedCallback() {
       this.innerHTML = '<input type="text" aria-label="Google place search" style="width:100%;height:44px">';
+      this.firstChild.placeholder = this.placeholder ?? "";
     }
   }
   customElements.define("gmp-place-autocomplete", PlaceAutocompleteElement);

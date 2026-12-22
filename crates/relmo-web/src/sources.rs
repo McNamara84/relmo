@@ -67,6 +67,7 @@ fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
     let number = [("position", &*position.to_string())];
     let title = i18n.fill("relmo.gravity.source", &number);
     let remove = i18n.fill("relmo.gravity.removeSource", &number);
+    let removed = i18n.fill("relmo.entry.removed", &[("name", &title)]);
     let mut edit = move |change: &dyn Fn(&mut DataSource)| {
         if let Some(source) = sources.write().get_mut(id) {
             change(source);
@@ -95,7 +96,8 @@ fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
                     "aria-label": "{remove}",
                     title: "{remove}",
                     onclick: move |_| {
-                        sources.write().remove(id);
+                        let kind = format!("source-{id}-type");
+                        assistant.remove_entry(form, sources, id, removed.clone(), kind);
                         assistant.focus("source-add");
                     },
                     Glyph { icon: Icon::Trash }

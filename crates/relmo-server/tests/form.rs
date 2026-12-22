@@ -242,7 +242,7 @@ async fn a_submission_reaches_the_curators() {
     assert!(name.ends_with(".xml"), "{name}");
     let xml = String::from_utf8(xml).unwrap();
     assert!(xml.contains(r#"dateType="Submitted""#));
-    let dataset = import::read(&xml).unwrap();
+    let dataset = import::read(&xml).unwrap().dataset;
     assert_eq!(
         dataset.titles[0].text,
         "Tides & <waves> of the North Sea in winter"
@@ -409,10 +409,12 @@ async fn a_model_without_a_doi_goes_to_the_curators_and_to_icgem() {
     let recipients: Vec<_> = mails.iter().map(|mail| mail.to.as_str()).collect();
     assert_eq!(recipients, [CURATORS, ICGEM, "eva@gfz.example"]);
     let files = [&mails[0], &mails[1]].map(|mail| String::from_utf8(mail.file(0).1).unwrap());
-    let [for_curators, for_icgem] = files.each_ref().map(|file| import::read(file).unwrap());
+    let [for_curators, for_icgem] = files
+        .each_ref()
+        .map(|file| import::read(file).unwrap().dataset);
     assert!(for_curators.gravity.is_none());
     assert_eq!(for_icgem.gravity.unwrap().name, "GOCO06s");
-    for dataset in [&for_curators, &import::read(&files[1]).unwrap()] {
+    for dataset in [&for_curators, &import::read(&files[1]).unwrap().dataset] {
         assert_eq!(dataset.titles[0].text, TITLE);
         let names = dataset
             .contributors

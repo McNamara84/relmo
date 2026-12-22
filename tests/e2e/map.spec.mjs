@@ -54,6 +54,31 @@ test("a rectangle by clicking two corners in any order", async ({ page }) => {
   await expect.poll(() => drawn(page)).toBe(2);
 });
 
+test("a rectangle across the 180th meridian", async ({ page }) => {
+  await open(page);
+  await openMap(page);
+  await page.getByText("Rectangle", { exact: true }).click();
+  await page.evaluate(() => (window.stubMap.centre = { lat: 0, lng: 170 }));
+  await clickMap(page, -20, 10);
+  await clickMap(page, 40, -30);
+  await expect(page.locator(".map-result")).toContainText(/, 160.* to .*, -170/);
+  await accept(page);
+  const [, west, , east] = (await coordinates(page)).map(Number);
+  expect(west).toBeCloseTo(160, 0);
+  expect(east).toBeCloseTo(-170, 0);
+
+  // The map shows this side of the earth and not the way around the other one.
+  await openMap(page);
+  await expect.poll(() => page.evaluate(() => window.stubMap.fitted?.west)).toBeCloseTo(145, 0);
+  expect(await page.evaluate(() => window.stubMap.fitted.east)).toBeCloseTo(-155, 0);
+});
+
+test("the place search says what it is for", async ({ page }) => {
+  await open(page);
+  await openMap(page);
+  await expect(page.getByPlaceholder("Search for place names")).toBeVisible();
+});
+
 test("a double click zooms and does not draw", async ({ page }) => {
   await open(page);
   await openMap(page);
@@ -118,6 +143,16 @@ test("typed coordinates are checked", async ({ page }) => {
   await expect(latitude).toHaveAccessibleDescription(/between -90.00 and \+90.00/);
   await latitude.fill("-90");
   await expect(latitude).not.toHaveAttribute("aria-invalid", "true");
+  await latitude.fill("52,38");
+  await latitude.blur();
+  await expect(latitude).not.toHaveAttribute("aria-invalid", "true");
+
+  const largest = field(page, "Latitude max");
+  await largest.fill("40");
+  await largest.blur();
+  await expect(largest).toHaveAccessibleDescription(/must not be smaller/);
+  await largest.fill("60");
+  await expect(largest).not.toHaveAttribute("aria-invalid", "true");
 });
 
 test("without a key the form explains what still works", async ({ page }) => {

@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 use relmo_core::config::Variant;
 use relmo_core::dataset::{Dataset, Party, Title};
 use relmo_core::identifier::bare_doi;
-use relmo_core::import;
+use relmo_core::import::{self, Import};
 use relmo_core::validation::{self, Mistake};
 use relmo_core::vocabulary::{ResourceType, TitleType};
 
@@ -13,6 +13,7 @@ use crate::doi::{self, DoiState};
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
+use crate::left_out::LeftOutList;
 use crate::lists::{Lists, entries};
 use crate::ui::{
     Assistant, BUTTON, BUTTON_PRIMARY, Dialog, ICON_BUTTON, Input, Section, Select, TextField,
@@ -246,7 +247,7 @@ fn Titles() -> Element {
                         TextField {
                             id: "title-{row.id}-text",
                             label: i18n.t("relmo.title.further"),
-                            value: row.value.text,
+                            value: row.value.text.clone(),
                             oninput: move |text| {
                                 if let Some(title) = titles.write().get_mut(row.id) {
                                     title.text = text;
@@ -273,7 +274,13 @@ fn Titles() -> Element {
                                 "aria-label": i18n.t("relmo.title.remove"),
                                 title: i18n.t("relmo.title.remove"),
                                 onclick: move |_| {
-                                    titles.write().remove(row.id);
+                                    let name = match row.value.text.trim() {
+                                        "" => i18n.t("relmo.title.further"),
+                                        text => text.to_owned(),
+                                    };
+                                    let text = i18n.fill("relmo.entry.removed", &[("name", &name)]);
+                                    let field = format!("title-{}-text", row.id);
+                                    assistant.remove_entry(form, titles, row.id, text, field);
                                     assistant.focus("title-add");
                                 },
                                 Glyph { icon: Icon::Trash }
@@ -300,7 +307,7 @@ enum Source {
     Running,
     /// Key of the text that says what went wrong.
     Failed(&'static str),
-    Found(Box<Dataset>),
+    Found(Box<Import>),
 }
 
 /// Fills the form with the metadata of a published dataset.
@@ -382,7 +389,7 @@ fn SourceDoi() -> Element {
                 {status.unwrap_or_default()}
             }
         }
-        if let Source::Found(dataset) = state() {
+        if let Source::Found(import) = state() {
             Dialog {
                 id: "prefill",
                 title: i18n.t("doiPrefill.modalTitle"),
@@ -393,9 +400,9 @@ fn SourceDoi() -> Element {
                         r#type: "button",
                         class: BUTTON_PRIMARY,
                         onclick: {
-                            let dataset = dataset.clone();
+                            let dataset = import.dataset.clone();
                             move |_| {
-                                let mut dataset = (*dataset).clone();
+                                let mut dataset = dataset.clone();
                                 // The new dataset is another one, so it gets its own DOI.
                                 dataset.doi.clear();
                                 if dataset.language.is_empty() {
@@ -413,7 +420,11 @@ fn SourceDoi() -> Element {
                     }
                 },
                 p { {i18n.t("doiPrefill.modalMessage")} }
-                Preview { dataset: *dataset }
+                Preview { dataset: import.dataset.clone() }
+                if !import.left_out.is_empty() {
+                    h3 { class: "mt-6 mb-2 font-semibold", {i18n.t("relmo.leftOut.title")} }
+                    LeftOutList { left_out: import.left_out.clone() }
+                }
             }
         }
     }

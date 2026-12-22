@@ -299,6 +299,10 @@ fn allow(request: &str, place: &str, elmo: &Value, relmo: &Value) -> bool {
         "error" if request.contains("/licenses/") || place.contains("/licenses:") => {
             relmo.is_string() && (elmo.is_string() || place.contains("/licenses:"))
         }
+        // RELMO knows what the types mean, even if ERNIE does not say so.
+        "description" if request == "GET /vocabs/resourcetypes" => {
+            elmo == "" && relmo.as_str().is_some_and(|text| !text.is_empty())
+        }
         // The reasons why a download failed come from different libraries.
         "error" if request == "GET /update/crossref" => relmo
             .as_str()

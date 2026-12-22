@@ -28,11 +28,19 @@ test("free keywords from a CSV file", async ({ page }) => {
   await expect(dialog.getByRole("alert")).toContainText("Please choose a CSV file");
   await choose("large.csv", "x".repeat(1024 * 1024 + 1));
   await expect(dialog.getByRole("alert")).toContainText("less than 1 MB");
-  await choose("keywords.csv", "one, two\r\nthree\nOne\n");
-  await expect(dialog).toContainText("3 keywords");
+  await choose("keywords.csv", 'one, two\r\nthree\nOne\n"four, five";"a ""six"""\n');
+  await expect(dialog).toContainText("5 keywords");
   await accept.click();
   await expect(dialog).toBeHidden();
-  await expect(freeKeywords(page)).toHaveText(["one", "two", "three"]);
+  await expect(freeKeywords(page)).toHaveText(["one", "two", "three", "four, five", 'a "six"']);
+});
+
+test("umlauts of an older CSV file survive", async ({ page }) => {
+  await page.getByRole("button", { name: "Upload CSV File" }).click();
+  const buffer = Buffer.from("Gerölle,Böden", "latin1");
+  await page.locator("#csv-file").setInputFiles({ name: "old.csv", mimeType: "text/csv", buffer });
+  await page.getByRole("button", { name: "Import keywords" }).click();
+  await expect(freeKeywords(page)).toHaveText(["Gerölle", "Böden"]);
 });
 
 test("instruments are chosen from the list", async ({ page }) => {
@@ -46,6 +54,22 @@ test("instruments are chosen from the list", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Remove Weighing gauge" }).click();
   await expect(instruments.locator(".tag")).toHaveCount(1);
+});
+
+test("a long list says how many entries fit", async ({ page }) => {
+  await page.route("**/api/v2/vocabs/pid4inst/instruments", (route) =>
+    route.fulfill({
+      json: Array.from({ length: 120 }, (_, index) => ({
+        pid: `21.11157/${index}`,
+        pidType: "Handle",
+        name: `Seismometer ${index}`,
+      })),
+    }),
+  );
+  await page.reload();
+  await page.getByRole("combobox", { name: "Used Instruments" }).fill("seismometer");
+  await expect(suggestions(page)).toHaveCount(50);
+  await expect(section(page, "Used Instruments")).toContainText("50 of 120 matches");
 });
 
 test("the type of an identifier is recognised", async ({ page }) => {
@@ -69,6 +93,30 @@ test("the type of an identifier is recognised", async ({ page }) => {
   await expect(chosen(type)).toHaveText("URL");
   await identifier.blur();
   await expect(identifier).toHaveAttribute("aria-invalid", "true");
+});
+
+test("a type that accepts almost anything does not hide the right one", async ({ page }) => {
+  // These are the patterns of ERNIE.
+  await page.route("**/api/v2/validation/identifiertypes/active", (route) =>
+    route.fulfill({
+      json: {
+        identifierTypes: [
+          { name: "PMID", pattern: "^\\d{1,9}$" },
+          { name: "RRID", pattern: "^(?:RRID:)?[a-z]+[_:][a-z0-9_:-]+$" },
+          { name: "URL", pattern: "^https?:\\/\\/.+$" },
+        ],
+      },
+    }),
+  );
+  await page.reload();
+  const works = section(page, "Related work");
+  await works.getByRole("button", { name: "Add related work" }).click();
+  const identifier = field(works, "Identifier");
+  const type = field(works, "Identifier type");
+  await identifier.fill("PMID:12345678");
+  await expect(chosen(type)).toHaveText("PMID");
+  await identifier.fill("RRID:AB_2298772");
+  await expect(chosen(type)).toHaveText("RRID");
 });
 
 test("related works can be sorted and removed", async ({ page }) => {
@@ -96,6 +144,9 @@ test("a funder from the list has an identifier, another one does not", async ({ 
   await field(funding, "Award URI").fill("no address");
   await field(funding, "Award URI").blur();
   await expect(field(funding, "Award URI")).toHaveAttribute("aria-invalid", "true");
+  await field(funding, "Award URI").fill("10.35802/218300");
+  await field(funding, "Award URI").blur();
+  await expect(field(funding, "Award URI")).not.toHaveAttribute("aria-invalid", "true");
 
   await funding.getByRole("button", { name: "Add funding" }).click();
   await expect(funding.getByRole("listitem", { name: "Funding 2" })).toBeVisible();

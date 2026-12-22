@@ -1363,6 +1363,21 @@
     min-width: 0;
   }
 
+  /* Google's element follows the system unless it is told about the theme of the page. */
+  .map-search gmp-place-autocomplete {
+    width: 100%;
+    border: 1px solid var(--control);
+    border-radius: 0.6rem;
+    background-color: var(--field);
+    color: var(--text);
+    color-scheme: inherit;
+  }
+
+  .map-search gmp-place-autocomplete::part(input)::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
   /* The key may not cover the place search. */
   .map-search:empty {
     display: none;

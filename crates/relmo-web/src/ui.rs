@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use dioxus::web::WebEventExt;
 use gloo_timers::future::TimeoutFuture;
 use relmo_core::i18n::Piece;
+use relmo_core::list::Rows;
 use relmo_core::validation::Mistake;
 
 use crate::browser;
@@ -19,6 +20,8 @@ pub const ICON_BUTTON: &str = "icon-button";
 
 /// Milliseconds that good news stays on the screen.
 const NOTICE_TIME: u32 = 10_000;
+/// The same for a removed entry, because somebody has to notice the mistake first.
+const UNDO_TIME: u32 = 30_000;
 
 /// Things that happen after the page has been redrawn: moving the focus and telling
 /// what changed.
@@ -27,13 +30,19 @@ pub struct Assistant {
     focus: Signal<Option<String>>,
     message: Signal<String>,
     notice: Signal<Option<Notice>>,
+    undo: Signal<Option<Undo>>,
 }
+
+/// Takes back the last change.
+type Undo = Box<dyn FnOnce()>;
 
 /// A message about something that has just finished.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Notice {
     pub is_error: bool,
     pub text: String,
+    /// The generation of the form, and the only one in which this can be taken back.
+    undo: Option<(Signal<u32>, u32)>,
     number: u32,
 }
 
@@ -42,6 +51,7 @@ impl Assistant {
         let mut focus = use_signal(|| None::<String>);
         let message = use_signal(String::new);
         let notice = use_signal(|| None);
+        let undo = use_signal(|| None);
         use_effect(move || {
             let Some(id) = focus() else { return };
             if let Some(element) = browser::html_element(&id) {
@@ -53,6 +63,7 @@ impl Assistant {
             focus,
             message,
             notice,
+            undo,
         })
     }
 
@@ -72,19 +83,52 @@ impl Assistant {
 
     /// Shows good news for a while, bad news until somebody closes it.
     pub fn notify(&mut self, is_error: bool, text: impl Into<String>) {
+        self.undo.set(None);
+        let time = (!is_error).then_some(NOTICE_TIME);
+        self.show(is_error, text.into(), None, time);
+    }
+
+    /// Removes an entry of a list and offers to bring it back. The field `focus` gets the
+    /// focus then.
+    pub fn remove_entry<T: 'static>(
+        mut self,
+        form: Form,
+        mut rows: Signal<Rows<T>>,
+        id: u32,
+        text: String,
+        focus: String,
+    ) {
+        let Some((index, entry)) = rows.write().take(id) else {
+            return;
+        };
+        self.undo.set(Some(Box::new(move || {
+            rows.write().put_back(index, entry);
+            self.focus(focus);
+        })));
+        let generation = form.generation;
+        let undo = Some((generation, *generation.peek()));
+        self.show(false, text, undo, Some(UNDO_TIME));
+    }
+
+    fn show(
+        &mut self,
+        is_error: bool,
+        text: String,
+        undo: Option<(Signal<u32>, u32)>,
+        time: Option<u32>,
+    ) {
         let last = self.notice.peek().as_ref().map(|notice| notice.number);
         let number = last.unwrap_or_default().wrapping_add(1);
         self.notice.set(Some(Notice {
             is_error,
-            text: text.into(),
+            text,
+            undo,
             number,
         }));
-        if is_error {
-            return;
-        }
+        let Some(time) = time else { return };
         let mut notice = self.notice;
         dioxus::core::spawn_forever(async move {
-            TimeoutFuture::new(NOTICE_TIME).await;
+            TimeoutFuture::new(time).await;
             let is_same = (notice.peek().as_ref()).is_some_and(|notice| notice.number == number);
             if is_same {
                 notice.set(None);
@@ -98,13 +142,30 @@ pub fn Notices() -> Element {
     let i18n = use_context::<I18n>();
     let assistant = use_context::<Assistant>();
     let mut notice = assistant.notice;
+    let mut undo = assistant.undo;
+    let can_undo = |undo: Option<(Signal<u32>, u32)>| undo.is_some_and(|(now, then)| now() == then);
     rsx! {
         div { class: "sr-only", role: "status", "aria-live": "polite", {assistant.message()} }
         div { class: "toast-area", role: "status", "aria-live": "polite",
-            if let Some(Notice { is_error, text, number }) = notice() {
+            if let Some(Notice { is_error, text, undo: way_back, number }) = notice() {
                 div { key: "{number}", class: "toast", "data-error": "{is_error}",
                     Glyph { icon: if is_error { Icon::Warning } else { Icon::Check }, class: "size-5 mt-2.5" }
                     p { class: "flex-1 py-2 break-words min-w-0", "{text}" }
+                    if can_undo(way_back) {
+                        button {
+                            id: "undo",
+                            r#type: "button",
+                            class: "button self-center",
+                            onclick: move |_| {
+                                notice.set(None);
+                                let undo = undo.take();
+                                if let Some(undo) = undo {
+                                    undo();
+                                }
+                            },
+                            {i18n.t("relmo.undo")}
+                        }
+                    }
                     button {
                         r#type: "button",
                         class: ICON_BUTTON,

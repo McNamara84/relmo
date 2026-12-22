@@ -74,8 +74,10 @@ test("metadata of a published dataset can be used again", async ({ page }) => {
               nameIdentifiers: [],
             },
           ],
-          rightsList: [{ rightsIdentifier: "cc0-1.0", schemeUri: "https://spdx.org/licenses/" }],
-          descriptions: [{ description: "What was measured.", descriptionType: "Abstract" }],
+          // Not the spelling of ERNIE, and without an identifier.
+          rightsList: [{ rights: "CC BY 4.0", rightsUri: "http://creativecommons.org/licenses/by/4.0" }],
+          descriptions: [{ description: "What was measured.<br><br>And <i>why</i>.", descriptionType: "Abstract" }],
+          sizes: ["15 files"],
         },
       },
     }),
@@ -84,6 +86,7 @@ test("metadata of a published dataset can be used again", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Pre-fill from DOI" });
   await expect(dialog).toContainText("A published dataset");
   await expect(dialog).toContainText("Müller");
+  await expect(dialog.locator("#left-out")).toHaveText("Sizes: 15 files");
 
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(field(page, "Title")).toHaveValue("Will be replaced");
@@ -93,9 +96,10 @@ test("metadata of a published dataset can be used again", async ({ page }) => {
   await expect(field(page, "Title")).toHaveValue("A published dataset");
   await expect(field(page, "Additional title")).toHaveValue("Its subtitle");
   await expect(field(page, "Publication Year (YYYY)")).toHaveValue("2024");
-  await expect(page.getByRole("textbox", { name: "Abstract" })).toHaveValue("What was measured.");
+  await expect(page.getByRole("textbox", { name: "Abstract" })).toHaveValue("What was measured.\n\nAnd why.");
   await expect(page.locator("#authors")).toContainText("Institute without a ROR");
-  await expect(chosen(field(page, "License"))).toContainText("CC0-1.0");
+  await expect(chosen(field(page, "License"))).toContainText("CC-BY-4.0");
+  await expect(page.getByText("This license is currently not allowed")).toBeHidden();
   // The new dataset gets a DOI of its own.
   await expect(field(page, "DOI")).toHaveValue("");
 });

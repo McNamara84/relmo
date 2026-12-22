@@ -111,14 +111,54 @@ export function openDialog(dialog) {
   dialog.addEventListener("close", () => dialog.isConnected && dialog.showModal());
 }
 
-/** The content of a file, or nothing if it cannot be read. */
-export function textOf(file) {
-  return file.text().catch(() => null);
+/** The content of a file, or nothing if it cannot be read.
+ *
+ * Nearly all files are in UTF-8. What is not came from an older program: XML files say what
+ * they use, and spreadsheets on Windows write their own code page. */
+export async function textOf(file) {
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const [first, second] = bytes;
+    if (first === 0xff && second === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+    if (first === 0xfe && second === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+    try {
+      // The start of a longer file can end in the middle of a letter.
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes, { stream: true });
+    } catch {
+      const start = new TextDecoder("latin1").decode(bytes.subarray(0, 200));
+      const [, name = "windows-1252"] = start.match(/^<\?xml[^>]*\sencoding=["']([\w-]+)/) ?? [];
+      return new TextDecoder(name === "UTF-8" ? "windows-1252" : name).decode(bytes);
+    }
+  } catch {
+    return null;
+  }
 }
 
 /** Lower case without accents, for searching. */
 export function folded(text) {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** Sends JSON to the server at once, even if the page is about to close.
+ *
+ * Browsers only finish small requests of a page that is gone, and refuse to begin others
+ * that way. */
+export function send(method, address, text) {
+  const body = new TextEncoder().encode(text);
+  const headers = { "Content-Type": "application/json" };
+  return fetch(address, { method, headers, body, keepalive: body.length < 60_000 });
+}
+
+/** Calls `hide` when the page may be about to close, and `leave` when it certainly is. If
+ * that returns true, the browser asks whether to stay. */
+export function watchLeaving(hide, leave) {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") hide();
+  });
+  addEventListener("pagehide", () => hide());
+  addEventListener("beforeunload", (event) => {
+    if (leave()) event.preventDefault();
+  });
 }
 
 /** Day and time the way that the reader's language writes them. */

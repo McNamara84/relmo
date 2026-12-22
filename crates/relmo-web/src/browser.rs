@@ -37,6 +37,14 @@ extern "C" {
     #[wasm_bindgen(js_name = textOf)]
     async fn text_of_js(file: &web_sys::Blob) -> JsValue;
 
+    /// Sends JSON to the server at once, even if the page is about to close.
+    pub fn send(method: &str, address: &str, text: &str) -> js_sys::Promise;
+
+    /// Calls `hide` when the page may be about to close, and `leave` when it certainly is. If
+    /// that returns `true`, the browser asks whether to stay.
+    #[wasm_bindgen(js_name = watchLeaving)]
+    pub fn watch_leaving(hide: &Closure<dyn FnMut()>, leave: &Closure<dyn FnMut() -> bool>);
+
     /// Lower case without accents.
     pub fn folded(text: &str) -> String;
 

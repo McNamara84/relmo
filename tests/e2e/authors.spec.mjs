@@ -193,6 +193,23 @@ test("removing an entry moves the focus to its neighbour", async ({ page }) => {
   await expect(authors(page).getByRole("button", { name: "Add person" })).toBeFocused();
 });
 
+test("a removed entry can be brought back", async ({ page }) => {
+  await addPersons(page, "Alpha", "Beta");
+  const undo = page.getByRole("button", { name: "Undo" });
+  await page.getByRole("button", { name: "Remove author entry: Alpha" }).click();
+  await undo.click();
+  await expect.poll(() => authorNames(page)).toEqual(["Alpha", "Beta"]);
+  await expect(page.getByRole("button", { name: "Edit author entry: Alpha" })).toBeFocused();
+  await expect(undo).toBeHidden();
+
+  // An entry does not come back into another dataset.
+  await page.getByRole("button", { name: "Remove author entry: Beta" }).click();
+  await expect(undo).toBeVisible();
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(undo).toBeHidden();
+});
+
 test("closed cards show that something is missing", async ({ page }) => {
   await add(page, "institution");
   await page.getByRole("button", { name: "Edit author entry: Entry without a name" }).click();
@@ -202,6 +219,7 @@ test("closed cards show that something is missing", async ({ page }) => {
 test("contributors need a role that fits to them", async ({ page }) => {
   const contributors = section(page, "Contributors");
   await contributors.getByRole("button", { name: "Add Person" }).click();
+  await expect(contributors.getByText("at least 1 contact required")).toBeHidden();
   await contributors.getByLabel("Last Name").fill("Helper");
   const roles = contributors.getByRole("combobox", { name: "Role(s)" });
   await roles.click();

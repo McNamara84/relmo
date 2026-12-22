@@ -26,6 +26,26 @@ test("a list leads to everything that is missing", async ({ page }) => {
   await expect(abstract).not.toHaveAttribute("aria-invalid", "true");
 });
 
+test("the list names a DOI that cannot be submitted, too", async ({ page }) => {
+  await page.route("**/api/v2/doi/lookup/**", (route) => route.fulfill({ json: { found: false } }));
+  await field(section(page, "Resource Information"), "Title").fill("Only a title");
+  await page.getByRole("button", { name: "Edit submission DOI" }).click();
+  await field(section(page, "Resource Information"), "DOI").fill("10.5880/unknown");
+  await submit(page);
+  const list = page.getByRole("dialog", { name: "Submission not possible" });
+  await expect(list.getByRole("listitem").filter({ hasText: "Abstract" })).toHaveCount(1);
+  await list.getByRole("button", { name: /^DOI: .*not in public DataCite records/ }).click();
+  await expect(field(section(page, "Resource Information"), "DOI")).toBeFocused();
+});
+
+test("without a type of resource, the license leads there", async ({ page }) => {
+  await submit(page);
+  const list = page.getByRole("dialog", { name: "Submission not possible" });
+  await expect(section(page, "Authors").getByText("Please add at least one author")).toBeVisible();
+  await list.getByRole("button", { name: /License/ }).click();
+  await expect(field(page, "Resource Type")).toBeFocused();
+});
+
 test("a complete dataset is sent with its description", async ({ page }) => {
   await fillRequired(page);
   const sent = page.waitForRequest((request) => request.url().endsWith("/api/form/submit"));
