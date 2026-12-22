@@ -5,7 +5,6 @@ use relmo_core::validation::Mistake;
 
 use crate::form::Form;
 use crate::i18n::I18n;
-use crate::resource::general_mistakes;
 use crate::ui::{Input, Section, TextField, message};
 
 #[component]
@@ -14,7 +13,7 @@ pub fn Dates() -> Element {
     let form = use_context::<Form>();
     let mut general = form.general;
     let dataset = general.read().clone();
-    let mistakes = general_mistakes(&dataset);
+    let mistakes = form.general_mistakes();
     rsx! {
         Section { id: "dates", title: i18n.t("dates.title"), help: "help-dates-fg",
             div { class: "grid gap-4 sm:grid-cols-2",

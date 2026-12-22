@@ -1,7 +1,9 @@
 //! Writes the files that ELMO offers for download: one XML file with DataCite and
-//! ISO 19115 side by side, and DataCite as JSON-LD.
+//! ISO 19115 side by side, and DataCite as JSON-LD. Models of a gravity field have a
+//! file with DataCite and the format of ICGEM instead.
 
 mod datacite;
+mod icgem;
 mod iso;
 mod jsonld;
 
@@ -10,6 +12,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::dataset::Dataset;
+use crate::gravity;
 use crate::vocabulary::KeywordThesaurus;
 
 const XML_DECLARATION: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
@@ -47,26 +50,38 @@ impl Context {
 
 /// The XML download: an envelope with the DataCite and the ISO version.
 pub fn envelope(dataset: &Dataset, context: &Context) -> String {
-    let dataset = dataset.normalized();
+    let dataset = public(dataset);
     let datacite = datacite::resource(&dataset, context);
     let iso = iso::metadata(&dataset, context);
     format!("{XML_DECLARATION}<envelope>\n{datacite}{iso}</envelope>\n")
 }
 
+/// The XML download for models of a gravity field: an envelope with the DataCite and
+/// the ICGEM version.
+pub fn icgem(dataset: &Dataset, context: &Context) -> String {
+    let envelope = icgem::envelope(&public(dataset), &dataset.normalized(), context);
+    format!("{XML_DECLARATION}{envelope}")
+}
+
 /// Only the DataCite version.
 pub fn datacite(dataset: &Dataset, context: &Context) -> String {
-    let resource = datacite::resource(&dataset.normalized(), context);
+    let resource = datacite::resource(&public(dataset), context);
     format!("{XML_DECLARATION}{resource}")
 }
 
 /// Only the ISO version.
 pub fn iso(dataset: &Dataset, context: &Context) -> String {
-    let metadata = iso::metadata(&dataset.normalized(), context);
+    let metadata = iso::metadata(&public(dataset), context);
     format!("{XML_DECLARATION}{metadata}")
 }
 
 /// The JSON-LD download.
 pub fn jsonld(dataset: &Dataset, context: &Context) -> String {
-    let resource = datacite::resource(&dataset.normalized(), context);
+    let resource = datacite::resource(&public(dataset), context);
     jsonld::document(&resource, &context.jsonld_context)
+}
+
+/// The dataset as catalogues show it.
+fn public(dataset: &Dataset) -> Dataset {
+    gravity::for_datacite(dataset.normalized())
 }

@@ -76,6 +76,8 @@ pub struct Node {
     pub scheme_uri: String,
     pub parent: Option<usize>,
     pub depth: usize,
+    /// The path to a concept at the top, if the thesaurus only has some of its branches.
+    above: String,
     /// Index behind the last descendant.
     end: usize,
     folded_text: String,
@@ -149,6 +151,36 @@ impl Thesaurus {
         }
     }
 
+    /// Leaves only the branches below these concepts. Their paths stay complete. If the
+    /// thesaurus has none of them, everything stays.
+    pub fn with_branches(self, ids: &[&str]) -> Self {
+        let place = |id: &&str| self.nodes.iter().position(|node| node.id == *id);
+        let tops: Vec<_> = ids.iter().filter_map(place).collect();
+        if tops.is_empty() {
+            return self;
+        }
+        let mut nodes: Vec<Node> = Vec::new();
+        for top in tops {
+            let start = nodes.len();
+            let Node { depth, parent, .. } = self.nodes[top];
+            let branch = self.nodes[top..self.nodes[top].end].iter();
+            nodes.extend(branch.map(|node| {
+                Node {
+                    parent: (node.parent)
+                        .filter(|parent| *parent >= top)
+                        .map(|parent| parent - top + start),
+                    depth: node.depth - depth,
+                    end: node.end - top + start,
+                    ..node.clone()
+                }
+            }));
+            if let Some(parent) = parent {
+                nodes[start].above = self.path(parent);
+            }
+        }
+        Self { nodes, ..self }
+    }
+
     /// Where the concepts end that fit all domains, if the thesaurus has two such halves.
     pub fn general_end(&self) -> Option<usize> {
         self.general_end
@@ -172,11 +204,15 @@ impl Thesaurus {
 
     /// Names from the top-level concept down to this one, joined as in ELMO.
     pub fn path(&self, index: usize) -> String {
-        let mut names = vec![self.nodes[index].text.as_str()];
-        let mut current = self.nodes[index].parent;
-        while let Some(parent) = current {
-            names.push(&self.nodes[parent].text);
-            current = self.nodes[parent].parent;
+        let mut names = Vec::new();
+        let mut current = Some(index);
+        while let Some(index) = current {
+            let node = &self.nodes[index];
+            names.push(node.text.as_str());
+            if !node.above.is_empty() {
+                names.push(&node.above);
+            }
+            current = node.parent;
         }
         names.reverse();
         names.join(SEPARATOR)
@@ -342,6 +378,7 @@ fn push(nodes: &mut Vec<Node>, raw: RawNode, parent: Option<usize>, depth: usize
         scheme_uri: raw.scheme_uri,
         parent,
         depth,
+        above: String::new(),
         end: 0,
     });
     for child in raw.children {
@@ -493,6 +530,20 @@ mod tests {
         thesaurus.toggle(&mut keywords, 3, KeywordThesaurus::Msl);
         assert_eq!(keywords.len(), 1);
         assert_eq!(keywords[0].text, "analoguemodelling > Apparatus");
+    }
+
+    #[test]
+    fn branches_keep_their_paths() {
+        let thesaurus = sample().with_branches(&["w", "unknown", "r"]);
+        let rows = thesaurus.rows(&HashSet::from([1]), None);
+        let names = ["water", "sedimentary rock", "breccia", "coal"];
+        assert_eq!(texts(&thesaurus, &rows), names);
+        assert_eq!((rows[0].level, rows[2].level), (1, 2));
+        assert_eq!(thesaurus.path(0), "Pore fluid > water");
+        assert_eq!(thesaurus.path(3), "Material > sedimentary rock > coal");
+        let coal = keyword("Material > sedimentary rock > coal", "");
+        assert_eq!(thesaurus.find(&coal), Some(3));
+        assert_eq!(sample().with_branches(&["unknown"]), sample());
     }
 
     #[test]

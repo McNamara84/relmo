@@ -31,10 +31,11 @@ pub fn resource(dataset: &Dataset, context: &Context) -> Element {
         .child(descriptions(dataset))
         .child(Element::new("geoLocations").children(dataset.coverages.iter().map(geo_location)))
         .children(funding_references(&dataset.funding))
+        .children(formats(dataset))
 }
 
 /// The element, unless there is nothing to say.
-fn optional(name: &'static str, text: &str) -> Option<Element> {
+pub(super) fn optional(name: &'static str, text: &str) -> Option<Element> {
     (!text.is_empty()).then(|| Element::with_text(name, text))
 }
 
@@ -206,6 +207,11 @@ fn related_identifiers(dataset: &Dataset) -> Option<Element> {
     });
     let identifiers: Vec<_> = works.chain(instruments).collect();
     (!identifiers.is_empty()).then(|| Element::new("relatedIdentifiers").children(identifiers))
+}
+
+fn formats(dataset: &Dataset) -> Option<Element> {
+    let format = dataset.gravity.as_ref()?.file_format?;
+    Some(Element::new("formats").child(Element::with_text("format", format.as_str())))
 }
 
 fn rights(license: &License) -> Element {

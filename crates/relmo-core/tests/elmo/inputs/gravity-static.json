@@ -1,0 +1,144 @@
+{
+  "year": "2026",
+  "resourceType": "Dataset",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "A static model of the gravity field"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "isContact": true,
+      "email": "jane.doe@example.org",
+      "orcid": "0000-0002-1825-0097",
+      "website": "example.org/doe"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A combination of satellites and data from the ground."
+    },
+    {
+      "type": "Other",
+      "text": "Distributed with its errors."
+    }
+  ],
+  "doi": "10.5880/icgem.2026.001",
+  "version": "1.0",
+  "contributors": [
+    {
+      "type": "institution",
+      "name": "GFZ Data Services",
+      "roles": [
+        "ContactPerson",
+        "Distributor"
+      ],
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ],
+      "email": "data@example.org"
+    }
+  ],
+  "keywords": [
+    {
+      "thesaurus": "platforms",
+      "text": "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632",
+      "scheme": "NASA/GCMD Earth Platforms Keywords",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+      "language": "en"
+    }
+  ],
+  "freeKeywords": [
+    "ICGEM",
+    "geodesy"
+  ],
+  "relatedWorks": [
+    {
+      "identifier": "10.5880/icgem.2018.003",
+      "identifierType": "DOI",
+      "relation": "IsNewVersionOf"
+    }
+  ],
+  "gravity": {
+    "type": "Static",
+    "representation": "Spherical harmonics",
+    "fileFormat": "icgem2.0",
+    "celestialBody": "Earth",
+    "name": "RELMO-S1",
+    "timeVariableCoefficients": "Trend and annual terms for degrees 2 to 60.",
+    "tideSystem": "Tide-free",
+    "degree": "300",
+    "errors": "Calibrated",
+    "errorHandling": "Variance components & residuals < 1 mGal.",
+    "radius": "6378136.3",
+    "gravityConstant": "398600441500000",
+    "sources": [
+      {
+        "type": "Satellite",
+        "description": "Ranging between the satellites",
+        "satellites": [
+          {
+            "thesaurus": "platforms",
+            "text": "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO",
+            "id": "https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632",
+            "scheme": "NASA/GCMD Earth Platforms Keywords",
+            "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+            "language": "en"
+          },
+          {
+            "thesaurus": "platforms",
+            "text": "Platforms > Space-based Platforms > Earth Observation Satellites > GOCE",
+            "id": "https://gcmd.earthdata.nasa.gov/kms/concept/aa8c5ab5-ed29-4a3b-9d6a-9a5f0c1f7d21",
+            "scheme": "NASA/GCMD Earth Platforms Keywords",
+            "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+            "language": "en"
+          }
+        ]
+      },
+      {
+        "type": "Ground data",
+        "description": "Gravity anomalies",
+        "detail": "Terrestrial"
+      },
+      {
+        "type": "Model",
+        "description": "Used above degree 200",
+        "detail": "Global Gravitational Model",
+        "modelName": "GOCO06s",
+        "identifier": "10.5880/icgem.2018.003",
+        "identifierType": "DOI"
+      },
+      {
+        "type": "Model",
+        "description": "",
+        "detail": "Topographic gravity model",
+        "modelName": "Topo-1",
+        "identifier": "https://example.org/topo-1",
+        "identifierType": "URL"
+      }
+    ],
+    "texts": {
+      "model": "The model has degree 300.",
+      "inputData": "GRACE-FO and GOCE.",
+      "processing": "Normal equations.\nThen a combination.",
+      "features": "Little noise above degree 120."
+    }
+  }
+}

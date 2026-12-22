@@ -26,6 +26,8 @@ $_SERVER += ['REQUEST_METHOD' => 'POST', 'HTTP_HOST' => 'localhost', 'SCRIPT_NAM
 require $elmo . '/feature_flags.php';
 require $elmo . '/includes/env_variables_reader.php';
 $showMslMode = true;
+// Loads the code for models of a gravity field. It is only used for datasets with one.
+$showGGMsProperties = true;
 require $elmo . '/includes/connect_db.php';
 require $elmo . '/includes/save_to_db_helper.php';
 if (getenv('DB_NAME') !== 'elmo_reference') {
@@ -166,6 +168,8 @@ function form_fields(mysqli $connection, array $dataset): array
     foreach ($dataset['descriptions'] ?? [] as $description) {
         if ($description['type'] === 'Abstract') {
             $fields['descriptionAbstract'] = $description['text'];
+        } elseif (isset($dataset['gravity'])) {
+            $fields['description' . $description['type']] = $description['text'];
         } else {
             $fields['description'][$description['type']] = $description['text'];
         }
@@ -220,6 +224,103 @@ function form_fields(mysqli $connection, array $dataset): array
         $fields[$field] = $column($dataset['funding'] ?? [], $key);
     }
 
+    return isset($dataset['gravity']) ? gravity_fields($dataset['gravity']) + $fields : $fields;
+}
+
+/** The fields that only the edition for models of a gravity field has. */
+function gravity_fields(array $model): array
+{
+    // Hidden fields are disabled, so the browser does not send them.
+    $sources = $model['sources'] ?? [];
+    $of_type = static fn (string ...$types): array => array_values(array_filter(
+        $sources,
+        static fn (array $source): bool => in_array($source['type'], $types, true)
+    ));
+    $column = static fn (array $rows, string $key): array => array_map(
+        static fn (array $row): string => $row[$key] ?? '',
+        $rows
+    );
+    $types = ['Satellite' => 'S', 'Ground data' => 'G', 'Altimetry' => 'A', 'Model' => 'M', 'Elevation/Terrain' => 'T'];
+    $ellipsoid = $model['ellipsoid'] ?? [];
+    $parameters = [
+        'semiminorAxisB' => 'axis_b',
+        'flattening' => 'flattening',
+        'inverseFlattening' => 'reciprocal_flattening',
+    ];
+    $texts = $model['texts'] ?? [];
+
+    $fields = [
+        'model_type' => $model['type'] ?? '',
+        'mathematical_representation' => $model['representation'] ?? '',
+        'icgem_file_format' => $model['fileFormat'] ?? '',
+        'celestial_body' => $model['celestialBody'] ?? 'Earth',
+        'model_name' => $model['name'] ?? '',
+        'tide_system' => $model['tideSystem'] ?? '',
+        'degree' => $model['degree'] ?? '',
+        'errors' => strtolower($model['errors'] ?? ''),
+        'error_handling_approach' => $model['errorHandling'] ?? '',
+        'radius' => $model['radius'] ?? '',
+        'semimajor_axis_a' => $ellipsoid['semimajorAxis'] ?? '',
+        'second_variable' => $parameters[$ellipsoid['parameter'] ?? ''] ?? '',
+        'second_variable_value' => $ellipsoid['value'] ?? '',
+        'earth_gravity_constant' => $model['gravityConstant'] ?? '',
+        'datasource_type' => array_map(static fn (array $source): string => $types[$source['type']], $sources),
+        'datasource_description' => $column($sources, 'description'),
+        // ELMO's form spells the last word of this entry with a capital letter.
+        'datasource_details' => str_replace(
+            'Density model',
+            'Density Model',
+            $column($of_type('Ground data', 'Altimetry', 'Model', 'Elevation/Terrain'), 'detail')
+        ),
+        'compensation_depth' => $column(array_values(array_filter(
+            $sources,
+            static fn (array $source): bool => ($source['detail'] ?? '') === 'Isostasy'
+        )), 'compensationDepth'),
+        'satellite_platform' => array_map(static fn (array $source): string => json_encode(array_map(
+            static fn (array $keyword): array => [
+                'value' => $keyword['text'],
+                'id' => $keyword['id'] ?? '',
+                'scheme' => $keyword['scheme'] ?? '',
+                'schemeURI' => $keyword['schemeUri'] ?? '',
+            ],
+            $source['satellites'] ?? []
+        ), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $of_type('Satellite')),
+        'dName' => $column($of_type('Model'), 'modelName'),
+        'dIdentifier' => $column($of_type('Model'), 'identifier'),
+        'dIdentifierType' => $column($of_type('Model'), 'identifierType'),
+        'descriptionGeneralModelDescription' => $texts['model'] ?? '',
+        'descriptionInputData' => $texts['inputData'] ?? '',
+        'descriptionProcessingProcedures' => $texts['processing'] ?? '',
+        'descriptionSpecificFeaturesOfResultingGravityField' => $texts['features'] ?? '',
+    ];
+
+    if (isset($model['timeVariableCoefficients'])) {
+        $fields['staticDescription'] = [$model['timeVariableCoefficients']];
+    }
+    if (isset($model['temporal'])) {
+        $temporal = $model['temporal'];
+        $fields += [
+            'temporalStart' => $temporal['start'] ?? '',
+            'temporalEnd' => $temporal['end'] ?? '',
+            'temporalFrequency' => $temporal['resolution'] ?? '',
+            'temporalInstitution' => $temporal['institution'] ?? '',
+            'releaseNumber' => $temporal['release'] ?? '',
+        ];
+    }
+    if (isset($model['topography'])) {
+        $topography = $model['topography'];
+        $value = static fn (?string $word): string => str_replace(' ', '-', strtolower($word ?? ''));
+        $fields += [
+            'topoLayerApproach' => [$value($topography['layers'] ?? null)],
+            'topoDomain' => [$value($topography['domain'] ?? null)],
+            'topoApproximation' => [$value($topography['approximation'] ?? null)],
+        ];
+        $names = ($topography['isSeparate'] ?? false) ? ['crust' => 'Crust', 'mantle' => 'Mantle'] : ['density' => ''];
+        foreach ($names as $part => $name) {
+            $fields["topoDensity$name"] = $value($topography[$part]['type'] ?? null);
+            $fields["topoDensityDetails$name"] = $topography[$part]['details'] ?? '';
+        }
+    }
     return $fields;
 }
 
@@ -234,6 +335,7 @@ foreach ($files as $file) {
     createDatabaseStructure($connection);
     insertLookupData($connection);
 
+    $showGGMsProperties = isset($dataset['gravity']);
     $fields = form_fields($connection, $dataset);
     $id = saveALL($fields);
     foreach (['xml', 'jsonld'] as $format) {

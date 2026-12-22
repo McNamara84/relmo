@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grav:envelope xmlns:grav="http://icgem.gfz.de/schema" xmlns:dace="http://datacite.org/schema/kernel-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://icgem.gfz.de/schema http://icgem.gfz.de/schema/icgemSchemaBase.xsd">
+  <dace:resource>
+    <dace:identifier identifierType="DOI">10.5880/icgem.2026.003</dace:identifier>
+    <dace:creators>
+      <dace:creator>
+        <dace:creatorName nameType="Personal">Doe, Jane</dace:creatorName>
+        <dace:givenName>Jane</dace:givenName>
+        <dace:familyName>Doe</dace:familyName>
+      </dace:creator>
+    </dace:creators>
+    <dace:titles>
+      <dace:title xml:lang="en">RELMO-T3: Topography of the crust and the mantle</dace:title>
+    </dace:titles>
+    <dace:publisher xml:lang="en">GFZ Data Services</dace:publisher>
+    <dace:publicationYear>2026</dace:publicationYear>
+    <dace:resourceType resourceTypeGeneral="Dataset">Dataset</dace:resourceType>
+    <dace:subjects/>
+    <dace:contributors>
+      <dace:contributor contributorType="ContactPerson">
+        <dace:contributorName>Doe, Jane</dace:contributorName>
+        <dace:givenName>Jane</dace:givenName>
+        <dace:familyName>Doe</dace:familyName>
+      </dace:contributor>
+    </dace:contributors>
+    <dace:dates>
+    
+  </dace:dates>
+    <dace:language>en</dace:language>
+    <dace:rightsList>
+      <dace:rights rightsURI="https://creativecommons.org/licenses/by/4.0/legalcode" rightsIdentifier="CC-BY-4.0" rightsIdentifierScheme="SPDX" schemeURI="https://spdx.org/licenses/">Creative Commons Attribution 4.0 International</dace:rights>
+    </dace:rightsList>
+    <dace:descriptions>
+      <dace:description descriptionType="Abstract" xml:lang="en">Only what ELMO requires.</dace:description>
+    </dace:descriptions>
+    <dace:geoLocations/>
+    <dace:formats>
+      <dace:format>icgem1.0</dace:format>
+    </dace:formats>
+  </dace:resource>
+  <grav:globalGravityProduct>
+    <grav:contacts>
+      <grav:contact>
+        <grav:nameType>Personal</grav:nameType>
+        <grav:name>Doe, Jane</grav:name>
+        <grav:address>jane.doe@example.org</grav:address>
+      </grav:contact>
+    </grav:contacts>
+    <grav:harmonicCoefficientsModel>
+      <grav:modelName>RELMO-T3</grav:modelName>
+      <grav:publicationYear>2026</grav:publicationYear>
+      <grav:modelType>Topographic</grav:modelType>
+      <grav:mathematicalRepresentation>Ellipsoidal harmonics</grav:mathematicalRepresentation>
+      <grav:celestialBody>Moon of the Earth</grav:celestialBody>
+      <grav:fileFormat>icgem1.0</grav:fileFormat>
+      <grav:tideSystem>Mean-tide</grav:tideSystem>
+      <grav:degreeOrderMax>2190</grav:degreeOrderMax>
+      <grav:earthGravityConstant>4902800000000</grav:earthGravityConstant>
+      <grav:errors>No</grav:errors>
+      <grav:topographicModelProperties>
+        <grav:layerApproach>Multi-layer</grav:layerApproach>
+        <grav:forwardModellingDomain>Spectral</grav:forwardModellingDomain>
+        <grav:approximation>Ellipsoidal</grav:approximation>
+        <grav:densityInformation>
+          <grav:densityInformationDomain>Mantle</grav:densityInformationDomain>
+          <grav:densityInformationType>Density model</grav:densityInformationType>
+          <grav:densityInformationDescription>PREM</grav:densityInformationDescription>
+        </grav:densityInformation>
+        <grav:densityInformation>
+          <grav:densityInformationDomain>Crust</grav:densityInformationDomain>
+          <grav:densityInformationType>Layer-specific</grav:densityInformationType>
+          <grav:densityInformationDescription>2670 kg/m³ for rock, 1030 kg/m³ for water</grav:densityInformationDescription>
+        </grav:densityInformation>
+      </grav:topographicModelProperties>
+      <grav:ellipsoidalParameters>
+        <grav:semimajorAxisA>1738100</grav:semimajorAxisA>
+        <grav:reciprocalFlattening>825</grav:reciprocalFlattening>
+      </grav:ellipsoidalParameters>
+    </grav:harmonicCoefficientsModel>
+    <grav:inputDataSource type="Elevation/Terrain">
+      <grav:description>Compensated at one depth</grav:description>
+      <grav:elevationTerrainDetail>Isostasy</grav:elevationTerrainDetail>
+      <grav:compensationDepth uom="m">30000</grav:compensationDepth>
+    </grav:inputDataSource>
+    <grav:inputDataSource type="Elevation/Terrain">
+      <grav:description/>
+      <grav:elevationTerrainDetail>Digital Elevation Model (DEM/DTM)</grav:elevationTerrainDetail>
+    </grav:inputDataSource>
+    <grav:inputDataSource type="Elevation/Terrain">
+      <grav:description/>
+      <grav:elevationTerrainDetail>Density Model</grav:elevationTerrainDetail>
+    </grav:inputDataSource>
+    <grav:descriptions>
+      <grav:description section="Abstract">Only what ELMO requires.</grav:description>
+    </grav:descriptions>
+  </grav:globalGravityProduct>
+</grav:envelope>

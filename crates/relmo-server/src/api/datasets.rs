@@ -98,18 +98,16 @@ async fn file_download(
     Ok((name, answer).into_response())
 }
 
-/// The format of the gravity field service belongs to the GEM edition.
+/// Only for models of the gravity field.
 async fn icgem(
     _: Administrator,
     State(server): State<Arc<Server>>,
     Path(id): Path<String>,
 ) -> Result<Response, Response> {
-    let submission = find(&server, &id);
-    if submission.is_err() {
-        return Err(failure(StatusCode::NOT_FOUND, UNKNOWN));
-    }
-    Err(failure(
-        StatusCode::NOT_IMPLEMENTED,
-        "The ICGEM export is not available yet",
-    ))
+    let submission = find(&server, &id).ok();
+    let submission = submission.filter(|submission| submission.dataset.gravity.is_some());
+    let submission = submission.ok_or_else(|| failure(StatusCode::NOT_FOUND, UNKNOWN))?;
+    let context = server.context(&submission.day).await;
+    let file = export::icgem(&submission.dataset, &context);
+    Ok(([(header::CONTENT_TYPE, XML)], file).into_response())
 }

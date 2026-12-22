@@ -1,0 +1,72 @@
+{
+  "year": "2026",
+  "resourceType": "Dataset",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Monthly solutions of relmo-t2"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "Only what ELMO requires."
+    }
+  ],
+  "gravity": {
+    "type": "Temporal",
+    "representation": "Spherical harmonics",
+    "fileFormat": "icgem1.0",
+    "name": "RELMO-T2",
+    "temporal": {
+      "start": "2019-01-01",
+      "end": "2024-12-31",
+      "resolution": "30",
+      "institution": "GFZ",
+      "release": "06.3"
+    },
+    "tideSystem": "Zero-tide",
+    "degree": "96",
+    "errors": "Formal",
+    "radius": "6378136.46",
+    "gravityConstant": "398600441500000",
+    "sources": [
+      {
+        "type": "Satellite",
+        "description": "",
+        "satellites": [
+          {
+            "thesaurus": "platforms",
+            "text": "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO",
+            "id": "https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632",
+            "scheme": "NASA/GCMD Earth Platforms Keywords",
+            "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+            "language": "en"
+          }
+        ]
+      },
+      {
+        "type": "Altimetry",
+        "description": "Oceans only",
+        "detail": "Altimetric gridded datasets"
+      }
+    ]
+  }
+}

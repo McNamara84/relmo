@@ -17,7 +17,7 @@ use crate::ernie::{Ernie, List, Profile, rfc3339};
 use crate::keywords::Keywords;
 use crate::mail::Mailer;
 use crate::session::Visitors;
-use crate::settings::{Secret, Settings};
+use crate::settings::{Icgem, Secret, Settings};
 use crate::storage;
 use crate::submissions::Submissions;
 use crate::upstream::Client;
@@ -36,6 +36,7 @@ pub struct Server {
     pub mailer: Mailer,
     pub submission_address: Option<Address>,
     pub feedback_address: Option<Address>,
+    pub icgem: Icgem,
     pub repository_email: String,
     pub institutions_as_contact: bool,
     /// Feedback that could not be sent.
@@ -77,6 +78,7 @@ impl Server {
             mailer: Mailer::new(settings.mail.clone())?,
             submission_address: settings.submission_address.clone(),
             feedback_address: settings.feedback_address.clone(),
+            icgem: settings.icgem.clone(),
             repository_email: settings.repository_email.clone(),
             institutions_as_contact: settings.institutions_as_contact,
             feedback_dir: storage_dir.join("feedback"),

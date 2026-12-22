@@ -1,6 +1,7 @@
 # RELMO on Stage:
 #   https://env.rz-vm182.gfz.de/relmo/       standard edition
 #   https://env.rz-vm182.gfz.de/relmo-msl/   multi-scale laboratories
+#   https://env.rz-vm182.gfz.de/relmo-gem/   models of the gravity field
 #
 # Portainer reads this file from the branch "deploy/stage", where CI has replaced the image
 # with the one that passed the tests. docs/deployment.md describes how to set it up.
@@ -84,9 +85,33 @@ services:
       - relmo_msl_storage:/relmo/storage
       - relmo_cache:/relmo/storage/cache
 
+  relmo-gem:
+    <<: *edition
+    environment:
+      <<: *environment
+      RELMO_BASE_PATH: /relmo-gem
+      RELMO_VARIANT: gem
+      RELMO_FETCH_LISTS: "false"
+      INSTANCE_TITLE: "RELMO for ICGEM (open beta testing)"
+      # Unlike ELMO, the curators and not ICGEM receive the models from Stage by default.
+      ICGEM_SUBMIT_ADDRESS: ${ICGEM_SUBMIT_ADDRESS:-${XML_SUBMIT_ADDRESS:?}}
+      ICGEM_UPLOAD_URL: ${ICGEM_UPLOAD_URL:-}
+      SEND_RESEARCHER_CONFIRMATION_EMAIL: ${SEND_RESEARCHER_CONFIRMATION_EMAIL:-true}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.relmo-stage-gem.rule=Host(`env.rz-vm182.gfz.de`) && (Path(`/relmo-gem`) || PathPrefix(`/relmo-gem/`))"
+      - "traefik.http.routers.relmo-stage-gem.entrypoints=https"
+      - "traefik.http.routers.relmo-stage-gem.service=relmo-stage-gem"
+      - "traefik.http.services.relmo-stage-gem.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik"
+    volumes:
+      - relmo_gem_storage:/relmo/storage
+      - relmo_cache:/relmo/storage/cache
+
 volumes:
   relmo_storage:
   relmo_msl_storage:
+  relmo_gem_storage:
   relmo_cache:
 
 networks:

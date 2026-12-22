@@ -10,6 +10,7 @@ mod doi;
 mod drafts;
 mod ernie;
 mod form;
+mod gravity;
 mod health;
 mod housekeeping;
 mod keywords;

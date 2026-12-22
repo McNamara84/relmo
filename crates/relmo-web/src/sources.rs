@@ -1,0 +1,235 @@
+//! What a model of the gravity field was calculated from.
+
+use dioxus::prelude::*;
+use relmo_core::gravity::{DataSource, ModelType, SourceDetail, SourceType};
+use relmo_core::validation::Mistake;
+use relmo_core::vocabulary::IdentifierType;
+
+use crate::form::Form;
+use crate::gravity::choices;
+use crate::i18n::I18n;
+use crate::icons::{Glyph, Icon};
+use crate::keywords::{Basket, PLATFORMS_ADDRESS, ThesaurusField};
+use crate::lists::{Lists, entries};
+use crate::related_work::{has_format, type_choices, use_detection};
+use crate::ui::{Assistant, BUTTON, ICON_BUTTON, Section, Select, TextArea, TextField, message};
+
+/// The name of a type in the form. ELMO calls models "reference models" there.
+fn type_name(kind: SourceType) -> String {
+    match kind {
+        SourceType::Model => "Reference Model".to_owned(),
+        kind => kind.as_str().to_owned(),
+    }
+}
+
+#[component]
+pub fn DataSources() -> Element {
+    let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
+    let mut assistant = use_context::<Assistant>();
+    let mut sources = form.sources;
+    rsx! {
+        Section { id: "sources", title: i18n.t("dataSources.title"), help: "help-datasources-fg",
+            if sources.read().is_empty() {
+                p { class: "empty", {i18n.t("relmo.empty.dataSources")} }
+            }
+            ol { class: "flex flex-col gap-3", role: "list",
+                for (index , source) in sources.read().iter().cloned().enumerate() {
+                    SourceCard {
+                        key: "{source.id}",
+                        id: source.id,
+                        position: index + 1,
+                        source: source.value,
+                    }
+                }
+            }
+            button {
+                id: "source-add",
+                r#type: "button",
+                class: "{BUTTON} mt-4",
+                onclick: move |_| {
+                    let id = sources.write().push(DataSource::default());
+                    assistant.focus(format!("source-{id}-type"));
+                },
+                Glyph { icon: Icon::Plus }
+                {i18n.t("dataSources.addEntry")}
+            }
+        }
+    }
+}
+
+#[component]
+fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
+    let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
+    let mut assistant = use_context::<Assistant>();
+    let mut sources = form.sources;
+    let number = [("position", &*position.to_string())];
+    let title = i18n.fill("relmo.gravity.source", &number);
+    let remove = i18n.fill("relmo.gravity.removeSource", &number);
+    let mut edit = move |change: &dyn Fn(&mut DataSource)| {
+        if let Some(source) = sources.write().get_mut(id) {
+            change(source);
+        }
+    };
+    let mistakes = source.mistakes();
+    let error = |mistake| message(i18n, &mistakes, &[mistake]);
+
+    // Only topographic models are calculated from the terrain.
+    let is_topographic = form.model().kind == Some(ModelType::Topographic);
+    let types = (SourceType::ALL.iter())
+        .filter(|it| **it != SourceType::Terrain || is_topographic || source.kind == **it)
+        .map(|it| (it.as_str().to_owned(), type_name(*it)));
+
+    let is_satellite = source.kind == SourceType::Satellite;
+    let width = if is_satellite { "sm:col-span-2" } else { "" };
+
+    rsx! {
+        li { class: "card", role: "listitem", "aria-label": "{title}",
+            div { class: "card-header",
+                span { class: "avatar", "aria-hidden": "true", "{position}" }
+                span { class: "flex-1 font-semibold", "{title}" }
+                button {
+                    r#type: "button",
+                    class: "{ICON_BUTTON} icon-button-danger",
+                    "aria-label": "{remove}",
+                    title: "{remove}",
+                    onclick: move |_| {
+                        sources.write().remove(id);
+                        assistant.focus("source-add");
+                    },
+                    Glyph { icon: Icon::Trash }
+                }
+            }
+            div { class: "p-4 grid gap-4 sm:grid-cols-2",
+                Select {
+                    id: "source-{id}-type",
+                    class: width,
+                    label: i18n.t("dataSources.type"),
+                    help: "help-datasource-type",
+                    value: source.kind.as_str(),
+                    options: types.collect::<Vec<_>>(),
+                    required: true,
+                    onchange: move |name: String| {
+                        let kind = SourceType::parse(&name).unwrap_or_default();
+                        edit(&|source| {
+                            source.kind = kind;
+                            source.detail = None;
+                        });
+                    },
+                }
+                if is_satellite {
+                    div { class: "sm:col-span-2",
+                        ThesaurusField {
+                            basket: Basket::Satellites(id),
+                            name: i18n.t("relmo.gravity.satellites"),
+                            address: PLATFORMS_ADDRESS,
+                            placeholder: i18n.t("dataSources.satelliteNameEntry"),
+                        }
+                    }
+                } else {
+                    Select {
+                        id: "source-{id}-detail",
+                        label: i18n.t("dataSources.details"),
+                        help: "help-datasource-details",
+                        value: source.detail.map_or("", SourceDetail::as_str),
+                        options: choices(source.kind.details().iter().map(|it| it.as_str())),
+                        placeholder: i18n.t("general.choose"),
+                        required: true,
+                        error: error(Mistake::SourceDetail),
+                        onchange: move |name: String| edit(&|source| source.detail = SourceDetail::parse(&name)),
+                    }
+                }
+                if source.detail == Some(SourceDetail::Isostasy) {
+                    TextField {
+                        id: "source-{id}-depth",
+                        class: "sm:col-span-2",
+                        label: i18n.t("dataSources.compensationDepth"),
+                        value: source.compensation_depth.clone(),
+                        error: error(Mistake::CompensationDepth),
+                        oninput: move |depth: String| edit(&|source| source.compensation_depth.clone_from(&depth)),
+                    }
+                }
+                if source.kind == SourceType::Model {
+                    ModelFields { id, source: source.clone() }
+                }
+                TextArea {
+                    id: "source-{id}-description",
+                    class: "sm:col-span-2",
+                    label: i18n.t("dataSources.description"),
+                    value: source.description.clone(),
+                    rows: 2,
+                    oninput: move |text: String| edit(&|source| source.description.clone_from(&text)),
+                }
+            }
+        }
+    }
+}
+
+/// Another model that served as a reference.
+#[component]
+fn ModelFields(id: u32, source: DataSource) -> Element {
+    let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
+    let lists = use_context::<Lists>();
+    let mut sources = form.sources;
+    let mut edit = move |change: &dyn Fn(&mut DataSource)| {
+        if let Some(source) = sources.write().get_mut(id) {
+            change(source);
+        }
+    };
+    let detection = use_detection(move |kind| edit(&|source| source.identifier_type = kind));
+
+    let kinds = entries(lists.identifier_types);
+    let mut mistakes = source.mistakes();
+    let has_identifier = !source.identifier.trim().is_empty();
+    if let Some(kind) = source.identifier_type.filter(|_| has_identifier)
+        && !has_format(&source.identifier, kind, &kinds)
+    {
+        mistakes.push(Mistake::SourceIdentifier);
+    }
+    let error = |mistake| message(i18n, &mistakes, &[mistake]);
+
+    rsx! {
+        TextField {
+            id: "source-{id}-name",
+            class: "sm:col-span-2",
+            label: i18n.t("dataSources.modelName"),
+            value: source.model_name,
+            required: true,
+            error: error(Mistake::SourceModelName),
+            oninput: move |name: String| edit(&|source| source.model_name.clone_from(&name)),
+        }
+        TextField {
+            id: "source-{id}-identifier",
+            label: i18n.t("dataSources.identifier"),
+            help: "help-datasources-identifier",
+            value: source.identifier,
+            error: error(Mistake::SourceIdentifier),
+            oninput: move |identifier: String| {
+                edit(&|source| {
+                    source.identifier.clone_from(&identifier);
+                    source.identifier_type = None;
+                });
+                detection.start(&identifier);
+            },
+        }
+        div {
+            Select {
+                id: "source-{id}-identifier-type",
+                label: i18n.t("dataSources.identifierType"),
+                help: "help-datasources-identifiertype",
+                value: source.identifier_type.map_or("", IdentifierType::as_str),
+                options: type_choices(&kinds, source.identifier_type),
+                placeholder: i18n.t("general.choose"),
+                required: has_identifier,
+                error: error(Mistake::SourceIdentifierType).filter(|_| !detection.is_running()),
+                onchange: move |name: String| {
+                    detection.stop();
+                    edit(&|source| source.identifier_type = IdentifierType::parse(&name));
+                },
+            }
+            p { class: "field-hint", role: "status", {detection.status(i18n)} }
+        }
+    }
+}

@@ -14,6 +14,7 @@ use crate::footer::Footer;
 use crate::form::{Form, Group};
 use crate::free_keywords::FreeKeywords;
 use crate::funding::FundingReferences;
+use crate::gravity::{Characteristics, Definition, Details};
 use crate::guide::{Text, TextPage};
 use crate::header::Header;
 use crate::help::{Help, HelpDialog};
@@ -26,6 +27,7 @@ use crate::people::People;
 use crate::related_work::RelatedWorks;
 use crate::resource::ResourceInformation;
 use crate::rights::{LicensesAndRights, Rights};
+use crate::sources::DataSources;
 use crate::theme::Theme;
 use crate::ui::{Assistant, Notices};
 use crate::{api, browser};
@@ -92,6 +94,12 @@ fn FormPage(config: ClientConfig) -> Element {
             p { class: "notice", {i18n.t("alerts.languageWarning")} }
             ResourceInformation {}
             People { group: Group::Authors, config: config.clone() }
+            if has(Part::GravityModel) {
+                Definition {}
+                Details {}
+                Characteristics {}
+                DataSources {}
+            }
             People { group: Group::Contributors, config: config.clone() }
             if has(Part::Laboratories) {
                 Laboratories {}
@@ -103,8 +111,12 @@ fn FormPage(config: ClientConfig) -> Element {
             ThesaurusKeywords {}
             FreeKeywords {}
             Dates {}
-            Coverages { config: config.clone() }
-            Instruments {}
+            if has(Part::Coverage) {
+                Coverages { config: config.clone() }
+            }
+            if has(Part::Instruments) {
+                Instruments {}
+            }
             RelatedWorks {}
             FundingReferences { config: config.clone() }
             LicensesAndRights {}

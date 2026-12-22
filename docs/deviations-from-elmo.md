@@ -28,8 +28,21 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
 | Edition for IGSN | exists | does not exist | ELMO does not develop it any further. An IGSN as the identifier of a related work is still possible. |
+| GEM, coverage | The release 2.2.2 leaves out the spatial and temporal coverage. On `dev`, the switch for that is no longer in the compose file, but the tests still expect a form without it. | leaves this section out | Models are global, and temporal models have a period of their own. |
 | A file from another edition | everything that this edition has no field for is lost without a message | the form also shows the sections that the file needs, until it is cleared | Nothing should get lost, and nobody should submit what they cannot see. |
 | Laboratories in a file that are not in ERNIE's list | leave an empty row | stay as they are in the file | same reason |
+
+### Gravity field models
+
+| Area | ELMO | RELMO | Reason |
+| --- | --- | --- | --- |
+| Language of the page | always English | English, German or French, the metadata are still in English | |
+| Resource type | has to be chosen from a list with one entry | is chosen from the start | |
+| Radius | the label says "in km" | "in metres" | ICGEM's schema and all model files use metres. |
+| Other temporal resolutions | a check box shows a second field | "Other" is an entry of the list | |
+| Header of a model file | empties the fields that it does not mention | leaves them unchanged | Nothing should get lost. |
+| Details of a data source | the first entry applies until somebody chooses another one | have to be chosen | Otherwise a wrong detail can go unnoticed. |
+| Data source that nobody has filled in | becomes a satellite without a name in the file | is left out | |
 
 ### Saving, loading and submitting
 
@@ -52,7 +65,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 ## Files
 
-RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/tests/elmo` proves this with 19 datasets: the real ELMO has saved them and written the files, RELMO writes them again, and every difference that is not in `tests/elmo/deviations` makes the tests fail. These are the differences.
+RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/tests/elmo` proves this with 22 datasets: the real ELMO has saved them and written the files, RELMO writes them again, and every difference that is not in `tests/elmo/deviations` makes the tests fail. These are the differences.
 
 ### Mistakes of ELMO that RELMO does not repeat
 
@@ -72,6 +85,20 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Affiliation identifiers that are not from ROR, loading | become a ROR address, for example `https://ror.org/grid.23731.34`. An ISNI is too long for the database, so the dataset cannot be saved. | are left out, the name stays |
 | Related work without a type | writes an empty `relatedIdentifierType` | leaves the attribute out. Neither can be submitted. |
 | ISO `schemaLocation` | points to `file:///C:/xampp/…` | points to the official address |
+
+### Mistakes in the files for ICGEM that RELMO does not repeat
+
+The [schema of ICGEM](https://github.com/Daetha/ICGEMxsd) refuses the first four. RELMO reads both spellings.
+
+| Area | ELMO | RELMO |
+| --- | --- | --- |
+| Reciprocal flattening | `reciprocalFlattening` | `inverseFlattening` |
+| Detail of a data source | `Density Model` | `Density model` |
+| Data source "Satellite" without a satellite | writes no `satelliteValueName` | writes an empty one |
+| Dataset without a DOI | the placeholder `10.5072/placeholder` is meant to stand in for it, but does not reach the file | leaves out the DOI. ICGEM gets such a file only to prepare the upload, it waits for the DOI. |
+| Numbers such as the gravity constant | are calculated with, so `0.3986004415D+15` becomes `0.3986004415` | keep all digits. Only the exponent `D` becomes `E`, because XML does not know it. |
+| Satellites that are GCMD platforms, too | appear twice among the keywords | appear once |
+| JSON-LD | lacks the file format and the models that a model is derived from | contains them, like the XML file |
 
 ### Other differences
 
@@ -97,6 +124,8 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Data description in the mail | has the ending of the uploaded file | has the ending that fits its content | The curators should not get a PDF that is named `.exe`. |
 | Confirmation | one for each combination of name and address | one for each address | |
 | Link to the data in the mail | is written into the HTML as it is | is escaped | Otherwise anybody could put their own HTML into the mail to the curators. |
+| Data description of a gravity field model that has a DOI already | reaches nobody, because only ICGEM gets a mail and the file is not in it | is in the mail to ICGEM | |
+| Gravity field models, the two GCMD keywords that every model gets for the curators | only in the DataCite part | in the ISO part, too | |
 | Feedback | contains the IP address of the visitor | contains the title of the instance | data protection |
 | Feedback that cannot be sent | is added to `feedback_backup.txt` next to `index.php` | is kept in the storage folder | That folder is not reachable from the web. |
 | Session | cookie of PHP | cookie `relmo_session`, only for the path of the instance | ELMO and RELMO run on the same host during the beta test. |
@@ -107,8 +136,7 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
-| `/dataset/export/…` | open to everybody | needs the API key and only knows submissions of the last 30 days | The files contain email addresses, and the numbers can be guessed. |
-| `/dataset/icgem_export/…` | writes the file for ICGEM | answers 501 for an existing submission | This belongs to the GEM variant, which is ported last. |
+| `/dataset/export/…`, `/dataset/icgem_export/…` | open to everybody | needs the API key and only knows submissions of the last 30 days | The files contain email addresses, and the numbers can be guessed. |
 | `id` of entries that ERNIE has but ELMO's installation does not | the next free number in the database, or `null` until the entry has been stored | 1000 + the number at ERNIE | Without a database, the number has to be the same after every restart. |
 | `rights_id` of licenses | number in the database | number at ERNIE | same reason |
 | `error` of the licenses | only in the answer to the request that failed | the last error until ERNIE answers again | Whoever looks at the state wants to know the reason. After a failure, RELMO waits 60 seconds before it asks ERNIE again. |
@@ -117,7 +145,3 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Warnings of PHP | can appear in front of the JSON, which is then unreadable | do not exist | |
 | `Content-Type` of JSON | is `text/html` in some answers | is always `application/json` | |
 | Thesauri | are sent completely every time | have an `ETag`, so the browser can keep them | They have up to several megabytes. |
-
-## Not yet part of the form
-
-- GEM: properties of gravity field models, data sources and the file for ICGEM.

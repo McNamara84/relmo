@@ -66,7 +66,8 @@ test("files that do not fit are refused", async ({ page }) => {
     await choose(name, text);
     await expect(dialog.getByRole("alert")).toBeVisible();
   }
-  await choose("model.xml", '<gravityModel xmlns="http://icgem.gfz.de/schema"/>');
+  // Only the edition for gravity field models has the fields for this one.
+  await choose("model.xml", reference("gravity-static.xml"));
   await expect(dialog).toContainText("ELMOGEM");
   await page.keyboard.press("Escape");
   await expect(title(page)).toHaveValue("Stays");

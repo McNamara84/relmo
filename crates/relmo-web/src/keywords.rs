@@ -1,6 +1,7 @@
 //! Keywords from thesauri, one field for each thesaurus.
 //!
-//! The vocabularies of the multi-scale laboratories have a section of their own.
+//! The vocabularies of the multi-scale laboratories have a section of their own. The
+//! sources of a gravity field model use the same field to name satellites.
 
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -27,6 +28,70 @@ const MOST_SUGGESTIONS: usize = 50;
 /// A thesaurus on its way: nobody needed it yet, it is loading, or this is the result.
 pub type Loaded = Option<Result<Shared, String>>;
 
+/// Where the chosen concepts of a thesaurus are kept.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Basket {
+    /// With the keywords of the dataset, next to those of the other thesauri.
+    Keywords(KeywordThesaurus),
+    /// In the data source with this id.
+    Satellites(u32),
+}
+
+impl Basket {
+    pub fn thesaurus(self) -> KeywordThesaurus {
+        match self {
+            Self::Keywords(thesaurus) => thesaurus,
+            Self::Satellites(_) => KeywordThesaurus::Platforms,
+        }
+    }
+
+    /// The start of the ids of its field.
+    pub fn id(self) -> String {
+        match self {
+            Self::Keywords(thesaurus) => names(thesaurus).0.to_owned(),
+            Self::Satellites(id) => format!("source-{id}-satellites"),
+        }
+    }
+
+    pub fn read(self, form: Form) -> Vec<Keyword> {
+        match self {
+            Self::Keywords(thesaurus) => {
+                let keywords = form.keywords.read();
+                let own = keywords.iter().filter(|it| it.thesaurus == thesaurus);
+                own.cloned().collect()
+            }
+            Self::Satellites(id) => {
+                let sources = form.sources.read();
+                let source = sources.get(id);
+                source.map_or_else(Vec::new, |source| source.satellites.clone())
+            }
+        }
+    }
+
+    /// Changes the list that contains the concepts, maybe among those of other thesauri.
+    fn change(self, mut form: Form, change: impl FnOnce(&mut Vec<Keyword>)) {
+        match self {
+            Self::Keywords(_) => change(&mut form.keywords.write()),
+            Self::Satellites(id) => {
+                if let Some(source) = form.sources.write().get_mut(id) {
+                    change(&mut source.satellites);
+                }
+            }
+        }
+    }
+
+    /// Adds the concept, or removes everything that stands for it.
+    pub fn toggle(self, form: Form, source: &Thesaurus, node: usize) {
+        self.change(form, |keywords| {
+            source.toggle(keywords, node, self.thesaurus());
+        });
+    }
+
+    pub fn remove(self, form: Form, keyword: &Keyword) {
+        self.change(form, |keywords| keywords.retain(|it| it != keyword));
+    }
+}
+
 /// The start of the ids and the help for a thesaurus.
 fn names(thesaurus: KeywordThesaurus) -> (&'static str, &'static str) {
     match thesaurus {
@@ -47,6 +112,8 @@ fn names(thesaurus: KeywordThesaurus) -> (&'static str, &'static str) {
 
 /// RELMO brings the vocabularies of the multi-scale laboratories along, ERNIE has all others.
 const MSL_ADDRESS: &str = "data/thesauri/msl-vocabularies.json";
+const THESAURI_ADDRESS: &str = "api/v2/vocabs/thesauri/";
+pub const PLATFORMS_ADDRESS: &str = "api/v2/vocabs/thesauri/gcmd-platforms";
 
 /// Splits the path to a concept into the way to it and its own name.
 pub fn tag(keyword: &Keyword) -> Tag {
@@ -91,7 +158,12 @@ pub fn MslKeywords() -> Element {
             meta: rsx! {
                 Count { count: own.count() }
             },
-            ThesaurusField { thesaurus, name, address: MSL_ADDRESS, is_alone: true }
+            ThesaurusField {
+                basket: Basket::Keywords(thesaurus),
+                name,
+                address: MSL_ADDRESS,
+                is_alone: true,
+            }
         }
     }
 }
@@ -101,7 +173,8 @@ pub fn ThesaurusKeywords() -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
     let lists = use_context::<Lists>();
-    let offered = entries(lists.thesauri);
+    let mut offered = entries(lists.thesauri).to_vec();
+    offered.retain(|row| !form.variant.hides(row.thesaurus));
     let has_arrived = lists.thesauri.read().is_some();
     let keywords = form.keywords.read();
     let keywords = keywords
@@ -130,9 +203,9 @@ pub fn ThesaurusKeywords() -> Element {
                 for row in offered.iter() {
                     ThesaurusField {
                         key: "{row.file}",
-                        thesaurus: row.thesaurus,
+                        basket: Basket::Keywords(row.thesaurus),
                         name: row.name.clone(),
-                        address: "api/v2/vocabs/thesauri/{row.file}",
+                        address: "{THESAURI_ADDRESS}{row.file}",
                     }
                 }
                 if !others.is_empty() {
@@ -163,27 +236,25 @@ fn Others(keywords: Vec<Keyword>) -> Element {
 }
 
 #[component]
-fn ThesaurusField(
-    thesaurus: KeywordThesaurus,
+pub fn ThesaurusField(
+    basket: Basket,
     name: String,
     address: String,
     /// Whether the heading of the section already says all that this field could.
     #[props(default)]
     is_alone: bool,
+    #[props(default)] placeholder: Option<String>,
 ) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
-    let mut keywords = form.keywords;
     let mut query = use_signal(String::new);
     let mut is_open = use_signal(|| false);
-    let (id, help) = names(thesaurus);
+    let thesaurus = basket.thesaurus();
+    let id = basket.id();
+    let help = names(thesaurus).1;
 
-    let own = use_memo(move || {
-        let keywords = keywords.read();
-        let own = keywords.iter().filter(|it| it.thesaurus == thesaurus);
-        own.cloned().collect::<Vec<_>>()
-    });
+    let own = use_memo(move || basket.read(form));
     // The larger ones have several megabytes, so they wait until somebody needs them.
     let mut is_wanted = use_signal(|| false);
     use_effect(move || {
@@ -205,7 +276,8 @@ fn ThesaurusField(
             let parsed = text
                 .map_err(|error| error.to_string())
                 .and_then(|text| parse(&text).map_err(|error| error.to_string()));
-            Some(parsed.map(|it| Shared(Rc::new(it))))
+            let branches = form.variant.branches(thesaurus);
+            Some(parsed.map(|it| Shared(Rc::new(it.with_branches(branches)))))
         }
     });
     let loaded: ReadSignal<Loaded> = use_memo(move || loaded.read().clone().flatten()).into();
@@ -225,15 +297,16 @@ fn ThesaurusField(
             }
             Some(known)
         };
-        let mut all = keywords.peek().clone();
-        for keyword in all.iter_mut().filter(|it| it.thesaurus == thesaurus) {
-            if let Some(known) = known(keyword) {
-                *keyword = known;
-            }
-        }
         // Reading the own keywords runs this again after every change.
-        if !own.read().is_empty() && all != *keywords.peek() {
-            keywords.set(all);
+        let is_old = |keyword: &Keyword| known(keyword).is_some_and(|known| known != *keyword);
+        if own.read().iter().any(is_old) {
+            basket.change(form, |keywords| {
+                for keyword in keywords.iter_mut().filter(|it| it.thesaurus == thesaurus) {
+                    if let Some(known) = known(keyword) {
+                        *keyword = known;
+                    }
+                }
+            });
         }
     });
 
@@ -288,12 +361,12 @@ fn ThesaurusField(
                         value: typed.clone(),
                         suggestions,
                         status,
-                        placeholder: i18n.t("keywords.thesaurus.label"),
+                        placeholder: placeholder.unwrap_or_else(|| i18n.t("keywords.thesaurus.label")),
                         onfocus: move |()| is_wanted.set(true),
                         oninput: move |text| query.set(text),
                         onchoose: move |index: usize| {
                             if let Some(Ok(Shared(source))) = &*loaded.read() {
-                                source.toggle(&mut keywords.write(), found[index], thesaurus);
+                                basket.toggle(form, source, found[index]);
                             }
                             query.set(String::new());
                         },
@@ -317,16 +390,16 @@ fn ThesaurusField(
                 Tags {
                     tags,
                     onremove: move |index: usize| {
-                        let removed = own.read()[index].clone();
-                        keywords.write().retain(|keyword| *keyword != removed);
-                        assistant.focus(id);
+                        let removed = own.peek()[index].clone();
+                        basket.remove(form, &removed);
+                        assistant.focus(basket.id());
                     },
                 }
             }
         }
         if is_open() {
             TreeDialog {
-                thesaurus,
+                basket,
                 name: name.clone(),
                 loaded,
                 onretry: move |()| {
@@ -336,7 +409,7 @@ fn ThesaurusField(
                 },
                 onclose: move |()| {
                     is_open.set(false);
-                    assistant.focus(format!("{id}-open"));
+                    assistant.focus(format!("{}-open", basket.id()));
                 },
             }
         }

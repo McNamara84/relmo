@@ -51,7 +51,7 @@ If ERNIE does not answer, the last known lists apply, and after that those of EL
 
 ## Exporting a submission
 
-`GET /api/v2/dataset/export/<number>/<format>` with the formats `all`, `datacite`, `iso` and `jsonld`, with `/download` at the end as a file. In ELMO anybody can read all submissions this way, including the email addresses of the contacts. RELMO asks for the API key.
+`GET /api/v2/dataset/export/<number>/<format>` with the formats `all`, `datacite`, `iso` and `jsonld`, with `/download` at the end as a file. For a gravity field model, `GET /api/v2/dataset/icgem_export/<number>` returns the file for ICGEM. In ELMO anybody can read all submissions this way, including the email addresses of the contacts. RELMO asks for the API key.
 
 ## Addresses for the form
 

@@ -10,9 +10,10 @@ use relmo_core::dataset::{
     Author, Contributor, Dataset, Description, Funding, Instrument, Keyword, Laboratory,
     RelatedWork, Title,
 };
+use relmo_core::gravity::{DataSource, GravityModel};
 use relmo_core::list::Rows;
 use relmo_core::validation::{self, Issue, Mistake, Place, Rules};
-use relmo_core::vocabulary::TitleType;
+use relmo_core::vocabulary::{ResourceType, TitleType};
 
 use crate::api::{Draft, OpenInput};
 use crate::browser;
@@ -65,6 +66,8 @@ pub struct Form {
     pub free_keywords: Signal<Vec<String>>,
     pub coverages: Signal<Rows<Coverage>>,
     pub instruments: Signal<Vec<Instrument>>,
+    /// What the gravity field model was calculated from.
+    pub sources: Signal<Rows<DataSource>>,
     pub related_works: Signal<Rows<RelatedWork>>,
     pub funding: Signal<Rows<Funding>>,
     /// Text in the search fields for affiliations that nobody has confirmed yet.
@@ -98,6 +101,7 @@ impl Form {
             free_keywords: Signal::default(),
             coverages: Signal::default(),
             instruments: Signal::default(),
+            sources: Signal::default(),
             related_works: Signal::default(),
             funding: Signal::default(),
             open_inputs: Signal::default(),
@@ -120,8 +124,11 @@ impl Form {
 
     pub fn clear(&mut self) {
         let free_keywords = self.variant.free_keywords().iter();
+        // Everything that ICGEM collects is a dataset.
+        let is_gem = self.variant == Variant::Gem;
         self.fill(Dataset {
             language: LANGUAGE.to_owned(),
+            resource_type: is_gem.then_some(ResourceType::Dataset),
             free_keywords: free_keywords.map(|it| (*it).to_owned()).collect(),
             ..Dataset::default()
         });
@@ -130,6 +137,9 @@ impl Form {
 
     /// Puts a dataset in place of everything that was entered.
     pub fn fill(&mut self, mut dataset: Dataset) {
+        if self.variant == Variant::Gem {
+            dataset.gravity.get_or_insert_with(GravityModel::new);
+        }
         self.parts.set(Part::needed(self.variant, &dataset));
         let is_main = |title: &Title| title.kind == TitleType::MainTitle;
         // All other titles keep their order.
@@ -164,6 +174,8 @@ impl Form {
         self.free_keywords.set(take(&mut dataset.free_keywords));
         self.coverages.write().replace(take(&mut dataset.coverages));
         self.instruments.set(take(&mut dataset.instruments));
+        let sources = dataset.gravity.as_mut().map(|it| take(&mut it.sources));
+        self.sources.write().replace(sources.unwrap_or_default());
         self.related_works
             .write()
             .replace(take(&mut dataset.related_works));
@@ -182,6 +194,7 @@ impl Form {
     /// is drawn again after every change.
     pub fn dataset(&self) -> Dataset {
         let authors = self.authors.read().values();
+        let general = self.general.read().clone();
         Dataset {
             titles: self.titles.read().values(),
             authors: authors.into_iter().map(Author::from).collect(),
@@ -194,7 +207,11 @@ impl Form {
             related_works: self.related_works.read().values(),
             instruments: self.instruments.read().clone(),
             funding: self.funding.read().values(),
-            ..self.general.read().clone()
+            gravity: general.gravity.map(|model| GravityModel {
+                sources: self.sources.read().values(),
+                ..model
+            }),
+            ..general
         }
     }
 
@@ -237,9 +254,38 @@ impl Form {
     pub fn issues(&self, institutions_as_contact: bool) -> Vec<Issue> {
         let rules = Rules {
             institutions_as_contact,
-            ..Rules::default()
+            ..self.rules()
         };
         validation::issues(&self.dataset(), rules)
+    }
+
+    fn rules(&self) -> Rules {
+        Rules {
+            // Models of the gravity field may have been published anywhere.
+            own_doi: self.variant != Variant::Gem,
+            ..Rules::default()
+        }
+    }
+
+    /// The mistakes in the fields that belong to no list.
+    pub fn general_mistakes(&self) -> Vec<Mistake> {
+        self.mistakes_in(&self.general.read())
+    }
+
+    /// The mistakes in a part of the dataset that belong to no list.
+    pub fn mistakes_in(&self, dataset: &Dataset) -> Vec<Mistake> {
+        let issues = validation::issues(dataset, self.rules()).into_iter();
+        let issues = issues.filter(|issue| issue.place == Place::Dataset);
+        issues.map(|issue| issue.mistake).collect()
+    }
+
+    /// The model of the gravity field without its sources.
+    pub fn model(&self) -> GravityModel {
+        self.general.read().gravity.clone().unwrap_or_default()
+    }
+
+    pub fn edit_model(&mut self, change: impl FnOnce(&mut GravityModel)) {
+        change(self.general.write().gravity.get_or_insert_default());
     }
 
     /// The id of the field with this mistake.
@@ -255,6 +301,7 @@ impl Form {
             }
             Place::Dataset => part.to_owned(),
             Place::Author(index) => in_card("author", self.authors.peek().id_at(index)),
+            Place::DataSource(index) => in_card("source", self.sources.peek().id_at(index)),
             Place::Contributor(index) => {
                 in_card("contributor", self.contributors.peek().id_at(index))
             }
@@ -339,6 +386,32 @@ fn part(mistake: Mistake) -> &'static str {
         Mistake::OrcidFormat | Mistake::OrcidChecksum => "orcid",
         Mistake::InstitutionName => "name",
         Mistake::Roles => "roles",
+        Mistake::ModelType => "model-type",
+        Mistake::Representation => "model-representation",
+        Mistake::FileFormat => "model-file-format",
+        Mistake::ModelName => "model-name",
+        Mistake::LayerApproach => "model-layers",
+        Mistake::ModellingDomain => "model-domain",
+        Mistake::Density => "model-density",
+        Mistake::CrustDensity => "model-crust",
+        Mistake::MantleDensity => "model-mantle",
+        Mistake::TemporalStart => "model-start",
+        Mistake::TemporalEnd | Mistake::TemporalEndBeforeStart => "model-end",
+        Mistake::Resolution => "model-days",
+        Mistake::TideSystem => "model-tide-system",
+        Mistake::Degree => "model-degree",
+        Mistake::Errors => "model-errors",
+        Mistake::ErrorHandling => "model-error-handling",
+        Mistake::Radius => "model-radius",
+        Mistake::SemimajorAxis => "model-semimajor-axis",
+        Mistake::EllipsoidParameter => "model-parameter",
+        Mistake::EllipsoidValue => "model-parameter-value",
+        Mistake::GravityConstant => "model-gravity-constant",
+        Mistake::SourceDetail => "detail",
+        Mistake::CompensationDepth => "depth",
+        Mistake::SourceModelName => "name",
+        Mistake::SourceIdentifier => "identifier",
+        Mistake::SourceIdentifierType => "identifier-type",
         Mistake::Email => "email",
         Mistake::Website => "website",
         Mistake::Abstract => "description-Abstract",
@@ -366,6 +439,7 @@ pub fn names(issue: &Issue) -> (Option<(&'static str, usize)>, &'static str) {
     let list = match issue.place {
         Place::Dataset => None,
         Place::Author(index) => Some(("authors.title", index)),
+        Place::DataSource(index) => Some(("dataSources.title", index)),
         Place::Contributor(index) => Some(("contributors.title", index)),
         Place::Coverage(index) => Some(("coverage.title", index)),
         Place::RelatedWork(index) => Some(("relatedWork.title", index)),
@@ -386,6 +460,32 @@ pub fn names(issue: &Issue) -> (Option<(&'static str, usize)>, &'static str) {
         Mistake::OrcidFormat | Mistake::OrcidChecksum => "general.orcid",
         Mistake::InstitutionName => "authors.institution",
         Mistake::Roles => "general.roleLabel",
+        Mistake::ModelType => "relmo.gravity.type",
+        Mistake::Representation => "relmo.gravity.representation",
+        Mistake::FileFormat => "relmo.gravity.fileFormat",
+        Mistake::ModelName => "relmo.gravity.name",
+        Mistake::LayerApproach => "relmo.gravity.layers",
+        Mistake::ModellingDomain => "relmo.gravity.domain",
+        Mistake::Density => "relmo.gravity.density",
+        Mistake::CrustDensity => "relmo.gravity.crust",
+        Mistake::MantleDensity => "relmo.gravity.mantle",
+        Mistake::TemporalStart => "relmo.coverage.dateStart",
+        Mistake::TemporalEnd | Mistake::TemporalEndBeforeStart => "relmo.coverage.dateEnd",
+        Mistake::Resolution => "relmo.gravity.resolutionDays",
+        Mistake::TideSystem => "technical.tideSystem",
+        Mistake::Degree => "technical.degree",
+        Mistake::Errors => "technical.errors",
+        Mistake::ErrorHandling => "technical.errorHandling",
+        Mistake::Radius => "relmo.gravity.radius",
+        Mistake::SemimajorAxis => "technical.referenceEllipsoid",
+        Mistake::EllipsoidParameter => "technical.secondVariable",
+        Mistake::EllipsoidValue => "relmo.gravity.ellipsoidValue",
+        Mistake::GravityConstant => "technical.earthGravityConstant",
+        Mistake::SourceDetail => "dataSources.details",
+        Mistake::CompensationDepth => "dataSources.compensationDepth",
+        Mistake::SourceModelName => "dataSources.modelName",
+        Mistake::SourceIdentifier => "dataSources.identifier",
+        Mistake::SourceIdentifierType => "dataSources.identifierType",
         Mistake::Email => "contactPersons.email",
         Mistake::Website => "contactPersons.website",
         Mistake::Abstract => "descriptions.abstract",

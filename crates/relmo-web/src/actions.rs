@@ -3,7 +3,7 @@
 use dioxus::prelude::*;
 use relmo_core::config::{ClientConfig, Variant};
 use relmo_core::export::{self, Context};
-use relmo_core::import::{self, ImportError};
+use relmo_core::import;
 use relmo_core::submission::{Event, EventKind};
 
 use crate::drafts::{DraftStatus, Drafts};
@@ -255,6 +255,9 @@ async fn save(
     };
     let dataset = form.dataset();
     let (text, message) = match format {
+        Format::Xml if dataset.gravity.is_some() => {
+            (export::icgem(&dataset, &context), "alerts.savingSuccess")
+        }
         Format::Xml => (export::envelope(&dataset, &context), "alerts.savingSuccess"),
         Format::JsonLd => (
             export::jsonld(&dataset, &context),
@@ -309,6 +312,9 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
             return;
         };
         match import::read(&text) {
+            Ok(dataset) if dataset.gravity.is_some() && variant != Variant::Gem => {
+                state.set(Loading::GravityModel);
+            }
             Ok(dataset) => {
                 form.fill(dataset);
                 let success = i18n.t("modals.upload.successToast");
@@ -319,9 +325,6 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
                 dioxus::core::spawn_forever(async move {
                     doi::check(form).await;
                 });
-            }
-            Err(ImportError::GravityModel) if variant != Variant::Gem => {
-                state.set(Loading::GravityModel);
             }
             Err(error) => {
                 let text = i18n.t("modals.upload.errorProcessing");

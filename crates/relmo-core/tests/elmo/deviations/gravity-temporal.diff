@@ -1,0 +1,5 @@
+XML
+-/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "3.986004415E+14"
++/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "398600441500000"
+JSON-LD
++/formats/format/value "icgem1.0"

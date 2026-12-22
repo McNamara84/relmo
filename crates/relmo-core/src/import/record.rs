@@ -69,7 +69,7 @@ pub fn from_record(attributes: &Value) -> Dataset {
         ];
         part(entry, "rights", "rights", &attributes)
     });
-    dataset(&resource, None)
+    dataset(&resource, None, None)
 }
 
 /// An element with the text of one value. Other values become its attributes. The JSON

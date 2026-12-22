@@ -10,6 +10,7 @@ use web_sys::{Document, DomParser, Element as Node, SupportedType};
 
 use crate::api;
 use crate::browser;
+use crate::descriptions;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{Lists, entries};
@@ -94,11 +95,13 @@ pub fn prepare(
             _ => continue,
         };
         // Before the list is there, it is better to show too much.
-        if !thesauri.is_empty() && !thesauri.iter().any(|row| row.thesaurus == thesaurus) {
+        let is_missing =
+            !thesauri.is_empty() && !thesauri.iter().any(|row| row.thesaurus == thesaurus);
+        if is_missing || config.variant.hides(thesaurus) {
             part.remove();
         }
     }
-    let descriptions = entries(lists.description_types);
+    let descriptions = descriptions::offered(config.variant, lists);
     for part in all(&page, "[data-description-slug]") {
         let slug = part.get_attribute("data-description-slug");
         let kind = slug.and_then(|slug| DescriptionType::parse(&slug));

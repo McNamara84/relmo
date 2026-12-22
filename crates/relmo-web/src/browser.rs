@@ -35,7 +35,7 @@ extern "C" {
 
     /// The content of a file that somebody chose.
     #[wasm_bindgen(js_name = textOf)]
-    async fn text_of_js(file: &web_sys::File) -> JsValue;
+    async fn text_of_js(file: &web_sys::Blob) -> JsValue;
 
     /// Lower case without accents.
     pub fn folded(text: &str) -> String;
@@ -45,7 +45,7 @@ extern "C" {
 }
 
 /// `None` if the browser cannot read the file.
-pub async fn text_of(file: &web_sys::File) -> Option<String> {
+pub async fn text_of(file: &web_sys::Blob) -> Option<String> {
     text_of_js(file).await.as_string()
 }
 

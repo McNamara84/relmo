@@ -6,13 +6,14 @@ RELMO runs next to ELMO on Stage. As with ELMO, GitHub builds the image and Port
 | --- | --- | --- |
 | Standard | <https://env.rz-vm182.gfz.de/relmo/> | `relmo_storage` |
 | MSL | <https://env.rz-vm182.gfz.de/relmo-msl/> | `relmo_msl_storage` |
+| GEM | <https://env.rz-vm182.gfz.de/relmo-gem/> | `relmo_gem_storage` |
 
 1. Somebody merges into `main`.
 2. CI runs all tests, scans the image for vulnerabilities and publishes exactly this image as `ghcr.io/mcnamara84/relmo`.
 3. CI writes `docker-compose.stage.yml` with the digest of the image to the branch `deploy/stage` (`scripts/deploy-stage.sh`). The branch contains nothing else. Nobody should change it by hand.
 4. Portainer looks at the branch every few minutes and restarts RELMO if there is something new.
 
-If a test fails, Stage stays as it is. The edition GEM follows as a further service in the same file.
+If a test fails, Stage stays as it is.
 
 ## Setting it up in Portainer
 
@@ -35,6 +36,8 @@ This is needed once, after the first merge that has created the branch `deploy/s
    | `ELMO_API_KEY`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_MAP_ID`, `FEEDBACK_ADDRESS`, `CONTACT_ADDRESS_REPOSITORY`, `DATACITE_JSONLD_CONTEXT_URL`, `FUNDER_PID` | as for ELMO |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_AUTH`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SENDER` | as for ELMO, only used if mails are switched on |
    | `XML_SUBMIT_ADDRESS_MSL` | as for ELMO, the curators for MSL. If empty, `XML_SUBMIT_ADDRESS` applies. |
+   | `ICGEM_SUBMIT_ADDRESS` | who receives the models of the edition GEM with the file for ICGEM. If empty, `XML_SUBMIT_ADDRESS` applies, so that nothing from Stage reaches ICGEM by accident. |
+   | `ICGEM_UPLOAD_URL`, `SEND_RESEARCHER_CONFIRMATION_EMAIL` | as for ELMO GEM, both optional |
    | `TIMEZONE_API_KEY` | new and optional, updates the list of time zones |
    | `SIMULATE_EMAIL` | see below |
 
@@ -44,11 +47,11 @@ You do not have to be an administrator of Portainer for this. If an ordinary use
 
 The stack uses the network `traefik`, which already exists for ELMO. If Portainer answers `network "traefik": forbidden to join this network`, an administrator has to open that network under **Networks → traefik → Access control** for you. If Portainer may not pull the image, the package is not public: GitHub → Packages → `relmo` → Package settings → Change visibility.
 
-The key for Google Maps has to allow the addresses `https://env.rz-vm182.gfz.de/relmo/*` and `https://env.rz-vm182.gfz.de/relmo-msl/*`.
+The key for Google Maps has to allow the addresses `https://env.rz-vm182.gfz.de/relmo/*` and `https://env.rz-vm182.gfz.de/relmo-msl/*`. The edition GEM only shows a map if a file contains a coverage.
 
 ### Mails
 
-On Stage, RELMO only pretends to send mails, so that no test ends up with the curators. The log then says that there would have been a mail, and the submission is in the volume of the edition. To send real mails, set `XML_SUBMIT_ADDRESS`, `XML_SUBMIT_ADDRESS_MSL` and `FEEDBACK_ADDRESS` to a test address first, and then `SIMULATE_EMAIL` to `false`. The confirmation goes to the contact persons of the dataset, so use your own address there.
+On Stage, RELMO only pretends to send mails, so that no test ends up with the curators. The log then says that there would have been a mail, and the submission is in the volume of the edition. To send real mails, set `XML_SUBMIT_ADDRESS`, `XML_SUBMIT_ADDRESS_MSL`, `ICGEM_SUBMIT_ADDRESS` and `FEEDBACK_ADDRESS` to a test address first, and then `SIMULATE_EMAIL` to `false`. The confirmation goes to the contact persons of the dataset, so use your own address there.
 
 ## Trying it out
 
@@ -57,6 +60,7 @@ On Stage, RELMO only pretends to send mails, so that no test ends up with the cu
 - The map appears and can be switched to the satellite view.
 - A dataset can be submitted from the first field to the confirmation.
 - MSL offers the laboratories of ERNIE, grouped by domain, and only its own resource types.
+- GEM fills in the characteristics from the header of a `.gfc` file and saves a file for ICGEM.
 
 ## Going back
 

@@ -1,10 +1,11 @@
 //! Resource information: the DOI to start from, general facts and the titles.
 
 use dioxus::prelude::*;
+use relmo_core::config::Variant;
 use relmo_core::dataset::{Dataset, Party, Title};
 use relmo_core::identifier::bare_doi;
 use relmo_core::import;
-use relmo_core::validation::{self, Mistake, Place};
+use relmo_core::validation::{self, Mistake};
 use relmo_core::vocabulary::{ResourceType, TitleType};
 
 use crate::api;
@@ -23,15 +24,6 @@ const MOST_TITLES: usize = 2;
 /// Authors that the preview of a DOI names.
 const PREVIEWED_AUTHORS: usize = 3;
 
-/// The mistakes in the fields that belong to no list.
-pub fn general_mistakes(dataset: &Dataset) -> Vec<Mistake> {
-    let issues = validation::issues(dataset, Default::default());
-    (issues.into_iter())
-        .filter(|issue| issue.place == Place::Dataset)
-        .map(|issue| issue.mistake)
-        .collect()
-}
-
 #[component]
 pub fn ResourceInformation() -> Element {
     let i18n = use_context::<I18n>();
@@ -39,10 +31,12 @@ pub fn ResourceInformation() -> Element {
     let lists = use_context::<Lists>();
     let mut general = form.general;
     let dataset = general.read().clone();
-    let mistakes = general_mistakes(&dataset);
+    let mistakes = form.general_mistakes();
+    let is_gem = form.variant == Variant::Gem;
 
     let mut kinds: Vec<_> = (entries(lists.resource_types).iter())
         .map(|row| row.kind)
+        .filter(|kind| !is_gem || *kind == ResourceType::Dataset)
         .collect();
     // A file may contain a type that ERNIE does not offer.
     if let Some(kind) = dataset.resource_type
@@ -56,6 +50,7 @@ pub fn ResourceInformation() -> Element {
         .map(|kind| (kind.as_str().to_owned(), kind.label()));
 
     let mut languages: Vec<_> = (entries(lists.languages).iter())
+        .filter(|language| !is_gem || language.code == "en")
         .map(|language| (language.code.clone(), language.name.clone()))
         .collect();
     let has_language = languages.iter().any(|(code, _)| *code == dataset.language);
@@ -72,7 +67,7 @@ pub fn ResourceInformation() -> Element {
                 TextField {
                     id: "year",
                     class: "lg:col-span-2",
-                    kind: Input::Year,
+                    kind: Input::Digits,
                     label: i18n.t("resourceInfo.publicationYear"),
                     help: "help-resourceinformation-publicationyear",
                     value: dataset.year,

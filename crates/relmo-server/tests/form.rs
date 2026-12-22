@@ -10,6 +10,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use http_body_util::BodyExt;
+use relmo_core::config::Variant;
 use relmo_core::import;
 use relmo_server::{Delivery, Limits, Security, Settings, Smtp, app};
 use serde_json::{Value, json};
@@ -19,6 +20,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tower::ServiceExt;
 
 const CURATORS: &str = "curators@gfz.example";
+const ICGEM: &str = "icgem@gfz.example";
 
 #[derive(Clone, Debug)]
 struct Received {
@@ -369,6 +371,112 @@ async fn a_published_doi_gets_the_next_version() {
     let stored = browser.folder.0.join("storage/submissions/1.json");
     let stored: Value = serde_json::from_slice(&fs::read(stored).unwrap()).unwrap();
     assert_eq!(stored["dataset"]["version"], expected);
+}
+
+/// The edition for models of the gravity field with a model that has no mistakes.
+async fn gem(change: impl FnOnce(&mut Settings)) -> (Browser, Value) {
+    let browser = Browser::open_with(|settings| {
+        settings.variant = Variant::Gem;
+        settings.icgem.address = ICGEM.parse().unwrap();
+        change(settings);
+    })
+    .await;
+    let mut submission = browser.submission();
+    submission["dataset"]["gravity"] = json!({
+        "type": "Static",
+        "representation": "Spherical harmonics",
+        "fileFormat": "icgem1.0",
+        "name": "GOCO06s",
+        "tideSystem": "Zero-tide",
+        "degree": "300",
+        "errors": "Formal",
+        "radius": "6378136.3",
+        "gravityConstant": "3.986004415E+14",
+        "sources": [{ "type": "Satellite" }]
+    });
+    (browser, submission)
+}
+
+const TITLE: &str = "GOCO06s: Tides & <waves> of the North Sea in winter";
+
+#[tokio::test]
+async fn a_model_without_a_doi_goes_to_the_curators_and_to_icgem() {
+    let (browser, submission) = gem(|_| {}).await;
+    let (status, answer) = browser.submit(&submission, b"").await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+
+    let mails = browser.mailbox.take();
+    let recipients: Vec<_> = mails.iter().map(|mail| mail.to.as_str()).collect();
+    assert_eq!(recipients, [CURATORS, ICGEM, "eva@gfz.example"]);
+    let files = [&mails[0], &mails[1]].map(|mail| String::from_utf8(mail.file(0).1).unwrap());
+    let [for_curators, for_icgem] = files.each_ref().map(|file| import::read(file).unwrap());
+    assert!(for_curators.gravity.is_none());
+    assert_eq!(for_icgem.gravity.unwrap().name, "GOCO06s");
+    for dataset in [&for_curators, &import::read(&files[1]).unwrap()] {
+        assert_eq!(dataset.titles[0].text, TITLE);
+        let names = dataset
+            .contributors
+            .iter()
+            .map(|it| it.party.display_name());
+        assert_eq!(
+            names.collect::<Vec<_>>(),
+            ["Ince, E. Sinem", "Reißland, Sven"]
+        );
+        assert_eq!(dataset.keywords.len(), 2);
+    }
+    let submitted = r#"dateType="Submitted""#;
+    assert!(files[0].contains(submitted) && !files[1].contains(submitted));
+
+    let export = |key| Request::get("/api/v2/dataset/icgem_export/1").header("X-API-Key", key);
+    let (status, _, body) = browser.send(export(API_KEY), "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.as_str().unwrap().contains("harmonicCoefficientsModel"));
+    let (status, ..) = browser.send(export("wrong"), "").await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn a_model_with_a_doi_only_goes_to_icgem() {
+    let (browser, mut submission) = gem(|settings| {
+        settings.icgem.confirms_submissions = false;
+    })
+    .await;
+    // Not from GFZ and unknown to DataCite.
+    submission["dataset"]["doi"] = json!("10.1594/unknown");
+    let (status, answer) = browser.submit(&submission, b"%PDF-1.7\n").await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(answer["unconfirmed"], json!([]));
+    let mails = browser.mailbox.take();
+    assert_eq!(mails.len(), 1);
+    assert_eq!(mails[0].to, ICGEM);
+    assert_eq!(mails[0].file(1).0, "data_description_1.pdf");
+}
+
+#[tokio::test]
+async fn mistakes_in_a_model_are_refused() {
+    let (browser, mut submission) = gem(|settings| {
+        settings.icgem.address = "nobody@gfz.example".parse().unwrap();
+    })
+    .await;
+    let model = submission["dataset"]["gravity"].take();
+    let (status, answer) = browser.submit(&submission, b"").await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let first = json!({ "place": "dataset", "mistake": "modelType" });
+    assert_eq!(answer["issues"][0], first);
+
+    submission["dataset"]["gravity"] = model;
+    let (status, answer) = browser.submit(&submission, b"").await;
+    assert_eq!(status, StatusCode::BAD_GATEWAY);
+    assert_eq!(answer["reason"]["contact"], "nobody@gfz.example");
+}
+
+#[tokio::test]
+async fn other_editions_have_no_icgem_export() {
+    let browser = Browser::open().await;
+    browser.submit(&browser.submission(), b"").await;
+    let request = Request::get("/api/v2/dataset/icgem_export/1").header("X-API-Key", API_KEY);
+    let (status, ..) = browser.send(request, "").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]

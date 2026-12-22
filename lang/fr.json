@@ -558,7 +558,8 @@
             "coverage": "Aucune couverture pour l’instant.",
             "contributors": "Aucun contributeur pour l’instant.",
             "relatedWork": "Aucun travail associé pour l’instant.",
-            "funding": "Aucun financement pour l’instant."
+            "funding": "Aucun financement pour l’instant.",
+            "dataSources": "Aucune source de données pour l’instant."
         },
         "coverage": {
             "timeInvalid": "Veuillez indiquer une heure valide. L'heure de début et l'heure de fin vont ensemble.",
@@ -682,6 +683,63 @@
         "laboratories": {
             "placeholder": "Parcourir la liste ou saisir un nom …",
             "otherDomains": "Autres domaines"
+        },
+        "gravity": {
+            "definition": "Définition du modèle",
+            "type": "Type de modèle",
+            "representation": "Représentation mathématique",
+            "fileFormat": "Format de fichier",
+            "celestialBody": "Corps céleste",
+            "name": "Nom du modèle",
+            "nameInvalid": "Veuillez indiquer le nom du modèle. Il ne doit pas contenir d’espaces.",
+            "static": "Détails du modèle statique",
+            "temporal": "Détails du modèle temporel",
+            "topographic": "Détails du modèle topographique",
+            "timeVariable": "Coefficients variables dans le temps fournis",
+            "timeVariableDescription": "Description des coefficients variables dans le temps",
+            "resolution": "Fréquence de publication / résolution temporelle",
+            "resolutions": {
+                "daily": "Quotidienne",
+                "weekly": "Hebdomadaire",
+                "monthly": "Mensuelle",
+                "quarterly": "Trimestrielle",
+                "yearly": "Annuelle",
+                "other": "Autre"
+            },
+            "resolutionDays": "Résolution temporelle en jours",
+            "resolutionInvalid": "Veuillez indiquer la résolution temporelle en nombre entier de jours.",
+            "institution": "Institution productrice",
+            "release": "Numéro de version",
+            "layers": "Approche par couches",
+            "domain": "Domaine de la modélisation directe",
+            "approximation": "Approximation",
+            "density": "Informations sur la densité",
+            "densityDetails": "Détails sur la densité",
+            "separateDensity": "Indiquer séparément la densité de la croûte et du manteau",
+            "crust": "Croûte",
+            "mantle": "Manteau",
+            "characteristics": "Caractéristiques du modèle",
+            "radius": "Rayon (en mètres)",
+            "ellipsoidValue": "Ellipsoïde de référence : valeur de la deuxième variable",
+            "numberInvalid": "Veuillez saisir un nombre positif avec un point décimal, par exemple 6378136.3 ou 3.986004415e14.",
+            "errorHandlingInvalid": "Veuillez décrire l’approche de gestion des erreurs en 512 caractères au maximum.",
+            "satellites": "Satellites",
+            "source": "Source de données {position}",
+            "texts": {
+                "model": "Description générale du modèle",
+                "modelPlaceholder": "Veuillez décrire le modèle de façon générale.",
+                "inputData": "Données d’entrée",
+                "inputDataPlaceholder": "Veuillez décrire les données à partir desquelles le modèle a été calculé.",
+                "processing": "Procédures de traitement",
+                "processingPlaceholder": "Veuillez décrire comment les données d’entrée ont été traitées.",
+                "features": "Particularités du champ de gravité obtenu",
+                "featuresPlaceholder": "Veuillez décrire ce qui caractérise le champ de gravité obtenu."
+            },
+            "header": {
+                "filled": "Les champs ont été remplis à partir de l’en-tête du fichier modèle.",
+                "nothing": "Ce texte ne contient rien qui corresponde au formulaire. Veuillez choisir un fichier .gfc ou coller son en-tête."
+            },
+            "removeSource": "Supprimer la source de données {position}"
         }
     }
 }

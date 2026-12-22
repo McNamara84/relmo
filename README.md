@@ -2,13 +2,13 @@
 
 RELMO is the port of the metadata editor [ELMO](https://github.com/McNamara84/elmo) to Rust. User interface and server are built with [Dioxus](https://dioxuslabs.com) and [Axum](https://github.com/tokio-rs/axum). In the end it should offer the same functions as ELMO.
 
-**Status:** the editions Standard and MSL are complete: the form with all its sections, drafts, saving, loading, submitting, help and guide. The edition GEM is still missing.
+**Status:** all three editions are complete: the form with all its sections, drafts, saving, loading, submitting, help and guide. A beta test comes next.
 
 | Edition | For | What is different |
 | --- | --- | --- |
 | `standard` | research data of all kinds | |
 | `msl` | [EPOS Multi-Scale Laboratories](https://epos-msl.uu.nl/) | additionally the originating laboratories and the MSL vocabularies, a list of resource types of its own, two free keywords from the start |
-| `gem` | gravity field models | not yet available, looks like `standard` |
+| `gem` | gravity field models for [ICGEM](https://icgem.gfz.de/) | additionally the properties of the model and its data sources, which a `.gfc` file can fill in partly, but no coverage. The XML file is the one that ICGEM needs. |
 
 ## Try it with Docker
 
@@ -21,7 +21,7 @@ RELMO then runs at <http://localhost:8080/relmo/>. The first build takes a few m
 
 ## Stage
 
-Every merge into `main` that passes the tests runs a few minutes later at <https://env.rz-vm182.gfz.de/relmo/> and [`/relmo-msl/`](https://env.rz-vm182.gfz.de/relmo-msl/). [Stage](docs/deployment.md) describes how that works and how to set it up in Portainer.
+Every merge into `main` that passes the tests runs a few minutes later at <https://env.rz-vm182.gfz.de/relmo/>, [`/relmo-msl/`](https://env.rz-vm182.gfz.de/relmo-msl/) and [`/relmo-gem/`](https://env.rz-vm182.gfz.de/relmo-gem/). [Stage](docs/deployment.md) describes how that works and how to set it up in Portainer.
 
 ## Development
 
@@ -43,7 +43,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e                              # in the browser, after "npm run build"
 ```
 
-Some of the tests in `crates/relmo-core/tests/elmo` compare RELMO with files that the real ELMO has written. [tools/elmo-reference](tools/elmo-reference/README.md) describes how to add a case. They also check the DataCite files against the official schema if `xmllint` is installed (package `libxml2-utils`).
+Some of the tests in `crates/relmo-core/tests/elmo` compare RELMO with files that the real ELMO has written. [tools/elmo-reference](tools/elmo-reference/README.md) describes how to add a case. They also check the DataCite files against the official schema if `xmllint` is installed (package `libxml2-utils`). The schema of ICGEM belongs to [another repository](https://github.com/Daetha/ICGEMxsd) that has no license. `scripts/icgem-schema.sh` fetches it and describes how to check the files about gravity field models with it.
 
 `crates/relmo-server/tests/contract.rs` does the same for the API: it sends more than 300 requests and compares the answers with those that ELMO gave. [tools/elmo-contract](tools/elmo-contract/README.md) describes how to record them. The tests need no access to other services and send no mail.
 
@@ -99,6 +99,9 @@ RELMO understands the names that ELMO uses in its compose files. A value that ma
 | `SMTP_SENDER` | Address of the sender | needed with `SMTP_HOST` |
 | `SIMULATE_EMAIL` | `true` only writes to the log that there would have been a mail | `false` |
 | `SHOW_CONTACT_INSTITUTION` | Whether an institution can be the contact person | `false` |
+| `ICGEM_SUBMIT_ADDRESS` | Only `gem`: who receives each model with the file for ICGEM | `icgem@gfz.de` |
+| `ICGEM_UPLOAD_URL` | Only `gem`: where ICGEM uploads the model, a link in that mail | `https://icgem.gfz.de/upload` |
+| `SEND_RESEARCHER_CONFIRMATION_EMAIL` | Only `gem`: whether the contact persons receive a confirmation. The other editions always send one. | `true` |
 | `FUNDER_PID` | `CFID` offers funders with their Crossref Funder ID, `ROR` with their ROR ID | `CFID` |
 
 **Protection against bots**
