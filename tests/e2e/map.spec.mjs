@@ -1,5 +1,5 @@
 import { NO_KEY } from "./addresses.mjs";
-import { expect, open, test } from "./helpers.mjs";
+import { expect, field, open, test } from "./helpers.mjs";
 
 const openMap = (page, index = 0) => page.getByRole("button", { name: "Choose on the map" }).nth(index).click();
 const coordinates = (page, id = 0) =>
@@ -82,15 +82,15 @@ test("everything works with the keyboard alone", async ({ page, isMobile }) => {
 
 test("Escape first takes back the corner, then closes without changes", async ({ page }) => {
   await open(page);
-  await page.getByLabel("Latitude min").fill("1");
-  await page.getByLabel("Longitude min").fill("2");
+  await field(page, "Latitude min").fill("1");
+  await field(page, "Longitude min").fill("2");
   await openMap(page);
   await page.getByText("Rectangle", { exact: true }).click();
   await clickMap(page, 0, 0);
   await page.keyboard.press("Escape");
   await expect(page.getByText("Click the first corner.")).toBeVisible();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Clear" }).click();
   await expect(page.getByText("Nothing chosen yet")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
@@ -99,8 +99,8 @@ test("Escape first takes back the corner, then closes without changes", async ({
 
 test("the map shows the other entries with their numbers", async ({ page }) => {
   await open(page);
-  await page.getByLabel("Latitude min").fill("1");
-  await page.getByLabel("Longitude min").fill("2");
+  await field(page, "Latitude min").fill("1");
+  await field(page, "Longitude min").fill("2");
   await page.getByRole("button", { name: "Add coverage" }).click();
   await openMap(page, 1);
   await page.getByRole("button", { name: "Point at map centre" }).click();
@@ -112,7 +112,7 @@ test("the map shows the other entries with their numbers", async ({ page }) => {
 
 test("typed coordinates are checked", async ({ page }) => {
   await open(page);
-  const latitude = page.getByLabel("Latitude min");
+  const latitude = field(page, "Latitude min");
   await latitude.fill("91");
   await latitude.blur();
   await expect(latitude).toHaveAccessibleDescription(/between -90.00 and \+90.00/);

@@ -9,8 +9,17 @@ for (const [name, address] of [
     const requests = [];
     page.on("request", (request) => requests.push(request.url()));
     await open(page, address);
-    await page.getByRole("button", { name: "Open Thesaurus" }).click();
+    await page.getByRole("button", { name: "Open Thesaurus" }).first().click();
     await expect(page.getByRole("tree")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Help: Publication Year (YYYY)" }).click();
+    await expect(page.getByRole("dialog")).toContainText("publicly available");
+    for (const view of ["guide", "privacy"]) {
+      await page.goto(address + view);
+      await expect(page.locator("#guide h2").first()).toBeVisible();
+      await page.getByRole("link", { name: "Back to the form" }).click();
+      await expect(page).toHaveURL(address);
+    }
     expect(requests.length).toBeGreaterThan(8);
     expect(requests.filter((url) => !url.startsWith(address) && !url.startsWith("data:"))).toEqual([]);
   });

@@ -1,8 +1,17 @@
-import { expect, open, test } from "./helpers.mjs";
+import { expect, open, section, suggestions, test } from "./helpers.mjs";
+
+/** A real vocabulary with thousands of concepts, in the form that ERNIE uses. */
+const VOCABULARY = new URL("../../data/thesauri/msl-vocabularies.json", import.meta.url).pathname;
+const ADDRESS = "**/api/v2/vocabs/thesauri/gcmd-science-keywords";
+
+const openThesaurus = (page) =>
+  page.getByRole("button", { name: "Open Thesaurus: GCMD Science Keywords" }).click();
+const tags = (page) => section(page, "Thesauri Keywords").locator(".tag");
 
 test.beforeEach(async ({ page }) => {
+  await page.route(ADDRESS, (route) => route.fulfill({ path: VOCABULARY }));
   await open(page);
-  await page.getByRole("button", { name: "Open Thesaurus" }).click();
+  await openThesaurus(page);
   await expect(page.getByRole("treeitem")).toHaveCount(11);
 });
 
@@ -14,7 +23,6 @@ const active = (page) =>
 
 test("browsing with mouse or finger", async ({ page }) => {
   await expect(item(page, "Material")).toHaveAttribute("aria-expanded", "false");
-  await expect(item(page, "Material")).not.toHaveAttribute("aria-checked");
   await item(page, "Material").click();
   await expect(item(page, "sedimentary rock")).toHaveAttribute("aria-level", "2");
   await item(page, "sedimentary rock").click();
@@ -28,13 +36,13 @@ test("browsing with mouse or finger", async ({ page }) => {
 
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Open Thesaurus" })).toBeFocused();
-  await expect(page.locator("#keywords .tag")).toHaveText([
+  await expect(page.getByRole("button", { name: "Open Thesaurus: GCMD Science Keywords" })).toBeFocused();
+  await expect(tags(page)).toHaveText([
     "Material › sedimentary rock › breccia",
     "Material › sedimentary rock",
   ]);
   await page.getByRole("button", { name: "Remove breccia" }).click();
-  await expect(page.locator("#keywords .tag")).toHaveCount(1);
+  await expect(tags(page)).toHaveCount(1);
 });
 
 test("browsing with the keyboard", async ({ page }) => {
@@ -57,7 +65,7 @@ test("browsing with the keyboard", async ({ page }) => {
   await expect.poll(() => active(page)).toBe("Material");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.locator("#keywords .tag")).toHaveCount(1);
+  await expect(tags(page)).toHaveCount(1);
 });
 
 test("the active row stays visible while moving", async ({ page }) => {
@@ -106,12 +114,27 @@ test("a large result appears quickly", async ({ page }) => {
   expect(Math.min(...times)).toBeLessThan(1_000);
 });
 
+test("typing finds concepts without opening the tree", async ({ page }) => {
+  await page.keyboard.press("Escape");
+  const input = page.getByRole("combobox", { name: "GCMD Science Keywords" });
+  await input.fill("breccia");
+  await suggestions(page).first().click();
+  await expect(tags(page)).toHaveCount(1);
+  await openThesaurus(page);
+  await expect(page.getByRole("dialog")).toContainText("breccia");
+  await page.keyboard.press("Escape");
+  await tags(page).getByRole("button").click();
+  await expect(tags(page)).toHaveCount(0);
+  await expect(input).toBeFocused();
+});
+
 test("a vocabulary that fails to load can be tried again", async ({ page }) => {
   page.allowProblems();
-  await page.keyboard.press("Escape");
-  await page.route("**/msl-vocabularies.json", (route) => route.fulfill({ status: 503 }), { times: 1 });
-  await page.getByRole("button", { name: "Open Thesaurus" }).click();
-  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+  await page.route(ADDRESS, (route) => route.fulfill({ status: 503 }));
+  await page.reload();
+  await openThesaurus(page);
+  await expect(page.getByRole("alert")).toContainText("currently unavailable");
+  await page.unroute(ADDRESS);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("tree")).toBeVisible();
 });

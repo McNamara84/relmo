@@ -102,6 +102,10 @@ pub fn ResourceInformation() -> Element {
                     hint: i18n.t("resourceInfo.versionHint"),
                     error: message(i18n, &mistakes, &[Mistake::Version]),
                     oninput: move |version| general.write().version = version,
+                    onleave: move |()| {
+                        let version = general.peek().version.trim().to_owned();
+                        general.write().version = version;
+                    },
                 }
                 Select {
                     id: "language",

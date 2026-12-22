@@ -332,7 +332,7 @@ fn SubmitDialog(
             Err(refused) => state.set(Sending::Refused(refused.reason, refused.message)),
         }
     };
-    let mut choose = move |file: web_sys::File| {
+    let choose = move |file: web_sys::File| {
         let name = file.name().to_lowercase();
         let has_type = [".pdf", ".doc", ".docx"]
             .iter()

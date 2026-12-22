@@ -244,13 +244,14 @@ pub fn described_by(id: &str, has_error: bool, has_hint: bool) -> Option<String>
 /// Remembers whether a field was left. Before that, nobody wants to hear about mistakes.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Visit {
-    left: Signal<bool>,
+    /// The generation of the form in which somebody left the field.
+    left: Signal<Option<u32>>,
     form: Form,
 }
 
 pub fn use_visit() -> Visit {
     Visit {
-        left: use_signal(|| false),
+        left: use_signal(|| None),
         form: use_context(),
     }
 }
@@ -258,14 +259,15 @@ pub fn use_visit() -> Visit {
 impl Visit {
     /// The message, if it is time for it.
     pub fn show(self, error: Option<String>) -> Option<String> {
-        error.filter(|_| (self.left)() || (self.form.is_checked)())
+        let was_left = (self.left)() == Some((self.form.generation)());
+        error.filter(|_| was_left || (self.form.is_checked)())
     }
 
     pub async fn leave(mut self) {
         browser::pointer_released().await;
         // The field may be gone by now.
         if let Ok(mut left) = self.left.try_write() {
-            *left = true;
+            *left = Some(*self.form.generation.peek());
         }
     }
 }
@@ -489,7 +491,7 @@ pub fn Dialog(
                     onclose.call(());
                 }
             },
-            header { class: "dialog-header",
+            div { class: "dialog-header",
                 h2 { id: "{id}-title", class: "text-lg font-semibold", "{title}" }
                 if let Some(onclose) = onclose {
                     button {
@@ -502,7 +504,7 @@ pub fn Dialog(
                 }
             }
             div { class: "dialog-body", {children} }
-            footer { class: "dialog-footer", {footer} }
+            div { class: "dialog-footer", {footer} }
         }
     }
 }

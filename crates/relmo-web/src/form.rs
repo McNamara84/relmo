@@ -71,6 +71,9 @@ pub struct Form {
     pub is_new: Signal<bool>,
     /// Whether to point out everything that is missing, not only what was already filled in.
     pub is_checked: Signal<bool>,
+    /// Grows whenever other data replace everything. Fields use it to forget that somebody
+    /// has been there.
+    pub generation: Signal<u32>,
 }
 
 impl Form {
@@ -93,6 +96,7 @@ impl Form {
             doi_state: Signal::default(),
             is_new: Signal::default(),
             is_checked: Signal::default(),
+            generation: Signal::default(),
         });
         use_hook(|| form.clear());
         form
@@ -158,6 +162,7 @@ impl Form {
         self.doi_state.set(DoiState::New);
         self.is_new.set(false);
         self.is_checked.set(false);
+        *self.generation.write() += 1;
     }
 
     /// Everything as it was typed. Reads all fields, so whoever calls this while drawing

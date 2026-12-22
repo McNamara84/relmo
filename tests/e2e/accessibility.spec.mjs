@@ -1,34 +1,111 @@
-import { addPerson, addPersons, expect, expectAccessible, expectNoSidewaysScrolling, open, test, texts } from "./helpers.mjs";
+import {
+  addPerson,
+  addPersons,
+  expect,
+  expectAccessible,
+  expectNoSidewaysScrolling,
+  field,
+  fillRequired,
+  load,
+  open,
+  reference,
+  test,
+  texts,
+} from "./helpers.mjs";
 
+/** Opens every card and enters something wrong, so that all fields and messages are visible. */
 async function fillForm(page, t = texts("en")) {
   await addPerson(page, "Alpha", t);
-  await page.getByRole("button", { name: t("authors.addPerson") }).click();
-  await page.getByLabel(t("authors.contactPersonLabel")).check();
-  await page.getByLabel(t("contactPersons.email")).fill("wrong");
-  await page.getByLabel(t("authors.affiliations")).fill("GFZ Helmholtz Centre for Geosciences");
-  await page.keyboard.press("Enter");
-  await page.getByLabel(t("relmo.map.latMin")).fill("91");
-  await page.getByLabel(t("coverage.description")).focus();
+  const authors = page.locator("#authors");
+  await authors.getByRole("button", { name: t("authors.addPerson") }).click();
+  await authors.getByLabel(t("authors.contactPersonLabel")).check();
+  await authors.getByLabel(t("contactPersons.email")).fill("wrong");
+  await field(authors, t("authors.affiliations")).fill("GFZ");
+  await page.locator("#contributors").getByRole("button", { name: t("contributors.addPerson") }).click();
+  await page.locator("#related-add").click();
+  await page.locator("#title-add").click();
+  await page.locator("#free-keyword").fill("seismology, a longer keyword that needs a lot of space,");
+  await field(page, t("relmo.map.latMin")).fill("91");
+  await field(page, t("coverage.description")).focus();
 }
 
+const dialogs = [
+  ["help", (page) => page.getByRole("button", { name: "Help: Resource Type" }).click(), "Data encoded"],
+  ["thesaurus", (page) => page.getByRole("button", { name: "Open Thesaurus" }).first().click(), "EARTH SCIENCE"],
+  ["map", (page) => page.getByRole("button", { name: "Choose on the map" }).first().click(), "Nothing chosen yet"],
+  ["ORCID search", (page) => page.getByRole("button", { name: "Search ORCID" }).first().click(), "First Name"],
+  ["CSV upload", (page) => page.getByRole("button", { name: "Upload CSV File" }).click(), "example"],
+  ["clearing", (page) => page.getByRole("button", { name: "Clear", exact: true }).click(), "?"],
+  ["loading", (page) => page.getByRole("button", { name: "Load", exact: true }).click(), "Drop the file here"],
+  ["saving", (page) => page.getByRole("button", { name: "Save as XML" }).click(), "Filename"],
+  ["feedback", (page) => page.getByRole("button", { name: "Feedback" }).click(), "Which functions"],
+  ["missing fields", (page) => page.getByRole("button", { name: "Submit" }).click(), "Abstract"],
+  ["changelog", (page) => page.getByRole("button", { name: /^Changelog/ }).click(), "RELMO"],
+];
+
 for (const theme of ["light", "dark"]) {
-  test(`form and dialogs follow the rules (${theme})`, async ({ page }) => {
-    test.slow();
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await open(page);
-    await expectAccessible(page);
-    await fillForm(page);
-    await expectAccessible(page);
+  test.describe(`in ${theme} mode`, () => {
+    test.beforeEach(({ page }) => page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" }));
 
-    await page.getByRole("button", { name: "Open Thesaurus" }).click();
-    await page.getByLabel("Search the vocabulary").fill("coal");
-    await page.locator('.tree-row[data-hit="true"] .tree-box').first().click();
-    await expectAccessible(page);
-    await page.keyboard.press("Escape");
+    test("the form follows the rules", async ({ page }) => {
+      test.slow();
+      await open(page);
+      await expectAccessible(page);
+      await fillForm(page);
+      await expectAccessible(page);
+    });
 
-    await page.getByRole("button", { name: "Choose on the map" }).click();
-    await page.getByRole("button", { name: "Point at map centre" }).click();
-    await expectAccessible(page);
+    test("a complete dataset follows the rules", async ({ page }) => {
+      test.slow();
+      await open(page);
+      await load(page, reference("full.xml"));
+      await expectAccessible(page);
+      // Closed cards look different from open ones.
+      for (const button of await page.getByRole("button", { name: /^Edit (author|contributor|related work) entry/ }).all()) {
+        await button.click();
+      }
+      await expectAccessible(page);
+    });
+
+    test("the dialogs follow the rules", async ({ page }) => {
+      test.slow();
+      await open(page);
+      await page.locator("#authors").getByRole("button", { name: "Add person" }).click();
+      for (const [name, click, content] of dialogs) {
+        await test.step(name, async () => {
+          await click(page);
+          await expect(page.getByRole("dialog")).toContainText(content);
+          await expectAccessible(page);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toBeHidden();
+        });
+      }
+    });
+
+    test("submitting follows the rules", async ({ page }) => {
+      await open(page);
+      await fillRequired(page);
+      await page.getByRole("button", { name: "Submit" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByLabel("URL to data").fill("no address");
+      await dialog.getByRole("checkbox").check();
+      page.allowProblems();
+      await dialog.getByRole("button", { name: "Submit" }).click();
+      await expect(dialog.locator('[aria-invalid="true"]')).toBeVisible();
+      await expectAccessible(page);
+      await dialog.getByLabel("URL to data").fill("");
+      await dialog.getByRole("button", { name: "Submit" }).click();
+      await expect(dialog).toContainText("Your metadata has been submitted");
+      await expectAccessible(page);
+    });
+
+    for (const view of ["guide", "privacy"]) {
+      test(`the page "${view}" follows the rules`, async ({ page }) => {
+        await page.goto(view);
+        await expect(page.locator("#guide h2").first()).toBeVisible();
+        await expectAccessible(page);
+      });
+    }
   });
 }
 
@@ -38,6 +115,7 @@ for (const language of ["en", "de", "fr"]) {
     test.use({ locale: language });
 
     test("a narrow window needs no sideways scrolling", async ({ page }) => {
+      test.slow();
       const t = texts(language);
       await page.setViewportSize({ width: 320, height: 640 });
       await open(page);
@@ -47,14 +125,31 @@ for (const language of ["en", "de", "fr"]) {
       await page.getByRole("button", { name: t("relmo.menu") }).click();
       await expectNoSidewaysScrolling(page);
 
-      await page.getByRole("button", { name: t("keywords.thesaurus.button") }).click();
-      await page.getByLabel(t("relmo.tree.search")).fill("coal");
-      await expect(page.locator('.tree-row[data-hit="true"]').first()).toBeVisible();
-      await expectNoSidewaysScrolling(page);
-      await page.keyboard.press("Escape");
+      // Nothing can be saved as long as this text is neither accepted nor removed.
+      await page.locator("#author-1-affiliation").fill("");
+      const steps = [
+        ["#thesaurus-science-open", "#tree"],
+        ["#coverage-0-map", "#map-canvas"],
+        ["#action-load", "#load"],
+        ["#action-save-xml", "#save"],
+        ["#action-submit", "#incomplete"],
+        ["#action-feedback", "#feedback"],
+        ["#changelog-open", "#changelog .release"],
+      ];
+      for (const [button, content] of steps) {
+        await page.locator(button).click();
+        await expect(page.locator(content).first()).toBeVisible();
+        await expectNoSidewaysScrolling(page);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toBeHidden();
+      }
+    });
 
-      await page.getByRole("button", { name: t("relmo.map.open") }).click();
-      await expect(page.getByRole("button", { name: t("relmo.map.pointCentre") })).toBeEnabled();
+    test("the guide needs no sideways scrolling", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto("guide");
+      await expect(page.locator("#guide h2").first()).toBeVisible();
+      await page.locator("#guide-search").fill("ORCID");
       await expectNoSidewaysScrolling(page);
     });
   });
