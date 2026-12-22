@@ -4,6 +4,8 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 ## User interface
 
+### Entering data
+
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
 | Map, "Cancel" | clears the coordinates of the row | leaves them unchanged | "Cancel" should not delete anything. There is a separate button for clearing. |
@@ -11,9 +13,31 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Map, tools | point (default) and rectangle | additionally "Move" as the default | On a phone, every tap would set a point otherwise. |
 | Map, use without a mouse | only zoom with the keyboard | "Point at map centre" and "Use visible area" | WCAG 2.2, criterion 2.1.1 |
 | Coordinates from the map | up to 15 decimal places | 6 decimal places (about 10 cm) | More digits suggest a precision that a click does not have. |
+| Time zone | a list of zones with a fixed offset from UTC | the zones that the browser knows, with the offset on the entered date | In summer, `Europe/Berlin` is UTC+02:00 (ELMO issue 1362). |
 | Email address | ending of 2 to 4 letters | longer endings as well | Addresses such as `name@institute.science` are valid. |
-| Order of the authors | dragging and buttons | additionally arrow keys on the handle, the new position is announced | faster without a mouse, feedback for screen readers |
+| Order of authors, contributors and related works | dragging, for some also buttons | dragging, buttons and arrow keys on the handle, the new position is announced | WCAG 2.2, criterion 2.5.7 |
+| Affiliations from ORCID | replace the entered ones, even if ORCID has none | only replace them if ORCID has some | Nothing should get lost. |
 | Thesaurus, search | searches for the input as a whole | from 2 characters, the words may be in a different order | "rock igneous" finds "igneous rock". |
+| Related work, type | is checked against ERNIE's patterns | same, but types from a file that ERNIE does not offer are kept and not checked | Loading and saving a file should not change it. |
+| Messages below fields | appear at different moments | appear when somebody has left the field or tried to submit | It is irritating to read about a mistake while still typing. |
+
+### Saving, loading and submitting
+
+| Area | ELMO | RELMO | Reason |
+| --- | --- | --- | --- |
+| Something is missing | a dialog says so, the fields are red | the dialog also lists the fields, and choosing one leads there | WCAG 2.2, criteria 3.3.1 and 3.3.3 |
+| Files | are written by the server | are written in the browser | It also works while the server is away. |
+| Clearing the form | leaves the draft on the server until the next change | deletes the draft | Otherwise the cleared data would come back on the next visit. |
+| Restoring a draft | Escape closes the question without a decision | needs a decision | The next change would overwrite the draft. |
+| File for the data upload | setting `DATA_UPLOAD_URL`, which is switched off | does not exist | |
+
+### Everything else
+
+| Area | ELMO | RELMO | Reason |
+| --- | --- | --- | --- |
+| Guide | a page of its own with a design of its own | has the design and the menus of the form | |
+| Changelog | contains ELMO's history | starts with RELMO's first version | ELMO's changelog stays available in its repository. |
+| Links to ELMO's pages | `doc/help.php`, `doc/privacy-policy.html` | `guide`, `privacy` | |
 | Browser storage | keys such as `userLanguage` | keys start with `relmo.` | ELMO and RELMO run on the same host during the beta test. |
 
 ## Files
@@ -86,7 +110,6 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 
 ## Not yet part of the form
 
-- Search for ORCID and ROR; affiliations are free text for now.
-- Suggestions while typing in the keyword field, and the thesauri from GCMD, ICS and GEMET. The MSL vocabulary with almost 3,000 concepts serves as an example.
-- Date, time and time zone of the coverage.
-- Help icons, guide, all other form groups, saving, loading and submitting. The data model, the files and the server are ready, but the form does not use them yet.
+- MSL: laboratories, the MSL vocabulary and its own list of resource types.
+- IGSN: the reduced form.
+- GEM: properties of gravity field models, data sources and the file for ICGEM.

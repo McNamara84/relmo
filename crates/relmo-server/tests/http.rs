@@ -15,6 +15,8 @@ fn build(name: &str, base_path: Option<&str>) -> Router {
     std::fs::create_dir_all(web_dir.join("app-1")).unwrap();
     std::fs::write(web_dir.join("build.json"), r#"{"assets":"app-1"}"#).unwrap();
     std::fs::write(web_dir.join("app-1/relmo.css"), "body{}").unwrap();
+    std::fs::create_dir_all(web_dir.join("help")).unwrap();
+    std::fs::write(web_dir.join("help/guide.html"), "<h2>Introduction</h2>").unwrap();
     let storage_dir = web_dir.join("storage");
     app(Settings {
         base_path: base_path.map(|path| path.parse().unwrap()),
@@ -88,6 +90,22 @@ async fn configured_path_works_with_and_without_stripping() {
         fetch(&app, "/relmo-msl/", None).await.0,
         StatusCode::NOT_FOUND
     );
+}
+
+#[tokio::test]
+async fn guide_and_privacy_policy_have_their_own_addresses() {
+    let app = build("texts", Some("/relmo"));
+    for path in ["/relmo/guide", "/guide", "/relmo/privacy"] {
+        let (status, page, _) = fetch(&app, path, None).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+        assert!(page.contains(r#"<base href="/relmo/">"#), "{path}");
+    }
+    let (_, text, headers) = fetch(&app, "/relmo/help/guide.html", None).await;
+    assert_eq!(text, "<h2>Introduction</h2>");
+    // A new version of the text has to appear without a new address.
+    assert_eq!(headers[header::CACHE_CONTROL], "no-cache");
+    let (status, ..) = fetch(&app, "/relmo/somewhere", None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]

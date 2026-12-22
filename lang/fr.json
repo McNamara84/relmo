@@ -420,7 +420,10 @@
             "question6": "Manque-t-il certaines fonctionnalités dans le nouvel éditeur de métadonnées ?",
             "question7": "Y a-t-il une amélioration spécifique que vous souhaiteriez voir ?",
             "sendButton": "Envoyer le retour",
-            "thankYouMessage": "Merci pour votre retour !"
+            "thankYouMessage": "Merci pour votre retour !",
+            "errorRateLimit": "Vous avez envoyé trop de demandes. Veuillez réessayer dans une heure.",
+            "errorInvalid": "Demande non valide. Veuillez recharger la page.",
+            "errorTooFast": "Le formulaire a été envoyé trop rapidement. Veuillez prendre un peu plus de temps."
         },
         "upload": {
             "modalTitle": "Charger un fichier de métadonnées",
