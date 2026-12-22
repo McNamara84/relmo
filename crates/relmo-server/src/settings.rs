@@ -49,6 +49,7 @@ pub struct Settings {
     /// Where submissions go. `None` refuses them.
     pub submission_address: Option<Address>,
     pub feedback_address: Option<Address>,
+    pub icgem: Icgem,
     /// The contact in the files and in messages to researchers.
     pub repository_email: String,
     pub jsonld_context: String,
@@ -61,6 +62,27 @@ pub struct Settings {
     pub housekeeping: bool,
     /// Whether to fetch missing lists at the start.
     pub fetch_lists: bool,
+}
+
+/// Only for the edition for models of the gravity field.
+#[derive(Clone, Debug)]
+pub struct Icgem {
+    /// Who gets every model with the file for ICGEM.
+    pub address: Address,
+    /// Where they put the model into their database.
+    pub upload_url: String,
+    /// Whether researchers get a mail that thanks them. All other editions send one.
+    pub confirms_submissions: bool,
+}
+
+impl Default for Icgem {
+    fn default() -> Self {
+        Self {
+            address: Address::new("icgem", "gfz.de").expect("this is an address"),
+            upload_url: "https://icgem.gfz.de/upload".to_owned(),
+            confirms_submissions: true,
+        }
+    }
 }
 
 /// A value that stays out of the log.
@@ -98,6 +120,7 @@ impl Default for Settings {
             mail: Delivery::default(),
             submission_address: None,
             feedback_address: None,
+            icgem: Icgem::default(),
             repository_email: context.repository_email,
             jsonld_context: context.jsonld_context,
             institutions_as_contact: false,
@@ -157,6 +180,17 @@ impl Settings {
             mail: environment.mail()?,
             submission_address: environment.parse("XML_SUBMIT_ADDRESS", EMAIL)?,
             feedback_address: environment.parse("FEEDBACK_ADDRESS", EMAIL)?,
+            icgem: Icgem {
+                address: environment
+                    .parse("ICGEM_SUBMIT_ADDRESS", EMAIL)?
+                    .unwrap_or(default.icgem.address),
+                upload_url: environment
+                    .text("ICGEM_UPLOAD_URL")
+                    .unwrap_or(default.icgem.upload_url),
+                confirms_submissions: environment
+                    .switch("SEND_RESEARCHER_CONFIRMATION_EMAIL")
+                    .unwrap_or(default.icgem.confirms_submissions),
+            },
             repository_email: environment
                 .parse::<Address>("CONTACT_ADDRESS_REPOSITORY", EMAIL)?
                 .map_or(default.repository_email, |address| address.to_string()),
@@ -308,6 +342,7 @@ mod tests {
             ("SMTP_SECURE", "yes"),
             ("FUNDER_PID", "DOI"),
             ("XML_SUBMIT_ADDRESS", "nobody"),
+            ("ICGEM_SUBMIT_ADDRESS", "nobody"),
             ("SUBMIT_RATE_LIMIT", "many"),
         ] {
             let others = [

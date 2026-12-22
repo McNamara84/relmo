@@ -7,6 +7,7 @@ pub mod config;
 pub mod coverage;
 pub mod dataset;
 pub mod export;
+pub mod gravity;
 pub mod i18n;
 pub mod identifier;
 pub mod import;

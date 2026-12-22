@@ -6,6 +6,9 @@ use crate::coverage::{self, Coverage};
 use crate::dataset::{
     Author, Contributor, Dataset, Funding, Party, Person, Reachability, RelatedWork,
 };
+use crate::gravity::{
+    DataSource, Errors, GravityModel, ModelType, SourceDetail, SourceType, is_number,
+};
 use crate::orcid::{self, OrcidError};
 use crate::text;
 use crate::vocabulary::{DescriptionType, Role, TitleType};
@@ -16,6 +19,8 @@ const DOI_PREFIX: &str = "10.5880/";
 /// What the instance shows and allows. Fields that are not shown cannot be required.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rules {
+    /// Whether the DOI has to belong to GFZ Data Services.
+    pub own_doi: bool,
     pub license: bool,
     /// Whether a contributing institution can be the only contact.
     pub institutions_as_contact: bool,
@@ -24,6 +29,7 @@ pub struct Rules {
 impl Default for Rules {
     fn default() -> Self {
         Self {
+            own_doi: true,
             license: true,
             institutions_as_contact: true,
         }
@@ -43,6 +49,8 @@ pub struct Issue {
 pub enum Place {
     Dataset,
     Author(usize),
+    /// Something that the model was calculated from.
+    DataSource(usize),
     Contributor(usize),
     Coverage(usize),
     RelatedWork(usize),
@@ -89,6 +97,34 @@ mistakes! {
     OrcidChecksum => "general.orcidChecksumInvalid",
     InstitutionName => "authors.InstitutionsNameInvalid",
     Roles => "general.pleaseChoose",
+    ModelType => "general.pleaseChoose",
+    Representation => "general.pleaseChoose",
+    FileFormat => "general.pleaseChoose",
+    ModelName => "relmo.gravity.nameInvalid",
+    LayerApproach => "general.pleaseChoose",
+    ModellingDomain => "general.pleaseChoose",
+    Density => "general.pleaseChoose",
+    CrustDensity => "general.pleaseChoose",
+    MantleDensity => "general.pleaseChoose",
+    TemporalStart => "dates.dateInvalid",
+    TemporalEnd => "dates.dateInvalid",
+    TemporalEndBeforeStart => "coverage.endDateError",
+    Resolution => "relmo.gravity.resolutionInvalid",
+    TideSystem => "technical.tideSystemInvalid",
+    Degree => "technical.degreeInvalid",
+    Errors => "technical.errorsInvalid",
+    ErrorHandling => "relmo.gravity.errorHandlingInvalid",
+    Radius => "relmo.gravity.numberInvalid",
+    SemimajorAxis => "relmo.gravity.numberInvalid",
+    EllipsoidParameter => "technical.secondVariableInvalid",
+    EllipsoidValue => "relmo.gravity.numberInvalid",
+    GravityConstant => "relmo.gravity.numberInvalid",
+    SourceDetail => "general.pleaseChoose",
+    CompensationDepth => "relmo.gravity.numberInvalid",
+    SourceModelName => "dataSources.modelNameInvalid",
+    /// Only the browser finds this one, like [`Self::RelatedIdentifier`] in a wrong format.
+    SourceIdentifier => "dataSources.identifierInvalid",
+    SourceIdentifierType => "general.pleaseChoose",
     Email => "contactPersons.emailInvalid",
     Website => "contactPersons.websiteInvalid",
     Abstract => "descriptions.abstractInvalid",
@@ -125,6 +161,12 @@ pub fn issues(dataset: &Dataset, rules: Rules) -> Vec<Issue> {
         add(Place::Author(index), author.mistakes());
     }
     add(Place::Dataset, people(dataset, rules));
+    if let Some(model) = &dataset.gravity {
+        add(Place::Dataset, model.mistakes());
+        for (index, source) in model.sources.iter().enumerate() {
+            add(Place::DataSource(index), source.mistakes());
+        }
+    }
     for (index, contributor) in dataset.contributors.iter().enumerate() {
         add(Place::Contributor(index), contributor.mistakes());
     }
@@ -158,7 +200,7 @@ fn resource(dataset: &Dataset, rules: Rules) -> Vec<Mistake> {
     found([
         (!has_doi_format, Mistake::Doi),
         (
-            has_doi_format && !doi.is_empty() && !doi.starts_with(DOI_PREFIX),
+            rules.own_doi && has_doi_format && !doi.is_empty() && !doi.starts_with(DOI_PREFIX),
             Mistake::DoiPrefix,
         ),
         (
@@ -366,6 +408,124 @@ impl RelatedWork {
     }
 }
 
+impl GravityModel {
+    /// The longest text about the errors.
+    pub const LONGEST_ERROR_HANDLING: usize = 512;
+
+    /// Without the sources, which have mistakes of their own.
+    pub fn mistakes(&self) -> Vec<Mistake> {
+        let name = self.name.trim();
+        let mut mistakes = found([
+            (self.kind.is_none(), Mistake::ModelType),
+            (self.representation.is_none(), Mistake::Representation),
+            (self.file_format.is_none(), Mistake::FileFormat),
+            (
+                name.is_empty() || name.contains(char::is_whitespace),
+                Mistake::ModelName,
+            ),
+        ]);
+        match self.kind {
+            Some(ModelType::Temporal) => mistakes.extend(self.temporal_mistakes()),
+            Some(ModelType::Topographic) => mistakes.extend(self.topography_mistakes()),
+            _ => {}
+        }
+        mistakes.extend(self.property_mistakes());
+        mistakes
+    }
+
+    fn temporal_mistakes(&self) -> Vec<Mistake> {
+        let start = Moment::date(&self.temporal.start);
+        let end = Moment::date(&self.temporal.end);
+        let resolution = self.temporal.resolution.trim();
+        found([
+            (start == Moment::Wrong, Mistake::TemporalStart),
+            (end == Moment::Wrong, Mistake::TemporalEnd),
+            (end.is_before(&start), Mistake::TemporalEndBeforeStart),
+            (
+                !resolution.is_empty() && !is_count(resolution),
+                Mistake::Resolution,
+            ),
+        ])
+    }
+
+    fn topography_mistakes(&self) -> Vec<Mistake> {
+        let topography = &self.topography;
+        // The files have no place for details without a type.
+        let is_incomplete = |domain: &str| {
+            let mut densities = topography.densities().into_iter();
+            densities.any(|(name, density)| {
+                name == domain && density.kind.is_none() && !density.details.trim().is_empty()
+            })
+        };
+        found([
+            (topography.layers.is_none(), Mistake::LayerApproach),
+            (topography.domain.is_none(), Mistake::ModellingDomain),
+            (is_incomplete("Whole"), Mistake::Density),
+            (is_incomplete("Crust"), Mistake::CrustDensity),
+            (is_incomplete("Mantle"), Mistake::MantleDensity),
+        ])
+    }
+
+    fn property_mistakes(&self) -> Vec<Mistake> {
+        let error_handling = self.error_handling.trim();
+        let ellipsoid = &self.ellipsoid;
+        let is_ellipsoidal = self.is_ellipsoidal();
+        found([
+            (self.tide_system.is_none(), Mistake::TideSystem),
+            (!is_count(self.degree.trim()), Mistake::Degree),
+            (self.errors.is_none(), Mistake::Errors),
+            (
+                self.errors == Some(Errors::Calibrated)
+                    && (error_handling.is_empty()
+                        || error_handling.chars().count() > Self::LONGEST_ERROR_HANDLING),
+                Mistake::ErrorHandling,
+            ),
+            (!is_ellipsoidal && !is_number(&self.radius), Mistake::Radius),
+            (
+                is_ellipsoidal && !is_number(&ellipsoid.semimajor_axis),
+                Mistake::SemimajorAxis,
+            ),
+            (
+                is_ellipsoidal && ellipsoid.parameter.is_none(),
+                Mistake::EllipsoidParameter,
+            ),
+            (
+                is_ellipsoidal && !is_number(&ellipsoid.value),
+                Mistake::EllipsoidValue,
+            ),
+            (!is_number(&self.gravity_constant), Mistake::GravityConstant),
+        ])
+    }
+}
+
+impl DataSource {
+    pub fn mistakes(&self) -> Vec<Mistake> {
+        let is_model = self.kind == SourceType::Model;
+        let has_detail = (self.detail).is_some_and(|detail| self.kind.details().contains(&detail));
+        let depth = self.compensation_depth.trim();
+        found([
+            (
+                self.kind != SourceType::Satellite && !has_detail,
+                Mistake::SourceDetail,
+            ),
+            (
+                self.detail == Some(SourceDetail::Isostasy)
+                    && !depth.is_empty()
+                    && !is_number(depth),
+                Mistake::CompensationDepth,
+            ),
+            (
+                is_model && self.model_name.trim().is_empty(),
+                Mistake::SourceModelName,
+            ),
+            (
+                is_model && !self.identifier.trim().is_empty() && self.identifier_type.is_none(),
+                Mistake::SourceIdentifierType,
+            ),
+        ])
+    }
+}
+
 impl Funding {
     pub fn mistakes(&self) -> Vec<Mistake> {
         let has_award = [&self.award_number, &self.award_title, &self.award_uri]
@@ -433,6 +593,11 @@ impl Moment {
     fn is_before(&self, other: &Self) -> bool {
         matches!((self, other), (Self::Known(one), Self::Known(two)) if one < two)
     }
+}
+
+/// A whole number without a sign.
+fn is_count(value: &str) -> bool {
+    !value.is_empty() && value.len() < 10 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 /// A number with exactly this many digits.
@@ -561,6 +726,145 @@ mod tests {
             ..Rules::default()
         };
         assert_eq!(issues(&without_license, rules), []);
+    }
+
+    /// Everything that a static model needs.
+    fn model() -> GravityModel {
+        use crate::gravity::{FileFormat, Representation, TideSystem};
+        GravityModel {
+            kind: Some(ModelType::Static),
+            representation: Some(Representation::Spherical),
+            file_format: Some(FileFormat::Icgem1),
+            name: "GOCO06s".into(),
+            tide_system: Some(TideSystem::ZeroTide),
+            degree: "300".into(),
+            errors: Some(Errors::Formal),
+            radius: "6378136.3".into(),
+            gravity_constant: "0.3986004415E+15".into(),
+            ..GravityModel::new()
+        }
+    }
+
+    fn model_after(change: impl FnOnce(&mut GravityModel)) -> Vec<Mistake> {
+        let mut model = model();
+        change(&mut model);
+        mistakes_after(|dataset| dataset.gravity = Some(model))
+    }
+
+    #[test]
+    fn models_need_their_characteristics() {
+        assert_eq!(model_after(|_| {}), []);
+        assert_eq!(
+            model_after(|model| *model = GravityModel::new()),
+            [
+                Mistake::ModelType,
+                Mistake::Representation,
+                Mistake::FileFormat,
+                Mistake::ModelName,
+                Mistake::TideSystem,
+                Mistake::Degree,
+                Mistake::Errors,
+                Mistake::Radius,
+                Mistake::GravityConstant,
+            ]
+        );
+        let name = model_after(|model| model.name = "GOCO 06s".into());
+        assert_eq!(name, [Mistake::ModelName]);
+        for degree in ["-1", "2.5", "many"] {
+            let degree = model_after(|model| model.degree = degree.into());
+            assert_eq!(degree, [Mistake::Degree]);
+        }
+        let ellipsoidal = model_after(|model| {
+            model.representation = Some(crate::gravity::Representation::Ellipsoidal);
+            model.radius.clear();
+        });
+        let expected = [
+            Mistake::SemimajorAxis,
+            Mistake::EllipsoidParameter,
+            Mistake::EllipsoidValue,
+        ];
+        assert_eq!(ellipsoidal, expected);
+    }
+
+    #[test]
+    fn errors_are_explained_when_they_were_calibrated() {
+        for (text, expected) in [
+            (String::new(), vec![Mistake::ErrorHandling]),
+            ("ä".repeat(512), vec![]),
+            ("ä".repeat(513), vec![Mistake::ErrorHandling]),
+        ] {
+            let found = model_after(|model| {
+                model.errors = Some(Errors::Calibrated);
+                model.error_handling = text;
+            });
+            assert_eq!(found, expected);
+        }
+    }
+
+    #[test]
+    fn types_of_models_have_their_own_fields() {
+        let temporal = model_after(|model| {
+            model.kind = Some(ModelType::Temporal);
+            model.temporal.start = "2020-02-01".into();
+            model.temporal.end = "2020-01-31".into();
+            model.temporal.resolution = "a month".into();
+        });
+        let expected = [Mistake::TemporalEndBeforeStart, Mistake::Resolution];
+        assert_eq!(temporal, expected);
+
+        let topographic = |is_separate| {
+            model_after(|model| {
+                model.kind = Some(ModelType::Topographic);
+                model.topography.is_separate = is_separate;
+                model.topography.density.details = "2670".into();
+                model.topography.crust.details = "2900".into();
+            })
+        };
+        let missing = [Mistake::LayerApproach, Mistake::ModellingDomain];
+        let with = |mistake| [&missing[..], &[mistake]].concat();
+        assert_eq!(topographic(false), with(Mistake::Density));
+        assert_eq!(topographic(true), with(Mistake::CrustDensity));
+    }
+
+    #[test]
+    fn sources_of_a_model() {
+        let source = |kind| DataSource {
+            kind,
+            ..DataSource::default()
+        };
+        let of_model = DataSource {
+            detail: Some(SourceDetail::GlobalModel),
+            identifier: "10.5880/icgem.2018.003".into(),
+            ..source(SourceType::Model)
+        };
+        let isostasy = DataSource {
+            detail: Some(SourceDetail::Isostasy),
+            compensation_depth: "deep".into(),
+            ..source(SourceType::Terrain)
+        };
+        let found: Vec<_> = [
+            source(SourceType::Satellite),
+            source(SourceType::Ground),
+            of_model,
+            isostasy,
+        ]
+        .iter()
+        .map(DataSource::mistakes)
+        .collect();
+        let expected = [
+            vec![],
+            vec![Mistake::SourceDetail],
+            vec![Mistake::SourceModelName, Mistake::SourceIdentifierType],
+            vec![Mistake::CompensationDepth],
+        ];
+        assert_eq!(found, expected);
+
+        let mut dataset = complete();
+        let mut model = model();
+        model.sources.push(source(SourceType::Altimetry));
+        dataset.gravity = Some(model);
+        let issues = issues(&dataset, Rules::default());
+        assert_eq!(issues[0].place, Place::DataSource(1));
     }
 
     #[test]

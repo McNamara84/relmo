@@ -558,7 +558,8 @@
             "coverage": "Noch keine Abdeckung eingetragen.",
             "contributors": "Noch keine Mitwirkenden.",
             "relatedWork": "Noch keine verwandten Arbeiten.",
-            "funding": "Noch keine Förderung eingetragen."
+            "funding": "Noch keine Förderung eingetragen.",
+            "dataSources": "Noch keine Datenquellen."
         },
         "coverage": {
             "timeInvalid": "Bitte geben Sie eine gültige Uhrzeit an. Startzeit und Endzeit gehören zusammen.",
@@ -682,6 +683,63 @@
         "laboratories": {
             "placeholder": "Liste öffnen oder tippen …",
             "otherDomains": "Weitere Fachgebiete"
+        },
+        "gravity": {
+            "definition": "Definition des Modells",
+            "type": "Modelltyp",
+            "representation": "Mathematische Darstellung",
+            "fileFormat": "Dateiformat",
+            "celestialBody": "Himmelskörper",
+            "name": "Modellname",
+            "nameInvalid": "Bitte den Namen des Modells angeben. Er darf keine Leerzeichen enthalten.",
+            "static": "Angaben zum statischen Modell",
+            "temporal": "Angaben zum zeitvariablen Modell",
+            "topographic": "Angaben zum topographischen Modell",
+            "timeVariable": "Zeitvariable Koeffizienten vorhanden",
+            "timeVariableDescription": "Beschreibung der zeitvariablen Koeffizienten",
+            "resolution": "Veröffentlichungsintervall / zeitliche Auflösung",
+            "resolutions": {
+                "daily": "Täglich",
+                "weekly": "Wöchentlich",
+                "monthly": "Monatlich",
+                "quarterly": "Vierteljährlich",
+                "yearly": "Jährlich",
+                "other": "Andere"
+            },
+            "resolutionDays": "Zeitliche Auflösung in Tagen",
+            "resolutionInvalid": "Bitte die zeitliche Auflösung als ganze Zahl von Tagen angeben.",
+            "institution": "Erzeugende Einrichtung",
+            "release": "Nummer der Veröffentlichung",
+            "layers": "Schichtansatz",
+            "domain": "Bereich der Vorwärtsmodellierung",
+            "approximation": "Approximation",
+            "density": "Angaben zur Dichte",
+            "densityDetails": "Einzelheiten zur Dichte",
+            "separateDensity": "Dichte für Kruste und Mantel getrennt angeben",
+            "crust": "Kruste",
+            "mantle": "Mantel",
+            "characteristics": "Eigenschaften des Modells",
+            "radius": "Radius (in Metern)",
+            "ellipsoidValue": "Referenzellipsoid: Wert der zweiten Variable",
+            "numberInvalid": "Bitte eine positive Zahl mit Dezimalpunkt eingeben, zum Beispiel 6378136.3 oder 3.986004415e14.",
+            "errorHandlingInvalid": "Bitte die Vorgehensweise zur Fehlerbehandlung in höchstens 512 Zeichen beschreiben.",
+            "satellites": "Satelliten",
+            "source": "Datenquelle {position}",
+            "texts": {
+                "model": "Allgemeine Modellbeschreibung",
+                "modelPlaceholder": "Bitte das Modell allgemein beschreiben.",
+                "inputData": "Eingangsdaten",
+                "inputDataPlaceholder": "Bitte die Daten beschreiben, aus denen das Modell berechnet wurde.",
+                "processing": "Verarbeitungsschritte",
+                "processingPlaceholder": "Bitte beschreiben, wie die Eingangsdaten verarbeitet wurden.",
+                "features": "Besonderheiten des resultierenden Schwerefelds",
+                "featuresPlaceholder": "Bitte beschreiben, was das resultierende Schwerefeld auszeichnet."
+            },
+            "header": {
+                "filled": "Die Felder wurden aus dem Kopf der Modelldatei ausgefüllt.",
+                "nothing": "In diesem Text steht nichts, was in das Formular gehört. Bitte eine .gfc-Datei auswählen oder ihren Kopf einfügen."
+            },
+            "removeSource": "Datenquelle {position} entfernen"
         }
     }
 }

@@ -1,7 +1,10 @@
-//! Descriptions of the dataset, one text for each kind.
+//! Descriptions of the dataset, one text for each kind. Models of the gravity field have
+//! some more kinds, but not all of the usual ones.
 
 use dioxus::prelude::*;
+use relmo_core::config::Variant;
 use relmo_core::dataset::{Dataset, Description};
+use relmo_core::gravity::Texts;
 use relmo_core::validation::Mistake;
 use relmo_core::vocabulary::DescriptionType;
 
@@ -10,7 +13,6 @@ use crate::help::HelpButton;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{Lists, entries};
-use crate::resource::general_mistakes;
 use crate::ui::{Section, TextArea, message};
 
 /// Name, example text and help section of a kind.
@@ -49,55 +51,127 @@ fn texts(kind: DescriptionType) -> [&'static str; 3] {
     }
 }
 
+type Field = fn(&mut Texts) -> &mut String;
+
+/// The descriptions of a model: the end of the id, the key of the name, and its text.
+const OF_MODEL: [(&str, &str, Field); 4] = [
+    ("model", "relmo.gravity.texts.model", |texts| {
+        &mut texts.model
+    }),
+    ("input-data", "relmo.gravity.texts.inputData", |texts| {
+        &mut texts.input_data
+    }),
+    ("processing", "relmo.gravity.texts.processing", |texts| {
+        &mut texts.processing
+    }),
+    ("features", "relmo.gravity.texts.features", |texts| {
+        &mut texts.features
+    }),
+];
+
+/// The kinds that people can fill in besides those of a model.
+pub fn offered(variant: Variant, lists: Lists) -> Vec<DescriptionType> {
+    if variant == Variant::Gem {
+        vec![DescriptionType::Other]
+    } else {
+        entries(lists.description_types).to_vec()
+    }
+}
+
 #[component]
 pub fn Descriptions() -> Element {
     let i18n = use_context::<I18n>();
-    let form = use_context::<Form>();
+    let mut form = use_context::<Form>();
     let lists = use_context::<Lists>();
     let descriptions = form.descriptions.read();
-    let mistakes = general_mistakes(&Dataset {
+    let is_gem = form.variant == Variant::Gem;
+    let mistakes = form.mistakes_in(&Dataset {
         descriptions: descriptions.clone(),
         ..Dataset::default()
     });
 
     // The abstract is always there. Files may contain kinds that ERNIE does not offer.
-    let mut kinds = vec![DescriptionType::Abstract];
-    let offered = entries(lists.description_types);
-    let used = descriptions.iter().map(|description| &description.kind);
-    for kind in offered.iter().chain(used) {
-        if !kinds.contains(kind) {
-            kinds.push(*kind);
+    let mut kinds = Vec::new();
+    let used = descriptions.iter().map(|description| description.kind);
+    for kind in offered(form.variant, lists).into_iter().chain(used) {
+        if kind != DescriptionType::Abstract && !kinds.contains(&kind) {
+            kinds.push(kind);
         }
     }
+    let mut texts = form.model().texts;
+    let of_model = OF_MODEL.map(|(id, name, field)| (id, name, field, field(&mut texts).clone()));
 
     rsx! {
         Section { id: "descriptions", title: i18n.t("descriptions.title"), help: "help-descriptions-fg",
             div { class: "flex flex-col gap-3",
-                for kind in kinds {
+                Usual { kind: DescriptionType::Abstract, error: message(i18n, &mistakes, &[Mistake::Abstract]) }
+                for (id , name , field , text) in of_model.into_iter().filter(|_| is_gem) {
                     Text {
-                        key: "{kind.as_str()}",
-                        kind,
-                        text: descriptions.iter().find(|it| it.kind == kind).map(|it| it.text.clone()).unwrap_or_default(),
-                        error: message(i18n, &mistakes, &[Mistake::Abstract]).filter(|_| kind == DescriptionType::Abstract),
+                        key: "{id}",
+                        id: "description-{id}",
+                        name: i18n.t(name),
+                        placeholder: i18n.t(&format!("{name}Placeholder")),
+                        help: "help-description-model",
+                        text,
+                        oninput: move |text| form.edit_model(|model| *field(&mut model.texts) = text),
                     }
+                }
+                for kind in kinds {
+                    Usual { key: "{kind.as_str()}", kind }
                 }
             }
         }
     }
 }
 
+/// A kind of description that DataCite knows.
 #[component]
-fn Text(kind: DescriptionType, text: String, error: Option<String>) -> Element {
+fn Usual(kind: DescriptionType, #[props(default)] error: Option<String>) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
     let mut descriptions = form.descriptions;
-    let is_abstract = kind == DescriptionType::Abstract;
-    let mut is_open = use_signal(|| is_abstract);
     let [name, placeholder, help] = texts(kind);
-    let name = i18n.t(name);
-    let id = format!("description-{}", kind.as_str());
+    let text = (descriptions.read().iter())
+        .find(|it| it.kind == kind)
+        .map(|it| it.text.clone())
+        .unwrap_or_default();
+    rsx! {
+        Text {
+            id: "description-{kind.as_str()}",
+            name: i18n.t(name),
+            placeholder: i18n.t(placeholder),
+            help,
+            text,
+            is_required: kind == DescriptionType::Abstract,
+            error,
+            oninput: move |text| {
+                let mut descriptions = descriptions.write();
+                match descriptions.iter_mut().find(|it| it.kind == kind) {
+                    Some(description) => description.text = text,
+                    None => descriptions.push(Description { kind, text }),
+                }
+            },
+        }
+    }
+}
+
+/// A text that shows its field once somebody opens it. Those that are required are open.
+#[component]
+fn Text(
+    id: String,
+    name: String,
+    placeholder: String,
+    help: &'static str,
+    text: String,
+    #[props(default)] is_required: bool,
+    #[props(default)] error: Option<String>,
+    oninput: EventHandler<String>,
+) -> Element {
+    let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
+    let mut is_open = use_signal(|| is_required);
     // Pointing out what is missing has to show the field.
-    let is_open_now = is_open() || (is_abstract && (form.is_checked)());
+    let is_open_now = is_open() || (is_required && (form.is_checked)());
     let arrow = if is_open_now {
         "size-5 rotate-90"
     } else {
@@ -120,7 +194,7 @@ fn Text(kind: DescriptionType, text: String, error: Option<String>) -> Element {
                         }
                         span {
                             "{name}"
-                            if is_abstract {
+                            if is_required {
                                 span { class: "field-required", title: i18n.t("relmo.required"), "aria-hidden": "true", " *" }
                             }
                         }
@@ -141,17 +215,11 @@ fn Text(kind: DescriptionType, text: String, error: Option<String>) -> Element {
                         label: name,
                         is_label_hidden: true,
                         value: text,
-                        required: is_abstract,
+                        required: is_required,
                         rows: 5,
-                        placeholder: i18n.t(placeholder),
+                        placeholder,
                         error,
-                        oninput: move |text| {
-                            let mut descriptions = descriptions.write();
-                            match descriptions.iter_mut().find(|it| it.kind == kind) {
-                                Some(description) => description.text = text,
-                                None => descriptions.push(Description { kind, text }),
-                            }
-                        },
+                        oninput,
                     }
                 }
             }

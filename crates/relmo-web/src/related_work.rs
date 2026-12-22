@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 use relmo_core::dataset::RelatedWork;
+use relmo_core::gravity::SourceType;
 use relmo_core::identifier::{Recognised, has_check_digit, recognise};
 use relmo_core::validation::{Issue, Mistake, Place};
 use relmo_core::vocabulary::{IdentifierType, RelationType};
@@ -12,7 +13,7 @@ use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{IdentifierKind, Lists, entries};
-use crate::ui::{BUTTON, Section, Select, TextField, message};
+use crate::ui::{BUTTON, Choice, Section, Select, TextField, message};
 use crate::{api, browser};
 
 /// Milliseconds without a key press before the type is worked out.
@@ -20,7 +21,7 @@ const PAUSE: u32 = 300;
 
 /// Whether an identifier looks as ERNIE wants it for this type. Types that ERNIE does not
 /// offer, and all of them before its list has arrived, cannot be checked.
-fn has_format(identifier: &str, kind: IdentifierType, kinds: &[IdentifierKind]) -> bool {
+pub fn has_format(identifier: &str, kind: IdentifierType, kinds: &[IdentifierKind]) -> bool {
     let identifier = identifier.trim();
     let is_known = |row: &&IdentifierKind| row.kind == kind;
     kinds.iter().find(is_known).is_none_or(|row| {
@@ -42,19 +43,29 @@ fn mistakes(work: &RelatedWork, kinds: &[IdentifierKind]) -> Vec<Mistake> {
 /// Identifiers that do not fit to their type. Only the browser can check these patterns.
 pub fn format_issues(form: Form, lists: Lists) -> Vec<Issue> {
     let kinds = entries(lists.identifier_types);
-    let works = form.related_works.read();
-    let wrong = works.iter().enumerate().filter(|(_, work)| {
-        let kind = work.identifier_type;
+    let is_wrong = |identifier: &str, kind: Option<IdentifierType>| {
         kind.is_some_and(|kind| {
-            !work.identifier.trim().is_empty() && !has_format(&work.identifier, kind, &kinds)
+            !identifier.trim().is_empty() && !has_format(identifier, kind, &kinds)
         })
+    };
+    let sources = form.sources.read();
+    let sources = sources.iter().enumerate().filter(|(_, source)| {
+        source.kind == SourceType::Model && is_wrong(&source.identifier, source.identifier_type)
     });
-    wrong
-        .map(|(index, _)| Issue {
-            place: Place::RelatedWork(index),
-            mistake: Mistake::RelatedIdentifier,
-        })
-        .collect()
+    let works = form.related_works.read();
+    let works = works
+        .iter()
+        .enumerate()
+        .filter(|(_, work)| is_wrong(&work.identifier, work.identifier_type));
+    let sources = sources.map(|(index, _)| Issue {
+        place: Place::DataSource(index),
+        mistake: Mistake::SourceIdentifier,
+    });
+    let works = works.map(|(index, _)| Issue {
+        place: Place::RelatedWork(index),
+        mistake: Mistake::RelatedIdentifier,
+    });
+    sources.chain(works).collect()
 }
 
 /// Works out the type of an identifier, if necessary with the help of its registry.
@@ -70,6 +81,73 @@ async fn detect(identifier: String, kinds: &[IdentifierKind]) -> Option<Identifi
             IdentifierType::parse(&kind).filter(|kind| fitting.contains(kind))
         }
     }
+}
+
+/// The search for the type of an identifier that somebody is typing.
+#[derive(Clone, Copy, PartialEq)]
+pub struct Detection {
+    /// The identifier that still needs a type.
+    searched: Signal<Option<String>>,
+    is_uncertain: Signal<bool>,
+}
+
+/// `set` gets the type a moment after the last key press.
+pub fn use_detection(mut set: impl FnMut(Option<IdentifierType>) + Copy + 'static) -> Detection {
+    let lists = use_context::<Lists>();
+    let mut searched = use_signal(|| None::<String>);
+    let mut is_uncertain = use_signal(|| false);
+    use_resource(move || {
+        let identifier = searched();
+        let kinds = entries(lists.identifier_types);
+        async move {
+            let Some(identifier) = identifier else { return };
+            TimeoutFuture::new(PAUSE).await;
+            let kind = detect(identifier, &kinds).await;
+            set(kind);
+            is_uncertain.set(kind.is_none());
+            searched.set(None);
+        }
+    });
+    Detection {
+        searched,
+        is_uncertain,
+    }
+}
+
+impl Detection {
+    pub fn start(mut self, identifier: &str) {
+        self.is_uncertain.set(false);
+        let is_there = !identifier.trim().is_empty();
+        self.searched.set(is_there.then(|| identifier.to_owned()));
+    }
+
+    /// Somebody has chosen the type by hand.
+    pub fn stop(mut self) {
+        self.searched.set(None);
+        self.is_uncertain.set(false);
+    }
+
+    pub fn is_running(self) -> bool {
+        self.searched.read().is_some()
+    }
+
+    /// What to say below the type.
+    pub fn status(self, i18n: I18n) -> String {
+        if self.is_running() {
+            i18n.t("relatedWork.identifierChecking")
+        } else if (self.is_uncertain)() {
+            i18n.t("relatedWork.identifierUncertain")
+        } else {
+            String::new()
+        }
+    }
+}
+
+/// All types that ERNIE offers and the one that is chosen.
+pub fn type_choices(kinds: &[IdentifierKind], current: Option<IdentifierType>) -> Vec<Choice> {
+    let kinds = with_current(kinds.iter().map(|row| row.kind).collect(), current);
+    let choice = |kind: &IdentifierType| (kind.as_str().to_owned(), kind.as_str().to_owned());
+    kinds.iter().map(choice).collect()
 }
 
 #[component]
@@ -131,21 +209,9 @@ fn WorkCard(cards: Cards, id: u32, index: usize, count: usize, work: RelatedWork
     let form = use_context::<Form>();
     let lists = use_context::<Lists>();
     let mut works = form.related_works;
-    // The identifier that still needs a type. Choosing one by hand ends the search.
-    let mut searched = use_signal(|| None::<String>);
-    let mut is_uncertain = use_signal(|| false);
-    use_resource(move || {
-        let identifier = searched();
-        let kinds = entries(lists.identifier_types);
-        async move {
-            let Some(identifier) = identifier else { return };
-            TimeoutFuture::new(PAUSE).await;
-            let kind = detect(identifier, &kinds).await;
-            if let Some(work) = works.write().get_mut(id) {
-                work.identifier_type = kind;
-            }
-            is_uncertain.set(kind.is_none());
-            searched.set(None);
+    let detection = use_detection(move |kind| {
+        if let Some(work) = works.write().get_mut(id) {
+            work.identifier_type = kind;
         }
     });
 
@@ -163,23 +229,11 @@ fn WorkCard(cards: Cards, id: u32, index: usize, count: usize, work: RelatedWork
         .into_iter()
         .map(|it| (it.as_str().to_owned(), it.label()));
     let kinds = entries(lists.identifier_types);
-    let types = with_current(
-        kinds.iter().map(|row| row.kind).collect(),
-        work.identifier_type,
-    );
-    let types = types
-        .into_iter()
-        .map(|it| (it.as_str().to_owned(), it.as_str().to_owned()));
 
     let is_empty = work == RelatedWork::default();
     let mistakes = mistakes(&work, &kinds);
     let error = |of_field: &[Mistake]| message(i18n, &mistakes, of_field);
-    let is_searching = searched.read().is_some();
-    let status = if is_searching {
-        Some(i18n.t("relatedWork.identifierChecking"))
-    } else {
-        is_uncertain().then(|| i18n.t("relatedWork.identifierUncertain"))
-    };
+    let is_searching = detection.is_running();
     let name = match work.identifier.trim() {
         "" => i18n.t("relatedWork.incompleteEntry"),
         identifier => identifier.to_owned(),
@@ -232,8 +286,7 @@ fn WorkCard(cards: Cards, id: u32, index: usize, count: usize, work: RelatedWork
                         work.identifier.clone_from(&identifier);
                         work.identifier_type = None;
                     }
-                    is_uncertain.set(false);
-                    searched.set(Some(identifier).filter(|it| !it.trim().is_empty()));
+                    detection.start(&identifier);
                 },
             }
             div {
@@ -242,26 +295,25 @@ fn WorkCard(cards: Cards, id: u32, index: usize, count: usize, work: RelatedWork
                     label: i18n.t("relatedWork.identifierType"),
                     help: "help-relatedwork-identifiertype",
                     value: work.identifier_type.map_or("", IdentifierType::as_str),
-                    options: types.collect::<Vec<_>>(),
+                    options: type_choices(&kinds, work.identifier_type),
                     placeholder: i18n.t("general.choose"),
                     required: true,
                     error: error(&[Mistake::RelatedIdentifierType]).filter(|_| !is_searching),
                     onchange: move |kind: String| {
-                        searched.set(None);
-                        is_uncertain.set(false);
+                        detection.stop();
                         if let Some(work) = works.write().get_mut(id) {
                             work.identifier_type = IdentifierType::parse(&kind);
                         }
                     },
                 }
-                p { class: "field-hint", role: "status", {status.unwrap_or_default()} }
+                p { class: "field-hint", role: "status", {detection.status(i18n)} }
             }
         }
     }
 }
 
 /// A file may contain a value that ERNIE does not offer.
-fn with_current<T: Copy + PartialEq>(mut offered: Vec<T>, current: Option<T>) -> Vec<T> {
+pub fn with_current<T: Copy + PartialEq>(mut offered: Vec<T>, current: Option<T>) -> Vec<T> {
     if let Some(current) = current
         && !offered.contains(&current)
     {

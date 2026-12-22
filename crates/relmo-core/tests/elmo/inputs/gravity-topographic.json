@@ -1,0 +1,82 @@
+{
+  "doi": "10.5880/icgem.2026.003",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Topography of the crust and the mantle"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "Only what ELMO requires."
+    }
+  ],
+  "gravity": {
+    "type": "Topographic",
+    "representation": "Ellipsoidal harmonics",
+    "fileFormat": "icgem1.0",
+    "celestialBody": "Moon of the Earth",
+    "name": "RELMO-T3",
+    "topography": {
+      "layers": "Multi-layer",
+      "domain": "Spectral",
+      "approximation": "Ellipsoidal",
+      "isSeparate": true,
+      "crust": {
+        "type": "Layer-specific",
+        "details": "2670 kg/m³ for rock, 1030 kg/m³ for water"
+      },
+      "mantle": {
+        "type": "Density model",
+        "details": "PREM"
+      }
+    },
+    "tideSystem": "Mean-tide",
+    "degree": "2190",
+    "errors": "No",
+    "ellipsoid": {
+      "semimajorAxis": "1738100",
+      "parameter": "inverseFlattening",
+      "value": "825"
+    },
+    "gravityConstant": "4902800000000",
+    "sources": [
+      {
+        "type": "Elevation/Terrain",
+        "description": "Compensated at one depth",
+        "detail": "Isostasy",
+        "compensationDepth": "30000"
+      },
+      {
+        "type": "Elevation/Terrain",
+        "description": "",
+        "detail": "Digital Elevation Model (DEM/DTM)"
+      },
+      {
+        "type": "Elevation/Terrain",
+        "description": "",
+        "detail": "Density model"
+      }
+    ]
+  }
+}

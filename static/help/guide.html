@@ -264,6 +264,16 @@
       <li>Please specify the data formats and form (e.g. do you have several individual datasets or combined files, e.g. as zip folder?). In case of complex (zip)-folder structures, we recommend to provide the file overview in the data description or as additional document “List of files” (e.g. <a href="https://doi.org/10.5880/GFZ.4.1.2019.005" target="_blank" rel="noopener noreferrer">https://doi.org/10.5880/GFZ.4.1.2019.005</a>)</li>
     </ul>
   </div>
+  <div id="help-description-model" data-only="gem">
+    <h3>Descriptions of the model</h3>
+    <p>Four more texts can describe your gravity field model. They become part of the metadata that ICGEM receives, each under its own heading. All of them are optional:</p>
+    <ul>
+      <li><strong>General model description:</strong> what the model represents, what it was made for and what distinguishes it from earlier ones.</li>
+      <li><strong>Input data:</strong> which observations and models went into the calculation. Please list each of them in the section Data Sources as well.</li>
+      <li><strong>Processing procedures:</strong> how the input data were prepared, weighted and combined.</li>
+      <li><strong>Specific features of resulting gravity field:</strong> what users should know about the result, for example its accuracy in different regions.</li>
+    </ul>
+  </div>
   <div id="help-description-methods" data-description-slug="Methods">
     <h3>Methods</h3>
     <p>The methodology employed for the study or research.</p>
@@ -377,7 +387,7 @@
     <p>The date until which the dataset is under embargo. Only by arrangement. If the dataset is not under embargo, leave this field empty.</p>
   </div>
 </div>
-<div id="help-tsc">
+<div id="help-tsc" data-only="coverage">
   <div id="help-stc-fg">
     <h2>Spatial and Temporal coverage</h2>
     <p>Geographic location and time period covered by the dataset. Includes coordinates (latitude/longitude), dates, times, and time zones. Essential for data discovery and relevance assessment. Enables users to search for datasets in specific regions or time frames. Please provide accurate information to enhance the findability and usability of your research data in our repository.</p>
@@ -588,7 +598,7 @@
   <div id="help-technical">
     <h2>Characteristics of the model</h2>
     <p>This section is fully based on the technical specifications of the model. They are provided in the model file header. According to the <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">ICGEM file format description</a>, these variables are required, as they are essential for the use of the model.</p>
-    <p>To simplify the data entry, you can click the button near the title of this form group. This will open a window, where you can upload the file or copy-paste the file header into the provided text area. The contents of the file header will be entered into the form automatically.</p>
+    <p>To simplify the data entry, you can click the button at the top of this form group. This will open a window, where you can upload the file or copy-paste the file header into the provided text area. The contents of the file header will be entered into the form automatically.</p>
     <div id="help-tide-system">
       <h3>Tide system</h3>
       <p>A tide system defines how permanent tidal effects from the Sun and Moon are treated in a gravity field or geoid model. Options include:</p>
@@ -613,7 +623,7 @@
     </div>
     <div id="help-radius">
       <h3>Radius</h3>
-      <p>The radius is entered in the format used in the model file:</p>
+      <p>The reference radius of the model in metres, as in the header of the model file (<code>radius</code>). It is entered in the format used in the model file:</p>
       <ul>
         <li>Decimal point is possible. if point is provided, digits after point are required.</li>
         <li>Scientific notation is possible, exponent base 10 is provided after e or E.</li>
@@ -623,11 +633,15 @@
     </div>
     <div id="help-reference-ellipsoid">
       <h3>Reference ellipsoid values</h3>
-      <p>The reference ellipsoid is defined by its semimajor axis <em>a</em> and one of the following: semimajor axis <em>b</em> or flattening <em>f</em> or reciprocal flattening <em>f<sup>-1</sup></em>.</p>
+      <p>The reference ellipsoid is defined by its semimajor axis <em>a</em> in metres and one of the following: semiminor axis <em>b</em> or flattening <em>f</em> or reciprocal flattening <em>f<sup>-1</sup></em>.</p>
     </div>
     <div id="help-second-variable">
       <h3>Second variable</h3>
-      <p>Specifies the second defining parameter of the reference ellipsoid. Choose between the semiminor axis <em>b</em>, flattening, or reciprocal flattening.</p>
+      <p>Specifies the second defining parameter of the reference ellipsoid. Choose between the semiminor axis <em>b</em> in metres, flattening, or reciprocal flattening.</p>
+    </div>
+    <div id="help-gravity-constant">
+      <h3>Earth gravity constant</h3>
+      <p>The gravitational constant times the mass of the Earth (<em>GM</em>) in m<sup>3</sup>/s<sup>2</sup>, as in the header of the model file (<code>earth_gravity_constant</code>). The same formats as for the radius are possible. Example: 3.986004415e14</p>
     </div>
   </div>
   <div id="help-no-model-type">

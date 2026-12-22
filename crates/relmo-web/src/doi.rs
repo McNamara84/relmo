@@ -1,6 +1,7 @@
 //! The DOI of a dataset that was published before, and its next version.
 
 use dioxus::prelude::*;
+use relmo_core::config::Variant;
 use relmo_core::validation::{Mistake, next_version};
 
 use crate::api;
@@ -25,8 +26,9 @@ pub enum DoiState {
 pub async fn check(form: Form) -> DoiState {
     let mut state = form.doi_state;
     let doi = form.general.peek().doi.trim().to_owned();
-    // The field itself says what is wrong with the format.
-    if doi.is_empty() || has_wrong_format(form) {
+    // The field itself says what is wrong with the format. Models of the gravity field
+    // may have any DOI, also one that is only reserved.
+    if doi.is_empty() || has_wrong_format(form) || form.variant == Variant::Gem {
         state.set(DoiState::New);
         return DoiState::New;
     }
@@ -57,9 +59,7 @@ pub async fn check_and_fill(mut form: Form) {
 }
 
 pub fn has_wrong_format(form: Form) -> bool {
-    let dataset = form.general.peek();
-    let issues = relmo_core::validation::issues(&dataset, Default::default());
-    issues
-        .iter()
-        .any(|issue| matches!(issue.mistake, Mistake::Doi | Mistake::DoiPrefix))
+    let mistakes = form.mistakes_in(&form.general.peek());
+    let is_wrong = |mistake| matches!(mistake, Mistake::Doi | Mistake::DoiPrefix);
+    mistakes.into_iter().any(is_wrong)
 }

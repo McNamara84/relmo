@@ -1,0 +1,202 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/icgem.2026.001",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/icgem.2026.001"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "RELMO-S1: A static model of the gravity field"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": {
+        "subject": [
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Earth Platforms Keywords",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632",
+                    "lang": "en"
+                },
+                "value": "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Earth Platforms Keywords",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632",
+                    "lang": "en"
+                },
+                "value": "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Earth Platforms Keywords",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/aa8c5ab5-ed29-4a3b-9d6a-9a5f0c1f7d21",
+                    "lang": "en"
+                },
+                "value": "Platforms > Space-based Platforms > Earth Observation Satellites > GOCE"
+            },
+            {
+                "value": "ICGEM"
+            },
+            {
+                "value": "geodesy"
+            }
+        ]
+    },
+    "contributors": {
+        "contributor": [
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "GFZ Data Services"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "Distributor"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "GFZ Data Services"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            }
+        ]
+    },
+    "dates": [],
+    "language": {
+        "value": "en"
+    },
+    "relatedIdentifiers": {
+        "relatedIdentifier": {
+            "attrs": {
+                "relatedIdentifierType": "DOI",
+                "relationType": "IsNewVersionOf"
+            },
+            "value": "10.5880/icgem.2018.003"
+        }
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": [
+            {
+                "attrs": {
+                    "descriptionType": "Abstract",
+                    "lang": "en"
+                },
+                "value": "A combination of satellites and data from the ground.\n\nThe model has degree 300.\n\nGRACE-FO and GOCE.\n\nNormal equations.\nThen a combination.\n\nLittle noise above degree 120."
+            },
+            {
+                "attrs": {
+                    "descriptionType": "Other",
+                    "lang": "en"
+                },
+                "value": "Distributed with its errors."
+            }
+        ]
+    },
+    "geoLocations": []
+}

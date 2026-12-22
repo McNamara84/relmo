@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grav:envelope xmlns:grav="http://icgem.gfz.de/schema" xmlns:dace="http://datacite.org/schema/kernel-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://icgem.gfz.de/schema http://icgem.gfz.de/schema/icgemSchemaBase.xsd">
+  <dace:resource>
+    <dace:identifier identifierType="DOI"/>
+    <dace:creators>
+      <dace:creator>
+        <dace:creatorName nameType="Personal">Doe, Jane</dace:creatorName>
+        <dace:givenName>Jane</dace:givenName>
+        <dace:familyName>Doe</dace:familyName>
+      </dace:creator>
+    </dace:creators>
+    <dace:titles>
+      <dace:title xml:lang="en">Monthly solutions of relmo-t2</dace:title>
+    </dace:titles>
+    <dace:publisher xml:lang="en">GFZ Data Services</dace:publisher>
+    <dace:publicationYear>2026</dace:publicationYear>
+    <dace:resourceType resourceTypeGeneral="Dataset">Dataset</dace:resourceType>
+    <dace:subjects>
+      <dace:subject subjectScheme="NASA/GCMD Earth Platforms Keywords" schemeURI="https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms" valueURI="https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632" xml:lang="en">Platforms &gt; Space-based Platforms &gt; Earth Observation Satellites &gt; GRACE-FO</dace:subject>
+    </dace:subjects>
+    <dace:contributors>
+      <dace:contributor contributorType="ContactPerson">
+        <dace:contributorName>Doe, Jane</dace:contributorName>
+        <dace:givenName>Jane</dace:givenName>
+        <dace:familyName>Doe</dace:familyName>
+      </dace:contributor>
+    </dace:contributors>
+    <dace:dates>
+    
+  </dace:dates>
+    <dace:language>en</dace:language>
+    <dace:rightsList>
+      <dace:rights rightsURI="https://creativecommons.org/licenses/by/4.0/legalcode" rightsIdentifier="CC-BY-4.0" rightsIdentifierScheme="SPDX" schemeURI="https://spdx.org/licenses/">Creative Commons Attribution 4.0 International</dace:rights>
+    </dace:rightsList>
+    <dace:descriptions>
+      <dace:description descriptionType="Abstract" xml:lang="en">Only what ELMO requires.</dace:description>
+    </dace:descriptions>
+    <dace:geoLocations/>
+    <dace:formats>
+      <dace:format>icgem1.0</dace:format>
+    </dace:formats>
+  </dace:resource>
+  <grav:globalGravityProduct>
+    <grav:contacts>
+      <grav:contact>
+        <grav:nameType>Personal</grav:nameType>
+        <grav:name>Doe, Jane</grav:name>
+        <grav:address>jane.doe@example.org</grav:address>
+      </grav:contact>
+    </grav:contacts>
+    <grav:harmonicCoefficientsModel>
+      <grav:modelName>RELMO-T2</grav:modelName>
+      <grav:publicationYear>2026</grav:publicationYear>
+      <grav:modelType>Temporal</grav:modelType>
+      <grav:mathematicalRepresentation>Spherical harmonics</grav:mathematicalRepresentation>
+      <grav:celestialBody>Earth</grav:celestialBody>
+      <grav:fileFormat>icgem1.0</grav:fileFormat>
+      <grav:tideSystem>Zero-tide</grav:tideSystem>
+      <grav:degreeOrderMax>96</grav:degreeOrderMax>
+      <grav:radius>6378136.46</grav:radius>
+      <grav:earthGravityConstant>3.986004415E+14</grav:earthGravityConstant>
+      <grav:errors>Formal</grav:errors>
+      <grav:temporalModelProperties>
+        <grav:temporalCoverage>2019-01-01/2024-12-31</grav:temporalCoverage>
+        <grav:generatingInstitution>GFZ</grav:generatingInstitution>
+        <grav:release>06.3</grav:release>
+        <grav:temporalResolution uom="d">30</grav:temporalResolution>
+      </grav:temporalModelProperties>
+    </grav:harmonicCoefficientsModel>
+    <grav:inputDataSource type="Satellite">
+      <grav:description/>
+      <grav:satelliteValueName>Platforms &gt; Space-based Platforms &gt; Earth Observation Satellites &gt; GRACE-FO</grav:satelliteValueName>
+      <grav:satelliteValueUri>https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632</grav:satelliteValueUri>
+      <grav:satelliteSchemeName>NASA/GCMD Earth Platforms Keywords</grav:satelliteSchemeName>
+      <grav:satelliteSchemeUri>https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms</grav:satelliteSchemeUri>
+    </grav:inputDataSource>
+    <grav:inputDataSource type="Altimetry">
+      <grav:description>Oceans only</grav:description>
+      <grav:altimetryDetail>Altimetric gridded datasets</grav:altimetryDetail>
+    </grav:inputDataSource>
+    <grav:descriptions>
+      <grav:description section="Abstract">Only what ELMO requires.</grav:description>
+    </grav:descriptions>
+  </grav:globalGravityProduct>
+</grav:envelope>

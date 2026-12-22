@@ -1,0 +1,99 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        }
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Monthly solutions of relmo-t2"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": {
+        "subject": {
+            "attrs": {
+                "subjectScheme": "NASA/GCMD Earth Platforms Keywords",
+                "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+                "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632",
+                "lang": "en"
+            },
+            "value": "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO"
+        }
+    },
+    "contributors": {
+        "contributor": {
+            "attrs": {
+                "contributorType": "ContactPerson"
+            },
+            "contributorName": {
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            }
+        }
+    },
+    "dates": [],
+    "language": {
+        "value": "en"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "Only what ELMO requires."
+        }
+    },
+    "geoLocations": []
+}

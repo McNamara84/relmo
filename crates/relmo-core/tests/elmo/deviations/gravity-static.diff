@@ -1,0 +1,18 @@
+XML
+-/envelope/resource/subjects/subject @valueURI="https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632"
+-/envelope/resource/subjects/subject "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO"
+-/envelope/resource/subjects/subject @lang="en"
+-/envelope/resource/subjects/subject @schemeURI="https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms"
+-/envelope/resource/subjects/subject @subjectScheme="NASA/GCMD Earth Platforms Keywords"
+-/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "3.986004415E+14"
++/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "398600441500000"
+JSON-LD
++/formats/format/value "icgem2.0"
++/relatedIdentifiers/relatedIdentifier/attrs/relatedIdentifierType "URL"
++/relatedIdentifiers/relatedIdentifier/attrs/relationType "IsDerivedFrom"
++/relatedIdentifiers/relatedIdentifier/value "https://example.org/topo-1"
+-/subjects/subject/attrs/valueURI "https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632"
+-/subjects/subject/value "Platforms > Space-based Platforms > Earth Observation Satellites > GRACE-FO"
+-/subjects/subject/attrs/lang "en"
+-/subjects/subject/attrs/schemeURI "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms"
+-/subjects/subject/attrs/subjectScheme "NASA/GCMD Earth Platforms Keywords"

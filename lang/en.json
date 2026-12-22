@@ -558,7 +558,8 @@
             "coverage": "No coverage yet.",
             "contributors": "No contributors yet.",
             "relatedWork": "No related work yet.",
-            "funding": "No funding yet."
+            "funding": "No funding yet.",
+            "dataSources": "No data sources yet."
         },
         "coverage": {
             "timeInvalid": "Please enter a valid time. A start time and an end time only work together.",
@@ -682,6 +683,63 @@
         "laboratories": {
             "placeholder": "Browse the list or start typing …",
             "otherDomains": "Other domains"
+        },
+        "gravity": {
+            "definition": "Definition of the model",
+            "type": "Model type",
+            "representation": "Mathematical representation",
+            "fileFormat": "File format",
+            "celestialBody": "Celestial body",
+            "name": "Model name",
+            "nameInvalid": "Please provide the name of the model. It must not contain spaces.",
+            "static": "Details of the static model",
+            "temporal": "Details of the temporal model",
+            "topographic": "Details of the topographic model",
+            "timeVariable": "Time-variable coefficients provided",
+            "timeVariableDescription": "Description of time-variable coefficients",
+            "resolution": "Release frequency / temporal resolution",
+            "resolutions": {
+                "daily": "Daily",
+                "weekly": "Weekly",
+                "monthly": "Monthly",
+                "quarterly": "Quarterly",
+                "yearly": "Yearly",
+                "other": "Other"
+            },
+            "resolutionDays": "Temporal resolution in days",
+            "resolutionInvalid": "Please enter the temporal resolution as a whole number of days.",
+            "institution": "Generating institution",
+            "release": "Release number",
+            "layers": "Layer approach",
+            "domain": "Forward modelling domain",
+            "approximation": "Approximation",
+            "density": "Density information",
+            "densityDetails": "Density information details",
+            "separateDensity": "Provide separate density for crust and mantle",
+            "crust": "Crust",
+            "mantle": "Mantle",
+            "characteristics": "Characteristics of the model",
+            "radius": "Radius (in metres)",
+            "ellipsoidValue": "Reference ellipsoid: value of the second variable",
+            "numberInvalid": "Please enter a positive number with a decimal point, for example 6378136.3 or 3.986004415e14.",
+            "errorHandlingInvalid": "Please describe the error handling approach in up to 512 characters.",
+            "satellites": "Satellites",
+            "source": "Data source {position}",
+            "texts": {
+                "model": "General model description",
+                "modelPlaceholder": "Please describe the model in general.",
+                "inputData": "Input data",
+                "inputDataPlaceholder": "Please describe the data that the model was calculated from.",
+                "processing": "Processing procedures",
+                "processingPlaceholder": "Please describe how the input data were processed.",
+                "features": "Specific features of resulting gravity field",
+                "featuresPlaceholder": "Please describe what is special about the resulting gravity field."
+            },
+            "header": {
+                "filled": "The fields were filled in from the header of the model file.",
+                "nothing": "There is nothing in this text that belongs into the form. Please choose a .gfc file or paste its header."
+            },
+            "removeSource": "Remove data source {position}"
         }
     }
 }

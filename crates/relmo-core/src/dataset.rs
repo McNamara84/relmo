@@ -6,6 +6,7 @@ use std::hash::Hash;
 use serde::{Deserialize, Serialize};
 
 use crate::coverage::Coverage;
+use crate::gravity::GravityModel;
 use crate::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
     Role, TitleType,
@@ -38,6 +39,8 @@ pub struct Dataset {
     pub related_works: Vec<RelatedWork>,
     pub instruments: Vec<Instrument>,
     pub funding: Vec<Funding>,
+    /// Only for models of a gravity field.
+    pub gravity: Option<GravityModel>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -312,6 +315,33 @@ impl Affiliation {
     }
 }
 
+impl Keyword {
+    pub(crate) fn normalize(&mut self) {
+        for field in [
+            &mut self.text,
+            &mut self.id,
+            &mut self.scheme,
+            &mut self.scheme_uri,
+            &mut self.language,
+        ] {
+            trim(field);
+        }
+        if self.thesaurus == KeywordThesaurus::Msl {
+            // The data files of the vocabulary repeat the address here.
+            self.scheme = "EPOS MSL vocabulary".to_owned();
+        }
+    }
+}
+
+impl RelatedWork {
+    pub(crate) fn normalize(&mut self) {
+        trim(&mut self.identifier);
+        if self.identifier_type == Some(IdentifierType::Doi) {
+            self.identifier = strip_doi_prefix(&self.identifier);
+        }
+    }
+}
+
 impl Funding {
     fn normalize(&mut self) {
         for field in [
@@ -427,6 +457,10 @@ impl Dataset {
         self.funding
             .retain(|funding| *funding != Funding::default());
         remove_repeated(&mut self.funding, Funding::clone);
+
+        if let Some(gravity) = &mut self.gravity {
+            gravity.normalize();
+        }
     }
 
     fn normalize_license(&mut self) {
@@ -520,21 +554,7 @@ impl Dataset {
     }
 
     fn normalize_keywords(&mut self) {
-        for keyword in &mut self.keywords {
-            for field in [
-                &mut keyword.text,
-                &mut keyword.id,
-                &mut keyword.scheme,
-                &mut keyword.scheme_uri,
-                &mut keyword.language,
-            ] {
-                trim(field);
-            }
-            if keyword.thesaurus == KeywordThesaurus::Msl {
-                // The data files of the vocabulary repeat the address here.
-                keyword.scheme = "EPOS MSL vocabulary".to_owned();
-            }
-        }
+        self.keywords.iter_mut().for_each(Keyword::normalize);
         self.keywords.retain(|keyword| !keyword.text.is_empty());
         self.keywords.sort_by_key(|keyword| keyword.thesaurus);
         remove_repeated(&mut self.keywords, Keyword::clone);
@@ -545,12 +565,9 @@ impl Dataset {
     }
 
     fn normalize_related_works(&mut self) {
-        for work in &mut self.related_works {
-            trim(&mut work.identifier);
-            if work.identifier_type == Some(IdentifierType::Doi) {
-                work.identifier = strip_doi_prefix(&work.identifier);
-            }
-        }
+        self.related_works
+            .iter_mut()
+            .for_each(RelatedWork::normalize);
         // Without an identifier and a relation there is nothing that a file could state.
         self.related_works
             .retain(|work| !work.identifier.is_empty() && work.relation.is_some());
@@ -605,7 +622,7 @@ fn repair_crossref_id(id: &str) -> String {
     }
 }
 
-fn trim(text: &mut String) {
+pub(crate) fn trim(text: &mut String) {
     let trimmed = text.trim();
     if trimmed.len() != text.len() {
         *text = trimmed.to_owned();

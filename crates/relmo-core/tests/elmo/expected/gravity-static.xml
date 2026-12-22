@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grav:envelope xmlns:grav="http://icgem.gfz.de/schema" xmlns:dace="http://datacite.org/schema/kernel-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://icgem.gfz.de/schema http://icgem.gfz.de/schema/icgemSchemaBase.xsd">
+  <dace:resource>
+    <dace:identifier identifierType="DOI">10.5880/icgem.2026.001</dace:identifier>
+    <dace:creators>
+      <dace:creator>
+        <dace:creatorName nameType="Personal">Doe, Jane</dace:creatorName>
+        <dace:givenName>Jane</dace:givenName>
+        <dace:familyName>Doe</dace:familyName>
+        <dace:nameIdentifier nameIdentifierScheme="ORCID" schemeURI="https://orcid.org/">0000-0002-1825-0097</dace:nameIdentifier>
+      </dace:creator>
+    </dace:creators>
+    <dace:titles>
+      <dace:title xml:lang="en">RELMO-S1: A static model of the gravity field</dace:title>
+    </dace:titles>
+    <dace:publisher xml:lang="en">GFZ Data Services</dace:publisher>
+    <dace:publicationYear>2026</dace:publicationYear>
+    <dace:resourceType resourceTypeGeneral="Dataset">Dataset</dace:resourceType>
+    <dace:subjects>
+      <dace:subject subjectScheme="NASA/GCMD Earth Platforms Keywords" schemeURI="https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms" valueURI="https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632" xml:lang="en">Platforms &gt; Space-based Platforms &gt; Earth Observation Satellites &gt; GRACE-FO</dace:subject>
+      <dace:subject subjectScheme="NASA/GCMD Earth Platforms Keywords" schemeURI="https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms" valueURI="https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632" xml:lang="en">Platforms &gt; Space-based Platforms &gt; Earth Observation Satellites &gt; GRACE-FO</dace:subject>
+      <dace:subject subjectScheme="NASA/GCMD Earth Platforms Keywords" schemeURI="https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms" valueURI="https://gcmd.earthdata.nasa.gov/kms/concept/aa8c5ab5-ed29-4a3b-9d6a-9a5f0c1f7d21" xml:lang="en">Platforms &gt; Space-based Platforms &gt; Earth Observation Satellites &gt; GOCE</dace:subject>
+      <dace:subject>ICGEM</dace:subject>
+      <dace:subject>geodesy</dace:subject>
+    </dace:subjects>
+    <dace:contributors>
+      <dace:contributor contributorType="ContactPerson">
+        <dace:contributorName>Doe, Jane</dace:contributorName>
+        <dace:givenName>Jane</dace:givenName>
+        <dace:familyName>Doe</dace:familyName>
+        <dace:nameIdentifier nameIdentifierScheme="ORCID" schemeURI="https://orcid.org/">0000-0002-1825-0097</dace:nameIdentifier>
+      </dace:contributor>
+      <dace:contributor contributorType="ContactPerson">
+        <dace:contributorName nameType="Organizational">GFZ Data Services</dace:contributorName>
+        <dace:affiliation affiliationIdentifierScheme="ROR" schemeURI="https://ror.org" affiliationIdentifier="https://ror.org/04z8jg394">GFZ Helmholtz Centre for Geosciences</dace:affiliation>
+      </dace:contributor>
+      <dace:contributor contributorType="Distributor">
+        <dace:contributorName nameType="Organizational">GFZ Data Services</dace:contributorName>
+        <dace:affiliation affiliationIdentifierScheme="ROR" schemeURI="https://ror.org" affiliationIdentifier="https://ror.org/04z8jg394">GFZ Helmholtz Centre for Geosciences</dace:affiliation>
+      </dace:contributor>
+    </dace:contributors>
+    <dace:dates>
+    
+  </dace:dates>
+    <dace:language>en</dace:language>
+    <dace:relatedIdentifiers>
+      <dace:relatedIdentifier relatedIdentifierType="DOI" relationType="IsNewVersionOf">10.5880/icgem.2018.003</dace:relatedIdentifier>
+      <dace:relatedIdentifier relatedIdentifierType="URL" relationType="IsDerivedFrom">https://example.org/topo-1</dace:relatedIdentifier>
+    </dace:relatedIdentifiers>
+    <dace:version>1.0</dace:version>
+    <dace:rightsList>
+      <dace:rights rightsURI="https://creativecommons.org/licenses/by/4.0/legalcode" rightsIdentifier="CC-BY-4.0" rightsIdentifierScheme="SPDX" schemeURI="https://spdx.org/licenses/">Creative Commons Attribution 4.0 International</dace:rights>
+    </dace:rightsList>
+    <dace:descriptions>
+      <dace:description descriptionType="Abstract" xml:lang="en">A combination of satellites and data from the ground.
+
+The model has degree 300.
+
+GRACE-FO and GOCE.
+
+Normal equations.
+Then a combination.
+
+Little noise above degree 120.</dace:description>
+      <dace:description descriptionType="Other" xml:lang="en">Distributed with its errors.</dace:description>
+    </dace:descriptions>
+    <dace:geoLocations/>
+    <dace:formats>
+      <dace:format>icgem2.0</dace:format>
+    </dace:formats>
+  </dace:resource>
+  <grav:globalGravityProduct>
+    <grav:contacts>
+      <grav:contact>
+        <grav:nameType>Personal</grav:nameType>
+        <grav:name>Doe, Jane</grav:name>
+        <grav:identifier>0000-0002-1825-0097</grav:identifier>
+        <grav:identifierType>ORCID</grav:identifierType>
+        <grav:address>jane.doe@example.org</grav:address>
+        <grav:onlineResource>example.org/doe</grav:onlineResource>
+      </grav:contact>
+      <grav:contact>
+        <grav:nameType>Organizational</grav:nameType>
+        <grav:name>GFZ Data Services</grav:name>
+        <grav:identifier>04z8jg394</grav:identifier>
+        <grav:identifierType>ROR</grav:identifierType>
+        <grav:address>data@example.org</grav:address>
+      </grav:contact>
+    </grav:contacts>
+    <grav:harmonicCoefficientsModel>
+      <grav:modelName>RELMO-S1</grav:modelName>
+      <grav:publicationYear>2026</grav:publicationYear>
+      <grav:modelType>Static</grav:modelType>
+      <grav:mathematicalRepresentation>Spherical harmonics</grav:mathematicalRepresentation>
+      <grav:celestialBody>Earth</grav:celestialBody>
+      <grav:fileFormat>icgem2.0</grav:fileFormat>
+      <grav:tideSystem>Tide-free</grav:tideSystem>
+      <grav:degreeOrderMax>300</grav:degreeOrderMax>
+      <grav:radius>6378136.3</grav:radius>
+      <grav:earthGravityConstant>3.986004415E+14</grav:earthGravityConstant>
+      <grav:errors>Calibrated</grav:errors>
+      <grav:errorHandling>Variance components &amp; residuals &lt; 1 mGal.</grav:errorHandling>
+      <grav:staticModelProperties>
+        <grav:infoTimeVariableCoefficients>Trend and annual terms for degrees 2 to 60.</grav:infoTimeVariableCoefficients>
+      </grav:staticModelProperties>
+    </grav:harmonicCoefficientsModel>
+    <grav:inputDataSource type="Satellite">
+      <grav:description>Ranging between the satellites</grav:description>
+      <grav:satelliteValueName>Platforms &gt; Space-based Platforms &gt; Earth Observation Satellites &gt; GRACE-FO</grav:satelliteValueName>
+      <grav:satelliteValueUri>https://gcmd.earthdata.nasa.gov/kms/concept/f75e34e2-ebe7-4a6c-8bf6-da596a36b632</grav:satelliteValueUri>
+      <grav:satelliteSchemeName>NASA/GCMD Earth Platforms Keywords</grav:satelliteSchemeName>
+      <grav:satelliteSchemeUri>https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms</grav:satelliteSchemeUri>
+    </grav:inputDataSource>
+    <grav:inputDataSource type="Satellite">
+      <grav:description>Ranging between the satellites</grav:description>
+      <grav:satelliteValueName>Platforms &gt; Space-based Platforms &gt; Earth Observation Satellites &gt; GOCE</grav:satelliteValueName>
+      <grav:satelliteValueUri>https://gcmd.earthdata.nasa.gov/kms/concept/aa8c5ab5-ed29-4a3b-9d6a-9a5f0c1f7d21</grav:satelliteValueUri>
+      <grav:satelliteSchemeName>NASA/GCMD Earth Platforms Keywords</grav:satelliteSchemeName>
+      <grav:satelliteSchemeUri>https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms</grav:satelliteSchemeUri>
+    </grav:inputDataSource>
+    <grav:inputDataSource type="Ground data">
+      <grav:description>Gravity anomalies</grav:description>
+      <grav:groundDetail>Terrestrial</grav:groundDetail>
+    </grav:inputDataSource>
+    <grav:inputDataSource type="Model">
+      <grav:description>Used above degree 200</grav:description>
+      <grav:modelDetail>Global Gravitational Model</grav:modelDetail>
+      <grav:identifier>10.5880/icgem.2018.003</grav:identifier>
+      <grav:identifierType>DOI</grav:identifierType>
+      <grav:name>GOCO06s</grav:name>
+    </grav:inputDataSource>
+    <grav:inputDataSource type="Model">
+      <grav:description/>
+      <grav:modelDetail>Topographic gravity model</grav:modelDetail>
+      <grav:identifier>https://example.org/topo-1</grav:identifier>
+      <grav:identifierType>URL</grav:identifierType>
+      <grav:name>Topo-1</grav:name>
+    </grav:inputDataSource>
+    <grav:descriptions>
+      <grav:description section="General model description">The model has degree 300.</grav:description>
+      <grav:description section="Input data">GRACE-FO and GOCE.</grav:description>
+      <grav:description section="Processing procedures">Normal equations.
+Then a combination.</grav:description>
+      <grav:description section="Specific features of resulting gravity field">Little noise above degree 120.</grav:description>
+      <grav:description section="Abstract">A combination of satellites and data from the ground.</grav:description>
+      <grav:description section="Other">Distributed with its errors.</grav:description>
+    </grav:descriptions>
+  </grav:globalGravityProduct>
+</grav:envelope>

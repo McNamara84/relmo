@@ -1,4 +1,4 @@
-//! Checks against the official schema of DataCite 4.7.
+//! Checks against the official schemas of DataCite 4.7 and ICGEM.
 
 use std::collections::BTreeSet;
 use std::io::{ErrorKind, Write};
@@ -7,6 +7,10 @@ use std::process::{Command, Stdio};
 use std::{env, fs};
 
 use relmo_core::export;
+use relmo_core::gravity::{
+    Approximation, CelestialBody, DensityType, EllipsoidParameter, Errors, FileFormat,
+    LayerApproach, ModelType, ModellingDomain, Representation, SourceType, Texts, TideSystem,
+};
 use relmo_core::validation::{self, Rules};
 use relmo_core::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, RelationType, ResourceType, Role, TitleType,
@@ -16,11 +20,25 @@ fn directory() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/schemas/datacite-4.7")
 }
 
-/// The complaints of xmllint. `None` if it is not installed, which only CI does not accept.
+/// Where the schema of ICGEM lies. It has no license, so it is not a part of this
+/// repository. `scripts/icgem-schema.sh` fetches it.
+fn icgem_directory() -> Option<PathBuf> {
+    let directory = env::var_os("ICGEM_SCHEMA").map(PathBuf::from);
+    if directory.is_none() {
+        eprintln!("ICGEM_SCHEMA is not set, the schema of ICGEM was not checked");
+    }
+    directory
+}
+
 fn complaints(xml: &str) -> Option<String> {
+    complaints_of(&directory().join("metadata.xsd"), xml)
+}
+
+/// The complaints of xmllint. `None` if it is not installed, which only CI does not accept.
+fn complaints_of(schema: &Path, xml: &str) -> Option<String> {
     let child = Command::new("xmllint")
         .args(["--noout", "--nonet", "--schema"])
-        .arg(directory().join("metadata.xsd"))
+        .arg(schema)
         .arg("-")
         .stdin(Stdio::piped())
         .stderr(Stdio::piped())
@@ -67,7 +85,7 @@ fn exports_are_valid() {
                 "resourceType",
             ],
             // GFZ Data Services assigns the DOI after the submission.
-            "minimal" => &["identifier"],
+            "minimal" | "gravity-temporal" => &["identifier"],
             // Submitting refuses these: a work without its type, funding without a funder.
             "quirks" => &["funderName", "relatedIdentifier"],
             _ => &[],
@@ -85,6 +103,34 @@ fn exports_are_valid() {
         }
     }
     assert!(submittable > 10, "only {submittable} datasets are complete");
+}
+
+#[test]
+fn files_for_icgem_are_valid() {
+    let Some(directory) = icgem_directory() else {
+        return;
+    };
+    let schema = directory.join("icgemSchemaBase.xsd");
+    let mut models = 0;
+    for case in crate::cases() {
+        if case.dataset.gravity.is_none() {
+            continue;
+        }
+        models += 1;
+        let mut dataset = case.dataset;
+        dataset.doi = "10.5880/icgem.2026.001".to_owned();
+        let Some(complaints) = complaints_of(&schema, &export::icgem(&dataset, &case.context))
+        else {
+            return;
+        };
+        assert_eq!(complaints, "", "{}", case.name);
+        // The schema has an opinion about the words in the file.
+        let model = dataset.gravity.as_mut().unwrap();
+        model.degree = "many".to_owned();
+        let wrong = export::icgem(&dataset, &case.context);
+        assert_ne!(complaints_of(&schema, &wrong).unwrap(), "", "{}", case.name);
+    }
+    assert_eq!(models, 3);
 }
 
 /// Otherwise the check above could accept everything.
@@ -132,4 +178,52 @@ fn vocabularies_match_the_schema() {
     );
     // DataCite marks the main title by leaving the type out.
     check("titleType", &TitleType::ALL[1..], TitleType::as_str);
+}
+
+/// RELMO offers what ELMO offers. The schema allows more, but every word has to be in it.
+#[test]
+fn words_for_icgem_are_in_the_schema() {
+    let Some(directory) = icgem_directory() else {
+        return;
+    };
+    let check = |file: &str, words: Vec<&'static str>| {
+        let schema = fs::read_to_string(directory.join("include").join(file)).unwrap();
+        for word in words {
+            let is_known = schema.contains(&format!("<xs:enumeration value=\"{word}\"/>"))
+                || schema.contains(&format!("<xs:enumeration value=\"{word}\">"))
+                || schema.contains(&format!("<xs:element name=\"{word}\""));
+            assert!(is_known, "{file} does not contain \"{word}\"");
+        }
+    };
+    macro_rules! check {
+        ($($file:literal: $name:ident,)*) => {
+            $(check($file, $name::ALL.iter().map(|word| word.as_str()).collect());)*
+        };
+    }
+    check! {
+        "modelType.xsd": ModelType,
+        "mathematicalRepresentation.xsd": Representation,
+        "fileFormat.xsd": FileFormat,
+        "celestialBody.xsd": CelestialBody,
+        "tideSystem.xsd": TideSystem,
+        "errors.xsd": Errors,
+        "topographicModelProperties.xsd": LayerApproach,
+        "topographicModelProperties.xsd": ModellingDomain,
+        "topographicModelProperties.xsd": Approximation,
+        "densityInformation.xsd": DensityType,
+        "ellipsoidalParameters.xsd": EllipsoidParameter,
+        "include4datasources/inputDataSourceType.xsd": SourceType,
+    }
+    for (kind, file) in [
+        (SourceType::Ground, "ground"),
+        (SourceType::Altimetry, "altimetry"),
+        (SourceType::Terrain, "elevationTerrain"),
+        (SourceType::Model, "model"),
+    ] {
+        let words = kind.details().iter().map(|word| word.as_str()).collect();
+        check(&format!("include4datasources/{file}Details.xsd"), words);
+    }
+    let texts = Texts::default();
+    let sections = texts.sections().map(|(name, _)| name);
+    check("description.xsd", sections.to_vec());
 }

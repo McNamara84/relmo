@@ -17,6 +17,22 @@ pub enum Variant {
     Gem,
 }
 
+/// Everything among the science keywords that has to do with gravity.
+const GRAVITY_BRANCHES: [&str; 6] = [
+    // Earth science services > Models > Spherical harmonic models
+    "https://gcmd.earthdata.nasa.gov/kms/concept/8fb5ea8a-96ba-47cf-91cd-c7b64fbcd54a",
+    // Earth science services > Models > Mass concentration (mascon) models
+    "https://gcmd.earthdata.nasa.gov/kms/concept/97576e51-28b5-4ae0-af33-fbb00fd5996b",
+    // Earth science services > Models > Earth science reanalyses/assimilation models
+    "https://gcmd.earthdata.nasa.gov/kms/concept/b8615aad-d2eb-45a3-98a7-4adac5bdf5a5",
+    // Earth science > Solid Earth > Geodetics
+    "https://gcmd.earthdata.nasa.gov/kms/concept/5498572c-aaed-4c08-8aad-8b297057e9c9",
+    // Earth science > Solid Earth > Gravity/gravitational field
+    "https://gcmd.earthdata.nasa.gov/kms/concept/221386f6-ef9b-4990-82b3-f990b0fe39fa",
+    // Earth science > Oceans > Marine geophysics > Marine gravity field
+    "https://gcmd.earthdata.nasa.gov/kms/concept/ad09b215-e837-4d9f-acbc-2b45e5b81825",
+];
+
 impl FromStr for Variant {
     type Err = String;
 
@@ -37,6 +53,22 @@ impl Variant {
     pub fn has(self, part: Part) -> bool {
         match part {
             Part::Laboratories | Part::MslKeywords => self == Self::Msl,
+            Part::Coverage | Part::Instruments => self != Self::Gem,
+            Part::GravityModel => self == Self::Gem,
+        }
+    }
+
+    /// The thesauri that this edition does not offer.
+    pub fn hides(self, thesaurus: KeywordThesaurus) -> bool {
+        use KeywordThesaurus::{Chronostratigraphy, Gemet};
+        self == Self::Gem && matches!(thesaurus, Chronostratigraphy | Gemet)
+    }
+
+    /// The branches of a thesaurus that this edition offers, or nothing for all of them.
+    pub fn branches(self, thesaurus: KeywordThesaurus) -> &'static [&'static str] {
+        match (self, thesaurus) {
+            (Self::Gem, KeywordThesaurus::Science) => &GRAVITY_BRANCHES,
+            _ => &[],
         }
     }
 
@@ -55,16 +87,29 @@ impl Variant {
 pub enum Part {
     Laboratories,
     MslKeywords,
+    Coverage,
+    Instruments,
+    /// The model with its characteristics and the data that it was calculated from.
+    GravityModel,
 }
 
 impl Part {
-    pub const ALL: [Self; 2] = [Self::Laboratories, Self::MslKeywords];
+    pub const ALL: [Self; 5] = [
+        Self::Laboratories,
+        Self::MslKeywords,
+        Self::Coverage,
+        Self::Instruments,
+        Self::GravityModel,
+    ];
 
     /// Its name in the guide.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Laboratories => "laboratories",
             Self::MslKeywords => "msl-keywords",
+            Self::Coverage => "coverage",
+            Self::Instruments => "instruments",
+            Self::GravityModel => "gravity-model",
         }
     }
 
@@ -78,6 +123,9 @@ impl Part {
         match self {
             Self::Laboratories => !dataset.laboratories.is_empty(),
             Self::MslKeywords => keywords.any(|it| it.thesaurus == KeywordThesaurus::Msl),
+            Self::Coverage => !dataset.coverages.is_empty(),
+            Self::Instruments => !dataset.instruments.is_empty(),
+            Self::GravityModel => dataset.gravity.is_some(),
         }
     }
 
@@ -126,8 +174,13 @@ mod tests {
     fn editions_differ_in_their_sections() {
         let new = Dataset::default();
         let parts = |variant| Part::needed(variant, &new);
-        assert_eq!(parts(Variant::Standard), []);
-        assert_eq!(parts(Variant::Msl), Part::ALL);
+        use Part::*;
+        assert_eq!(parts(Variant::Standard), [Coverage, Instruments]);
+        assert_eq!(
+            parts(Variant::Msl),
+            [Laboratories, MslKeywords, Coverage, Instruments]
+        );
+        assert_eq!(parts(Variant::Gem), [GravityModel]);
         for part in Part::ALL {
             assert_eq!(Part::parse(part.as_str()), Some(part));
         }
@@ -139,16 +192,17 @@ mod tests {
             laboratories: vec![Default::default()],
             ..Default::default()
         };
-        let parts = Part::needed(Variant::Standard, &dataset);
-        assert_eq!(parts, [Part::Laboratories]);
+        let parts = Part::needed(Variant::Gem, &dataset);
+        assert_eq!(parts, [Part::Laboratories, Part::GravityModel]);
 
-        for (thesaurus, expected) in [("msl", &[Part::MslKeywords][..]), ("gemet", &[])] {
+        for (thesaurus, is_msl) in [("msl", true), ("gemet", false)] {
             let keyword = format!(r#"{{"thesaurus": "{thesaurus}", "text": "Material"}}"#);
             let dataset = Dataset {
                 keywords: vec![serde_json::from_str(&keyword).unwrap()],
                 ..Default::default()
             };
-            assert_eq!(Part::needed(Variant::Standard, &dataset), expected);
+            let parts = Part::needed(Variant::Standard, &dataset);
+            assert_eq!(parts.contains(&Part::MslKeywords), is_msl, "{thesaurus}");
         }
     }
 }

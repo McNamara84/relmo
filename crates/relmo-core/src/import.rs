@@ -1,8 +1,10 @@
-//! Reads the files that ELMO, RELMO and DataCite write, and DataCite's records of a DOI.
+//! Reads the files that ELMO, RELMO, ICGEM and DataCite write, and DataCite's records of
+//! a DOI.
 //!
 //! The result is a normalized dataset. Everything that the form has no field for is
 //! left out, as in ELMO.
 
+mod icgem;
 mod record;
 
 use std::fmt;
@@ -22,14 +24,15 @@ use crate::xml::Element;
 
 const ICGEM: &str = "http://icgem.gfz.de/schema";
 
+/// Stands in files for ICGEM that were written before there was a DOI.
+const DOI_PLACEHOLDER: &str = "10.5072/placeholder";
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum ImportError {
     /// Neither XML nor JSON. Holds what the parser says.
     Syntax(String),
     /// A readable file without DataCite metadata.
     NoMetadata,
-    /// A model of the gravity field in the format of ICGEM.
-    GravityModel,
 }
 
 impl fmt::Display for ImportError {
@@ -37,7 +40,6 @@ impl fmt::Display for ImportError {
         match self {
             Self::Syntax(message) => write!(out, "the file is damaged: {message}"),
             Self::NoMetadata => out.write_str("the file contains no DataCite metadata"),
-            Self::GravityModel => out.write_str("the file describes a model of the gravity field"),
         }
     }
 }
@@ -56,14 +58,17 @@ pub fn read(text: &str) -> Result<Dataset, ImportError> {
     }
 }
 
-/// Reads a DataCite file, or an envelope that holds DataCite and ISO.
+/// Reads a DataCite file, or an envelope that holds DataCite and either ISO or the
+/// description of a gravity model for ICGEM.
 fn read_xml(text: &str) -> Result<Dataset, ImportError> {
     let document =
         roxmltree::Document::parse(text).map_err(|error| ImportError::Syntax(error.to_string()))?;
-    if document.root_element().tag_name().namespace() == Some(ICGEM) {
-        return Err(ImportError::GravityModel);
-    }
     let elements = || document.descendants().filter(roxmltree::Node::is_element);
+    let first = |name: &str| elements().find(|node| node.tag_name().name() == name);
+
+    let product = first("globalGravityProduct")
+        .filter(|node| node.tag_name().namespace() == Some(ICGEM))
+        .map(Element::from);
     let resource = elements()
         .find(|node| {
             let namespace = node.tag_name().namespace().unwrap_or_default();
@@ -71,9 +76,12 @@ fn read_xml(text: &str) -> Result<Dataset, ImportError> {
                 && (namespace.is_empty()
                     || namespace.starts_with("http://datacite.org/schema/kernel-4"))
         })
+        .map(Element::from)
+        // A model can come without the metadata for DataCite.
+        .or_else(|| product.is_some().then(|| Element::new("resource")))
         .ok_or(ImportError::NoMetadata)?;
-    let iso = elements().find(|node| node.tag_name().name() == "MD_Metadata");
-    Ok(dataset(&resource.into(), iso.map(Element::from).as_ref()))
+    let iso = first("MD_Metadata").map(Element::from);
+    Ok(dataset(&resource, iso.as_ref(), product.as_ref()))
 }
 
 /// Turns the JSON back into the elements that it was made from.
@@ -101,7 +109,7 @@ fn read_jsonld(text: &str) -> Result<Dataset, ImportError> {
     if !is_datacite {
         return Err(ImportError::NoMetadata);
     }
-    Ok(dataset(&resource, None))
+    Ok(dataset(&resource, None, None))
 }
 
 fn element(name: &str, value: &Value) -> Element {
@@ -132,7 +140,8 @@ fn element(name: &str, value: &Value) -> Element {
     element
 }
 
-fn dataset(resource: &Element, iso: Option<&Element>) -> Dataset {
+/// `iso` and `product` are the other parts of the file.
+fn dataset(resource: &Element, iso: Option<&Element>, product: Option<&Element>) -> Dataset {
     let entries = |list: &'static str, entry: &'static str| {
         resource
             .all(list)
@@ -176,11 +185,11 @@ fn dataset(resource: &Element, iso: Option<&Element>) -> Dataset {
             None => add_contributor(&mut dataset.contributors, entry),
         }
     }
-    for contact in iso
-        .into_iter()
-        .flat_map(|iso| iso.descendants("pointOfContact"))
-    {
-        add_contact(&mut dataset.contributors, contact);
+    let contacts = iso.map(|iso| iso.descendants("pointOfContact"));
+    let contacts = contacts.unwrap_or_default().into_iter().map(iso_contact);
+    let contacts = contacts.chain(product.map(icgem::contacts).unwrap_or_default());
+    for (party, reachability) in contacts {
+        add_contact(&mut dataset.contributors, party, reachability);
     }
     drop_repetitions(&mut dataset.contributors);
 
@@ -213,6 +222,13 @@ fn dataset(resource: &Element, iso: Option<&Element>) -> Dataset {
                 relation,
             });
         }
+    }
+
+    if let Some(product) = product {
+        icgem::add(&mut dataset, product);
+    }
+    if dataset.doi == DOI_PLACEHOLDER {
+        dataset.doi.clear();
     }
     dataset.normalized()
 }
@@ -367,8 +383,7 @@ fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
     }
 }
 
-/// Adds the addresses from ISO. DataCite has no place for them.
-fn add_contact(contributors: &mut Vec<Contributor>, element: &Element) {
+fn iso_contact(element: &Element) -> (Party, Reachability) {
     let text = |name: &str| {
         let found = element.descendants(name).into_iter().next();
         found.map(Element::content).unwrap_or_default()
@@ -390,14 +405,18 @@ fn add_contact(contributors: &mut Vec<Contributor>, element: &Element) {
             orcid: String::new(),
         })
     };
-    if party.is_empty() {
-        return;
-    }
     let reachability = Reachability {
         email: text("electronicMailAddress"),
         website: text("URL"),
     };
+    (party, reachability)
+}
 
+/// Adds an address from ISO or ICGEM. DataCite has no place for it.
+fn add_contact(contributors: &mut Vec<Contributor>, party: Party, reachability: Reachability) {
+    if party.is_empty() {
+        return;
+    }
     let mut same = (contributors.iter_mut())
         .filter(|entry| entry.is_contact() && entry.party.is_same(&party))
         .collect::<Vec<_>>();
@@ -570,10 +589,6 @@ mod tests {
         ] {
             assert_eq!(read(text), Err(ImportError::NoMetadata), "{text}");
         }
-        assert_eq!(
-            read("<icgem:model xmlns:icgem='http://icgem.gfz.de/schema'/>"),
-            Err(ImportError::GravityModel)
-        );
     }
 
     #[test]

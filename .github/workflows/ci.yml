@@ -17,6 +17,7 @@ jobs:
   rust:
     name: Format, Clippy, unit tests
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -30,11 +31,18 @@ jobs:
       - run: cargo clippy --locked --package relmo-web --target wasm32-unknown-unknown -- -D warnings
       - name: Install xmllint for the check against the DataCite schema
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libxml2-utils
+      # Another repository contains the schema of ICGEM. The other tests do not depend on it.
+      - name: Fetch the schema of ICGEM
+        continue-on-error: true
+        run: |
+          scripts/icgem-schema.sh "$RUNNER_TEMP/icgem-schema"
+          echo "ICGEM_SCHEMA=$RUNNER_TEMP/icgem-schema" >> "$GITHUB_ENV"
       - run: cargo test --locked --workspace --exclude relmo-web
 
   browser:
     name: Browser tests (${{ matrix.browser }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -67,7 +75,11 @@ jobs:
           fi
       - run: npm run build
       - run: cargo build --locked --package relmo-server
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install the browser
+        # Once in a while, this download never ends.
+        run: |
+          install() { timeout 5m npx playwright install --with-deps ${{ matrix.browser }}; }
+          install || install
       - run: npm run test:e2e -- ${{ matrix.projects }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -78,6 +90,7 @@ jobs:
   image:
     name: Docker image
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Start it as the README says
@@ -120,6 +133,7 @@ jobs:
     if: github.repository == 'McNamara84/relmo' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [rust, browser, image]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
       packages: write

@@ -24,6 +24,7 @@ use unicode_normalization::UnicodeNormalization;
 use crate::base_path::BasePath;
 use crate::doi::LookupError;
 use crate::ernie::licenses::{Availability, Scope};
+use crate::gravity;
 use crate::mail::{File, Mail, texts};
 use crate::server::Server;
 use crate::session::{Action, Refusal, SessionId, remember_browser};
@@ -131,7 +132,15 @@ async fn submit(
         .allow(&visitor, Action::Submit, &proof.token, &proof.trap)?;
 
     let mut dataset = submission.dataset.normalized();
+    let is_gem = server.variant == Variant::Gem;
+    if is_gem {
+        // What is missing then shows up as a mistake.
+        dataset.gravity.get_or_insert_default();
+    } else {
+        dataset.gravity = None;
+    }
     let rules = Rules {
+        own_doi: !is_gem,
         institutions_as_contact: server.institutions_as_contact,
         ..Rules::default()
     };
@@ -167,7 +176,7 @@ async fn submit(
     server.keywords.add(&submission.dataset.free_keywords);
 
     let contacts = contacts(&submission.dataset);
-    let mail = mail_to_curators(
+    let mails = mails(
         &server,
         &submission,
         description,
@@ -176,18 +185,22 @@ async fn submit(
         &now,
     )
     .await;
-    if let Err(error) = server.mailer.send(mail).await {
-        let id = submission.id;
-        tracing::error!("ACTION REQUIRED: the curators do not know about submission {id}: {error}");
-        let contact = curators(&server);
-        let message = format!(
-            "The server could not send an email about your submission. Your data has been saved with the number {id}. Please contact {contact} and name this number."
-        );
-        let reason = Reason::MailFailed {
-            id: Some(id),
-            contact,
-        };
-        return Err(No::new(StatusCode::BAD_GATEWAY, reason, message));
+    for mail in mails {
+        if let Err(error) = server.mailer.send(mail).await {
+            let id = submission.id;
+            tracing::error!(
+                "ACTION REQUIRED: the curators do not know about submission {id}: {error}"
+            );
+            let contact = curators(&server);
+            let message = format!(
+                "The server could not send an email about your submission. Your data has been saved with the number {id}. Please contact {contact} and name this number."
+            );
+            let reason = Reason::MailFailed {
+                id: Some(id),
+                contact,
+            };
+            return Err(No::new(StatusCode::BAD_GATEWAY, reason, message));
+        }
     }
     tracing::info!(id = submission.id, "sent a submission to the curators");
 
@@ -225,7 +238,7 @@ async fn read_parts(mut parts: Multipart) -> Result<(Submission, Option<Vec<u8>>
 /// Somebody who names a DOI wants a new version of a published dataset. Tells whether
 /// that is the case and fills in the version.
 async fn check_doi(server: &Server, dataset: &mut Dataset) -> Result<bool, No> {
-    // Models of the gravity field get their DOI before they are submitted.
+    // A model of the gravity field may have a DOI from anywhere.
     if dataset.doi.is_empty() || server.variant == Variant::Gem {
         return Ok(false);
     }
@@ -360,6 +373,9 @@ fn recognise(content: Vec<u8>) -> Result<Description, No> {
 
 /// Who can help if the server cannot.
 fn curators(server: &Server) -> String {
+    if server.variant == Variant::Gem {
+        return server.icgem.address.to_string();
+    }
     let address = server.submission_address.as_ref();
     address.map_or_else(|| server.repository_email.clone(), Address::to_string)
 }
@@ -407,64 +423,115 @@ fn main_title(dataset: &Dataset) -> &str {
         .map_or("", |title| &title.text)
 }
 
-async fn mail_to_curators(
+/// The main title as catalogues show it.
+fn public_title(dataset: &Dataset) -> String {
+    let title = main_title(dataset);
+    let model = dataset.gravity.as_ref();
+    model.map_or_else(|| title.to_owned(), |model| model.title(title))
+}
+
+/// The curators of GFZ get every dataset, but only those models that need a DOI. ICGEM
+/// gets all models in its own format. The description goes to whoever is first.
+async fn mails(
     server: &Server,
     submission: &Stored,
     description: Option<Description>,
     contacts: &[Contact],
     is_published: bool,
     now: &ZonedDateTime,
-) -> Mail {
+) -> Vec<Mail> {
     let Stored { id, dataset, .. } = submission;
-    let texts::Text {
-        subject,
-        text,
-        html,
-    } = texts::for_curators(&texts::Summary {
+    let is_gem = dataset.gravity.is_some();
+    let has_doi = !dataset.doi.is_empty();
+    let submitted_at = german_time(now);
+    let contacts = contacts.iter().map(|contact| contact.email.as_str());
+    let summary = texts::Summary {
         id: *id,
         weeks: submission.weeks,
         data_url: &submission.data_url,
-        contacts: contacts
-            .iter()
-            .map(|contact| contact.email.as_str())
-            .collect(),
-        submitted_at: &german_time(now),
+        contacts: contacts.collect(),
+        submitted_at: &submitted_at,
         has_data_description: description.is_some(),
         published_doi: is_published.then_some(dataset.doi.as_str()),
-    });
-    let context = export::Context {
-        submitted: Some(submission.day.clone()),
-        ..server.context(&submission.day).await
     };
-    let metadata = File {
-        name: file_name(*id, dataset, now),
-        content_type: "application/xml",
-        content: export::envelope(dataset, &context).into_bytes(),
+    let dataset = if is_gem {
+        gravity::curated(dataset.clone())
+    } else {
+        dataset.clone()
     };
-    let description = description.map(|description| File {
+    let name = file_name(*id, &dataset, now);
+    let context = server.context(&submission.day).await;
+    let mut description = description.map(|description| File {
         name: format!("data_description_{id}.{}", description.extension),
         content_type: description.content_type,
         content: description.content,
     });
-    Mail {
-        to: server.submission_address.clone().map(Mailbox::from),
-        from: "RELMO XML Submission System",
-        subject,
-        text,
-        html: Some(html),
-        files: std::iter::once(metadata).chain(description).collect(),
+    let mut mails = Vec::new();
+
+    if !(is_gem && has_doi) {
+        let icgem = server.icgem.address.to_string();
+        let text = texts::for_curators(&summary, is_gem.then_some(&icgem));
+        let context = export::Context {
+            submitted: Some(submission.day.clone()),
+            ..context.clone()
+        };
+        let content = export::envelope(&dataset, &context);
+        mails.push(Mail {
+            to: server.submission_address.clone().map(Mailbox::from),
+            from: "RELMO XML Submission System",
+            subject: text.subject,
+            text: text.text,
+            html: Some(text.html),
+            files: std::iter::once(metadata(name.clone(), content))
+                .chain(description.take())
+                .collect(),
+        });
+    }
+    if is_gem {
+        let text = texts::for_icgem(
+            &summary,
+            &texts::Model {
+                title: &public_title(&dataset),
+                doi: has_doi.then_some(dataset.doi.as_str()),
+                upload_url: &server.icgem.upload_url,
+            },
+        );
+        let content = export::icgem(&dataset, &context);
+        mails.push(Mail {
+            to: Some(server.icgem.address.clone().into()),
+            from: "RELMO-GEM Submission System",
+            subject: text.subject,
+            text: text.text,
+            html: Some(text.html),
+            files: std::iter::once(metadata(name, content))
+                .chain(description)
+                .collect(),
+        });
+    }
+    mails
+}
+
+fn metadata(name: String, content: String) -> File {
+    File {
+        name,
+        content_type: "application/xml",
+        content: content.into_bytes(),
     }
 }
 
 /// Thanks the contacts and returns those who could not be reached.
 async fn confirm(server: &Server, dataset: &Dataset, contacts: Vec<Contact>) -> Vec<String> {
     let mut unconfirmed = Vec::new();
+    if server.variant == Variant::Gem && !server.icgem.confirms_submissions {
+        return unconfirmed;
+    }
+    let title = public_title(dataset);
     for Contact { name, email } in contacts {
         let texts::Text {
             subject,
             text,
             html,
-        } = texts::for_contact(&name, main_title(dataset));
+        } = texts::for_contact(&name, &title);
         let sent = match email.parse() {
             Ok(address) => {
                 let name = Some(name).filter(|name| !name.is_empty());

@@ -59,10 +59,10 @@ fn case(name: String) -> Case {
     let elmo_xml = read(directory("expected").join(format!("{name}.xml")));
     let elmo_jsonld = read(directory("expected").join(format!("{name}.jsonld")));
 
-    // ELMO wrote the day on which the file was made.
-    let (_, after) = elmo_xml.split_once("<dateStamp>").unwrap();
-    let (_, after) = after.split_once("<gco:Date>").unwrap();
-    let mut context = Context::new(&after[..10]);
+    // ELMO wrote the day on which the file was made. Only ISO contains it.
+    let date_stamp =
+        (elmo_xml.split_once("<dateStamp>")).and_then(|(_, after)| after.split_once("<gco:Date>"));
+    let mut context = Context::new(date_stamp.map_or("", |(_, after)| &after[..10]));
     for thesaurus in KeywordThesaurus::ALL {
         let updated = match thesaurus {
             KeywordThesaurus::Msl => "2026-01-25 10:38:53",
@@ -81,15 +81,22 @@ fn case(name: String) -> Case {
     }
 }
 
+impl Case {
+    /// The XML download of RELMO.
+    fn xml(&self, dataset: &Dataset) -> String {
+        match self.dataset.gravity {
+            Some(_) => export::icgem(dataset, &self.context),
+            None => export::envelope(dataset, &self.context),
+        }
+    }
+}
+
 #[test]
 fn exports_only_differ_where_documented() {
     let update = env::var_os("UPDATE_DEVIATIONS").is_some();
     let mut failures = String::new();
     for case in cases() {
-        let xml = compare::xml_differences(
-            &case.elmo_xml,
-            &export::envelope(&case.dataset, &case.context),
-        );
+        let xml = compare::xml_differences(&case.elmo_xml, &case.xml(&case.dataset));
         let jsonld = compare::json_differences(
             &case.elmo_jsonld,
             &export::jsonld(&case.dataset, &case.context),
@@ -122,6 +129,10 @@ fn exports_only_differ_where_documented() {
 #[test]
 fn own_files_survive_loading_and_saving() {
     for case in cases() {
+        let xml = case.xml(&case.dataset);
+        let loaded = import::read(&xml).unwrap();
+        assert_eq!(case.xml(&loaded), xml, "{}", case.name);
+
         let Case {
             name,
             dataset,
@@ -130,16 +141,33 @@ fn own_files_survive_loading_and_saving() {
         } = case;
         let normalized = dataset.normalized();
         assert_eq!(normalized.normalized(), normalized, "{name}");
-        let xml = export::envelope(&dataset, &context);
-        let loaded = import::read(&xml).unwrap();
-        assert_eq!(loaded, dataset.normalized(), "{name}");
-        assert_eq!(export::envelope(&loaded, &context), xml, "{name}");
+        assert_eq!(loaded, with_public_entries(normalized), "{name}");
 
         // JSON-LD only contains DataCite, so the addresses of the contacts are missing.
+        // It says nothing about a model at all.
+        if dataset.gravity.is_some() {
+            continue;
+        }
         let jsonld = export::jsonld(&dataset, &context);
         let loaded = import::read(&jsonld).unwrap();
         let differences = compare::json_differences(&jsonld, &export::jsonld(&loaded, &context));
         assert_eq!(differences, "", "{name}");
+    }
+}
+
+/// Saving a model of a gravity field adds entries that help others to find it. They come
+/// back as if somebody had filled them in.
+fn with_public_entries(dataset: Dataset) -> Dataset {
+    if dataset.gravity.is_none() {
+        return dataset;
+    }
+    let context = Context::new("");
+    let public = import::read(&export::datacite(&dataset, &context)).unwrap();
+    Dataset {
+        titles: public.titles,
+        keywords: public.keywords,
+        related_works: public.related_works,
+        ..dataset
     }
 }
 
@@ -158,9 +186,20 @@ fn files_of_elmo_contain_the_same_dataset() {
             continue;
         }
         let loaded = import::read(&elmo_xml).unwrap();
-        assert_eq!(loaded, dataset.normalized(), "{name}");
-        if ["coverage-mixed", "coverage-periods"].contains(&name.as_str()) {
-            // Without ISO, nothing tells which of ELMO's dates belongs to which place.
+        let mut expected = with_public_entries(dataset.normalized());
+        if let (Some(loaded), Some(expected)) = (&loaded.gravity, &mut expected.gravity)
+            && loaded.gravity_constant.contains('E')
+        {
+            // ELMO writes large numbers with an exponent.
+            let number = |text: &str| text.parse::<f64>().unwrap();
+            let (one, two) = (&loaded.gravity_constant, &mut expected.gravity_constant);
+            assert_eq!(number(one), number(two), "{name}");
+            two.clone_from(one);
+        }
+        assert_eq!(loaded, expected, "{name}");
+        // Without ISO, nothing tells which of ELMO's dates belongs to which place.
+        let is_incomplete = ["coverage-mixed", "coverage-periods"].contains(&name.as_str());
+        if is_incomplete || dataset.gravity.is_some() {
             continue;
         }
         let loaded = import::read(&elmo_jsonld).unwrap();

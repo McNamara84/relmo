@@ -5,7 +5,6 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 use relmo_core::thesaurus::{Matches, Row, Thesaurus};
-use relmo_core::vocabulary::KeywordThesaurus;
 use web_sys::{ScrollIntoViewOptions, ScrollLogicalPosition};
 
 use crate::browser;
@@ -13,7 +12,7 @@ use crate::combobox::Tags;
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
-use crate::keywords::{Loaded, tag};
+use crate::keywords::{Basket, Loaded, tag};
 use crate::ui::{Assistant, BUTTON, BUTTON_PRIMARY, Busy, Dialog, ICON_BUTTON};
 
 /// A single letter matches nearly everything and would only slow the tree down.
@@ -24,7 +23,7 @@ const PAGE: usize = 10;
 /// The tree of a thesaurus in a window of its own.
 #[component]
 pub fn TreeDialog(
-    thesaurus: KeywordThesaurus,
+    basket: Basket,
     name: String,
     loaded: ReadSignal<Loaded>,
     onretry: EventHandler<()>,
@@ -32,11 +31,7 @@ pub fn TreeDialog(
 ) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
-    let keywords = form.keywords.read();
-    let count = keywords
-        .iter()
-        .filter(|it| it.thesaurus == thesaurus)
-        .count();
+    let count = basket.read(form).len();
 
     rsx! {
         Dialog {
@@ -65,7 +60,7 @@ pub fn TreeDialog(
                     }
                 },
                 Some(Ok(source)) => rsx! {
-                    Browser { source: source.clone(), thesaurus }
+                    Browser { source: source.clone(), basket }
                 },
             }
         }
@@ -85,7 +80,7 @@ impl PartialEq for Shared {
 
 /// Search field, tree and the chosen keywords.
 #[component]
-fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
+fn Browser(source: Shared, basket: Basket) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
@@ -94,12 +89,7 @@ fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
     let opened = use_signal(HashSet::<usize>::new);
     let mut closed_in_search = use_signal(HashSet::<usize>::new);
 
-    let mut keywords = form.keywords;
-    let selected = use_memo(move || {
-        let keywords = keywords.read();
-        let own = keywords.iter().filter(|it| it.thesaurus == thesaurus);
-        own.cloned().collect::<Vec<_>>()
-    });
+    let selected = use_memo(move || basket.read(form));
 
     let searched = source.clone();
     let matches = use_memo(move || {
@@ -173,7 +163,7 @@ fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
                 toggled: if hits.is_some() { closed_in_search } else { opened },
                 chosen,
                 onselect: move |node: usize| {
-                    searched_source.0.toggle(&mut keywords.write(), node, thesaurus);
+                    basket.toggle(form, &searched_source.0, node);
                 },
             }
             if !selected.read().is_empty() {
@@ -182,8 +172,8 @@ fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
                     Tags {
                         tags: selected.read().iter().map(tag).collect::<Vec<_>>(),
                         onremove: move |index: usize| {
-                            let removed = selected.read()[index].clone();
-                            keywords.write().retain(|keyword| *keyword != removed);
+                            let removed = selected.peek()[index].clone();
+                            basket.remove(form, &removed);
                             assistant.focus("tree");
                         },
                     }

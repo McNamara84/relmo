@@ -280,7 +280,8 @@ pub enum Input {
     Url,
     /// Digits, sign and point. Phones have no matching keypad with a minus sign.
     Degrees,
-    Year,
+    /// A whole number.
+    Digits,
     Date,
     Time,
 }
@@ -316,7 +317,7 @@ pub fn TextField(
     let error = visit.show(error);
     let (input_type, input_mode) = match kind {
         Input::Text | Input::Degrees => ("text", "text"),
-        Input::Year => ("text", "numeric"),
+        Input::Digits => ("text", "numeric"),
         Input::Email => ("email", "email"),
         Input::Url => ("url", "url"),
         Input::Date => ("date", "text"),
@@ -461,6 +462,28 @@ pub fn Select(
                     option { key: "{option}", value: "{option}", selected: option == value, "{name}" }
                 }
             }
+        }
+    }
+}
+
+/// A box to tick, with its label behind it.
+#[component]
+pub fn Check(
+    id: String,
+    label: String,
+    checked: bool,
+    #[props(default)] class: &'static str,
+    onchange: EventHandler<bool>,
+) -> Element {
+    rsx! {
+        label { class: "check {class}",
+            input {
+                id,
+                r#type: "checkbox",
+                checked,
+                onchange: move |event| onchange.call(event.checked()),
+            }
+            "{label}"
         }
     }
 }

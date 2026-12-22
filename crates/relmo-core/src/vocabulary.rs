@@ -4,18 +4,22 @@
 
 use serde::{Deserialize, Serialize};
 
+/// A list of names. Files contain them as they are written here.
 macro_rules! vocabulary {
-    ($(#[$meta:meta])* $name:ident { $($variant:ident = $value:literal,)* }) => {
+    ($(#[$meta:meta])* $name:ident {
+        $($(#[$note:meta])* $variant:ident = $value:literal,)*
+    }) => {
         $(#[$meta])*
-        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+        #[derive(serde::Serialize, serde::Deserialize)]
         pub enum $name {
-            $(#[serde(rename = $value)] $variant,)*
+            $($(#[$note])* #[serde(rename = $value)] $variant,)*
         }
 
         impl $name {
             pub const ALL: &[Self] = &[$(Self::$variant,)*];
 
-            /// The value as DataCite writes it.
+            /// The value as the files contain it.
             pub fn as_str(self) -> &'static str {
                 match self {
                     $(Self::$variant => $value,)*
@@ -25,16 +29,17 @@ macro_rules! vocabulary {
             /// Finds a value and ignores upper and lower case as well as spaces,
             /// because older files contain "Is Cited By" and "Computational Notebook".
             pub fn parse(value: &str) -> Option<Self> {
-                Self::ALL.iter().copied().find(|entry| same_name(entry.as_str(), value))
+                Self::ALL.iter().copied().find(|entry| $crate::vocabulary::same_name(entry.as_str(), value))
             }
 
             /// The value in separate words, for example "Data Collector".
             pub fn label(self) -> String {
-                separate_words(self.as_str())
+                $crate::vocabulary::separate_words(self.as_str())
             }
         }
     };
 }
+pub(crate) use vocabulary;
 
 vocabulary! {
     /// `resourceTypeGeneral`
@@ -283,7 +288,7 @@ impl KeywordThesaurus {
     }
 }
 
-fn same_name(known: &str, value: &str) -> bool {
+pub(crate) fn same_name(known: &str, value: &str) -> bool {
     let folded = |text: &str| -> String {
         text.chars()
             .filter(|character| !character.is_whitespace())
@@ -293,7 +298,7 @@ fn same_name(known: &str, value: &str) -> bool {
     folded(known) == folded(value)
 }
 
-fn separate_words(value: &str) -> String {
+pub(crate) fn separate_words(value: &str) -> String {
     let mut words = String::with_capacity(value.len() + 4);
     let mut after_small_letter = false;
     for character in value.chars() {
