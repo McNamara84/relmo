@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { CONFIGURED, NO_KEY, PROXY, PROXIED } from "./addresses.mjs";
+import { CONFIGURED, ERNIE, NO_KEY, PROXY, PROXIED } from "./addresses.mjs";
 
 const root = new URL("../..", import.meta.url).pathname;
 const server = (address, env) => ({
@@ -12,6 +12,8 @@ const server = (address, env) => ({
     RUST_LOG: "warn",
     RELMO_STORAGE_DIR: `target/e2e-storage/${address.replace(":", "-")}`,
     RELMO_FETCH_LISTS: "false",
+    ERNIE_URL: `http://${ERNIE}/ernie`,
+    ERNIE_API_KEY: "test-key",
     ...env,
   },
   timeout: 180_000,
@@ -39,6 +41,7 @@ export default defineConfig({
   ],
   // One build, three ways to run it.
   webServer: [
+    { command: `node ernie.mjs ${ERNIE}`, url: `http://${ERNIE}/ernie/api/v1/languages/elmo` },
     server(CONFIGURED, { RELMO_BASE_PATH: "/relmo", GOOGLE_MAPS_API_KEY: "test-key" }),
     server(NO_KEY, { RELMO_BASE_PATH: "/relmo" }),
     server(PROXIED, { RELMO_VARIANT: "msl", INSTANCE_TITLE: "RELMO for MSL" }),

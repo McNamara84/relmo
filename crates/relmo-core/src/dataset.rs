@@ -262,6 +262,31 @@ impl Contributor {
     }
 }
 
+impl License {
+    /// Whether this is the allowed license, although a file may only contain a part of it.
+    pub fn is_same(&self, allowed: &Self) -> bool {
+        let uri = self.uri.trim();
+        let identifier = self.identifier.trim();
+        if identifier.is_empty() {
+            return !uri.is_empty() && uri == allowed.uri;
+        }
+        // Upper and lower case only make a difference outside of the SPDX list.
+        let is_same_identifier = match (self.is_spdx(), allowed.is_spdx()) {
+            (true, true) => identifier.eq_ignore_ascii_case(&allowed.identifier),
+            (false, false) => {
+                identifier == allowed.identifier && self.scheme_uri.trim() == allowed.scheme_uri
+            }
+            _ => false,
+        };
+        is_same_identifier && (uri.is_empty() || uri == allowed.uri)
+    }
+
+    /// Whether the identifier comes from the list of SPDX.
+    pub fn is_spdx(&self) -> bool {
+        self.scheme_uri.trim().trim_end_matches('/') == "https://spdx.org/licenses"
+    }
+}
+
 impl Affiliation {
     fn normalize(&mut self) {
         trim(&mut self.name);
@@ -624,6 +649,32 @@ mod tests {
                 website: String::new(),
             },
         }
+    }
+
+    #[test]
+    fn an_allowed_license_is_recognised() {
+        let license = |identifier: &str, uri: &str, scheme: &str| License {
+            identifier: identifier.to_owned(),
+            uri: uri.to_owned(),
+            scheme_uri: scheme.to_owned(),
+            ..License::default()
+        };
+        let by = "https://creativecommons.org/licenses/by/4.0/";
+        let spdx = "https://spdx.org/licenses/";
+        let allowed = license("CC-BY-4.0", by, spdx);
+        for (is_same, identifier, uri, scheme) in [
+            (true, "cc-by-4.0", "", "https://spdx.org/licenses"),
+            (true, "", by, ""),
+            (false, "CC-BY-4.0", by, ""),
+            (false, "CC-BY-4.0", "https://other.example/", spdx),
+            (false, "", "", ""),
+        ] {
+            let chosen = license(identifier, uri, scheme);
+            assert_eq!(chosen.is_same(&allowed), is_same, "{chosen:?}");
+        }
+        let own = license("Own-1", "", "https://example.org/licenses");
+        assert!(own.is_same(&own));
+        assert!(!license("own-1", "", &own.scheme_uri).is_same(&own));
     }
 
     #[test]

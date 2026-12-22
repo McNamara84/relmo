@@ -23,7 +23,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::base_path::BasePath;
 use crate::doi::LookupError;
-use crate::ernie::licenses::{self, Availability, Scope};
+use crate::ernie::licenses::{Availability, Scope};
 use crate::mail::{File, Mail, texts};
 use crate::server::Server;
 use crate::session::{Action, Refusal, SessionId, remember_browser};
@@ -297,17 +297,12 @@ async fn check_license(server: &Server, dataset: &mut Dataset) -> Result<(), No>
     let mut same = grants
         .licenses
         .into_iter()
-        .filter(|allowed| licenses::is_same(chosen, allowed));
+        .map(relmo_core::dataset::License::from)
+        .filter(|allowed| chosen.is_same(allowed));
     let (Some(allowed), None) = (same.next(), same.next()) else {
         return Err(not_allowed());
     };
-    dataset.license = Some(relmo_core::dataset::License {
-        scheme: allowed.scheme_name().unwrap_or_default().to_owned(),
-        name: allowed.name,
-        identifier: allowed.identifier,
-        uri: allowed.uri.unwrap_or_default(),
-        scheme_uri: allowed.scheme_uri.unwrap_or_default(),
-    });
+    dataset.license = Some(allowed);
     Ok(())
 }
 

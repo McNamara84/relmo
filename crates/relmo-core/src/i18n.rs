@@ -57,19 +57,74 @@ pub fn fill(template: &str, values: &[(&str, &str)]) -> String {
         })
 }
 
-/// Some of ELMO's translations contain markup. RELMO shows them as plain text.
-pub fn plain(text: &str) -> String {
-    let mut plain = String::with_capacity(text.len());
-    let mut in_tag = false;
-    for character in text.chars() {
-        match character {
-            '<' => in_tag = true,
-            '>' if in_tag => in_tag = false,
-            _ if !in_tag => plain.push(character),
+/// A part of a text from a language file. Some of ELMO's translations contain markup.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Piece {
+    Text(String),
+    Strong(String),
+    Link { address: String, text: String },
+    Break,
+}
+
+/// Takes a text with links, bold words and line breaks apart. Other markup is ignored, so
+/// a language file cannot bring anything else into the page.
+pub fn pieces(text: &str) -> Vec<Piece> {
+    let mut pieces = Vec::new();
+    let mut rest = text;
+    // What the text between two tags becomes.
+    let mut link = None;
+    let mut is_strong = false;
+    while !rest.is_empty() {
+        let (content, tag, after) = match rest.split_once('<') {
+            Some((content, tail)) => match tail.split_once('>') {
+                Some((tag, after)) => (content, tag, after),
+                None => (rest, "", ""),
+            },
+            None => (rest, "", ""),
+        };
+        if !content.is_empty() {
+            let text = content.to_owned();
+            pieces.push(match &link {
+                Some(address) => Piece::Link {
+                    address: String::clone(address),
+                    text,
+                },
+                None if is_strong => Piece::Strong(text),
+                None => Piece::Text(text),
+            });
+        }
+        match tag.split([' ', '/']).next().unwrap_or_default() {
+            "a" => link = Some(attribute(tag, "href")),
+            "strong" | "b" => is_strong = true,
+            "br" => pieces.push(Piece::Break),
+            "" if tag == "/a" => link = None,
+            "" if tag == "/strong" || tag == "/b" => is_strong = false,
             _ => {}
         }
+        rest = after;
     }
-    plain
+    pieces
+}
+
+fn attribute(tag: &str, name: &str) -> String {
+    let value = tag.split_once(&format!("{name}=")).map(|(_, rest)| rest);
+    let quoted = value.and_then(|value| {
+        let quote = value
+            .chars()
+            .next()
+            .filter(|quote| "'\"".contains(*quote))?;
+        value[1..].split(quote).next()
+    });
+    quoted.unwrap_or_default().to_owned()
+}
+
+/// The text without its markup.
+pub fn plain(text: &str) -> String {
+    let texts = pieces(text).into_iter().map(|piece| match piece {
+        Piece::Text(text) | Piece::Strong(text) | Piece::Link { text, .. } => text,
+        Piece::Break => " ".to_owned(),
+    });
+    texts.collect()
 }
 
 /// Picks the first available language from the reader's preferences.
@@ -111,6 +166,24 @@ mod tests {
         assert_eq!(
             plain("auf <a href='https://orcid.org'>orcid.org</a>."),
             "auf orcid.org."
+        );
+        assert_eq!(plain("5 < 6"), "5 < 6");
+        assert_eq!(
+            pieces(
+                "Press <strong>Save</strong><br>or <i>see</i> <a class='x' href='doc/help.php'>help</a>"
+            ),
+            [
+                Piece::Text("Press ".into()),
+                Piece::Strong("Save".into()),
+                Piece::Break,
+                Piece::Text("or ".into()),
+                Piece::Text("see".into()),
+                Piece::Text(" ".into()),
+                Piece::Link {
+                    address: "doc/help.php".into(),
+                    text: "help".into(),
+                },
+            ]
         );
     }
 

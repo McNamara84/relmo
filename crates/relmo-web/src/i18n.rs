@@ -3,7 +3,7 @@
 use dioxus::prelude::*;
 use relmo_core::i18n::{self, Catalog, FALLBACK};
 
-use crate::browser;
+use crate::{api, browser};
 
 const STORAGE_KEY: &str = "language";
 
@@ -75,12 +75,20 @@ impl I18n {
 
     /// The text for a key such as `authors.addPerson`, without markup.
     pub fn t(&self, key: &str) -> String {
+        i18n::plain(&self.rich(key))
+    }
+
+    /// The text with its markup, for `Rich`.
+    pub fn rich(&self, key: &str) -> String {
         let texts = self.texts.read();
-        texts
-            .catalog
-            .get(key)
-            .or_else(|| texts.fallback.get(key))
-            .map_or_else(|| key.to_owned(), i18n::plain)
+        let text = texts.catalog.get(key).or_else(|| texts.fallback.get(key));
+        text.unwrap_or(key).to_owned()
+    }
+
+    /// Whether the language files know this key.
+    pub fn has(&self, key: &str) -> bool {
+        self.texts.read().fallback.get(key).is_some()
+            || self.texts.read().catalog.get(key).is_some()
     }
 
     /// Like [`Self::t`], with values for `{placeholders}`.
@@ -90,19 +98,10 @@ impl I18n {
 }
 
 async fn fetch(language: &str) -> Result<Catalog, String> {
-    let text = fetch_text(&format!("lang/{language}.json")).await?;
-    Catalog::parse(&text).map_err(|error| error.to_string())
-}
-
-pub async fn fetch_text(address: &str) -> Result<String, String> {
-    let response = gloo_net::http::Request::get(address)
-        .send()
+    let text = api::fetch_text(&format!("lang/{language}.json"))
         .await
         .map_err(|error| error.to_string())?;
-    if !response.ok() {
-        return Err(format!("{address}: {}", response.status()));
-    }
-    response.text().await.map_err(|error| error.to_string())
+    Catalog::parse(&text).map_err(|error| error.to_string())
 }
 
 /// The name of a language in that language.

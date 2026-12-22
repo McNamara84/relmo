@@ -535,7 +535,6 @@
         "previewLicense": "Lizenz"
     },
     "relmo": {
-        "subtitle": "Prototyp",
         "skipToForm": "Zum Formular springen",
         "menu": "Menü",
         "auto": "Automatisch",
@@ -545,7 +544,6 @@
         "loadFailed": "Das Formular konnte nicht geladen werden. Bitte laden Sie die Seite neu.",
         "opensNewTab": "öffnet in einem neuen Tab",
         "required": "Pflichtfeld",
-        "prototypeNotice": "Dies ist ein technischer Prototyp. Ihre Eingaben werden weder gespeichert noch versendet.",
         "entry": {
             "unnamed": "Eintrag ohne Namen",
             "incomplete": "Angaben fehlen",
@@ -553,22 +551,26 @@
             "added": "Neuer Eintrag an Position {position}",
             "removed": "{name} entfernt",
             "dragHint": "Zum Ändern der Reihenfolge ziehen. Mit der Tastatur die Pfeiltasten verwenden.",
-            "position": "Position {position}"
+            "position": "Position {position}",
+            "moveEntryUp": "Eintrag nach oben",
+            "moveEntryDown": "Eintrag nach unten"
         },
         "empty": {
             "authors": "Noch keine Autorinnen und Autoren. Fügen Sie die erste Person oder Institution hinzu.",
-            "keywords": "Noch keine Schlagwörter ausgewählt.",
-            "coverage": "Noch keine Abdeckung eingetragen."
+            "coverage": "Noch keine Abdeckung eingetragen.",
+            "contributors": "Noch keine Mitwirkenden.",
+            "relatedWork": "Noch keine verwandten Arbeiten.",
+            "funding": "Noch keine Förderung eingetragen."
         },
         "coverage": {
-            "timeInvalid": "Bitte geben Sie eine gültige Uhrzeit an. Startzeit und Endzeit gehören zusammen."
-        },
-        "affiliation": {
-            "placeholder": "Name der Institution",
-            "hint": "Mit der Eingabetaste bestätigen, um die Affiliation hinzuzufügen."
+            "timeInvalid": "Bitte geben Sie eine gültige Uhrzeit an. Startzeit und Endzeit gehören zusammen.",
+            "dateStart": "Startdatum",
+            "timeStart": "Startzeit",
+            "dateEnd": "Enddatum",
+            "timeEnd": "Endzeit",
+            "zoneEnd": "UTC{offset} am Ende des Zeitraums"
         },
         "tree": {
-            "title": "Vokabulare der EPOS Multi-Scale Laboratories",
             "search": "Vokabular durchsuchen",
             "results": "{count} Treffer",
             "resultOne": "1 Treffer",
@@ -579,8 +581,8 @@
             "clearSearch": "Suche leeren",
             "keys": "Die Pfeiltasten bewegen durch den Baum, die Leertaste wählt aus.",
             "done": "Fertig",
-            "failed": "Das Vokabular konnte nicht geladen werden.",
-            "retry": "Erneut versuchen"
+            "retry": "Erneut versuchen",
+            "others": "Schlagwörter aus anderen Thesauri"
         },
         "map": {
             "add": "Abdeckung hinzufügen",
@@ -611,6 +613,40 @@
             "noKey": "Google Maps ist auf diesem Server nicht eingerichtet. Sie können die Koordinaten trotzdem im Formular eintippen.",
             "failed": "Google Maps konnte nicht geladen werden. Sie können die Koordinaten trotzdem im Formular eintippen.",
             "denied": "Google Maps hat den Schlüssel dieses Servers abgelehnt. Sie können die Koordinaten trotzdem im Formular eintippen."
-        }
+        },
+        "filled": "ausgefüllt",
+        "list": {
+            "none": "Nichts passt zu Ihrer Suche."
+        },
+        "file": {
+            "hint": "Datei hier ablegen oder zum Auswählen klicken."
+        },
+        "title": {
+            "add": "Weiteren Titel hinzufügen",
+            "further": "Weiterer Titel",
+            "remove": "Weiteren Titel entfernen"
+        },
+        "orcid": {
+            "hint": "Name und Affiliationen werden aus ORCID übernommen.",
+            "applied": "Name und Affiliationen wurden aus ORCID übernommen."
+        },
+        "csv": {
+            "found": "{count} Schlagwörter bereit zum Import",
+            "added": "{count} Schlagwörter importiert",
+            "empty": "Die Datei enthält keine Schlagwörter.",
+            "wrongFile": "Bitte wählen Sie eine CSV-Datei mit weniger als 1 MB."
+        },
+        "funding": {
+            "add": "Förderung hinzufügen",
+            "entry": "Förderung {position}",
+            "remove": "Förderung {position} entfernen",
+            "none": "Kein Förderer mit diesem Namen in der Liste. Der Name kann so stehen bleiben.",
+            "failed": "Die Liste der Förderer ist nicht verfügbar. Der Name lässt sich trotzdem eintippen."
+        },
+        "help": {
+            "failed": "Die Hilfe konnte nicht geladen werden.",
+            "none": "Zu diesem Feld gibt es keine Hilfe."
+        },
+        "aboutText": "RELMO ist der Metadateneditor der GFZ Data Services und setzt ELMO fort, den Enhanced Linked Metadata Organizer."
     }
 }

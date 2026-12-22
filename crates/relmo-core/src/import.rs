@@ -1,7 +1,9 @@
-//! Reads the files that ELMO, RELMO and DataCite write.
+//! Reads the files that ELMO, RELMO and DataCite write, and DataCite's records of a DOI.
 //!
 //! The result is a normalized dataset. Everything that the form has no field for is
 //! left out, as in ELMO.
+
+mod record;
 
 use std::fmt;
 
@@ -36,6 +38,8 @@ impl fmt::Display for ImportError {
 }
 
 impl std::error::Error for ImportError {}
+
+pub use record::from_record;
 
 /// Reads XML or JSON-LD, whichever the text is.
 pub fn read(text: &str) -> Result<Dataset, ImportError> {
@@ -497,11 +501,12 @@ fn coverage(place: &Element, period: &str) -> Coverage {
     coverage.time_start = time_start;
     coverage.date_end = date_end;
     coverage.time_end = time_end;
-    coverage.timezone = if start_zone.is_empty() {
-        end_zone
+    if start_zone.is_empty() {
+        coverage.timezone = end_zone;
     } else {
-        start_zone
-    };
+        coverage.timezone = start_zone;
+        coverage.timezone_end = end_zone;
+    }
     coverage
 }
 

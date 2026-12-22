@@ -2,20 +2,35 @@
 
 use dioxus::prelude::*;
 
-use crate::authors::Authors;
 use crate::browser;
 use crate::coverage::Coverages;
+use crate::dates::Dates;
+use crate::descriptions::Descriptions;
+use crate::form::{Form, Group};
+use crate::free_keywords::FreeKeywords;
+use crate::funding::FundingReferences;
 use crate::header::Header;
+use crate::help::{Help, HelpDialog};
 use crate::i18n::I18n;
+use crate::instruments::Instruments;
+use crate::keywords::ThesaurusKeywords;
+use crate::lists::Lists;
+use crate::people::People;
+use crate::related_work::RelatedWorks;
+use crate::resource::ResourceInformation;
+use crate::rights::{LicensesAndRights, Rights};
 use crate::theme::Theme;
-use crate::thesaurus::Keywords;
-use crate::ui::Assistant;
+use crate::ui::{Assistant, Notices};
 
 #[component]
 pub fn App() -> Element {
     let config = use_hook(browser::config);
     Theme::provide();
-    let assistant = Assistant::provide();
+    Assistant::provide();
+    Form::provide();
+    Lists::provide();
+    Rights::provide();
+    Help::provide();
     let (i18n, loading) = I18n::provide(config.languages.clone());
 
     if !i18n.is_ready() {
@@ -35,11 +50,21 @@ pub fn App() -> Element {
     rsx! {
         Header { config: config.clone() }
         main { id: "form", class: "page-width page-main", tabindex: "-1",
-            p { class: "notice", {i18n.t("relmo.prototypeNotice")} }
-            Authors {}
-            Keywords {}
-            Coverages { config }
+            p { class: "notice", {i18n.t("alerts.languageWarning")} }
+            ResourceInformation {}
+            People { group: Group::Authors, config: config.clone() }
+            People { group: Group::Contributors, config: config.clone() }
+            Descriptions {}
+            ThesaurusKeywords {}
+            FreeKeywords {}
+            Dates {}
+            Coverages { config: config.clone() }
+            Instruments {}
+            RelatedWorks {}
+            FundingReferences { config: config.clone() }
+            LicensesAndRights {}
         }
-        div { class: "sr-only", role: "status", "aria-live": "polite", {assistant.message()} }
+        HelpDialog {}
+        Notices {}
     }
 }

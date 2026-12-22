@@ -60,7 +60,6 @@ pub fn Header(config: ClientConfig) -> Element {
                     if let Some(name) = variant_name(config.variant) {
                         span { class: "badge badge-brand", "{name}" }
                     }
-                    span { class: "badge", {i18n.t("relmo.subtitle")} }
                 }
             }
         }
@@ -84,7 +83,7 @@ pub fn Header(config: ClientConfig) -> Element {
                     }
                 },
                 p { class: "font-semibold", "RELMO {config.version}" }
-                p { class: "mt-2", {i18n.t("relmo.prototypeNotice")} }
+                p { class: "mt-2", {i18n.t("relmo.aboutText")} }
             }
         }
     }

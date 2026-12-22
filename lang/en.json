@@ -535,7 +535,6 @@
         "previewLicense": "License"
     },
     "relmo": {
-        "subtitle": "Prototype",
         "skipToForm": "Skip to the form",
         "menu": "Menu",
         "auto": "Automatic",
@@ -545,7 +544,6 @@
         "loadFailed": "The form could not be loaded. Please reload the page.",
         "opensNewTab": "opens in a new tab",
         "required": "required",
-        "prototypeNotice": "This is a technical prototype. Nothing you enter here is saved or sent.",
         "entry": {
             "unnamed": "Entry without a name",
             "incomplete": "Details missing",
@@ -553,22 +551,26 @@
             "added": "New entry at position {position}",
             "removed": "{name} removed",
             "dragHint": "Drag to change the order. With the keyboard, use the arrow keys.",
-            "position": "Position {position}"
+            "position": "Position {position}",
+            "moveEntryUp": "Move entry up",
+            "moveEntryDown": "Move entry down"
         },
         "empty": {
             "authors": "No authors yet. Add the first person or institution.",
-            "keywords": "No keywords selected yet.",
-            "coverage": "No coverage yet."
+            "coverage": "No coverage yet.",
+            "contributors": "No contributors yet.",
+            "relatedWork": "No related work yet.",
+            "funding": "No funding yet."
         },
         "coverage": {
-            "timeInvalid": "Please enter a valid time. A start time and an end time only work together."
-        },
-        "affiliation": {
-            "placeholder": "Name of the institution",
-            "hint": "Confirm with Enter to add the affiliation."
+            "timeInvalid": "Please enter a valid time. A start time and an end time only work together.",
+            "dateStart": "Start date",
+            "timeStart": "Start time",
+            "dateEnd": "End date",
+            "timeEnd": "End time",
+            "zoneEnd": "UTC{offset} at the end of the period"
         },
         "tree": {
-            "title": "EPOS Multi-Scale Laboratories vocabularies",
             "search": "Search the vocabulary",
             "results": "{count} matches",
             "resultOne": "1 match",
@@ -579,8 +581,8 @@
             "clearSearch": "Clear search",
             "keys": "Arrow keys move through the tree, the space bar selects.",
             "done": "Done",
-            "failed": "The vocabulary could not be loaded.",
-            "retry": "Try again"
+            "retry": "Try again",
+            "others": "Keywords from other thesauri"
         },
         "map": {
             "add": "Add coverage",
@@ -611,6 +613,40 @@
             "noKey": "Google Maps is not set up on this server. You can still type the coordinates into the form.",
             "failed": "Google Maps could not be loaded. You can still type the coordinates into the form.",
             "denied": "Google Maps rejected the key of this server. You can still type the coordinates into the form."
-        }
+        },
+        "filled": "filled in",
+        "list": {
+            "none": "Nothing matches your search."
+        },
+        "file": {
+            "hint": "Drop the file here or click to choose it."
+        },
+        "title": {
+            "add": "Add another title",
+            "further": "Additional title",
+            "remove": "Remove additional title"
+        },
+        "orcid": {
+            "hint": "Name and affiliations are filled in from ORCID.",
+            "applied": "Name and affiliations were taken from ORCID."
+        },
+        "csv": {
+            "found": "{count} keywords ready to import",
+            "added": "{count} keywords imported",
+            "empty": "The file contains no keywords.",
+            "wrongFile": "Please choose a CSV file with less than 1 MB."
+        },
+        "funding": {
+            "add": "Add funding",
+            "entry": "Funding {position}",
+            "remove": "Remove funding {position}",
+            "none": "No funder with this name in the list. You can keep the name as it is.",
+            "failed": "The list of funders is unavailable. You can still type the name."
+        },
+        "help": {
+            "failed": "The help could not be loaded.",
+            "none": "There is no help for this field."
+        },
+        "aboutText": "RELMO is the metadata editor of GFZ Data Services and continues ELMO, the Enhanced Linked Metadata Organizer."
     }
 }

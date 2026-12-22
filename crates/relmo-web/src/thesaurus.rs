@@ -1,140 +1,72 @@
-//! Keywords from a thesaurus: the chosen ones as tags, the tree in a dialog.
+//! A thesaurus as a tree that can be searched, in a dialog.
 
 use std::collections::HashSet;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
+use relmo_core::dataset::Keyword;
 use relmo_core::thesaurus::{Matches, Row, Thesaurus};
+use relmo_core::vocabulary::KeywordThesaurus;
 use web_sys::{ScrollIntoViewOptions, ScrollLogicalPosition};
 
 use crate::browser;
-use crate::i18n::{I18n, fetch_text};
+use crate::combobox::Tags;
+use crate::form::Form;
+use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
-use crate::ui::{Assistant, BUTTON, BUTTON_PRIMARY, Dialog, ICON_BUTTON, Section};
+use crate::keywords::{Loaded, tag};
+use crate::ui::{Assistant, BUTTON, BUTTON_PRIMARY, Busy, Dialog, ICON_BUTTON};
 
-const VOCABULARY: &str = "data/thesauri/msl-vocabularies.json";
 /// A single letter matches nearly everything and would only slow the tree down.
 const SHORTEST_SEARCH: usize = 2;
 /// Rows that Page Up and Page Down pass.
 const PAGE: usize = 10;
 
-#[derive(Clone, Debug, PartialEq)]
-struct Keyword {
-    /// Address of the concept.
-    id: String,
-    text: String,
-    path: String,
-}
-
+/// The tree of a thesaurus in a window of its own.
 #[component]
-pub fn Keywords() -> Element {
+pub fn TreeDialog(
+    thesaurus: KeywordThesaurus,
+    name: String,
+    loaded: ReadSignal<Loaded>,
+    onretry: EventHandler<()>,
+    onclose: EventHandler<()>,
+) -> Element {
     let i18n = use_context::<I18n>();
-    let mut assistant = use_context::<Assistant>();
-    let selected = use_signal(Vec::<Keyword>::new);
-    let mut open = use_signal(|| false);
-
-    rsx! {
-        Section { id: "keywords", title: i18n.t("keywords.mslKeywords"),
-            if selected.read().is_empty() {
-                p { class: "empty", {i18n.t("relmo.empty.keywords")} }
-            } else {
-                Tags { selected, focus_after: "keywords-open" }
-            }
-            button {
-                id: "keywords-open",
-                r#type: "button",
-                class: "{BUTTON} mt-4",
-                "aria-haspopup": "dialog",
-                onclick: move |_| open.set(true),
-                Glyph { icon: Icon::Tree }
-                {i18n.t("keywords.thesaurus.button")}
-            }
-        }
-        if open() {
-            TreeDialog {
-                selected,
-                onclose: move |_| {
-                    open.set(false);
-                    assistant.focus("keywords-open");
-                },
-            }
-        }
-    }
-}
-
-/// Chosen keywords with their place in the thesaurus.
-#[component]
-fn Tags(selected: Signal<Vec<Keyword>>, focus_after: &'static str) -> Element {
-    let i18n = use_context::<I18n>();
-    let mut assistant = use_context::<Assistant>();
-    let mut selected = selected;
-    let keywords = selected.read().clone();
-    rsx! {
-        ul { class: "flex flex-wrap gap-2", role: "list",
-            for keyword in keywords {
-                li { key: "{keyword.id}", class: "tag", title: "{keyword.path}",
-                    span { class: "min-w-0 break-words",
-                        if let Some((parents, _)) = keyword.path.rsplit_once(" > ") {
-                            span { class: "tag-path", {format!("{} › ", parents.replace(" > ", " › "))} }
-                        }
-                        span { "{keyword.text}" }
-                    }
-                    button {
-                        r#type: "button",
-                        class: "tag-remove",
-                        "aria-label": i18n.fill("relmo.tree.remove", &[("name", &keyword.text)]),
-                        onclick: move |_| {
-                            selected.write().retain(|other| other.id != keyword.id);
-                            assistant.focus(focus_after);
-                        },
-                        Glyph { icon: Icon::Close, class: "size-4" }
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn TreeDialog(selected: Signal<Vec<Keyword>>, onclose: EventHandler<()>) -> Element {
-    let i18n = use_context::<I18n>();
-    let mut thesaurus = use_resource(|| async {
-        let text = fetch_text(VOCABULARY).await?;
-        Thesaurus::parse(&text)
-            .map(Rc::new)
-            .map_err(|error| error.to_string())
-    });
-    let count = selected.read().len().to_string();
-    let loaded = thesaurus.read().clone();
+    let form = use_context::<Form>();
+    let keywords = form.keywords.read();
+    let count = keywords
+        .iter()
+        .filter(|it| it.thesaurus == thesaurus)
+        .count();
 
     rsx! {
         Dialog {
             id: "keywords-dialog",
-            title: i18n.t("relmo.tree.title"),
+            title: name,
             class: "dialog-tall",
             onclose,
             footer: rsx! {
                 span { class: "mr-auto text-sm text-muted", role: "status",
-                    {i18n.fill("relmo.tree.selectedCount", &[("count", &count)])}
+                    {i18n.fill("relmo.tree.selectedCount", &[("count", &count.to_string())])}
                 }
                 button { r#type: "button", class: BUTTON_PRIMARY, onclick: move |_| onclose.call(()),
                     {i18n.t("relmo.tree.done")}
                 }
             },
-            match loaded {
+            match &*loaded.read() {
                 None => rsx! {
-                    p { class: "empty", role: "status", {i18n.t("relmo.loading")} }
+                    Busy { text: i18n.t("relmo.loading") }
                 },
                 Some(Err(_)) => rsx! {
                     div { class: "notice notice-danger", role: "alert",
-                        p { {i18n.t("relmo.tree.failed")} }
-                        button { r#type: "button", class: "{BUTTON} mt-3", onclick: move |_| thesaurus.restart(),
+                        p { {i18n.t("keywords.thesaurus.unavailable")} }
+                        button { r#type: "button", class: "{BUTTON} mt-3", onclick: move |_| onretry.call(()),
                             {i18n.t("relmo.tree.retry")}
                         }
                     }
                 },
-                Some(Ok(thesaurus)) => rsx! {
-                    Browser { thesaurus: Shared(thesaurus), selected }
+                Some(Ok(source)) => rsx! {
+                    Browser { source: source.clone(), thesaurus }
                 },
             }
         }
@@ -144,7 +76,7 @@ fn TreeDialog(selected: Signal<Vec<Keyword>>, onclose: EventHandler<()>) -> Elem
 /// Compares by identity, because comparing thousands of concepts on every key
 /// press would be noticeable.
 #[derive(Clone)]
-struct Shared(Rc<Thesaurus>);
+pub struct Shared(pub Rc<Thesaurus>);
 
 impl PartialEq for Shared {
     fn eq(&self, other: &Self) -> bool {
@@ -154,22 +86,31 @@ impl PartialEq for Shared {
 
 /// Search field, tree and the chosen keywords.
 #[component]
-fn Browser(thesaurus: Shared, selected: Signal<Vec<Keyword>>) -> Element {
+fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
     let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
     let mut query = use_signal(String::new);
     // While searching everything is open at first, so both views remember their own changes.
     let opened = use_signal(HashSet::<usize>::new);
     let mut closed_in_search = use_signal(HashSet::<usize>::new);
 
-    let source = thesaurus.clone();
+    let mut keywords = form.keywords;
+    let selected = use_memo(move || {
+        let keywords = keywords.read();
+        let own = keywords.iter().filter(|it| it.thesaurus == thesaurus);
+        own.cloned().collect::<Vec<_>>()
+    });
+
+    let searched = source.clone();
     let matches = use_memo(move || {
         let query = query.read();
         if query.trim().chars().count() < SHORTEST_SEARCH {
             return None;
         }
-        source.0.search(&query)
+        searched.0.search(&query)
     });
+    let searched_source = source.clone();
     let hits = matches.read().as_ref().map(Matches::len);
 
     rsx! {
@@ -220,15 +161,33 @@ fn Browser(thesaurus: Shared, selected: Signal<Vec<Keyword>>) -> Element {
                 }
             }
             Tree {
-                thesaurus,
+                source,
                 matches,
                 toggled: if hits.is_some() { closed_in_search } else { opened },
-                selected,
+                chosen: selected.read().iter().map(|keyword| keyword.id.clone()).collect::<HashSet<_>>(),
+                onselect: move |node: usize| {
+                    let keyword = searched_source.0.keyword(node, thesaurus);
+                    let mut keywords = keywords.write();
+                    let is_same = |it: &Keyword| it.thesaurus == thesaurus && it.id == keyword.id;
+                    match keywords.iter().position(is_same) {
+                        Some(place) => {
+                            keywords.remove(place);
+                        }
+                        None => keywords.push(keyword),
+                    }
+                },
             }
             if !selected.read().is_empty() {
                 div { class: "tree-selection",
                     h3 { class: "mb-2 text-sm font-semibold", {i18n.t("relmo.tree.selected")} }
-                    Tags { selected, focus_after: "tree" }
+                    Tags {
+                        tags: selected.read().iter().map(tag).collect::<Vec<_>>(),
+                        onremove: move |index: usize| {
+                            let removed = selected.read()[index].clone();
+                            keywords.write().retain(|keyword| *keyword != removed);
+                            assistant.focus("tree");
+                        },
+                    }
                 }
             }
         }
@@ -239,22 +198,18 @@ fn Browser(thesaurus: Shared, selected: Signal<Vec<Keyword>>) -> Element {
 /// come and go without the focus getting lost.
 #[component]
 fn Tree(
-    thesaurus: Shared,
+    source: Shared,
     matches: ReadSignal<Option<Matches>>,
     toggled: Signal<HashSet<usize>>,
-    selected: Signal<Vec<Keyword>>,
+    /// The ids of the chosen concepts.
+    chosen: HashSet<String>,
+    onselect: EventHandler<usize>,
 ) -> Element {
     let i18n = use_context::<I18n>();
     let mut toggled = toggled;
-    let mut selected = selected;
     let mut active = use_signal(|| 0_usize);
 
-    let rows = thesaurus.0.rows(&toggled.read(), matches.read().as_ref());
-    let chosen: HashSet<String> = selected
-        .read()
-        .iter()
-        .map(|keyword| keyword.id.clone())
-        .collect();
+    let rows = source.0.rows(&toggled.read(), matches.read().as_ref());
     // After a search the active row may be gone.
     let active_row = rows
         .iter()
@@ -265,24 +220,6 @@ fn Tree(
         let mut toggled = toggled.write();
         if !toggled.remove(&node) {
             toggled.insert(node);
-        }
-    };
-    let source = thesaurus.0.clone();
-    let select = move |node: usize| {
-        if !source.is_selectable(node) {
-            return;
-        }
-        let id = source.node(node).id.clone();
-        let mut selected = selected.write();
-        match selected.iter().position(|keyword| keyword.id == id) {
-            Some(index) => {
-                selected.remove(index);
-            }
-            None => selected.push(Keyword {
-                id,
-                text: source.node(node).text.clone(),
-                path: source.path(node),
-            }),
         }
     };
     let mut activate = move |node: usize| {
@@ -296,8 +233,7 @@ fn Tree(
 
     let onkeydown = {
         let rows = rows.clone();
-        let source = thesaurus.0.clone();
-        let mut select = select.clone();
+        let source = source.0.clone();
         move |event: KeyboardEvent| {
             let Some(row) = rows.get(active_row).copied() else {
                 return;
@@ -318,11 +254,8 @@ fn Tree(
                         activate(parent);
                     }
                 }
-                Key::Enter if row.has_children && !source.is_selectable(row.node) => {
-                    toggle(row.node);
-                }
-                Key::Enter => select(row.node),
-                Key::Character(text) if text == " " => select(row.node),
+                Key::Enter => onselect.call(row.node),
+                Key::Character(text) if text == " " => onselect.call(row.node),
                 _ => return,
             }
             event.prevent_default();
@@ -335,28 +268,25 @@ fn Tree(
             class: "tree",
             role: "tree",
             tabindex: "0",
-            "aria-label": i18n.t("relmo.tree.title"),
+            "aria-label": i18n.t("keywords.thesaurus.title"),
             "aria-activedescendant": rows.get(active_row).map(|row| row_id(row.node)),
             onkeydown,
             for (index , row) in rows.iter().copied().enumerate() {
                 TreeRow {
                     key: "{row.node}",
                     row,
-                    text: thesaurus.0.node(row.node).text.clone(),
-                    description: thesaurus.0.node(row.node).description.clone(),
+                    text: source.0.node(row.node).text.clone(),
+                    description: source.0.node(row.node).description.clone(),
                     active: index == active_row,
                     hit: matches.read().as_ref().is_some_and(|matches| matches.contains(row.node)),
-                    checked: thesaurus.0.is_selectable(row.node).then(|| chosen.contains(&thesaurus.0.node(row.node).id)),
+                    checked: chosen.contains(&source.0.node(row.node).id),
                     ontoggle: move |()| {
                         active.set(row.node);
                         toggle(row.node);
                     },
-                    onselect: {
-                        let mut select = select.clone();
-                        move |()| {
-                            active.set(row.node);
-                            select(row.node);
-                        }
+                    onselect: move |()| {
+                        active.set(row.node);
+                        onselect.call(row.node);
                     },
                 }
             }
@@ -377,8 +307,7 @@ fn TreeRow(
     description: String,
     active: bool,
     hit: bool,
-    /// `None` if the concept only groups others.
-    checked: Option<bool>,
+    checked: bool,
     ontoggle: EventHandler<()>,
     onselect: EventHandler<()>,
 ) -> Element {
@@ -400,7 +329,7 @@ fn TreeRow(
             "aria-posinset": "{row.position}",
             "aria-setsize": "{row.siblings}",
             "aria-expanded": row.has_children.then(|| row.expanded.to_string()),
-            "aria-checked": checked.map(|checked| checked.to_string()),
+            "aria-checked": "{checked}",
             onclick: move |event| {
                 let modifiers = event.modifiers();
                 let wants_selection = modifiers.ctrl() || modifiers.meta();
@@ -415,17 +344,15 @@ fn TreeRow(
                     Glyph { icon: Icon::ChevronRight, class: arrow }
                 }
             }
-            if let Some(checked) = checked {
-                span {
-                    class: "tree-box",
-                    "data-checked": "{checked}",
-                    onclick: move |event| {
-                        event.stop_propagation();
-                        onselect.call(());
-                    },
-                    if checked {
-                        Glyph { icon: Icon::Check, class: "size-4" }
-                    }
+            span {
+                class: "tree-box",
+                "data-checked": "{checked}",
+                onclick: move |event| {
+                    event.stop_propagation();
+                    onselect.call(());
+                },
+                if checked {
+                    Glyph { icon: Icon::Check, class: "size-4" }
                 }
             }
             span { class: "tree-text", "{text}" }

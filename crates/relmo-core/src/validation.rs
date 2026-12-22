@@ -72,9 +72,9 @@ macro_rules! mistakes {
 }
 
 mistakes! {
-    Doi => "resourceInfo.doiInvalid",
+    Doi => "resourceInfo.invalidSubmissionDoi",
     /// A DOI that does not belong to GFZ Data Services.
-    DoiPrefix => "resourceInfo.invalidSubmissionDoi",
+    DoiPrefix => "resourceInfo.externalDoiBlocked",
     Year => "resourceInfo.publicationYearInvalid",
     ResourceType => "general.pleaseChoose",
     Version => "resourceInfo.versionInvalid",
@@ -333,7 +333,9 @@ impl Coverage {
             (is_wrong(&date_end), Mistake::DateEnd),
             (is_wrong(&time_end), Mistake::TimeEnd),
             (
-                has_time && !is_offset(self.timezone.trim()),
+                has_time
+                    && !(is_offset(self.timezone.trim())
+                        && (self.timezone_end.is_empty() || is_offset(self.timezone_end.trim()))),
                 Mistake::Timezone,
             ),
             (date_end.is_before(&date_start), Mistake::EndDateBeforeStart),
@@ -440,7 +442,7 @@ fn digits(value: &str, length: usize) -> Option<u32> {
 }
 
 /// `10.` with four to nine digits, a slash and any text without spaces.
-fn is_doi(value: &str) -> bool {
+pub fn is_doi(value: &str) -> bool {
     let parts = (value.strip_prefix("10.")).and_then(|value| value.split_once('/'));
     parts.is_some_and(|(prefix, suffix)| {
         (4..=9).contains(&prefix.len())

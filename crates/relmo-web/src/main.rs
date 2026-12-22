@@ -3,14 +3,33 @@
 //! All addresses in here are relative. The server fills in the `<base>` element,
 //! so the same build works under `/relmo`, `/relmo-msl` and every other path.
 
+mod affiliations;
+mod api;
 mod app;
-mod authors;
 mod browser;
+mod cards;
+mod combobox;
 mod coverage;
+mod dates;
+mod descriptions;
+mod doi;
+mod files;
+mod form;
+mod free_keywords;
+mod funding;
 mod header;
+mod help;
 mod i18n;
 mod icons;
+mod instruments;
+mod keywords;
+mod lists;
 mod map_dialog;
+mod orcid_search;
+mod people;
+mod related_work;
+mod resource;
+mod rights;
 mod theme;
 mod thesaurus;
 mod ui;

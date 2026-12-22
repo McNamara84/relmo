@@ -75,6 +75,12 @@ pub fn app(settings: Settings) -> Result<Router, String> {
             languages: read_languages(&settings.lang_dir)?,
             maps_api_key: settings.maps_api_key,
             maps_map_id: settings.maps_map_id,
+            institutions_as_contact: settings.institutions_as_contact,
+            funders_from_ror: settings.funders_from_ror,
+            submission_address: settings
+                .submission_address
+                .as_ref()
+                .map(ToString::to_string),
         },
         assets: assets.clone(),
     });

@@ -54,6 +54,8 @@ pub struct Settings {
     pub jsonld_context: String,
     /// Whether an institution can be the contact of a dataset.
     pub institutions_as_contact: bool,
+    /// Whether the form finds funders in ROR instead of Crossref's registry.
+    pub funders_from_ror: bool,
     pub limits: Limits,
     /// Whether to delete old files while the server runs.
     pub housekeeping: bool,
@@ -99,6 +101,7 @@ impl Default for Settings {
             repository_email: context.repository_email,
             jsonld_context: context.jsonld_context,
             institutions_as_contact: false,
+            funders_from_ror: false,
             limits: Limits::default(),
             housekeeping: false,
             fetch_lists: false,
@@ -161,6 +164,11 @@ impl Settings {
             institutions_as_contact: environment
                 .switch("SHOW_CONTACT_INSTITUTION")
                 .unwrap_or(default.institutions_as_contact),
+            funders_from_ror: match environment.text("FUNDER_PID").as_deref() {
+                None | Some("CFID") => false,
+                Some("ROR") => true,
+                Some(other) => return Err(format!("FUNDER_PID: \"{other}\" is not CFID or ROR")),
+            },
             limits: environment.limits(default.limits)?,
             housekeeping: true,
             fetch_lists: environment.switch("RELMO_FETCH_LISTS").unwrap_or(true),
@@ -298,6 +306,7 @@ mod tests {
             ("ERNIE_URL", "https://ernie.example"),
             ("SMTP_SENDER", "nobody"),
             ("SMTP_SECURE", "yes"),
+            ("FUNDER_PID", "DOI"),
             ("XML_SUBMIT_ADDRESS", "nobody"),
             ("SUBMIT_RATE_LIMIT", "many"),
         ] {

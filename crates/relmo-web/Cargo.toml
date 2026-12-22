@@ -9,13 +9,15 @@ repository.workspace = true
 
 [dependencies]
 relmo-core.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 console_error_panic_hook = "0.1"
 # No "asset" and "router" features: both write absolute addresses into the page,
 # and one build has to work under every path.
 dioxus = { version = "0.7.10", default-features = false, features = ["minimal", "web", "mounted"] }
 futures-util = { version = "0.3", default-features = false }
-gloo-net = { version = "0.8", default-features = false, features = ["http"] }
+gloo-net = { version = "0.8", default-features = false, features = ["http", "json"] }
+gloo-timers = { version = "0.4", features = ["futures"] }
 js-sys = "0.3"
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
@@ -23,21 +25,33 @@ wasm-bindgen-futures = "0.4"
 [dependencies.web-sys]
 version = "0.3"
 features = [
+    "Blob",
+    "BlobPropertyBag",
     "CssStyleDeclaration",
+    "DataTransfer",
     "Document",
+    "DomParser",
     "DomRect",
     "DomStringMap",
     "Element",
     "Event",
+    "File",
+    "FileList",
     "FocusEvent",
+    "FormData",
+    "HtmlAnchorElement",
     "HtmlDialogElement",
     "HtmlElement",
+    "HtmlInputElement",
+    "Location",
     "MediaQueryList",
     "Navigator",
     "PointerEvent",
     "ScrollIntoViewOptions",
     "ScrollLogicalPosition",
+    "SupportedType",
     "Storage",
+    "Url",
     "Window",
 ]
 
