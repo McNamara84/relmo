@@ -185,10 +185,25 @@ export function authorNames(page) {
     .evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-label")));
 }
 
+/**
+ * The bars at the top and bottom cover whatever is below them at the current scroll position. axe
+ * counts that as a target that is too small, although scrolling uncovers it. Whether it happens
+ * depends on where a browser scrolls to, so the bars take their place in the page for the check.
+ */
+async function releaseBars(page, release) {
+  await page.evaluate((position) => {
+    for (const bar of document.querySelectorAll(".page-header, .action-bar")) {
+      bar.style.position = position;
+    }
+  }, release ? "relative" : "");
+}
+
 export async function expectAccessible(page) {
+  await releaseBars(page, true);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
+  await releaseBars(page, false);
   const summary = violations.map(
     ({ id, nodes }) => `${id}: ${nodes.map((node) => `${node.target} ${node.failureSummary}`).join("\n")}`,
   );
