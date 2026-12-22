@@ -79,7 +79,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker compose up --build --detach
+      - name: Start it as the README says
+        run: |
+          cp .env.example .env
+          echo RELMO_FETCH_LISTS=false >> .env
+          docker compose up --build --detach
       - name: The container answers under its path
         run: |
           curl --fail --silent --show-error --retry 10 --retry-connrefused http://localhost:8080/relmo/api/v2/general/alive

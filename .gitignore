@@ -22,5 +22,8 @@ node_modules/
 test-results/
 playwright-report/
 
+# What the server saves
+/storage/
+
 # Local settings with keys
 .env

@@ -1,5 +1,7 @@
 //! What a dataset needs before it can be submitted. Saving a draft checks nothing.
 
+use serde::{Deserialize, Serialize};
+
 use crate::coverage::{self, Coverage};
 use crate::dataset::{
     Author, Contributor, Dataset, Funding, Party, Person, Reachability, RelatedWork,
@@ -29,14 +31,15 @@ impl Default for Rules {
 }
 
 /// Something that prevents the submission.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Issue {
     pub place: Place,
     pub mistake: Mistake,
 }
 
 /// The part of the dataset with the mistake. The numbers are positions in the lists.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Place {
     Dataset,
     Author(usize),
@@ -49,7 +52,8 @@ pub enum Place {
 macro_rules! mistakes {
     ($($(#[$meta:meta])* $name:ident => $key:literal,)*) => {
         /// A field that is missing or wrong.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+        #[serde(rename_all = "camelCase")]
         pub enum Mistake {
             $($(#[$meta])* $name,)*
         }
@@ -452,6 +456,21 @@ fn is_version(value: &str) -> bool {
     (value.split_once('.')).is_some_and(|(major, minor)| is_number(major) && is_number(minor))
 }
 
+/// The version of a new edition of a published dataset: the next major version.
+///
+/// `None` if the published version does not have the form `major.minor`.
+pub fn next_version(published: &str) -> Option<String> {
+    let published = published.trim();
+    if published.is_empty() {
+        return Some("1.0".to_owned());
+    }
+    let (major, _) = published
+        .split_once('.')
+        .filter(|_| is_version(published))?;
+    let next = major.parse::<u32>().ok()?.checked_add(1)?;
+    Some(format!("{next}.0"))
+}
+
 /// An offset from UTC such as `+01:00`.
 fn is_offset(value: &str) -> bool {
     let time = value.strip_prefix(['+', '-']).unwrap_or_default();
@@ -763,6 +782,21 @@ mod tests {
                     "{language}: {key}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn a_new_edition_gets_the_next_major_version() {
+        for (published, next) in [
+            ("", Some("1.0")),
+            ("1.0", Some("2.0")),
+            (" 9.12 ", Some("10.0")),
+            ("2", None),
+            ("v1.0", None),
+            ("1.0.1", None),
+            ("4294967295.0", None),
+        ] {
+            assert_eq!(next_version(published).as_deref(), next, "{published}");
         }
     }
 }

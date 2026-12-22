@@ -12,6 +12,7 @@ pub mod i18n;
 pub mod import;
 pub mod list;
 pub mod orcid;
+pub mod submission;
 pub mod text;
 pub mod thesaurus;
 pub mod validation;

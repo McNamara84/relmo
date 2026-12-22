@@ -15,9 +15,13 @@ fn build(name: &str, base_path: Option<&str>) -> Router {
     std::fs::create_dir_all(web_dir.join("app-1")).unwrap();
     std::fs::write(web_dir.join("build.json"), r#"{"assets":"app-1"}"#).unwrap();
     std::fs::write(web_dir.join("app-1/relmo.css"), "body{}").unwrap();
+    let storage_dir = web_dir.join("storage");
     app(Settings {
         base_path: base_path.map(|path| path.parse().unwrap()),
         web_dir,
+        cache_dir: storage_dir.join("cache"),
+        drafts_dir: storage_dir.join("drafts"),
+        storage_dir,
         lang_dir: root.join("lang"),
         data_dir: root.join("data"),
         ..Settings::default()

@@ -16,6 +16,8 @@ COPY --from=node /src/node_modules node_modules
 COPY . .
 RUN node scripts/build-web.mjs
 RUN cargo build --release --locked --package relmo-server
+# Volumes take over the owner of these directories.
+RUN mkdir -p /storage/cache
 
 # ====== Stage 3: only what runs ======
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
@@ -24,6 +26,8 @@ COPY --from=build /src/target/release/relmo-server ./
 COPY --from=build /src/dist dist
 COPY lang lang
 COPY data data
+COPY --from=build --chown=nonroot:nonroot /storage storage
+VOLUME /relmo/storage
 ENV RELMO_LISTEN=0.0.0.0:8080
 EXPOSE 8080
 ENTRYPOINT ["/relmo/relmo-server"]

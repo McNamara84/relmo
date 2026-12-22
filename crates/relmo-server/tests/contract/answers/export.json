@@ -1,0 +1,10 @@
+[
+ {"request":"GET /dataset/export/999999/datacite","status":400,"headers":{"content-type":"text/html; charset=UTF-8"},"body":{"error":"Resource nicht gefunden!"}},
+ {"request":"GET /dataset/export/999999/iso/download","status":400,"headers":{"content-type":"text/html; charset=UTF-8"},"body":{"error":"Resource nicht gefunden!"}},
+ {"request":"GET /dataset/export/999999/jsonld","status":400,"headers":{"content-type":"text/html; charset=UTF-8"},"body":{"error":"Resource nicht gefunden!"}},
+ {"request":"GET /dataset/export/999999/all","status":400,"headers":{"content-type":"text/html; charset=UTF-8"},"body":{"error":"Resource nicht gefunden!"}},
+ {"request":"GET /dataset/export/999999/all/download","status":400,"headers":{"content-type":"text/html; charset=UTF-8"},"body":{"error":"Resource nicht gefunden!"}},
+ {"request":"GET /dataset/export/1/marcxml","status":400,"headers":{"content-type":"text/html; charset=UTF-8"},"body":{"error":"Invalid metadata scheme. Supported schemes are: datacite, iso, jsonld"}},
+ {"request":"GET /dataset/export/abc/all","status":400,"headers":{"content-type":"text/html; charset=UTF-8"},"body":{"error":"Resource nicht gefunden!"}},
+ {"request":"GET /dataset/icgem_export/999999","status":404,"headers":{"content-type":"application/json; charset=utf-8"},"body":{"error":"Resource nicht gefunden!"}}
+]

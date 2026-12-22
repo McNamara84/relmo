@@ -2,12 +2,12 @@
 
 RELMO is the port of the metadata editor [ELMO](https://github.com/McNamara84/elmo) to Rust. User interface and server are built with [Dioxus](https://dioxuslabs.com) and [Axum](https://github.com/tokio-rs/axum). In the end it should offer the same functions as ELMO.
 
-**Status:** technical prototype of the form (phase 0) and the complete domain core (phase 1): data model, rules for submitting, and reading and writing DataCite 4.7, ISO 19115 and JSON-LD. Server and form do not use the core yet, so nothing you enter is saved or sent.
+**Status:** technical prototype of the form (phase 0), the complete domain core (phase 1: data model, rules for submitting, reading and writing DataCite 4.7, ISO 19115 and JSON-LD) and the server (phase 2: ELMO's API, drafts, submissions by mail). The form does not use the server yet, so nothing you enter is saved or sent.
 
 ## Try it with Docker
 
 ```sh
-cp .env.example .env      # enter the Google Maps key, without it only the map is missing
+cp .env.example .env      # works as it is, but without a Google Maps key there is no map
 docker compose up --build
 ```
 
@@ -35,6 +35,8 @@ npm run test:e2e                              # in the browser, after "npm run b
 
 Some of the tests in `crates/relmo-core/tests/elmo` compare RELMO with files that the real ELMO has written. [tools/elmo-reference](tools/elmo-reference/README.md) describes how to add a case. They also check the DataCite files against the official schema if `xmllint` is installed (package `libxml2-utils`).
 
+`crates/relmo-server/tests/contract.rs` does the same for the API: it sends more than 300 requests and compares the answers with those that ELMO gave. [tools/elmo-contract](tools/elmo-contract/README.md) describes how to record them. The tests need no access to other services and send no mail.
+
 The browser tests replace Google Maps with a stub (`tests/e2e/google-maps-stub.js`). They therefore need no key, but say nothing about how Google's own code behaves.
 
 ## Structure
@@ -43,23 +45,69 @@ The browser tests replace Google Maps with a stub (`tests/e2e/google-maps-stub.j
 | --- | --- |
 | `crates/relmo-core` | Data model and rules, independent of browser and server |
 | `crates/relmo-web` | User interface, runs as WebAssembly in the browser |
-| `crates/relmo-server` | Web server |
+| `crates/relmo-server` | Web server with ELMO's API |
 | `lang` | Translations from ELMO, new texts under `relmo`. Every further file appears in the language menu. |
 | `data/thesauri` | Vocabularies in the format of ELMO |
+| `storage` | Appears when the server runs: drafts, submissions and lists of other services |
 | `static` | Logos and icons |
-| `tools/elmo-reference` | Writes the files of ELMO that the tests compare with |
-| `docs` | [Deviations from ELMO](docs/deviations-from-elmo.md), [Running under a subpath](docs/subpath.md) |
+| `tools` | Make the real ELMO write the [files](tools/elmo-reference/README.md) and [answers](tools/elmo-contract/README.md) that the tests compare with |
+| `docs` | [Deviations from ELMO](docs/deviations-from-elmo.md), [Running under a subpath](docs/subpath.md), [The server and its files](docs/server.md) |
 
 ## Settings
+
+RELMO understands the names that ELMO uses in its compose files. A value that makes no sense stops the start with a message.
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
 | `RELMO_BASE_PATH` | Path of the instance, for example `/relmo-msl`. If empty, the proxy's `X-Forwarded-Prefix` applies. | empty |
-| `RELMO_VARIANT` | `standard`, `msl`, `igsn` or `gem`. In the prototype this only changes the label in the header. | `standard` |
+| `RELMO_VARIANT` | `standard`, `msl`, `igsn` or `gem`. If empty, ELMO's switches `SHOW_MSL_MODE` and `SHOW_GGMS_PROPERTIES` decide. In the form this only changes the label in the header so far. | `standard` |
 | `INSTANCE_TITLE` | Title in the header and the browser tab | `RELMO – GFZ Metadata Editor` |
 | `GOOGLE_MAPS_API_KEY` | Key for Google Maps. It is readable in the page and has to be restricted to your own addresses at Google. | empty |
 | `GOOGLE_MAPS_MAP_ID` | Map ID for the markers. If empty, Google's test ID applies, which is not meant for production. | empty |
+| `TZ` | Time zone for the dates in files and mails | that of the system |
+| `RUST_LOG` | How much the log says, for example `warn` or `relmo_server=debug` | `info` |
+
+**Other services**
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `ERNIE_URL`, `ERNIE_API_KEY` | Where vocabularies and licenses come from. Without both, the lists of ELMO's installation apply, and nothing can be submitted, because nobody knows which licenses are allowed. | empty |
+| `ELMO_API_KEY` | Whoever sends this in the header `X-API-Key` can export submissions and update lists. If empty, nobody can. | empty |
+| `TIMEZONE_API_KEY` | Key of [TimeZoneDB](https://timezonedb.com) for updating the time zones | empty |
+| `DATACITE_JSONLD_CONTEXT_URL` | `@context` in the JSON-LD files | DataCite's stage address, as in ELMO |
+
+**Submitting and mail**
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `XML_SUBMIT_ADDRESS` | Curators who receive the submissions | empty, submitting then fails |
+| `FEEDBACK_ADDRESS` | Who receives the feedback | empty, feedback is then only kept as a file |
+| `CONTACT_ADDRESS_REPOSITORY` | Contact in the ISO files and in messages to researchers | `datapub@gfz.de` |
+| `SMTP_HOST`, `SMTP_PORT` | Mail server | empty, `465` |
+| `SMTP_SECURE` | `ssl` encrypts from the start, `tls` uses STARTTLS and refuses to go on without it, empty does not encrypt | empty |
+| `SMTP_AUTH`, `SMTP_USER`, `SMTP_PASSWORD` | Whether and how to log in to the mail server | `false` |
+| `SMTP_SENDER` | Address of the sender | needed with `SMTP_HOST` |
+| `SIMULATE_EMAIL` | `true` only writes to the log that there would have been a mail | `false` |
+| `SHOW_CONTACT_INSTITUTION` | Whether an institution can be the contact person | `false` |
+
+**Protection against bots**
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `SUBMIT_RATE_LIMIT`, `FEEDBACK_MAX_SUBMISSIONS` | How often a visitor can submit and send feedback | `30`, `3` |
+| `RATE_LIMIT_TIME_WINDOW` | in this many seconds | `3600` |
+| `SUBMIT_MIN_INTERACTION_SECONDS`, `FEEDBACK_MIN_INTERACTION_SECONDS` | Seconds that nobody can be faster than | `3`, `2` |
+
+**Files and addresses**
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
 | `RELMO_LISTEN` | Address and port | `127.0.0.1:8080` |
+| `RELMO_STORAGE_DIR` | Everything that has to outlive a restart, see [The server and its files](docs/server.md) | `storage` |
+| `RELMO_CACHE_DIR` | Lists of other services. Several instances can share this folder. | `cache` in the storage folder |
+| `RELMO_FETCH_LISTS` | Whether to download the lists of organisations, funders and time zones at the start if they are missing | `true` |
+| `ELMO_DRAFT_STORAGE` | Drafts | `drafts` in the storage folder |
+| `ELMO_DRAFT_RETENTION_DAYS` | Days after which a draft is deleted, `0` keeps them | `30` |
 | `RELMO_WEB_DIR`, `RELMO_LANG_DIR`, `RELMO_DATA_DIR` | Folders with the user interface, translations and vocabularies | `dist`, `lang`, `data` |
 
 ## License

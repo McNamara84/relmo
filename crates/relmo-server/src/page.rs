@@ -17,7 +17,8 @@ pub fn render(base: &BasePath, assets: &str, config: &ClientConfig) -> String {
         .replace("{{config}}", &json.replace('<', "\\u003c"))
 }
 
-fn escape(text: &str) -> String {
+/// Makes a text safe for HTML, also as the value of an attribute.
+pub fn escape(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")

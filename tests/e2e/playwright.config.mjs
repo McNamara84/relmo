@@ -7,7 +7,13 @@ const server = (address, env) => ({
   command: "cargo run --quiet --locked --package relmo-server",
   cwd: root,
   url: `http://${address}/api/v2/general/alive`,
-  env: { RELMO_LISTEN: address, RUST_LOG: "warn", ...env },
+  env: {
+    RELMO_LISTEN: address,
+    RUST_LOG: "warn",
+    RELMO_STORAGE_DIR: `target/e2e-storage/${address.replace(":", "-")}`,
+    RELMO_FETCH_LISTS: "false",
+    ...env,
+  },
   timeout: 180_000,
 });
 
