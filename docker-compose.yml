@@ -6,13 +6,19 @@ services:
     build: .
     ports:
       - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
     environment:
       RELMO_BASE_PATH: ${RELMO_BASE_PATH:-/relmo}
-      RELMO_VARIANT: ${RELMO_VARIANT:-standard}
-      INSTANCE_TITLE: ${INSTANCE_TITLE:-}
-      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
-      GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - storage:/relmo/storage
     read_only: true
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  # Drafts, submissions and the lists of other services
+  storage:

@@ -1,6 +1,6 @@
 [package]
 name = "relmo-server"
-description = "Web server of RELMO: delivers the form and, later, the API"
+description = "Web server of RELMO: delivers the form and the API, keeps drafts and sends mails"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,13 +10,21 @@ repository.workspace = true
 [dependencies]
 relmo-core.workspace = true
 serde.workspace = true
-serde_json.workspace = true
-axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "multipart", "query", "tokio"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["compression-br", "compression-gzip", "fs", "set-header", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "gzip", "system-proxy"] }
+jiff = { version = "1", features = ["serde"] }
+sha2 = "0.11.3"
+getrandom = "0.4.4"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+csv = "1.4.0"
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "hostname", "tokio1-rustls", "aws-lc-rs", "rustls-platform-verifier"] }
+unicode-normalization = "0.1"
 
 [dev-dependencies]
 http-body-util = "0.1"

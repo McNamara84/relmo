@@ -1,0 +1,1218 @@
+{
+ "up": {
+  "/ernie/api/v1/resource-types/elmo": {
+   "body": [
+    {
+     "id": 1004,
+     "name": "Collection",
+     "description": null
+    },
+    {
+     "id": 1009,
+     "name": "Dataset",
+     "description": "Data encoded in a defined structure"
+    },
+    {
+     "id": 1003,
+     "name": "Book Chapter",
+     "description": null
+    },
+    {
+     "id": 1013,
+     "name": "Instrument",
+     "description": "A device"
+    },
+    {
+     "id": 1021,
+     "name": "Poster",
+     "description": null
+    },
+    {
+     "id": 1027,
+     "name": "Software",
+     "description": "A program"
+    },
+    {
+     "id": 1033,
+     "name": "Other",
+     "description": "If selected, supply a value"
+    }
+   ]
+  },
+  "/ernie/api/v1/resource-types/elmo-msl": {
+   "body": [
+    {
+     "id": 1009,
+     "name": "Dataset",
+     "description": "Data encoded in a defined structure"
+    },
+    {
+     "id": 1027,
+     "name": "Software",
+     "description": "A program"
+    }
+   ]
+  },
+  "/ernie/api/v1/title-types/elmo": {
+   "body": [
+    {
+     "id": 1,
+     "name": "Main Title",
+     "slug": "main-title"
+    },
+    {
+     "id": 2,
+     "name": "Alternative Title",
+     "slug": "alternative-title"
+    },
+    {
+     "id": 6,
+     "name": "Working Title",
+     "slug": "working-title"
+    }
+   ]
+  },
+  "/ernie/api/v1/description-types/elmo": {
+   "body": {
+    "value": [
+     {
+      "id": 1,
+      "name": "Abstract",
+      "slug": "Abstract"
+     },
+     {
+      "id": 2,
+      "name": "Methods",
+      "slug": "Methods"
+     }
+    ],
+    "Count": 2
+   }
+  },
+  "/ernie/api/v1/languages/elmo": {
+   "body": [
+    {
+     "id": 1,
+     "name": "English",
+     "code": "en"
+    },
+    {
+     "id": 3,
+     "name": "French",
+     "code": "fr"
+    },
+    {
+     "id": 9,
+     "name": "Spanish",
+     "code": "es"
+    }
+   ]
+  },
+  "/ernie/api/v1/roles/contributor-persons/elmo": {
+   "body": [
+    {
+     "id": 1,
+     "name": "Data Collector",
+     "description": "Gathers data"
+    },
+    {
+     "id": 8,
+     "name": "Project Member"
+    },
+    {
+     "id": 16,
+     "name": "Other"
+    },
+    {
+     "id": 40,
+     "name": "Contact Person"
+    }
+   ]
+  },
+  "/ernie/api/v1/roles/contributor-institutions/elmo": {
+   "body": [
+    {
+     "id": 1,
+     "name": "Data Collector",
+     "description": "Gathers data"
+    },
+    {
+     "id": 4,
+     "name": "Hosting Institution"
+    },
+    {
+     "id": 16,
+     "name": "Other"
+    }
+   ]
+  },
+  "/ernie/api/v1/relation-types/elmo": {
+   "body": [
+    {
+     "id": 1,
+     "name": "IsCitedBy",
+     "description": "indicates that B includes A in a citation"
+    },
+    {
+     "id": 2,
+     "name": "Is Supplement To",
+     "description": "indicates that A is a supplement to B"
+    },
+    {
+     "id": 39,
+     "name": "Other",
+     "description": "indicates another relationship"
+    },
+    {
+     "id": 77,
+     "name": "IsFriendOf",
+     "description": "unknown to DataCite"
+    },
+    {
+     "id": 40,
+     "name": " Cites ",
+     "description": null
+    }
+   ]
+  },
+  "/ernie/api/v1/identifier-types/elmo": {
+   "body": [
+    {
+     "id": 1,
+     "name": "DOI",
+     "description": "A character string",
+     "patterns": {
+      "validation": [
+       {
+        "pattern": "/^10\\.\\d{4,9}\\/\\S+$/i"
+       },
+       {
+        "pattern": "^https?:\\/\\/doi\\.org\\/10\\.\\d{4,9}\\/\\S+$"
+       }
+      ],
+      "detection": [
+       {
+        "pattern": "^10\\."
+       }
+      ]
+     }
+    },
+    {
+     "id": 2,
+     "name": "URL",
+     "description": null,
+     "pattern": "\"^https?:\\/\\/.+$\""
+    },
+    {
+     "id": 3,
+     "name": "Handle",
+     "patterns": {
+      "validation": []
+     },
+     "pattern": "^stale$"
+    },
+    {
+     "id": 19,
+     "name": "RAiD",
+     "description": "A Research Activity Identifier",
+     "pattern": "^10\\.\\d{4,9}\\/raid\\.\\w+$/i"
+    }
+   ]
+  },
+  "/ernie/api/v1/vocabularies/pid4inst-instruments": {
+   "body": {
+    "lastUpdated": "2026-03-01T04:00:00+00:00",
+    "total": 3,
+    "data": [
+     {
+      "pid": "21.T11998/0000-001A-3905-F",
+      "pidType": "Handle",
+      "name": "Weighing gauge",
+      "instrumentTypes": [
+       "Gauge"
+      ],
+      "owners": [
+       "GFZ"
+      ]
+     },
+     {
+      "pid": "10.17815/jlsrf-3-140",
+      "pidType": "DOI",
+      "name": "Spektrometer – groß"
+     },
+     {
+      "name": "Without identifier",
+      "instrumentTypes": []
+     }
+    ]
+   }
+  },
+  "/ernie/api/v1/vocabularies/msl-laboratories": {
+   "body": {
+    "version": "1.1",
+    "lastUpdated": "2026-03-01",
+    "total": 2,
+    "data": [
+     {
+      "identifier": "9d1c4c5a",
+      "name": "HelTec - Helmholtz Laboratory for Tectonic Modelling",
+      "affiliation_name": "GFZ",
+      "affiliation_ror": "https://ror.org/04z8jg394"
+     },
+     {
+      "identifier": "b2f0",
+      "name": "Rock Lab",
+      "affiliation_name": null,
+      "affiliation_ror": null
+     }
+    ]
+   }
+  },
+  "/ernie/api/v1/vocabularies/thesauri-availability": {
+   "body": {
+    "science_keywords": {
+     "available": true,
+     "displayName": "GCMD Science Keywords"
+    },
+    "platforms": {
+     "available": true,
+     "displayName": "GCMD Platforms"
+    },
+    "instruments": {
+     "available": false,
+     "displayName": "GCMD Instruments"
+    },
+    "chronostratigraphy": {
+     "available": true,
+     "displayName": "ICS Chronostratigraphy"
+    },
+    "gemet": {
+     "available": false,
+     "displayName": "GEMET Thesaurus"
+    }
+   }
+  },
+  "/ernie/api/v1/vocabularies/gcmd-science-keywords": {
+   "body": {
+    "lastUpdated": "2026-03-01T04:00:00+00:00",
+    "data": [
+     {
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords/1",
+      "text": "EARTH SCIENCE",
+      "language": "en",
+      "scheme": "NASA/GCMD Earth Science Keywords",
+      "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+      "description": "",
+      "children": [
+       {
+        "id": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords/2",
+        "text": "SOLID EARTH",
+        "language": "en",
+        "scheme": "NASA/GCMD Earth Science Keywords",
+        "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+        "description": "",
+        "children": [
+         {
+          "id": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords/3",
+          "text": "ROCKS/MINERALS",
+          "language": "en",
+          "scheme": "NASA/GCMD Earth Science Keywords",
+          "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+          "description": "Ein Beispiel mit Umlauten: äöü",
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "/ernie/api/v1/vocabularies/gcmd-platforms": {
+   "body": {
+    "lastUpdated": "2026-03-01T04:00:00+00:00",
+    "data": [
+     {
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms/1",
+      "text": "Platforms",
+      "language": "en",
+      "scheme": "NASA/GCMD Earth Platforms Keywords",
+      "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+      "description": "",
+      "children": [
+       {
+        "id": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms/2",
+        "text": "Air-based Platforms",
+        "language": "en",
+        "scheme": "NASA/GCMD Earth Platforms Keywords",
+        "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+        "description": "",
+        "children": [
+         {
+          "id": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms/3",
+          "text": "BALLOONS",
+          "language": "en",
+          "scheme": "NASA/GCMD Earth Platforms Keywords",
+          "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+          "description": "Ein Beispiel mit Umlauten: äöü",
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "/ernie/api/v1/vocabularies/gcmd-instruments": {
+   "status": 404,
+   "body": {
+    "error": "disabled"
+   }
+  },
+  "/ernie/api/v1/vocabularies/chronostrat-timescale": {
+   "body": {
+    "lastUpdated": "2026-03-01T04:00:00+00:00",
+    "data": [
+     {
+      "id": "http://resource.geosciml.org/vocabulary/timescale/gts2020/1",
+      "text": "Phanerozoic",
+      "language": "en",
+      "scheme": "International Chronostratigraphic Chart",
+      "schemeURI": "http://resource.geosciml.org/vocabulary/timescale/gts2020",
+      "description": "",
+      "children": [
+       {
+        "id": "http://resource.geosciml.org/vocabulary/timescale/gts2020/2",
+        "text": "Cenozoic",
+        "language": "en",
+        "scheme": "International Chronostratigraphic Chart",
+        "schemeURI": "http://resource.geosciml.org/vocabulary/timescale/gts2020",
+        "description": "",
+        "children": [
+         {
+          "id": "http://resource.geosciml.org/vocabulary/timescale/gts2020/3",
+          "text": "Holocene",
+          "language": "en",
+          "scheme": "International Chronostratigraphic Chart",
+          "schemeURI": "http://resource.geosciml.org/vocabulary/timescale/gts2020",
+          "description": "Ein Beispiel mit Umlauten: äöü",
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "/ernie/api/v1/vocabularies/gemet": {
+   "body": []
+  },
+  "/ernie/api/v1/licenses/elmo": {
+   "body": [
+    {
+     "id": 101,
+     "identifier": "CC-BY-4.0",
+     "name": "Creative Commons Attribution 4.0 International",
+     "uri": "https://creativecommons.org/licenses/by/4.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    },
+    {
+     "id": 202,
+     "identifier": "CC0-1.0",
+     "name": "Creative Commons Zero v1.0 Universal",
+     "uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    },
+    {
+     "id": 9001,
+     "identifier": "custom-rights-research-use-2026",
+     "name": "Research use — please contact the data owner",
+     "uri": null,
+     "scheme_uri": null
+    },
+    {
+     "id": 301,
+     "identifier": "MIT",
+     "name": "MIT License",
+     "uri": "https://spdx.org/licenses/MIT.html",
+     "scheme_uri": "https://spdx.org/licenses/"
+    }
+   ]
+  },
+  "/ernie/api/v1/licenses/elmo-msl": {
+   "body": [
+    {
+     "id": 101,
+     "identifier": "CC-BY-4.0",
+     "name": "Creative Commons Attribution 4.0 International",
+     "uri": "https://creativecommons.org/licenses/by/4.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    }
+   ]
+  },
+  "/ernie/api/v1/licenses/elmo/dataset": {
+   "body": [
+    {
+     "id": 101,
+     "identifier": "CC-BY-4.0",
+     "name": "Creative Commons Attribution 4.0 International",
+     "uri": "https://creativecommons.org/licenses/by/4.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    },
+    {
+     "id": 202,
+     "identifier": "CC0-1.0",
+     "name": "Creative Commons Zero v1.0 Universal",
+     "uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    },
+    {
+     "id": 9001,
+     "identifier": "custom-rights-research-use-2026",
+     "name": "Research use — please contact the data owner",
+     "uri": null,
+     "scheme_uri": null
+    }
+   ]
+  },
+  "/ernie/api/v1/licenses/elmo/software": {
+   "body": [
+    {
+     "id": 301,
+     "identifier": "MIT",
+     "name": "MIT License",
+     "uri": "https://spdx.org/licenses/MIT.html",
+     "scheme_uri": "https://spdx.org/licenses/"
+    }
+   ]
+  },
+  "/ernie/api/v1/licenses/elmo/poster": {
+   "body": []
+  },
+  "/ernie/api/v1/licenses/elmo/collection": {
+   "body": [
+    {
+     "id": 101,
+     "identifier": "CC-BY-4.0",
+     "name": "Creative Commons Attribution 4.0 International",
+     "uri": "https://creativecommons.org/licenses/by/4.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    },
+    {
+     "id": 202,
+     "identifier": "CC0-1.0",
+     "name": "Creative Commons Zero v1.0 Universal",
+     "uri": "not a uri",
+     "scheme_uri": "https://spdx.org/licenses/"
+    }
+   ]
+  },
+  "/ernie/api/v1/licenses/elmo/instrument": {
+   "status": 500,
+   "body": {
+    "error": "Server Error"
+   }
+  },
+  "/ernie/api/v1/licenses/elmo-msl/dataset": {
+   "body": [
+    {
+     "id": 101,
+     "identifier": "CC-BY-4.0",
+     "name": "Creative Commons Attribution 4.0 International",
+     "uri": "https://creativecommons.org/licenses/by/4.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    }
+   ]
+  },
+  "/ernie/api/v1/licenses/elmo/other": {
+   "text": "<html>maintenance</html>"
+  },
+  "/datacite/dois/10.5880%2Fgfz.1.2.2026.001": {
+   "body": {
+    "data": {
+     "id": "10.5880/gfz.1.2.2026.001",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.5880/gfz.1.2.2026.001",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "tib.gfz",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.5880%2Fgfz.1.2.2026.001?affiliation=true": {
+   "body": {
+    "data": {
+     "id": "10.5880/gfz.1.2.2026.001",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.5880/gfz.1.2.2026.001",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "tib.gfz",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.60510%2Figsn.gfel002s0": {
+   "body": {
+    "data": {
+     "id": "10.60510/igsn.gfel002s0",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.60510/igsn.gfel002s0",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "igsn.gfz",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.60510%2Figsn.gfel002s0?affiliation=true": {
+   "body": {
+    "data": {
+     "id": "10.60510/igsn.gfel002s0",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.60510/igsn.gfel002s0",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "igsn.gfz",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.26259%2Fraid.98a": {
+   "body": {
+    "data": {
+     "id": "10.26259/raid.98a",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.26259/raid.98a",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "ardc.raid",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.26259%2Fraid.98a?affiliation=true": {
+   "body": {
+    "data": {
+     "id": "10.26259/raid.98a",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.26259/raid.98a",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "ardc.raid",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.5880%2Fother.client": {
+   "body": {
+    "data": {
+     "id": "10.5880/other.client",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.5880/other.client",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "odd.client",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.5880%2Fother.client?affiliation=true": {
+   "body": {
+    "data": {
+     "id": "10.5880/other.client",
+     "type": "dois",
+     "attributes": {
+      "doi": "10.5880/other.client",
+      "prefix": "10.5880",
+      "suffix": "gfz.1.2.2026.001",
+      "identifiers": [],
+      "creators": [
+       {
+        "name": "Müller, Eva",
+        "nameType": "Personal",
+        "givenName": "Eva",
+        "familyName": "Müller",
+        "affiliation": [
+         {
+          "name": "GFZ"
+         }
+        ],
+        "nameIdentifiers": []
+       }
+      ],
+      "titles": [
+       {
+        "title": "A dataset"
+       }
+      ],
+      "publisher": "GFZ Data Services",
+      "publicationYear": 2026,
+      "types": {
+       "resourceTypeGeneral": "Dataset"
+      },
+      "language": null,
+      "version": "1.0",
+      "descriptions": [],
+      "url": "https://dataservices.gfz.de",
+      "viewCount": 3,
+      "state": "findable",
+      "formats": [],
+      "sizes": [],
+      "rightsList": [
+       {
+        "rightsIdentifier": "cc-by-4.0"
+       }
+      ]
+     },
+     "relationships": {
+      "client": {
+       "data": {
+        "id": "odd.client",
+        "type": "clients"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/datacite/dois/10.5880%2Fupstream.error": {
+   "status": 500,
+   "body": {
+    "errors": []
+   }
+  },
+  "/datacite/dois/10.5880%2Fupstream.error?affiliation=true": {
+   "status": 500,
+   "body": {
+    "errors": []
+   }
+  },
+  "/datacite/dois/10.5880%2Fnot.json": {
+   "text": "<html>maintenance</html>"
+  },
+  "/datacite/dois/10.5880%2Fnot.json?affiliation=true": {
+   "text": "<html>maintenance</html>"
+  },
+  "/datacite/dois/10.5880%2Fno.attributes": {
+   "body": {
+    "data": {}
+   }
+  },
+  "/datacite/dois/10.5880%2Fno.attributes?affiliation=true": {
+   "body": {
+    "data": {}
+   }
+  },
+  "/datacite/clients/tib.gfz": {
+   "body": {
+    "data": {
+     "id": "tib.gfz",
+     "attributes": {
+      "clientType": "repository"
+     }
+    }
+   }
+  },
+  "/datacite/clients/igsn.gfz": {
+   "body": {
+    "data": {
+     "id": "igsn.gfz",
+     "attributes": {
+      "clientType": "igsnCatalog"
+     }
+    }
+   }
+  },
+  "/datacite/clients/ardc.raid": {
+   "body": {
+    "data": {
+     "id": "ARDC.RAID",
+     "attributes": {
+      "clientType": "raidRegistry"
+     }
+    }
+   }
+  },
+  "/datacite/clients/odd.client": {
+   "body": {
+    "data": {
+     "id": "odd.client",
+     "attributes": {
+      "clientType": "somethingNew"
+     }
+    }
+   }
+  },
+  "/crossref/works/10.1029%2F2020jb020000": {
+   "body": {
+    "status": "ok",
+    "message": {
+     "DOI": "10.1029/2020JB020000"
+    }
+   }
+  },
+  "/crossref/funders?offset=0&rows=1000": {
+   "body": {
+    "message": {
+     "total-results": 3,
+     "items": [
+      {
+       "id": "501100001659",
+       "name": "Deutsche Forschungsgemeinschaft",
+       "alt-names": [
+        "DFG"
+       ]
+      },
+      {
+       "id": "100000001",
+       "name": "National Science Foundation"
+      }
+     ]
+    }
+   }
+  },
+  "/crossref/funders?offset=1000&rows=1000": {
+   "body": {
+    "message": {
+     "total-results": 3,
+     "items": [
+      {
+       "id": "501100000780",
+       "name": "European Commission"
+      }
+     ]
+    }
+   }
+  },
+  "/timezonedb/v2.1/list-time-zone?key=timezone-key&format=json": {
+   "body": {
+    "status": "OK",
+    "message": "",
+    "zones": [
+     {
+      "countryCode": "DE",
+      "zoneName": "Europe/Berlin",
+      "gmtOffset": 3600
+     },
+     {
+      "zoneName": "Asia/Kathmandu",
+      "gmtOffset": 20700
+     },
+     {
+      "zoneName": "America/St_Johns",
+      "gmtOffset": -12600
+     },
+     {
+      "zoneName": "Africa/Abidjan",
+      "gmtOffset": 0
+     }
+    ]
+   }
+  },
+  "/msl/1.3/editor_1-3.json": {
+   "body": [
+    {
+     "text": "Rock physics",
+     "synonyms": [
+      "petrophysics",
+      "rock mechanics"
+     ],
+     "extra": {
+      "uri": "https://epos-msl.uu.nl/voc/rockphysics/1.3/",
+      "vocab_uri": "https://epos-msl.uu.nl/voc/rockphysics/1.3/"
+     },
+     "children": [
+      {
+       "text": "apparatus",
+       "extra": {
+        "uri": "https://epos-msl.uu.nl/voc/rockphysics/1.3/apparatus",
+        "vocab_uri": "https://epos-msl.uu.nl/voc/rockphysics/1.3/"
+       },
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  "/zenodo/api/communities/ror-data/records?q=&sort=newest": {
+   "body": {
+    "hits": {
+     "hits": [
+      {
+       "files": [
+        {
+         "key": "v1.60-2026-01-20-ror-data.zip",
+         "links": {
+          "self": "{upstream}/zenodo/ror-data.zip"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "/zenodo/ror-data.zip": {
+   "base64": "UEsDBBQAAAAIAAAANFyA9y6Z7wAAAHsBAAAdAAAAdjEuNjAtMjAyNi0wMS0yMC1yb3ItZGF0YS5jc3Ztjs1OAjEUhfckvEPTlSZXR8OYCCwJoCtnMxt2pb0zU9MfbG81w/P4GO54MTsGMEbu7iTnnu/TCpywCNTvMEIkQSmCMFrEHI3YoslRBu96G8ejjmgXZ0URfLj1oS3uyv3jazuZlrBebdgTGtt5Q3u2QEcBWeMDW6OPUqOTeW8lpDaa+rxI+h3h30PlKSph52yYOwZQOGN/5m82QztZ1hy+fgCZE2WXXDtoXLCcbJ39KB+mULuMDTErMN+cAUuVpCDt3cnrt3f4pFONXSm8hrqas7q6wDjePfBnF0lTIgTG+VvyhIpzDi/UYTgTYDz6BlBLAwQUAAAACAAAADRcKbtMDQQAAAACAAAAHgAAAHYxLjYwLTIwMjYtMDEtMjAtcm9yLWRhdGEuanNvbouOBQBQSwECFAMUAAAACAAAADRcgPcume8AAAB7AQAAHQAAAAAAAAAAAAAAgAEAAAAAdjEuNjAtMjAyNi0wMS0yMC1yb3ItZGF0YS5jc3ZQSwECFAMUAAAACAAAADRcKbtMDQQAAAACAAAAHgAAAAAAAAAAAAAAgAEqAQAAdjEuNjAtMjAyNi0wMS0yMC1yb3ItZGF0YS5qc29uUEsFBgAAAAACAAIAlwAAAGoBAAAAAA=="
+  }
+ },
+ "revoked": {
+  "/ernie/api/v1/licenses/elmo": {
+   "body": [
+    {
+     "id": 101,
+     "identifier": "CC-BY-4.0",
+     "name": "Creative Commons Attribution 4.0 International",
+     "uri": "https://creativecommons.org/licenses/by/4.0/",
+     "scheme_uri": "https://spdx.org/licenses/"
+    },
+    {
+     "id": 9001,
+     "identifier": "custom-rights-research-use-2026",
+     "name": "Research use — please contact the data owner",
+     "uri": null,
+     "scheme_uri": null
+    },
+    {
+     "id": 301,
+     "identifier": "MIT",
+     "name": "MIT License",
+     "uri": "https://spdx.org/licenses/MIT.html",
+     "scheme_uri": "https://spdx.org/licenses/"
+    }
+   ]
+  },
+  "/ernie/api/v1/licenses/elmo/dataset": {
+   "status": 503,
+   "body": {
+    "error": "maintenance"
+   }
+  }
+ }
+}

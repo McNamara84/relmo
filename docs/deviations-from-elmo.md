@@ -55,11 +55,38 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 
 ## Submitting
 
-`crates/relmo-core/src/validation.rs` holds the rules. They are those of ELMO, except for longer endings of email addresses (see above). Two checks need the server and are still missing: whether a DOI exists at DataCite, and whether the version is the next one.
+`crates/relmo-core/src/validation.rs` holds the rules. They are those of ELMO, except for longer endings of email addresses (see above). The server applies them again and additionally checks the DOI, the version and the license, as ELMO does.
 
-## Not yet part of the prototype
+| Area | ELMO | RELMO | Reason |
+| --- | --- | --- | --- |
+| Submitted datasets | stay in the database | are deleted after 30 days | RELMO has no database. The curators work with the files in the mail. |
+| Data description in the mail | has the ending of the uploaded file | has the ending that fits its content | The curators should not get a PDF that is named `.exe`. |
+| Confirmation | one for each combination of name and address | one for each address | |
+| Link to the data in the mail | is written into the HTML as it is | is escaped | Otherwise anybody could put their own HTML into the mail to the curators. |
+| Feedback | contains the IP address of the visitor | contains the title of the instance | data protection |
+| Feedback that cannot be sent | is added to `feedback_backup.txt` next to `index.php` | is kept in the storage folder | That folder is not reachable from the web. |
+| Session | cookie of PHP | cookie `relmo_session`, only for the path of the instance | ELMO and RELMO run on the same host during the beta test. |
+
+## API
+
+`crates/relmo-server/tests/contract.rs` sends 309 requests to all 47 addresses of `/api/v2` and compares status, headers and body with what ELMO answered. These are the differences.
+
+| Area | ELMO | RELMO | Reason |
+| --- | --- | --- | --- |
+| `/dataset/export/…` | open to everybody | needs the API key and only knows submissions of the last 30 days | The files contain email addresses, and the numbers can be guessed. |
+| `/dataset/icgem_export/…` | writes the file for ICGEM | answers 501 for an existing submission | This belongs to the GEM variant, which is ported last. |
+| `id` of entries that ERNIE has but ELMO's installation does not | the next free number in the database, or `null` until the entry has been stored | 1000 + the number at ERNIE | Without a database, the number has to be the same after every restart. |
+| `rights_id` of licenses | number in the database | number at ERNIE | same reason |
+| `error` of the licenses | only in the answer to the request that failed | the last error until ERNIE answers again | Whoever looks at the state wants to know the reason. After a failure, RELMO waits 60 seconds before it asks ERNIE again. |
+| Error texts of failed downloads | those of cURL | those of the Rust library | |
+| Time zones west of Greenwich with half hours | one hour too far, for example `UTC-04:30 (America/St_Johns)` | `UTC-03:30 (America/St_Johns)` | ELMO rounds the hours in the wrong direction. |
+| Warnings of PHP | can appear in front of the JSON, which is then unreadable | do not exist | |
+| `Content-Type` of JSON | is `text/html` in some answers | is always `application/json` | |
+| Thesauri | are sent completely every time | have an `ETag`, so the browser can keep them | They have up to several megabytes. |
+
+## Not yet part of the form
 
 - Search for ORCID and ROR; affiliations are free text for now.
 - Suggestions while typing in the keyword field, and the thesauri from GCMD, ICS and GEMET. The MSL vocabulary with almost 3,000 concepts serves as an example.
 - Date, time and time zone of the coverage.
-- Help icons, guide, all other form groups, saving, loading and submitting. The data model and the files are ready, but the form does not use them yet.
+- Help icons, guide, all other form groups, saving, loading and submitting. The data model, the files and the server are ready, but the form does not use them yet.

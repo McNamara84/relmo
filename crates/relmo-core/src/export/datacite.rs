@@ -1,12 +1,13 @@
 //! DataCite Metadata Schema 4.7.
 
+use super::Context;
 use crate::coverage::Coverage;
 use crate::dataset::{Affiliation, Author, Dataset, Funding, Keyword, Laboratory, License, Party};
 use crate::vocabulary::{FunderIdType, RelationType, Role, TitleType};
 use crate::xml::Element;
 
 /// Expects a normalized dataset.
-pub fn resource(dataset: &Dataset) -> Element {
+pub fn resource(dataset: &Dataset, context: &Context) -> Element {
     Element::new("resource")
         .attribute("xmlns", "http://datacite.org/schema/kernel-4")
         .attribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
@@ -22,7 +23,7 @@ pub fn resource(dataset: &Dataset) -> Element {
         .child(resource_type(dataset))
         .child(subjects(dataset))
         .child(contributors(dataset))
-        .child(dates(dataset))
+        .child(dates(dataset, context))
         .child(Element::with_text("language", &dataset.language))
         .children(related_identifiers(dataset))
         .children(optional("version", &dataset.version))
@@ -174,7 +175,7 @@ fn laboratory(laboratory: &Laboratory) -> Element {
         )
 }
 
-fn dates(dataset: &Dataset) -> Element {
+fn dates(dataset: &Dataset, context: &Context) -> Element {
     let date = |kind: &'static str, text: &str| {
         optional("date", text).map(|date| date.attribute("dateType", kind))
     };
@@ -183,6 +184,7 @@ fn dates(dataset: &Dataset) -> Element {
         .children(date("Available", &dataset.embargo_until))
         .children(periods.filter_map(|period| date("Coverage", &period)))
         .children(date("Created", &dataset.date_created))
+        .children((context.submitted.as_deref()).and_then(|day| date("Submitted", day)))
 }
 
 fn related_identifiers(dataset: &Dataset) -> Option<Element> {

@@ -47,7 +47,7 @@ fn complaints(xml: &str) -> Option<String> {
 fn exports_are_valid() {
     let mut submittable = 0;
     for case in crate::cases() {
-        let Some(complaints) = complaints(&export::datacite(&case.dataset)) else {
+        let Some(complaints) = complaints(&export::datacite(&case.dataset, &case.context)) else {
             return;
         };
         // Drafts can be saved, too. DataCite then misses what is not filled in yet.

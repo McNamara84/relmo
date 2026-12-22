@@ -65,7 +65,11 @@ checkWasmBindgen();
 rmSync(staging, { recursive: true, force: true });
 mkdirSync(join(staging, "fonts"), { recursive: true });
 
-run("cargo", ["build", "--locked", "-p", "relmo-web", "--target", "wasm32-unknown-unknown", "--profile", profile]);
+run("cargo", [
+  ...["build", "--locked", "-p", "relmo-web", "--target", "wasm32-unknown-unknown", "--profile", profile],
+  // Not where CARGO_TARGET_DIR says, or the next step would find an old program.
+  ...["--target-dir", join(root, "target")],
+]);
 run("wasm-bindgen", [
   "--target", "web",
   "--no-typescript",

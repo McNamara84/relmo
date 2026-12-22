@@ -1,31 +1,51 @@
 //! Web server of RELMO.
 //!
-//! In this stage it delivers the form, the translations and the vocabularies.
-//! The API under `/api/v2` follows in the next stage; only the sign of life that
-//! ELMO offers there already exists.
+//! It delivers the form, the translations and the vocabularies, offers the API of ELMO
+//! under `/api/v2`, keeps drafts and sends submissions to the curators.
 
+mod api;
 mod base_path;
+mod catalogues;
+mod doi;
+mod drafts;
+mod ernie;
+mod form;
+mod housekeeping;
+mod keywords;
+mod mail;
 mod page;
+mod seeds;
+mod server;
+mod session;
 mod settings;
+mod storage;
+mod submissions;
+mod upstream;
 
+use std::convert::Infallible;
 use std::path::Path;
 use std::sync::Arc;
 
+use axum::Router;
 use axum::extract::{Request, State};
-use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri, header};
+use axum::http::{HeaderMap, HeaderValue, Uri, header};
 use axum::middleware::{self, Next};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::get;
-use axum::{Json, Router};
 use relmo_core::config::ClientConfig;
-use tower::Layer;
+use tower::{Layer, Service};
 use tower_http::compression::CompressionLayer;
 use tower_http::services::ServeDir;
 use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::trace::TraceLayer;
 
 pub use base_path::BasePath;
-pub use settings::Settings;
+pub use ernie::Access;
+pub use mail::{Delivery, Security, Smtp};
+use server::Server;
+pub use session::Limits;
+pub use settings::{Secret, Settings};
+pub use upstream::Services;
 
 struct Page {
     base_path: Option<BasePath>,
@@ -34,7 +54,17 @@ struct Page {
 }
 
 /// Builds the service. Fails if the web build or the translations are missing.
+///
+/// Has to be called inside a Tokio runtime, because it starts the housekeeping.
 pub fn app(settings: Settings) -> Result<Router, String> {
+    let server = Arc::new(Server::new(&settings)?);
+    if settings.housekeeping {
+        tokio::spawn(housekeeping::run(server.clone()));
+    }
+    if settings.fetch_lists {
+        let server = server.clone();
+        tokio::spawn(async move { server.catalogues.fetch_missing(&server.data_dir).await });
+    }
     let assets = read_assets_name(&settings.web_dir)?;
     let page = Arc::new(Page {
         base_path: settings.base_path.clone(),
@@ -57,22 +87,26 @@ pub fn app(settings: Settings) -> Result<Router, String> {
                 .precompressed_gzip(),
         )
         .layer(cache("public, max-age=31536000, immutable"));
-    let revalidated = |directory| {
-        Router::new()
-            .fallback_service(ServeDir::new(directory))
-            .layer(cache("no-cache"))
-            .layer(CompressionLayer::new())
-    };
+    let revalidated = |directory| compressed(ServeDir::new(directory));
+    // Lists that were updated while the server runs replace those that come with it.
+    let data = compressed(
+        ServeDir::new(server.catalogues.public_directory())
+            .fallback(ServeDir::new(&settings.data_dir)),
+    );
 
     let routes = Router::new()
         .route("/", get(index))
-        .route("/api/v2/general/alive", get(alive))
         .nest(&format!("/{assets}"), build)
         .nest("/lang", revalidated(settings.lang_dir))
-        .nest("/data", revalidated(settings.data_dir))
+        .nest("/data", data)
         .nest("/icons", revalidated(settings.web_dir.join("icons")))
         .nest("/logos", revalidated(settings.web_dir.join("logos")))
         .with_state(page)
+        .merge(
+            api::router(&settings.base_path)
+                .merge(form::routes(&settings.base_path))
+                .with_state(server),
+        )
         .layer(security_header(header::X_CONTENT_TYPE_OPTIONS, "nosniff"))
         .layer(security_header(header::X_FRAME_OPTIONS, "SAMEORIGIN"))
         .layer(security_header(
@@ -85,6 +119,20 @@ pub fn app(settings: Settings) -> Result<Router, String> {
     let base_path = settings.base_path.unwrap_or_default();
     let stripped = middleware::from_fn_with_state(base_path, strip_base_path).layer(routes);
     Ok(Router::new().fallback_service(stripped))
+}
+
+/// Files that the browser keeps, but only uses after asking whether they have changed.
+fn compressed<State, Files>(files: Files) -> Router<State>
+where
+    State: Clone + Send + Sync + 'static,
+    Files: Service<Request, Error = Infallible> + Clone + Send + Sync + 'static,
+    Files::Response: IntoResponse,
+    Files::Future: Send + 'static,
+{
+    Router::new()
+        .fallback_service(files)
+        .layer(cache("no-cache"))
+        .layer(CompressionLayer::new())
 }
 
 fn cache(value: &'static str) -> SetResponseHeaderLayer<HeaderValue> {
@@ -135,14 +183,6 @@ async fn index(State(page): State<Arc<Page>>, headers: HeaderMap) -> impl IntoRe
             (header::VARY, "x-forwarded-prefix"),
         ],
         Html(html),
-    )
-}
-
-/// Same address and answer as in ELMO.
-async fn alive() -> impl IntoResponse {
-    (
-        StatusCode::OK,
-        Json(serde_json::json!({ "message": "I'm still alive..." })),
     )
 }
 
