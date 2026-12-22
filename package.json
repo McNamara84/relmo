@@ -1,0 +1,21 @@
+{
+  "name": "relmo",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "binaryen": "^129.0.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
