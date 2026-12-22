@@ -1,4 +1,4 @@
-import { expect, open, test } from "./helpers.mjs";
+import { expect, expectAccessible, open, test, texts } from "./helpers.mjs";
 
 test("help for a field is a part of the guide", async ({ page }) => {
   await open(page);
@@ -38,6 +38,37 @@ test("the guide shows what belongs to this edition", async ({ page }) => {
   // ERNIE does not offer this thesaurus at the moment.
   await expect(guide.getByRole("heading", { name: "GEMET Thesaurus" })).toHaveCount(0);
 });
+
+for (const [language, introduction, disclaimer] of [
+  ["de", "Einführung", "Maßgeblich ist die englische Fassung"],
+  ["fr", "Introduction", "La version anglaise fait foi"],
+]) {
+  test.describe(`in the language "${language}"`, () => {
+    test.use({ locale: language });
+    const t = texts(language);
+
+    test("help, guide and privacy policy are translated", async ({ page }) => {
+      await open(page);
+      await page.getByRole("button", { name: `${t("header.help")}: ${t("resourceInfo.resourceType")}` }).click();
+      await expect(page.locator("#help .guide")).toHaveAttribute("lang", language);
+      await expect(page.locator("#help .guide h3")).toHaveText(t("resourceInfo.resourceType"));
+      // The definitions come from ERNIE, which only has them in English.
+      await expect(page.locator("#help .guide dl")).toHaveAttribute("lang", "en");
+
+      await page.goto("guide");
+      const article = page.getByRole("article");
+      await expect(article).toHaveAttribute("lang", language);
+      await expect(article.getByRole("heading").first()).toHaveText(introduction);
+      await expect(page.getByText(disclaimer)).toBeHidden();
+      await expectAccessible(page);
+
+      await page.goto("privacy");
+      await expect(article).toHaveAttribute("lang", language);
+      await expect(page.getByText(disclaimer)).toBeVisible();
+      await expectAccessible(page);
+    });
+  });
+}
 
 test("the contents and a link lead to a section", async ({ page }) => {
   await page.goto("guide#help-relatedwork-fg");

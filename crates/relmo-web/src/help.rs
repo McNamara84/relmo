@@ -2,15 +2,13 @@
 //!
 //! The texts are parts of the guide, found by their id.
 
-use std::rc::Rc;
-
 use dioxus::prelude::*;
 use relmo_core::config::{ClientConfig, Part};
 
-use crate::api::{self, Failure};
+use crate::api::Failure;
 use crate::browser;
 use crate::form::Form;
-use crate::guide::{Text, prepare};
+use crate::guide::{Text, Translation, prepare};
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::Lists;
@@ -93,15 +91,18 @@ pub fn HelpDialog(config: ClientConfig) -> Element {
     let mut assistant = use_context::<Assistant>();
     let mut current = help.question;
     // Stays when the dialog closes, so the guide is only loaded once.
-    let mut guide = use_signal(|| None::<Result<Rc<str>, Failure>>);
+    let mut guide = use_signal(|| None::<Result<Translation, Failure>>);
+    let mut loaded_for = use_signal(String::new);
     let load = move || async move {
+        let language = i18n.language();
         guide.set(None);
-        let loaded = api::fetch_text(Text::Guide.file()).await.map(Rc::from);
-        guide.set(Some(loaded));
+        loaded_for.set(language.clone());
+        guide.set(Some(Text::Guide.fetch(&language).await));
     };
     use_effect(move || {
-        let is_missing = !matches!(&*guide.peek(), Some(Ok(_)));
-        if current.read().is_some() && is_missing {
+        let is_there =
+            matches!(&*guide.peek(), Some(Ok(_))) && *loaded_for.peek() == i18n.language();
+        if current.read().is_some() && !is_there {
             spawn(load());
         }
     });
@@ -140,7 +141,7 @@ pub fn HelpDialog(config: ClientConfig) -> Element {
                     }
                 },
                 Some(Ok(guide)) => rsx! {
-                    Extract { section, guide: guide.to_string(), config }
+                    Extract { section, guide: guide.clone(), config }
                 },
             }
         }
@@ -148,13 +149,13 @@ pub fn HelpDialog(config: ClientConfig) -> Element {
 }
 
 #[component]
-fn Extract(section: &'static str, guide: String, config: ClientConfig) -> Element {
+fn Extract(section: &'static str, guide: Translation, config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
     let lists = use_context::<Lists>();
     let form = use_context::<Form>();
-    match extract(&guide, section, &config, &form.parts.read(), lists) {
+    match extract(&guide.html, section, &config, &form.parts.read(), lists) {
         Some(html) => rsx! {
-            div { class: "guide", lang: "en", dangerous_inner_html: html }
+            div { class: "guide", lang: guide.language, dangerous_inner_html: html }
         },
         None => rsx! {
             p { {i18n.t("relmo.help.none")} }
