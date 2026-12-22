@@ -1,13 +1,14 @@
 # RELMO on Stage:
 #   https://env.rz-vm182.gfz.de/relmo/       standard edition
 #   https://env.rz-vm182.gfz.de/relmo-msl/   multi-scale laboratories
+#   https://env.rz-vm182.gfz.de/relmo-gem/   models of the gravity field
 #
 # Portainer reads this file from the branch "deploy/stage", where CI has replaced the image
 # with the one that passed the tests. docs/deployment.md describes how to set it up.
 # The variables have the same names and values as those of ELMO's stack.
 
 x-edition: &edition
-  image: "${RELMO_STAGE_IMAGE:-ghcr.io/mcnamara84/relmo@sha256:e4c3dae2001996358241837bf493807920640df7dfaf5bee17c918f6dd1aec71}"
+  image: "${RELMO_STAGE_IMAGE:-ghcr.io/mcnamara84/relmo@sha256:edadf1de4e03e8d30224073b0dab953f9e3d346ebdb33b01de39398301e597bd}"
   restart: unless-stopped
   # Portainer refuses "cap_drop" and "security_opt" from users who are not administrators,
   # even where they only take rights away. RELMO does without: it does not run as root, and
@@ -84,9 +85,33 @@ services:
       - relmo_msl_storage:/relmo/storage
       - relmo_cache:/relmo/storage/cache
 
+  relmo-gem:
+    <<: *edition
+    environment:
+      <<: *environment
+      RELMO_BASE_PATH: /relmo-gem
+      RELMO_VARIANT: gem
+      RELMO_FETCH_LISTS: "false"
+      INSTANCE_TITLE: "RELMO for ICGEM (open beta testing)"
+      # Unlike ELMO, the curators and not ICGEM receive the models from Stage by default.
+      ICGEM_SUBMIT_ADDRESS: ${ICGEM_SUBMIT_ADDRESS:-${XML_SUBMIT_ADDRESS:?}}
+      ICGEM_UPLOAD_URL: ${ICGEM_UPLOAD_URL:-}
+      SEND_RESEARCHER_CONFIRMATION_EMAIL: ${SEND_RESEARCHER_CONFIRMATION_EMAIL:-true}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.relmo-stage-gem.rule=Host(`env.rz-vm182.gfz.de`) && (Path(`/relmo-gem`) || PathPrefix(`/relmo-gem/`))"
+      - "traefik.http.routers.relmo-stage-gem.entrypoints=https"
+      - "traefik.http.routers.relmo-stage-gem.service=relmo-stage-gem"
+      - "traefik.http.services.relmo-stage-gem.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik"
+    volumes:
+      - relmo_gem_storage:/relmo/storage
+      - relmo_cache:/relmo/storage/cache
+
 volumes:
   relmo_storage:
   relmo_msl_storage:
+  relmo_gem_storage:
   relmo_cache:
 
 networks:
