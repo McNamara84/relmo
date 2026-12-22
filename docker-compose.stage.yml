@@ -6,7 +6,7 @@
 
 services:
   relmo:
-    image: "${RELMO_STAGE_IMAGE:-ghcr.io/mcnamara84/relmo@sha256:3668f7aa83246a2c79289610db54ca5bcbd5c0f5153b13759e1854239c725bcf}"
+    image: "${RELMO_STAGE_IMAGE:-ghcr.io/mcnamara84/relmo@sha256:68bd2b9022a782b04e90d9b3d061bddcd4c944daf26f7bb272450436d75da40b}"
     environment:
       RELMO_BASE_PATH: /relmo
       RELMO_VARIANT: standard
@@ -33,10 +33,10 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_SENDER: ${SMTP_SENDER:-}
     restart: unless-stopped
+    # Portainer refuses "cap_drop" and "security_opt" from users who are not administrators,
+    # even where they only take rights away. RELMO does without: it does not run as root, and
+    # the image contains no program that could gain rights.
     read_only: true
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
     networks:
       - frontend
     labels:
