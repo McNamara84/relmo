@@ -65,6 +65,7 @@ test.describe("MSL", () => {
     const input = field(laboratories(page), "Name of the originating laboratory");
     await input.click();
     await expect(suggestions(page)).toHaveCount(5);
+    await expect(page.locator("#laboratory-list")).toHaveAttribute("aria-multiselectable", "true");
     const groups = page.locator("#laboratory-list").getByRole("group");
     const names = await groups.evaluateAll((all) => all.map((group) => group.getAttribute("aria-label")));
     expect(names).toEqual(["Analogue modelling", "Paleomagnetism", "Rock and melt physics", "Other domains"]);
@@ -107,6 +108,14 @@ test.describe("MSL", () => {
     ]);
   });
 
+  test("what the list does not know about a laboratory stays as it is in the file", async ({ page }) => {
+    await open(page);
+    await load(page, reference("laboratories.xml").replace("9b1e6d5d2f6b4c0e8a3f7c2d1e0f9a8b", "77aa"));
+    await expect(chosen(page)).toHaveText([/./, "Laboratory without detailsUniversity of Potsdam"]);
+    const { text } = await save(page);
+    expect(text).toContain('affiliationIdentifier="https://ror.org/03bnmw459"');
+  });
+
   test("the vocabularies are divided into general and specific ones", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: `Open Thesaurus: ${VOCABULARIES}` }).click();
@@ -135,7 +144,8 @@ test.describe("MSL", () => {
   test("keywords keep the version of their vocabulary", async ({ page }) => {
     await open(page);
     await load(page, reference("laboratories.xml").replaceAll("geologicalage/1.3/", "geologicalage/1.1/"));
-    await expect(section(page, VOCABULARIES).locator(".tag")).toHaveText(["Geological age › present-day"]);
+    const tags = section(page, VOCABULARIES).locator(".tag");
+    await expect(tags).toHaveText(["Geological age › present-day"]);
     await page.getByRole("button", { name: `Open Thesaurus: ${VOCABULARIES}` }).click();
     // Nobody should choose the same concept twice.
     await page.getByLabel("Search the vocabulary").fill("present-day");
@@ -144,6 +154,21 @@ test.describe("MSL", () => {
     await page.getByRole("button", { name: "Done" }).click();
     const { text } = await save(page);
     expect(text).toContain('valueURI="https://epos-msl.uu.nl/voc/geologicalage/1.1/present-day"');
+  });
+
+  test("the suggestions know a concept under another name and version", async ({ page }) => {
+    await open(page);
+    const file = reference("laboratories.xml")
+      .replaceAll("geologicalage/1.3/", "geologicalage/1.1/")
+      .replace("Geological age &gt; present-day", "present-day");
+    await load(page, file);
+    const tags = section(page, VOCABULARIES).locator(".tag");
+    await expect(tags).toHaveText(["present-day"]);
+    await field(page, VOCABULARIES).fill("present-day");
+    const suggestion = suggestions(page).filter({ hasText: /^Geological age › present-day$/ });
+    await expect(suggestion).toHaveAttribute("aria-selected", "true");
+    await suggestion.click();
+    await expect(tags).toHaveCount(0);
   });
 
   test("new datasets have the keywords of the catalogue", async ({ page }) => {
@@ -174,6 +199,16 @@ test.describe("MSL", () => {
     await page.getByRole("button", { name: "Restore draft" }).click();
     await expect(chosen(page)).toHaveText(["Analogue Laboratory - University of Bern"]);
     await expect(freeKeywords(page)).toHaveText(DEFAULTS);
+  });
+
+  test("the draft of another edition stays", async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => localStorage.setItem("relmo.draft", "of the standard edition"));
+    const looked = page.waitForResponse("**/api/v2/drafts/**");
+    await page.reload();
+    await looked;
+    await expect(page.locator("#draft-status")).toContainText("Autosave ready");
+    expect(await page.evaluate(() => localStorage.getItem("relmo.draft"))).toBe("of the standard edition");
   });
 
   test("a dataset with a laboratory can be submitted", async ({ page }) => {

@@ -29,6 +29,16 @@ fn is_general(id: &str) -> bool {
     name.is_some_and(|name| GENERAL_VOCABULARIES.contains(&name))
 }
 
+/// What stays the same in the address of a concept of the multi-scale laboratories when its
+/// vocabulary gets a new version: `materials` and `basalt` in
+/// `https://epos-msl.uu.nl/voc/materials/1.3/basalt`.
+fn without_version(id: &str) -> Option<(&str, &str)> {
+    let (_, rest) = id.split_once("epos-msl.uu.nl/voc/")?;
+    let (name, rest) = rest.split_once('/')?;
+    let (_version, concept) = rest.split_once('/')?;
+    Some((name, concept))
+}
+
 /// The file format that ELMO uses for all thesauri.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -186,7 +196,8 @@ impl Thesaurus {
     }
 
     /// Finds the concept that a keyword from a file stands for: by its whole path, by its
-    /// address, or by the end of its path, because some files leave out the first names.
+    /// address, or by the end of its path, because some files leave out the first names. An
+    /// end that fits several concepts says nothing.
     pub fn find(&self, keyword: &Keyword) -> Option<usize> {
         let text = keyword.text.trim();
         let ends_with = |index: &usize| {
@@ -195,10 +206,12 @@ impl Thesaurus {
         };
         // Working out all paths is slow, so only those with the same end count.
         let similar: Vec<_> = (0..self.len()).filter(ends_with).collect();
+        let (group, concept) = (gemet_number(&keyword.id), without_version(&keyword.id));
         let has_id = |index: &usize| {
             let id = &self.nodes[*index].id;
             *id == keyword.id
-                || gemet_number(id).is_some_and(|it| gemet_number(&keyword.id) == Some(it))
+                || (group.is_some() && gemet_number(id) == group)
+                || (concept.is_some() && without_version(id) == concept)
         };
         let by_path = similar
             .iter()
@@ -207,15 +220,23 @@ impl Thesaurus {
         let by_id = || (!keyword.id.is_empty()).then(|| (0..self.len()).find(has_id))?;
         let by_end = || {
             let end = format!("{SEPARATOR}{text}");
-            similar
-                .iter()
-                .copied()
-                .find(|index| self.path(*index).ends_with(&end))
+            let mut fitting =
+                (similar.iter().copied()).filter(|index| self.path(*index).ends_with(&end));
+            fitting.next().filter(|_| fitting.next().is_none())
         };
         by_path
             .or_else(by_id)
             .or_else(by_end)
             .filter(|_| !text.is_empty())
+    }
+
+    /// Adds the concept to the keywords, or removes everything that stands for it.
+    pub fn toggle(&self, keywords: &mut Vec<Keyword>, index: usize, thesaurus: KeywordThesaurus) {
+        let count = keywords.len();
+        keywords.retain(|it| it.thesaurus != thesaurus || self.find(it) != Some(index));
+        if keywords.len() == count {
+            keywords.push(self.keyword(index, thesaurus));
+        }
     }
 
     /// Concepts to suggest for a text that somebody types: first those whose own name
@@ -441,6 +462,37 @@ mod tests {
             assert_eq!(thesaurus.find(&keyword(text, id)), found, "{text} {id}");
         }
         assert_eq!(thesaurus.keyword(3, KeywordThesaurus::Msl).id, "c");
+    }
+
+    #[test]
+    fn finds_concepts_of_another_version() {
+        let vocabulary = |name: &str| {
+            let id = format!("https://epos-msl.uu.nl/voc/{name}/1.3/");
+            let concept = format!(r#"{{"id": "{id}apparatus", "text": "Apparatus"}}"#);
+            format!(r#"{{"id": "{id}", "text": "{name}", "children": [{concept}]}}"#)
+        };
+        let names = ["analoguemodelling", "rockphysics"];
+        let file = format!(r#"{{"data": [{}]}}"#, names.map(vocabulary).join(","));
+        let thesaurus = Thesaurus::parse_msl(&file).unwrap();
+        let address = |rest: &str| format!("https://epos-msl.uu.nl/voc/{rest}");
+        for (id, found) in [
+            (address("rockphysics/1.1/apparatus"), Some(3)),
+            (address("analoguemodelling/2.0/apparatus"), Some(1)),
+            // The name alone fits both.
+            (address("testbeds/1.3/apparatus"), None),
+            (String::new(), None),
+        ] {
+            assert_eq!(thesaurus.find(&keyword("Apparatus", &id)), found, "{id}");
+        }
+
+        let old = keyword("Apparatus", &address("rockphysics/1.1/apparatus"));
+        let mut keywords = vec![old.clone()];
+        thesaurus.toggle(&mut keywords, 1, KeywordThesaurus::Msl);
+        assert_eq!(keywords.len(), 2);
+        assert_eq!(keywords[0], old);
+        thesaurus.toggle(&mut keywords, 3, KeywordThesaurus::Msl);
+        assert_eq!(keywords.len(), 1);
+        assert_eq!(keywords[0].text, "analoguemodelling > Apparatus");
     }
 
     #[test]

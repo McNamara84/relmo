@@ -44,7 +44,7 @@ pub fn Laboratories() -> Element {
         for laboratory in &mut all {
             let known = rows.iter().find(|row| row.laboratory.id == laboratory.id);
             if let Some(known) = known {
-                laboratory.clone_from(&known.laboratory);
+                laboratory.update(&known.laboratory);
             }
         }
         if all != *chosen.peek() {

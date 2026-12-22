@@ -4,7 +4,6 @@ use std::collections::HashSet;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use relmo_core::dataset::Keyword;
 use relmo_core::thesaurus::{Matches, Row, Thesaurus};
 use relmo_core::vocabulary::KeywordThesaurus;
 use web_sys::{ScrollIntoViewOptions, ScrollLogicalPosition};
@@ -174,14 +173,7 @@ fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
                 toggled: if hits.is_some() { closed_in_search } else { opened },
                 chosen,
                 onselect: move |node: usize| {
-                    let source = &searched_source.0;
-                    let is_same = |it: &Keyword| it.thesaurus == thesaurus && source.find(it) == Some(node);
-                    let mut keywords = keywords.write();
-                    let count = keywords.len();
-                    keywords.retain(|it| !is_same(it));
-                    if keywords.len() == count {
-                        keywords.push(source.keyword(node, thesaurus));
-                    }
+                    searched_source.0.toggle(&mut keywords.write(), node, thesaurus);
                 },
             }
             if !selected.read().is_empty() {

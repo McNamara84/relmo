@@ -51,6 +51,8 @@ pub fn Combobox(
     let mut open = use_signal(|| false);
     let mut active = use_signal(|| None::<usize>);
     let count = suggestions.len();
+    // Several of them can be chosen, where they show whether they are.
+    let has_choices = suggestions.iter().any(|it| it.is_chosen.is_some());
     let active_line = active().filter(|index| *index < count);
     let is_open = open() && (count > 0 || status.is_some());
     let line_id = {
@@ -165,6 +167,7 @@ pub fn Combobox(
                 // Otherwise the input would lose the focus and close the list.
                 onmousedown: move |event| event.prevent_default(),
                 div { id: "{id}-list", role: "listbox", "aria-label": "{label}",
+                    "aria-multiselectable": if has_choices { "true" },
                     for lines in groups {
                         LineGroup { key: "{lines[0].1.group}", name: lines[0].1.group.clone(),
                             for (index , suggestion) in lines {

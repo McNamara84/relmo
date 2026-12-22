@@ -250,17 +250,20 @@ pub async fn laboratories() -> Rc<Vec<LaboratoryRow>> {
     #[derive(Deserialize)]
     struct Row {
         identifier: String,
+        /// The name with the affiliation, which ELMO writes into its files.
         display_name: Option<String>,
+        name: Option<String>,
         affiliation_name: Option<String>,
         affiliation_ror: Option<String>,
         scientific_domain: Option<String>,
     }
     let answer: Answer = load("api/v2/vocabs/msl-laboratories").await;
     let rows = answer.data.into_iter().filter_map(|row| {
+        let mut names = [row.display_name, row.name].into_iter().flatten();
         Some(LaboratoryRow {
             laboratory: Laboratory {
                 id: row.identifier,
-                name: row.display_name.filter(|name| !name.is_empty())?,
+                name: names.find(|name| !name.is_empty())?,
                 affiliation: row.affiliation_name.unwrap_or_default(),
                 ror: row.affiliation_ror.unwrap_or_default(),
             },

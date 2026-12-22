@@ -2,6 +2,7 @@
 //!
 //! The vocabularies of the multi-scale laboratories have a section of their own.
 
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -236,6 +237,15 @@ fn ThesaurusField(
         }
     });
 
+    // By concept, because a file may name one in another way than the thesaurus.
+    let chosen = use_memo(move || match &*loaded.read() {
+        Some(Ok(Shared(source))) => {
+            let own = own.read();
+            own.iter().filter_map(|it| source.find(it)).collect()
+        }
+        _ => HashSet::new(),
+    });
+
     let typed = query.read().clone();
     let is_searching = typed.trim().chars().count() >= SHORTEST_SEARCH;
     let (found, status) = match &*loaded.read() {
@@ -244,19 +254,20 @@ fn ThesaurusField(
         Some(Err(_)) => (Vec::new(), Some(i18n.t("keywords.thesaurus.unavailable"))),
         Some(Ok(Shared(source))) => {
             let found = source.suggest(&typed, MOST_SUGGESTIONS);
-            let found: Vec<_> = (found.into_iter())
-                .map(|index| source.keyword(index, thesaurus))
-                .collect();
             let is_empty = found.is_empty();
             (found, is_empty.then(|| i18n.t("relmo.tree.none")))
         }
     };
-    let suggestions = found.iter().map(|keyword| Suggestion {
-        text: keyword.text.replace(SEPARATOR, " › "),
-        detail: String::new(),
-        is_chosen: Some(own.read().iter().any(|it| it.text == keyword.text)),
-        ..Suggestion::default()
-    });
+    let suggestions = match &*loaded.read() {
+        Some(Ok(Shared(source))) => (found.iter())
+            .map(|node| Suggestion {
+                text: source.path(*node).replace(SEPARATOR, " › "),
+                is_chosen: Some(chosen.read().contains(node)),
+                ..Suggestion::default()
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
     let tags = own.read().iter().map(tag).collect::<Vec<_>>();
     let button = i18n.t("keywords.thesaurus.button");
 
@@ -275,19 +286,14 @@ fn ThesaurusField(
                         label: "{name}",
                         has_label: !is_alone,
                         value: typed.clone(),
-                        suggestions: suggestions.collect::<Vec<_>>(),
+                        suggestions,
                         status,
                         placeholder: i18n.t("keywords.thesaurus.label"),
                         onfocus: move |()| is_wanted.set(true),
                         oninput: move |text| query.set(text),
                         onchoose: move |index: usize| {
-                            let keyword = found[index].clone();
-                            let mut keywords = keywords.write();
-                            match keywords.iter().position(|it| it.thesaurus == thesaurus && it.text == keyword.text) {
-                                Some(place) => {
-                                    keywords.remove(place);
-                                }
-                                None => keywords.push(keyword),
+                            if let Some(Ok(Shared(source))) = &*loaded.read() {
+                                source.toggle(&mut keywords.write(), found[index], thesaurus);
                             }
                             query.set(String::new());
                         },

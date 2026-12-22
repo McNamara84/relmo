@@ -19,7 +19,8 @@ const laboratory = (identifier, name, affiliation_name, affiliation_ror, scienti
 });
 answers["/ernie/api/v1/vocabularies/msl-laboratories"].body.data = [
   laboratory("b2f0", "Rock Physics Laboratory", "Utrecht University", "https://ror.org/04pp8hn57", "Rock and melt physics"),
-  laboratory("77aa", "Laboratory without a domain", "University of Potsdam", "https://ror.org/03bnmw459", null),
+  // Only the number and one of the names are always there.
+  { identifier: "77aa", name: "Laboratory without details" },
   laboratory("9d1c", "HelTec - Helmholtz Laboratory for Tectonic Modelling", "GFZ", "https://ror.org/04z8jg394", "Analogue modelling"),
   laboratory("0c5e", "Fort Hoofddijk Laboratory", "Utrecht University", "https://ror.org/04pp8hn57", "Paleomagnetism"),
   laboratory("5e21", "Analogue Laboratory", "University of Bern", "https://ror.org/02k7v4d05", "Analogue modelling"),

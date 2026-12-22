@@ -50,7 +50,7 @@ impl Group {
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct Form {
-    variant: Variant,
+    pub variant: Variant,
     /// The sections of the form that not every edition has.
     pub parts: Signal<Vec<Part>>,
     /// Every value that stands for itself. The lists in here stay empty.
