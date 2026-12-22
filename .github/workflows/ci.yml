@@ -96,7 +96,14 @@ jobs:
           ERNIE_URL: https://ernie.example
           ERNIE_API_KEY: key
           XML_SUBMIT_ADDRESS: curators@example.org
-        run: docker compose --file docker-compose.stage.yml config --quiet
+        run: |
+          docker compose --file docker-compose.stage.yml config --format json > "$RUNNER_TEMP/stage.json"
+          # Portainer refuses these settings from users who are not administrators.
+          jq --exit-status '
+            ["privileged", "pid", "devices", "device_cgroup_rules", "sysctls",
+             "security_opt", "cap_add", "cap_drop"] as $refused
+            | [.services[] | (keys[] | select(IN($refused[]))), (.volumes[]? | select(.type == "bind"))]
+            | . == []' "$RUNNER_TEMP/stage.json"
       - name: Nothing contains a serious vulnerability that has a fix
         run: |
           docker save relmo --output "$RUNNER_TEMP/relmo.tar"
