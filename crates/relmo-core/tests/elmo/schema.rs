@@ -1,4 +1,4 @@
-//! Checks against the official schemas of DataCite 4.7 and ICGEM.
+//! Checks against the official schemas of DataCite 4.7, ISO 19139 and ICGEM.
 
 use std::collections::BTreeSet;
 use std::io::{ErrorKind, Write};
@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::{env, fs};
 
-use relmo_core::export;
+use relmo_core::coverage::Coverage;
+use relmo_core::dataset::{Affiliation, Author, Dataset, Party, Person, RelatedWork};
+use relmo_core::export::{self, Context};
 use relmo_core::gravity::{
     Approximation, CelestialBody, DensityType, EllipsoidParameter, Errors, FileFormat,
     LayerApproach, ModelType, ModellingDomain, Representation, SourceType, Texts, TideSystem,
@@ -131,6 +133,72 @@ fn files_for_icgem_are_valid() {
         assert_ne!(complaints_of(&schema, &wrong).unwrap(), "", "{}", case.name);
     }
     assert_eq!(models, 3);
+}
+
+/// Drafts are valid, too, because ISO allows to say that something is missing.
+/// `scripts/iso-schema.sh` fetches the schema.
+#[test]
+fn iso_is_valid() {
+    let Some(directory) = env::var_os("ISO_SCHEMA").map(PathBuf::from) else {
+        eprintln!("ISO_SCHEMA is not set, the schema of ISO 19139 was not checked");
+        return;
+    };
+    let schema = "pycsw/plugins/profiles/apiso/schemas/ogc/iso/19139/20060504/gmd/gmd.xsd";
+    let schema = directory.join(schema);
+    // The schema finds a mistake.
+    let empty = "<MD_Metadata xmlns=\"http://www.isotc211.org/2005/gmd\"/>";
+    let Some(complaints) = complaints_of(&schema, empty) else {
+        return;
+    };
+    assert!(complaints.contains("MD_Metadata"), "{complaints}");
+
+    let unfinished = Dataset {
+        coverages: vec![
+            Coverage {
+                lat_max: "52.4".into(),
+                time_start: "08:00".into(),
+                timezone: "+01:00".into(),
+                ..Coverage::default()
+            },
+            Coverage {
+                description: "Potsdam".into(),
+                ..Coverage::default()
+            },
+        ],
+        related_works: vec![RelatedWork {
+            identifier: "10.5880/x".into(),
+            ..RelatedWork::default()
+        }],
+        authors: vec![Author {
+            is_contact: true,
+            affiliations: vec![Affiliation::default()],
+            ..Author::new(Party::Person(Person::default()))
+        }],
+        ..Dataset::default()
+    };
+    let without_dates = Context::new("2026-12-22");
+    let cases = (crate::cases().into_iter()).flat_map(|case| {
+        // An installation without ERNIE does not know when its thesauri were updated.
+        let context = Context {
+            today: without_dates.today.clone(),
+            ..case.context
+        };
+        [
+            (case.name.clone(), case.dataset.clone(), context),
+            (case.name, case.dataset, without_dates.clone()),
+        ]
+    });
+    for (name, dataset, context) in cases.chain([
+        (
+            "empty".to_owned(),
+            Dataset::default(),
+            without_dates.clone(),
+        ),
+        ("unfinished".to_owned(), unfinished, without_dates.clone()),
+    ]) {
+        let xml = export::iso(&dataset, &context);
+        assert_eq!(complaints_of(&schema, &xml).unwrap(), "", "{name}\n{xml}");
+    }
 }
 
 /// Otherwise the check above could accept everything.

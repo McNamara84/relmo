@@ -15,6 +15,11 @@ use crate::dataset::Dataset;
 use crate::gravity;
 use crate::vocabulary::KeywordThesaurus;
 
+pub(crate) use iso::TIME_ZONES;
+
+/// What the files name as the publisher.
+pub(crate) const PUBLISHER: &str = "GFZ Data Services";
+
 const XML_DECLARATION: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
 
 /// What the files contain besides the dataset. It depends on the installation and the day.

@@ -5,12 +5,14 @@
 
 use super::Context;
 use crate::coverage::Coverage;
-use crate::dataset::{Affiliation, Author, Dataset, Keyword, Party, Reachability};
+use crate::dataset::{Affiliation, Author, Dataset, Keyword, Party, Reachability, Title};
 use crate::vocabulary::{DescriptionType, KeywordThesaurus, RelationType, TitleType};
 use crate::xml::Element;
 
 const CODE_LISTS: &str = "http://www.isotc211.org/2005/resources/Codelist/gmxCodelists.xml";
 const OLD_CODE_LISTS: &str = "http://www.isotc211.org/2005/resources/codeList.xml";
+/// The database that defines names such as `Europe/Berlin`.
+pub(crate) const TIME_ZONES: &str = "https://www.iana.org/time-zones";
 const REPOSITORY: &str = "GFZ Helmholtz Centre for Geosciences";
 
 /// Expects a normalized dataset. Leaves out what the dataset does not contain.
@@ -88,6 +90,19 @@ fn date(name: &'static str, text: &str) -> Element {
     Element::new(name).child(Element::with_text("gco:Date", text))
 }
 
+/// A required element without content, and the reason for that.
+fn nil(name: &'static str, reason: &str) -> Element {
+    Element::new(name).attribute("gco:nilReason", reason)
+}
+
+/// ISO requires this element, but a draft may lack the text.
+fn required_string(name: &'static str, text: Option<&str>) -> Element {
+    match text {
+        Some(text) if !text.is_empty() => string(name, text),
+        _ => nil(name, "missing"),
+    }
+}
+
 /// An entry of a code list without a text.
 fn code(name: &'static str, lists: &str, value: &str) -> Element {
     Element::new(name)
@@ -122,9 +137,12 @@ fn linkage(address: &str) -> Element {
 }
 
 fn typed_date(text: Option<&str>, kind: &'static str) -> Element {
+    let Some(text) = text.filter(|text| !text.is_empty()) else {
+        return nil("date", "missing");
+    };
     let day = Element::new("CI_Date")
         // Some thesauri also give the time, which has no place here.
-        .children(text.map(|text| date("date", text.get(..10).unwrap_or(text))))
+        .child(date("date", text.get(..10).unwrap_or(text)))
         .child(nest(
             ["dateType"],
             code("CI_DateTypeCode", CODE_LISTS, kind).text(kind),
@@ -178,11 +196,10 @@ fn identification(dataset: &Dataset, context: &Context) -> Element {
 
     Element::new("MD_DataIdentification")
         .child(nest(["citation"], citation(dataset)))
-        .children(
-            dataset
-                .description(DescriptionType::Abstract)
-                .map(|text| string("abstract", text)),
-        )
+        .child(required_string(
+            "abstract",
+            dataset.description(DescriptionType::Abstract),
+        ))
         .children(contacts(dataset))
         .children(keywords(dataset, context))
         .children(license)
@@ -196,7 +213,7 @@ fn identification(dataset: &Dataset, context: &Context) -> Element {
             classification,
         ))
         .children(related_works(dataset))
-        .children(optional_string("language", &dataset.language))
+        .child(required_string("language", Some(&dataset.language)))
         .child(character_set())
         .child(nest(
             ["topicCategory"],
@@ -206,22 +223,20 @@ fn identification(dataset: &Dataset, context: &Context) -> Element {
 }
 
 fn citation(dataset: &Dataset) -> Element {
-    let titles = |name: &'static str, wanted: fn(TitleType) -> bool| {
-        let titles = dataset
-            .titles
-            .iter()
-            .filter(move |title| wanted(title.kind));
-        titles.map(move |title| string(name, &title.text))
-    };
+    let is_main = |title: &Title| title.kind == TitleType::MainTitle;
+    let first = dataset.titles.iter().position(is_main);
+    let main_title = first.map(|index| &dataset.titles[index]);
+    // A file from elsewhere can have several main titles, ISO has room for one.
+    let others = (dataset.titles.iter().enumerate())
+        .filter(|(index, title)| Some(*index) != first && title.kind != TitleType::Other)
+        .map(|(_, title)| title);
     Element::new("CI_Citation")
-        .children(titles("title", |kind| kind == TitleType::MainTitle))
-        .children(titles("alternateTitle", |kind| {
-            !matches!(kind, TitleType::MainTitle | TitleType::Other)
-        }))
-        .children(
-            (!dataset.date_created.is_empty())
-                .then(|| typed_date(Some(&dataset.date_created), "creation")),
-        )
+        .child(required_string(
+            "title",
+            main_title.map(|title| title.text.as_str()),
+        ))
+        .children(others.map(|title| string("alternateTitle", &title.text)))
+        .child(typed_date(Some(&dataset.date_created), "creation"))
         .children(dataset.authors.iter().flat_map(cited_author))
 }
 
@@ -327,49 +342,44 @@ fn point_of_contact(contact: &Contact) -> Vec<Element> {
     affiliations.map(|entry| party(Some(&entry.name))).collect()
 }
 
-/// One group for the MSL vocabularies, one for GCMD and one for free keywords.
+/// One group for each thesaurus and one for the free keywords.
 fn keywords(dataset: &Dataset, context: &Context) -> Vec<Element> {
-    let from = |wanted: &[KeywordThesaurus]| -> Vec<Element> {
-        let keywords = dataset.keywords.iter();
-        keywords
-            .filter(|keyword| wanted.contains(&keyword.thesaurus))
-            .map(|keyword| thesaurus_keyword(keyword, context))
-            .collect()
-    };
+    let mut groups: Vec<(&str, KeywordThesaurus, Vec<&Keyword>)> = Vec::new();
+    for keyword in &dataset.keywords {
+        let title = thesaurus_title(keyword);
+        match groups.iter_mut().find(|(known, ..)| *known == title) {
+            Some((.., keywords)) => keywords.push(keyword),
+            None => groups.push((title, keyword.thesaurus, vec![keyword])),
+        }
+    }
+    let from_thesauri = groups.into_iter().map(|(title, thesaurus, keywords)| {
+        let updated = context.thesaurus_updates.get(&thesaurus);
+        let citation = Element::new("CI_Citation")
+            .child(string("title", title))
+            .child(typed_date(updated.map(String::as_str), "lastUpdate"));
+        Element::new("MD_Keywords")
+            .children((keywords.iter()).map(|keyword| string("keyword", &keyword.text)))
+            .child(nest(["thesaurusName"], citation))
+    });
     let free = &dataset.free_keywords;
     let free = (!free.is_empty()).then(|| {
         Element::new("MD_Keywords").children(free.iter().map(|text| string("keyword", text)))
     });
-    [
-        from(&[KeywordThesaurus::Msl]),
-        from(&[
-            KeywordThesaurus::Science,
-            KeywordThesaurus::Platforms,
-            KeywordThesaurus::Instruments,
-        ]),
-        Vec::from_iter(free),
-    ]
-    .into_iter()
-    .filter(|group| !group.is_empty())
-    .map(|group| Element::new("descriptiveKeywords").children(group))
-    .collect()
+    (from_thesauri.chain(free))
+        .map(|group| nest(["descriptiveKeywords"], group))
+        .collect()
 }
 
-fn thesaurus_keyword(keyword: &Keyword, context: &Context) -> Element {
-    let title = match keyword.thesaurus {
+fn thesaurus_title(keyword: &Keyword) -> &str {
+    match keyword.thesaurus {
         KeywordThesaurus::Science => "NASA/GCMD Earth Science Keywords",
         KeywordThesaurus::Platforms => "NASA/GCMD Earth Platforms Keywords",
         KeywordThesaurus::Instruments => "NASA/GCMD Instruments",
         // The scheme is the same for all MSL vocabularies, the address tells them apart.
-        _ => &keyword.scheme_uri,
-    };
-    let updated = context.thesaurus_updates.get(&keyword.thesaurus);
-    let citation = Element::new("CI_Citation")
-        .child(string("title", title))
-        .child(typed_date(updated.map(String::as_str), "lastUpdate"));
-    Element::new("MD_Keywords")
-        .child(string("keyword", &keyword.text))
-        .child(nest(["thesaurusName"], citation))
+        KeywordThesaurus::Msl => &keyword.scheme_uri,
+        KeywordThesaurus::Chronostratigraphy => "International Chronostratigraphic Chart",
+        KeywordThesaurus::Gemet => "GEMET - GEneral Multilingual Environmental Thesaurus",
+    }
 }
 
 fn related_works(dataset: &Dataset) -> Vec<Element> {
@@ -387,7 +397,8 @@ fn related_works(dataset: &Dataset) -> Vec<Element> {
     };
     let works = dataset.related_works.iter().filter_map(|work| {
         let kind = work.identifier_type.map_or("", |kind| kind.as_str());
-        Some(related(&work.identifier, kind, work.relation?))
+        let relation = work.relation.filter(|_| !work.identifier.is_empty())?;
+        Some(related(&work.identifier, kind, relation))
     });
     let instruments = dataset.instruments.iter().map(|instrument| {
         let kind = instrument.pid_type.as_str();
@@ -402,7 +413,7 @@ fn extent((coverage, number): (&Coverage, usize)) -> Element {
     // A point becomes a box without an extent.
     let or =
         |value: &str, fallback: &str| if value.is_empty() { fallback } else { value }.to_owned();
-    let bounds = coverage.has_coordinates().then(|| {
+    let bounds = coverage.shape().map(|_| {
         let area = Element::new("EX_GeographicBoundingBox")
             .child(bound("westBoundLongitude", &coverage.lng_min))
             .child(bound(
@@ -416,14 +427,23 @@ fn extent((coverage, number): (&Coverage, usize)) -> Element {
             ));
         nest(["geographicElement"], area)
     });
-    let period = coverage.has_date().then(|| {
+    let period = coverage.period().map(|_| {
         let position = |name: &'static str, text: String| {
-            (!text.is_empty()).then(|| Element::with_text(name, text))
+            let element = Element::new(name);
+            if text.is_empty() {
+                element.attribute("indeterminatePosition", "unknown")
+            } else {
+                element.text(text)
+            }
         };
+        let zone = (!coverage.zone.is_empty()).then(|| {
+            Element::with_text("gml:name", &coverage.zone).attribute("codeSpace", TIME_ZONES)
+        });
         let period = Element::new("gml:TimePeriod")
             .attribute("gml:id", format!("timePeriod-{number}"))
-            .children(position("gml:beginPosition", coverage.start()))
-            .children(position("gml:endPosition", coverage.end()));
+            .children(zone)
+            .child(position("gml:beginPosition", coverage.start()))
+            .child(position("gml:endPosition", coverage.end()));
         nest(["temporalElement", "EX_TemporalExtent", "extent"], period)
     });
     let extent = Element::new("EX_Extent")

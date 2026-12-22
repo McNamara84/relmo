@@ -5,15 +5,16 @@
 
 use serde_json::Value;
 
-use super::dataset;
-use crate::dataset::Dataset;
+use super::{Import, import};
+use crate::text;
 use crate::xml::{Element, Node};
 
-/// Turns the `attributes` of a DOI into a dataset.
-pub fn from_record(attributes: &Value) -> Dataset {
+/// Reads the `attributes` of a DOI.
+pub fn from_record(attributes: &Value) -> Import {
     let mut resource = Element::new("resource")
         .child(part(attributes, "doi", "identifier", &[]))
         .children(["publicationYear", "version", "language"].map(|name| text(attributes, name)))
+        .child(publisher(&attributes["publisher"]))
         .child(part(
             &attributes["types"],
             "resourceType",
@@ -31,21 +32,30 @@ pub fn from_record(attributes: &Value) -> Dataset {
             .attribute("contributorType", content(&entry["contributorType"]))
     });
     add("titles", |entry| {
-        part(entry, "title", "title", &["titleType"])
+        without_markup(part(entry, "title", "title", &["titleType"]))
     });
     add("descriptions", |entry| {
-        part(entry, "description", "description", &["descriptionType"])
+        without_markup(part(
+            entry,
+            "description",
+            "description",
+            &["descriptionType"],
+        ))
     });
     add("dates", date);
     add("subjects", |entry| {
         let mut entry = entry.clone();
-        entry["subject"] = without_entities(&content(&entry["subject"])).into();
+        entry["subject"] = text::without_entities(&content(&entry["subject"])).into();
         let attributes = ["subjectScheme", "schemeUri", "valueUri", "lang"];
         part(&entry, "subject", "subject", &attributes)
     });
     add("geoLocations", place);
     add("relatedIdentifiers", |entry| {
-        let attributes = ["relatedIdentifierType", "relationType"];
+        let attributes = [
+            "relatedIdentifierType",
+            "relationType",
+            "resourceTypeGeneral",
+        ];
         part(entry, "relatedIdentifier", "relatedIdentifier", &attributes)
     });
     add("fundingReferences", |entry| {
@@ -69,7 +79,23 @@ pub fn from_record(attributes: &Value) -> Dataset {
         ];
         part(entry, "rights", "rights", &attributes)
     });
-    dataset(&resource, None, None)
+    add("alternateIdentifiers", |entry| {
+        part(
+            entry,
+            "alternateIdentifier",
+            "alternateIdentifier",
+            &["alternateIdentifierType"],
+        )
+    });
+    add("sizes", |entry| Element::with_text("size", content(entry)));
+    add("formats", |entry| {
+        Element::with_text("format", content(entry))
+    });
+    add("relatedItems", |entry| {
+        let titles = entry["titles"].as_array().into_iter().flatten();
+        Element::new("relatedItem").children(titles.map(|title| text(title, "title")))
+    });
+    import(&resource, None, None)
 }
 
 /// An element with the text of one value. Other values become its attributes. The JSON
@@ -79,6 +105,25 @@ fn part(entry: &Value, key: &str, name: &'static str, attributes: &[&'static str
     attributes.iter().fold(element, |element, key| {
         element.attribute(key.replace("Uri", "URI"), content(&entry[*key]))
     })
+}
+
+/// Only a name, or an object with it, depending on how the record was asked for.
+fn publisher(entry: &Value) -> Element {
+    match entry {
+        Value::Object(_) => part(entry, "name", "publisher", &[]),
+        name => Element::with_text("publisher", content(name)),
+    }
+}
+
+/// Published texts contain markup for the landing page, which would only be in the way
+/// in a text field.
+fn without_markup(mut element: Element) -> Element {
+    for node in &mut element.children {
+        if let Node::Text(text) = node {
+            *text = text::without_markup(text);
+        }
+    }
+    element
 }
 
 fn text(entry: &Value, name: &'static str) -> Element {
@@ -111,7 +156,9 @@ fn person(entry: &Value, name: &'static str, name_element: &'static str) -> Elem
 }
 
 fn date(entry: &Value) -> Element {
-    let date = Element::new("date").attribute("dateType", content(&entry["dateType"]));
+    let date = Element::new("date")
+        .attribute("dateType", content(&entry["dateType"]))
+        .attribute("dateInformation", content(&entry["dateInformation"]));
     let moment = content(&entry["date"]);
     // The form has only the day for these two.
     let is_day = ["Created", "Available"].contains(&date.get("dateType"));
@@ -141,6 +188,12 @@ fn place(entry: &Value) -> Element {
             "geoLocationPoint",
             &["pointLongitude", "pointLatitude"],
         ))
+        .children(
+            entry
+                .get("geoLocationPolygon")
+                .filter(|polygon| !polygon.is_null())
+                .map(|_| Element::new("geoLocationPolygon")),
+        )
 }
 
 fn content(value: &Value) -> String {
@@ -151,35 +204,22 @@ fn content(value: &Value) -> String {
     }
 }
 
-/// Many published keywords contain `&gt;` between the steps of their path.
-fn without_entities(text: &str) -> String {
-    [
-        ("&gt;", ">"),
-        ("&lt;", "<"),
-        ("&quot;", "\""),
-        ("&#39;", "'"),
-        ("&amp;", "&"),
-    ]
-    .iter()
-    .fold(text.to_owned(), |text, (entity, character)| {
-        text.replace(entity, character)
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::dataset::{Affiliation, Funding, Party, Person};
+    use crate::dataset::{Affiliation, Dataset, Funding, Party, Person};
+    use crate::import::{Detail, LeftOut};
     use crate::vocabulary::{
         FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType, Role, TitleType,
     };
 
     #[test]
     fn a_record_fills_the_whole_form() {
-        let dataset = from_record(&json!({
+        let Import { dataset, left_out } = from_record(&json!({
             "doi": "10.5880/gfz.1.2.2026.001",
+            "publisher": "GFZ Data Services",
             "publicationYear": 2026,
             "version": "1.0",
             "language": "en",
@@ -264,6 +304,10 @@ mod tests {
             }],
         }));
 
+        // The form only has a field for the ORCID.
+        assert_eq!(left_out[0].detail, Detail::NameIdentifiers);
+        assert_eq!(left_out[0].values, ["123 (ISNI)"]);
+        assert_eq!(left_out.len(), 1);
         assert_eq!(dataset.doi, "10.5880/gfz.1.2.2026.001");
         assert_eq!([&dataset.year, &dataset.version], ["2026", "1.0"]);
         assert_eq!(dataset.resource_type, Some(ResourceType::Dataset));
@@ -322,7 +366,57 @@ mod tests {
     }
 
     #[test]
+    fn markup_of_the_landing_page_disappears() {
+        let dataset = from_record(&json!({
+            "titles": [{ "title": "Growth of <i>Pinus</i>" }],
+            "descriptions": [{
+                "description": "One<br>two<BR />three &amp; <b>four</b>, a < b",
+                "descriptionType": "Abstract",
+            }],
+        }))
+        .dataset;
+        assert_eq!(dataset.titles[0].text, "Growth of Pinus");
+        assert_eq!(
+            dataset.descriptions[0].text,
+            "One\ntwo\nthree & four, a < b"
+        );
+    }
+
+    #[test]
+    fn details_without_a_field_are_named() {
+        let left_out = from_record(&json!({
+            "publicationYear": 2020,
+            "publisher": { "name": "Zenodo", "lang": "en" },
+            "sizes": ["1 MB", "90 pages"],
+            "formats": [],
+            "alternateIdentifiers": [
+                { "alternateIdentifier": "12345", "alternateIdentifierType": "Local number" },
+            ],
+            "dates": [
+                { "date": "2020", "dateType": "Issued" },
+                { "date": "2021-02-03", "dateType": "Updated" },
+            ],
+        }))
+        .left_out;
+        let found = |detail, values: &[&str]| LeftOut {
+            detail,
+            values: values.iter().map(|value| (*value).to_owned()).collect(),
+        };
+        assert_eq!(
+            left_out,
+            [
+                found(Detail::Publisher, &["Zenodo"]),
+                found(Detail::AlternateIdentifiers, &["12345 (Local number)"]),
+                found(Detail::Dates, &["2021-02-03 (Updated)"]),
+                found(Detail::Sizes, &["1 MB", "90 pages"]),
+            ]
+        );
+    }
+
+    #[test]
     fn an_empty_record_is_an_empty_dataset() {
-        assert_eq!(from_record(&json!({})), Dataset::default());
+        let Import { dataset, left_out } = from_record(&json!({}));
+        assert_eq!(dataset, Dataset::default());
+        assert_eq!(left_out, []);
     }
 }

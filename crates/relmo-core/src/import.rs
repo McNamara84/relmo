@@ -1,10 +1,11 @@
 //! Reads the files that ELMO, RELMO, ICGEM and DataCite write, and DataCite's records of
 //! a DOI.
 //!
-//! The result is a normalized dataset. Everything that the form has no field for is
-//! left out, as in ELMO.
+//! The result is a normalized dataset, and a list of everything that the form has no
+//! field for.
 
 mod icgem;
+mod left_out;
 mod record;
 
 use std::fmt;
@@ -16,6 +17,7 @@ use crate::dataset::{
     Affiliation, Author, Contributor, Dataset, Description, Funding, Instrument, Keyword,
     Laboratory, License, Party, Person, Reachability, RelatedWork, Title,
 };
+use crate::export::TIME_ZONES;
 use crate::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
     Role, TitleType,
@@ -29,8 +31,8 @@ const DOI_PLACEHOLDER: &str = "10.5072/placeholder";
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ImportError {
-    /// Neither XML nor JSON. Holds what the parser says.
-    Syntax(String),
+    /// Neither XML nor JSON from this place on.
+    Syntax { line: usize, column: usize },
     /// A readable file without DataCite metadata.
     NoMetadata,
 }
@@ -38,7 +40,9 @@ pub enum ImportError {
 impl fmt::Display for ImportError {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Syntax(message) => write!(out, "the file is damaged: {message}"),
+            Self::Syntax { line, column } => {
+                write!(out, "the file is damaged at line {line}, column {column}")
+            }
             Self::NoMetadata => out.write_str("the file contains no DataCite metadata"),
         }
     }
@@ -46,10 +50,37 @@ impl fmt::Display for ImportError {
 
 impl std::error::Error for ImportError {}
 
+impl From<roxmltree::Error> for ImportError {
+    fn from(error: roxmltree::Error) -> Self {
+        let place = error.pos();
+        Self::Syntax {
+            line: place.row as usize,
+            column: place.col as usize,
+        }
+    }
+}
+
+impl From<serde_json::Error> for ImportError {
+    fn from(error: serde_json::Error) -> Self {
+        Self::Syntax {
+            line: error.line(),
+            column: error.column(),
+        }
+    }
+}
+
+/// What was read from a file or a record.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Import {
+    pub dataset: Dataset,
+    pub left_out: Vec<LeftOut>,
+}
+
+pub use left_out::{Detail, LeftOut};
 pub use record::from_record;
 
 /// Reads XML or JSON-LD, whichever the text is.
-pub fn read(text: &str) -> Result<Dataset, ImportError> {
+pub fn read(text: &str) -> Result<Import, ImportError> {
     let text = text.trim_start_matches('\u{FEFF}').trim_start();
     if text.starts_with('{') {
         read_jsonld(text)
@@ -60,9 +91,8 @@ pub fn read(text: &str) -> Result<Dataset, ImportError> {
 
 /// Reads a DataCite file, or an envelope that holds DataCite and either ISO or the
 /// description of a gravity model for ICGEM.
-fn read_xml(text: &str) -> Result<Dataset, ImportError> {
-    let document =
-        roxmltree::Document::parse(text).map_err(|error| ImportError::Syntax(error.to_string()))?;
+fn read_xml(text: &str) -> Result<Import, ImportError> {
+    let document = roxmltree::Document::parse(text)?;
     let elements = || document.descendants().filter(roxmltree::Node::is_element);
     let first = |name: &str| elements().find(|node| node.tag_name().name() == name);
 
@@ -81,13 +111,12 @@ fn read_xml(text: &str) -> Result<Dataset, ImportError> {
         .or_else(|| product.is_some().then(|| Element::new("resource")))
         .ok_or(ImportError::NoMetadata)?;
     let iso = first("MD_Metadata").map(Element::from);
-    Ok(dataset(&resource, iso.as_ref(), product.as_ref()))
+    Ok(import(&resource, iso.as_ref(), product.as_ref()))
 }
 
 /// Turns the JSON back into the elements that it was made from.
-fn read_jsonld(text: &str) -> Result<Dataset, ImportError> {
-    let json: Value =
-        serde_json::from_str(text).map_err(|error| ImportError::Syntax(error.to_string()))?;
+fn read_jsonld(text: &str) -> Result<Import, ImportError> {
+    let json: Value = serde_json::from_str(text)?;
     // Some tools put the metadata into another object.
     let entries = json.get("resource").unwrap_or(&json);
     let mut resource = element("resource", entries);
@@ -109,7 +138,7 @@ fn read_jsonld(text: &str) -> Result<Dataset, ImportError> {
     if !is_datacite {
         return Err(ImportError::NoMetadata);
     }
-    Ok(dataset(&resource, None, None))
+    Ok(import(&resource, None, None))
 }
 
 fn element(name: &str, value: &Value) -> Element {
@@ -141,6 +170,12 @@ fn element(name: &str, value: &Value) -> Element {
 }
 
 /// `iso` and `product` are the other parts of the file.
+fn import(resource: &Element, iso: Option<&Element>, product: Option<&Element>) -> Import {
+    let dataset = dataset(resource, iso, product);
+    let left_out = left_out::find(resource, &dataset);
+    Import { dataset, left_out }
+}
+
 fn dataset(resource: &Element, iso: Option<&Element>, product: Option<&Element>) -> Dataset {
     let entries = |list: &'static str, entry: &'static str| {
         resource
@@ -256,13 +291,17 @@ fn license(element: &Element) -> License {
 }
 
 fn description(element: &Element) -> Option<Description> {
-    let kind = match element.get("descriptionType") {
-        // Older versions of ELMO
-        "TechnicalInformation" => DescriptionType::TechnicalInfo,
-        kind => DescriptionType::parse(kind)?,
-    };
+    let kind = description_type(element.get("descriptionType"))?;
     let text = element.content();
     Some(Description { kind, text })
+}
+
+fn description_type(kind: &str) -> Option<DescriptionType> {
+    match kind {
+        // Older versions of ELMO
+        "TechnicalInformation" => Some(DescriptionType::TechnicalInfo),
+        kind => DescriptionType::parse(kind),
+    }
 }
 
 fn funding(element: &Element) -> Funding {
@@ -281,7 +320,7 @@ fn funding(element: &Element) -> Funding {
 fn author(element: &Element) -> Option<Author> {
     let mut author = Author::new(party(element, "creatorName"));
     author.affiliations = affiliations(element);
-    (!author.party.is_empty()).then_some(author)
+    (!author.is_empty()).then_some(author)
 }
 
 /// A person if the file says so or names the parts of the name, otherwise an institution.
@@ -313,14 +352,14 @@ fn split_name(name: &str) -> (String, String) {
 fn orcid(element: &Element) -> String {
     element
         .all("nameIdentifier")
-        .find(|identifier| {
-            identifier
-                .get("nameIdentifierScheme")
-                .eq_ignore_ascii_case("ORCID")
-                || identifier.get("schemeURI").contains("orcid.org")
-        })
+        .find(|identifier| is_orcid(identifier))
         .map(|identifier| crate::orcid::format(&identifier.content()))
         .unwrap_or_default()
+}
+
+fn is_orcid(identifier: &Element) -> bool {
+    let scheme = identifier.get("nameIdentifierScheme");
+    scheme.eq_ignore_ascii_case("ORCID") || identifier.get("schemeURI").contains("orcid.org")
 }
 
 fn affiliations(element: &Element) -> Vec<Affiliation> {
@@ -332,14 +371,16 @@ fn affiliations(element: &Element) -> Vec<Affiliation> {
 
 fn affiliation(element: &Element) -> Affiliation {
     let id = element.get("affiliationIdentifier");
-    let is_ror = element
-        .get("affiliationIdentifierScheme")
-        .eq_ignore_ascii_case("ROR")
-        || id.contains("ror.org/");
     Affiliation {
         name: element.content(),
-        ror: if is_ror { id } else { "" }.to_owned(),
+        ror: if is_ror(element) { id } else { "" }.to_owned(),
     }
+}
+
+fn is_ror(affiliation: &Element) -> bool {
+    let scheme = affiliation.get("affiliationIdentifierScheme");
+    let id = affiliation.get("affiliationIdentifier");
+    scheme.eq_ignore_ascii_case("ROR") || id.contains("ror.org/")
 }
 
 /// Laboratories of the multi-scale network are contributors with an identifier of their own.
@@ -359,16 +400,22 @@ fn laboratory(element: &Element) -> Option<Laboratory> {
 /// DataCite repeats a contributor for every role. The form shows one entry with all roles.
 fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
     let party = party(element, "contributorName");
-    if party.is_empty() {
+    let affiliations = affiliations(element);
+    let role = Role::parse(element.get("contributorType"));
+    if party.is_empty() && affiliations.is_empty() && role.is_none() {
         return;
     }
-    let role = Role::parse(element.get("contributorType")).unwrap_or(Role::Other);
+    let role = role.unwrap_or(Role::Other);
     let known = (contributors.iter_mut())
         // The same role twice stands for two contacts with different addresses.
-        .find(|entry| entry.party.is_same(&party) && !entry.roles.contains(&role));
+        .find(|entry| {
+            let is_same = entry.party.is_same(&party)
+                || (entry.party.is_equally_empty(&party) && entry.affiliations == affiliations);
+            is_same && !entry.roles.contains(&role)
+        });
     if let Some(known) = known {
         known.roles.push(role);
-        for affiliation in affiliations(element) {
+        for affiliation in affiliations {
             if !known.affiliations.contains(&affiliation) {
                 known.affiliations.push(affiliation);
             }
@@ -376,7 +423,7 @@ fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
     } else {
         contributors.push(Contributor {
             party,
-            affiliations: affiliations(element),
+            affiliations,
             roles: vec![role],
             reachability: Reachability::default(),
         });
@@ -390,7 +437,8 @@ fn iso_contact(element: &Element) -> (Party, Reachability) {
     };
     let individual = text("individualName");
     let organisation = text("organisationName");
-    let party = if individual.is_empty() {
+    let is_person = !element.descendants("individualName").is_empty();
+    let party = if !is_person {
         Party::Institution { name: organisation }
     } else if crate::orcid::validate(&individual).is_ok() {
         Party::Person(Person {
@@ -414,11 +462,12 @@ fn iso_contact(element: &Element) -> (Party, Reachability) {
 
 /// Adds an address from ISO or ICGEM. DataCite has no place for it.
 fn add_contact(contributors: &mut Vec<Contributor>, party: Party, reachability: Reachability) {
-    if party.is_empty() {
+    if party.is_empty() && reachability == Reachability::default() {
         return;
     }
+    let is_same = |other: &Party| other.is_same(&party) || other.is_equally_empty(&party);
     let mut same = (contributors.iter_mut())
-        .filter(|entry| entry.is_contact() && entry.party.is_same(&party))
+        .filter(|entry| entry.is_contact() && is_same(&entry.party))
         .collect::<Vec<_>>();
     // ISO repeats a person for every affiliation.
     if same.iter().any(|entry| entry.reachability == reachability) {
@@ -443,6 +492,7 @@ fn drop_repetitions(contributors: &mut Vec<Contributor>) {
     let mut kept: Vec<Contributor> = Vec::new();
     for entry in contributors.drain(..) {
         let is_known = kept.iter().any(|known| {
+            // Without a name, nobody knows whether it is a repetition.
             known.party.is_same(&entry.party)
                 && entry.roles.iter().all(|role| known.roles.contains(role))
                 && (entry.affiliations.iter())
@@ -481,6 +531,7 @@ fn coverages(
     let extents = iso
         .map(|iso| iso.descendants("EX_Extent"))
         .unwrap_or_default();
+    let mut zones = Vec::new();
     if extents.len() == places.len() && !extents.is_empty() {
         let position = |extent: &Element, name: &str| {
             let found = extent.descendants(name).into_iter().next();
@@ -494,6 +545,7 @@ fn coverages(
                 format!("{start}/{end}")
             })
             .collect();
+        zones = extents.into_iter().map(time_zone).collect();
     }
     let empty = Element::new("geoLocation");
     let count = places.len().max(periods.len());
@@ -501,9 +553,20 @@ fn coverages(
         .map(|index| {
             let place = places.get(index).copied().unwrap_or(&empty);
             let period = periods.get(index).map_or("", String::as_str);
-            coverage(place, period)
+            Coverage {
+                zone: zones.get(index).cloned().unwrap_or_default(),
+                ..coverage(place, period)
+            }
         })
         .collect()
+}
+
+/// The name of the time zone, next to the offsets that the times contain anyway.
+fn time_zone(extent: &Element) -> String {
+    let periods = extent.descendants("TimePeriod");
+    let mut names = periods.iter().flat_map(|period| period.all("name"));
+    let zone = names.find(|name| name.get("codeSpace") == TIME_ZONES);
+    zone.map(Element::content).unwrap_or_default()
 }
 
 fn coverage(place: &Element, period: &str) -> Coverage {
@@ -575,12 +638,16 @@ mod tests {
             r#"<resource xmlns="http://datacite.org/schema/kernel-4">{content}</resource>"#
         ))
         .unwrap()
+        .dataset
     }
 
     #[test]
     fn other_files_are_refused() {
         for text in ["", "Hello", "<resource>", "{\"titles\": "] {
-            assert!(matches!(read(text), Err(ImportError::Syntax(_))), "{text}");
+            assert!(
+                matches!(read(text), Err(ImportError::Syntax { .. })),
+                "{text}"
+            );
         }
         for text in [
             "<html/>",
@@ -598,7 +665,8 @@ mod tests {
                 "titles": {"title": {"value": "One"}}, "publicationYear": {"value": 2026}
             }}"#,
         )
-        .unwrap();
+        .unwrap()
+        .dataset;
         assert_eq!(dataset.doi, "10.5880/x");
         assert_eq!(dataset.year, "2026");
         assert_eq!(dataset.titles[0].text, "One");

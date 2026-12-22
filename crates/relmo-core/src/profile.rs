@@ -21,8 +21,7 @@ pub struct Hit {
 
 /// Reads a record. `today` as `YYYY-MM-DD` decides which affiliations are over.
 ///
-/// Only affiliations with a ROR ID count. The others are free text that ORCID could not
-/// recognise.
+/// Affiliations that ORCID could not find in ROR only have a name.
 pub fn read(record: &Value, today: &str) -> Profile {
     let name = &record["person"]["name"];
     let mut profile = Profile {
@@ -42,9 +41,8 @@ pub fn read(record: &Value, today: &str) -> Profile {
         let groups = activities[list]["affiliation-group"].as_array();
         for group in groups.into_iter().flatten() {
             let summary = &group["summaries"][0][summary];
-            let found = affiliation(summary).filter(|_| is_current(summary, today));
-            if let Some(found) = found.filter(|found| !profile.affiliations.contains(found)) {
-                profile.affiliations.push(found);
+            if let Some(found) = affiliation(summary).filter(|_| is_current(summary, today)) {
+                add(&mut profile.affiliations, found);
             }
         }
     }
@@ -54,15 +52,31 @@ pub fn read(record: &Value, today: &str) -> Profile {
 fn affiliation(summary: &Value) -> Option<Affiliation> {
     let organisation = &summary["organization"];
     let known = &organisation["disambiguated-organization"];
-    if known["disambiguation-source"] != "ROR" {
-        return None;
-    }
-    let id = text(&known["disambiguated-organization-identifier"]);
+    let id = if known["disambiguation-source"] == "ROR" {
+        text(&known["disambiguated-organization-identifier"])
+    } else {
+        String::new()
+    };
     let affiliation = Affiliation {
         name: text(&organisation["name"]),
         ror: id.rsplit('/').next().unwrap_or_default().to_owned(),
     };
-    (!affiliation.name.is_empty() && !affiliation.ror.is_empty()).then_some(affiliation)
+    (!affiliation.name.is_empty()).then_some(affiliation)
+}
+
+/// Several jobs at the same organisation are one affiliation. Some of them may have the ROR
+/// ID and some not.
+fn add(affiliations: &mut Vec<Affiliation>, new: Affiliation) {
+    let is_same = |known: &&mut Affiliation| {
+        known.ror == new.ror && !new.ror.is_empty()
+            || known.name.to_lowercase() == new.name.to_lowercase()
+                && (known.ror.is_empty() || new.ror.is_empty())
+    };
+    match affiliations.iter_mut().find(is_same) {
+        Some(known) if known.ror.is_empty() => *known = new,
+        Some(_) => {}
+        None => affiliations.push(new),
+    }
 }
 
 /// A year or a month alone stands for its last day.
@@ -153,7 +167,11 @@ mod tests {
                     job("GFZ", "https://ror.org/04z8jg394", Value::Null),
                     job("GFZ", "04z8jg394", year("2026")),
                     job("Past", "https://ror.org/000000001", year("2025")),
-                    job("Without ROR", "", Value::Null),
+                    job("Observatory", "", Value::Null),
+                    job("gfz", "", Value::Null),
+                    job("Institute", "", Value::Null),
+                    job("Institute", "https://ror.org/000000002", Value::Null),
+                    job("", "https://ror.org/000000003", Value::Null),
                 ]},
                 "educations": { "affiliation-group": [{ "summaries": [{ "education-summary": {
                     "end-date": { "year": { "value": "2026" }, "month": { "value": "02" } },
@@ -174,11 +192,15 @@ mod tests {
                 .map(|affiliation| affiliation.name)
                 .collect::<Vec<_>>()
         };
-        assert_eq!(names("2026-02-28"), ["GFZ", "Uni"]);
-        assert_eq!(names("2026-03-01"), ["GFZ"]);
+        let jobs = ["GFZ", "Observatory", "Institute"];
+        assert_eq!(names("2026-02-28"), [&jobs[..], &["Uni"]].concat());
+        assert_eq!(names("2026-03-01"), jobs);
         let profile = read(&record, "2026-03-01");
         assert_eq!(profile.person.display_name(), "Muster, Erika");
-        assert_eq!(profile.affiliations[0].ror, "04z8jg394");
+        let rors: Vec<_> = (profile.affiliations.iter())
+            .map(|affiliation| affiliation.ror.as_str())
+            .collect();
+        assert_eq!(rors, ["04z8jg394", "", "000000002"]);
         assert_eq!(read(&Value::Null, ""), Profile::default());
     }
 

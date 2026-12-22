@@ -6,6 +6,7 @@ use std::collections::HashSet;
 use serde::Deserialize;
 
 use crate::dataset::Keyword;
+use crate::search::Found;
 use crate::vocabulary::KeywordThesaurus;
 
 /// Between the names of a path, as ELMO writes them.
@@ -20,6 +21,9 @@ const GENERAL_VOCABULARIES: [&str; 5] = [
     "geologicalsetting",
     "subsurface",
 ];
+
+/// The names of the vocabularies of GCMD. They stand above all concepts.
+const GCMD_VOCABULARIES: [&str; 3] = ["science keywords", "platforms", "instruments"];
 
 /// Reads `https://epos-msl.uu.nl/voc/materials/1.3/`, in any version.
 fn is_general(id: &str) -> bool {
@@ -81,6 +85,7 @@ pub struct Node {
     /// Index behind the last descendant.
     end: usize,
     folded_text: String,
+    folded_description: String,
 }
 
 /// A row of the tree as it is drawn, with the values that screen readers need.
@@ -202,6 +207,18 @@ impl Thesaurus {
         self.nodes[index].end > index + 1
     }
 
+    /// Whether an entry at the top only names its vocabulary, or a part of it that has no
+    /// address as a concept. That says nothing about a dataset, so it is no keyword.
+    pub fn is_heading(&self, index: usize) -> bool {
+        let Node { id, text, .. } = &self.nodes[index];
+        if self.nodes[index].parent.is_some() || !self.nodes[index].above.is_empty() {
+            return false;
+        }
+        GCMD_VOCABULARIES.contains(&text.to_lowercase().as_str())
+            || id.contains("/gemet/supergroup/")
+            || without_version(id).is_some_and(|(_, concept)| concept.is_empty())
+    }
+
     /// Names from the top-level concept down to this one, joined as in ELMO.
     pub fn path(&self, index: usize) -> String {
         let mut names = Vec::new();
@@ -276,19 +293,24 @@ impl Thesaurus {
     }
 
     /// Concepts to suggest for a text that somebody types: first those whose own name
-    /// starts with it.
-    pub fn suggest(&self, query: &str, most: usize) -> Vec<usize> {
+    /// starts with it. Definitions do not count here, because the list does not show them.
+    pub fn suggest(&self, query: &str, most: usize) -> Found {
         let folded = query.trim().to_lowercase();
-        let Some(matches) = self.search(query) else {
-            return Vec::new();
-        };
-        let mut hits: Vec<_> = matches.hits.into_iter().collect();
-        hits.sort_by_key(|index| (!self.nodes[*index].folded_text.starts_with(&folded), *index));
-        hits.truncate(most);
-        hits
+        let words: Vec<&str> = folded.split_whitespace().collect();
+        if words.is_empty() {
+            return Found::default();
+        }
+        let name = |index: &usize| &self.nodes[*index].folded_text;
+        let fits = |index: &usize| words.iter().all(|word| name(index).contains(word));
+        let mut hits: Vec<_> = (0..self.len())
+            .filter(|index| fits(index) && !self.is_heading(*index))
+            .collect();
+        hits.sort_by_key(|index| !name(index).starts_with(&folded));
+        Found::new(hits, most)
     }
 
-    /// Finds all concepts that contain every word of the query. `None` for an empty query.
+    /// Finds all concepts with every word of the query in their name or definition. `None`
+    /// for an empty query.
     pub fn search(&self, query: &str) -> Option<Matches> {
         let folded = query.to_lowercase();
         let words: Vec<&str> = folded.split_whitespace().collect();
@@ -297,7 +319,10 @@ impl Thesaurus {
         }
         let mut matches = Matches::default();
         for (index, node) in self.nodes.iter().enumerate() {
-            if words.iter().all(|word| node.folded_text.contains(word)) {
+            let has = |word: &&str| {
+                node.folded_text.contains(word) || node.folded_description.contains(word)
+            };
+            if words.iter().all(has) {
                 matches.hits.insert(index);
                 let mut current = Some(index);
                 while let Some(shown) = current {
@@ -370,6 +395,7 @@ fn push(nodes: &mut Vec<Node>, raw: RawNode, parent: Option<usize>, depth: usize
     let index = nodes.len();
     nodes.push(Node {
         folded_text: raw.text.to_lowercase(),
+        folded_description: raw.description.to_lowercase(),
         id: raw.id,
         text: raw.text,
         description: raw.description,
@@ -468,6 +494,46 @@ mod tests {
         assert_eq!(thesaurus.search("rock ign").unwrap().len(), 1);
         assert!(thesaurus.search("rock water").unwrap().is_empty());
         assert_eq!(thesaurus.search("  "), None);
+    }
+
+    #[test]
+    fn search_reads_the_definitions() {
+        let thesaurus = Thesaurus::parse(
+            r#"{"data":[
+                {"id":"1","text":"Earthquakes","description":"Sudden release of SEISMIC energy"},
+                {"id":"2","text":"seismic networks"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(thesaurus.search("seismic").unwrap().len(), 2);
+        // The words can be in different places.
+        assert_eq!(thesaurus.search("seismic earth").unwrap().len(), 1);
+        assert_eq!(thesaurus.suggest("seismic", 9).places, [1]);
+    }
+
+    #[test]
+    fn names_of_vocabularies_are_no_keywords() {
+        let gemet = "http://www.eionet.europa.eu/gemet";
+        let file = format!(
+            r#"{{"data":[
+                {{"id":"a","text":"Science Keywords","children":[
+                    {{"id":"b","text":"EARTH SCIENCE","children":[
+                        {{"id":"c","text":"Platforms"}}]}}]}},
+                {{"id":"{gemet}/supergroup/1","text":"NATURAL ENVIRONMENT","children":[
+                    {{"id":"{gemet}/group/2","text":"AIR"}}]}},
+                {{"id":"https://epos-msl.uu.nl/voc/materials/1.3/","text":"Material","children":[
+                    {{"id":"https://epos-msl.uu.nl/voc/materials/1.3/rock","text":"rock"}}]}},
+                {{"id":"http://resource.geosciml.org/classifier/ics/ischart/Phanerozoic",
+                    "text":"Phanerozoic"}}]}}"#
+        );
+        let thesaurus = Thesaurus::parse(&file).unwrap();
+        let headings = |thesaurus: &Thesaurus| {
+            let is_heading = |index: &usize| thesaurus.is_heading(*index);
+            (0..thesaurus.len()).filter(is_heading).collect::<Vec<_>>()
+        };
+        assert_eq!(headings(&thesaurus), [0, 3, 5]);
+        assert_eq!(thesaurus.suggest("science", 9).places, [1]);
+        // Here a concept is at the top because the rest is missing.
+        assert_eq!(headings(&thesaurus.with_branches(&["c"])), [0; 0]);
     }
 
     fn keyword(text: &str, id: &str) -> Keyword {
@@ -578,9 +644,10 @@ mod tests {
     #[test]
     fn suggests_names_with_the_same_start_first() {
         let thesaurus = sample();
-        assert_eq!(thesaurus.suggest("s", 9), [1, 7, 4]);
-        assert_eq!(thesaurus.suggest("ROCK", 1), [1]);
-        assert!(thesaurus.suggest(" ", 9).is_empty());
+        assert_eq!(thesaurus.suggest("s", 9).places, [1, 7, 4]);
+        let rocks = thesaurus.suggest("ROCK", 1);
+        assert_eq!((rocks.places, rocks.total), (vec![1], 2));
+        assert_eq!(thesaurus.suggest(" ", 9), Found::default());
     }
 
     #[test]
@@ -593,6 +660,7 @@ mod tests {
         let end = thesaurus.general_end().unwrap();
         let general = roots.iter().filter(|row| row.node < end);
         assert_eq!(general.count(), GENERAL_VOCABULARIES.len());
+        assert!(roots.iter().all(|row| thesaurus.is_heading(row.node)));
         assert!(thesaurus.len() > 2_500);
         let everything: HashSet<usize> = (0..thesaurus.len()).collect();
         assert_eq!(thesaurus.rows(&everything, None).len(), thesaurus.len());

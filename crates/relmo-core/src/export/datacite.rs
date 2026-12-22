@@ -1,6 +1,6 @@
 //! DataCite Metadata Schema 4.7.
 
-use super::Context;
+use super::{Context, PUBLISHER};
 use crate::coverage::Coverage;
 use crate::dataset::{Affiliation, Author, Dataset, Funding, Keyword, Laboratory, License, Party};
 use crate::vocabulary::{FunderIdType, RelationType, Role, TitleType};
@@ -18,7 +18,7 @@ pub fn resource(dataset: &Dataset, context: &Context) -> Element {
         .child(Element::with_text("identifier", &dataset.doi).attribute("identifierType", "DOI"))
         .child(Element::new("creators").children(dataset.authors.iter().map(creator)))
         .child(titles(dataset))
-        .child(Element::with_text("publisher", "GFZ Data Services").attribute("xml:lang", "en"))
+        .child(Element::with_text("publisher", PUBLISHER).attribute("xml:lang", "en"))
         .child(Element::with_text("publicationYear", &dataset.year))
         .child(resource_type(dataset))
         .child(subjects(dataset))
@@ -69,7 +69,8 @@ fn name(party: &Party, element: &'static str, with_type: bool) -> Vec<Element> {
         Party::Institution { name } => (name.clone(), "Organizational"),
     };
     let mut display_name = Element::with_text(element, display_name);
-    if with_type {
+    // Only the type tells that a nameless entry of a draft is a person.
+    if with_type || party.is_empty() {
         display_name = display_name.attribute("nameType", name_type);
     }
     let mut elements = vec![display_name];
@@ -189,20 +190,21 @@ fn dates(dataset: &Dataset, context: &Context) -> Element {
 }
 
 fn related_identifiers(dataset: &Dataset) -> Option<Element> {
-    let related = |identifier: &str, kind: &'static str, relation: RelationType| {
+    let related = |identifier: &str, kind: &'static str, relation: &'static str| {
         Element::with_text("relatedIdentifier", identifier)
             .optional_attribute("relatedIdentifierType", kind)
-            .attribute("relationType", relation.as_str())
+            .optional_attribute("relationType", relation)
     };
-    let works = dataset.related_works.iter().filter_map(|work| {
+    let works = dataset.related_works.iter().map(|work| {
         let kind = work.identifier_type.map_or("", |kind| kind.as_str());
-        Some(related(&work.identifier, kind, work.relation?))
+        let relation = work.relation.map_or("", |relation| relation.as_str());
+        related(&work.identifier, kind, relation)
     });
     let instruments = dataset.instruments.iter().map(|instrument| {
         related(
             &instrument.pid,
             instrument.pid_type.as_str(),
-            RelationType::IsCollectedBy,
+            RelationType::IsCollectedBy.as_str(),
         )
     });
     let identifiers: Vec<_> = works.chain(instruments).collect();
@@ -238,7 +240,7 @@ fn geo_location(coverage: &Coverage) -> Element {
     };
     let area = if !coverage.has_coordinates() {
         None
-    } else if coverage.lat_max.is_empty() {
+    } else if coverage.is_point() {
         Some(Element::new("geoLocationPoint").children(coordinates([
             ("pointLongitude", &coverage.lng_min),
             ("pointLatitude", &coverage.lat_min),

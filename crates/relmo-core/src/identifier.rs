@@ -15,11 +15,47 @@ pub enum Recognised {
     Registered(String),
 }
 
+/// The type that an identifier names itself, for example `PMID:12082125`.
+fn named_type(value: &str) -> Option<IdentifierType> {
+    let value = value.to_ascii_lowercase();
+    let (name, rest) = value.split_once(':')?;
+    match name {
+        "pmid" => Some(IdentifierType::Pmid),
+        "rrid" => Some(IdentifierType::Rrid),
+        "swh" => Some(IdentifierType::Swhid),
+        "urn" => match rest.split(':').next() {
+            Some("lsid") => Some(IdentifierType::Lsid),
+            // These have a type of their own, which has other ways to write them.
+            Some("isbn" | "issn" | "istc" | "igsn") => None,
+            _ => Some(IdentifierType::Urn),
+        },
+        _ => None,
+    }
+}
+
+/// How files contain an identifier. PubMed only consists of numbers, although everybody
+/// writes `PMID:` in front of them.
+pub fn bare(value: &str, kind: IdentifierType) -> &str {
+    let value = value.trim();
+    let prefix = value.get(.."PMID:".len());
+    if kind == IdentifierType::Pmid && prefix.is_some_and(|it| it.eq_ignore_ascii_case("PMID:")) {
+        return value["PMID:".len()..].trim_start();
+    }
+    value
+}
+
 /// Decides between the types whose format fits to the whole text.
 pub fn recognise(value: &str, fitting: &[IdentifierType]) -> Recognised {
-    use IdentifierType::{ArXiv, Doi, Ean13, Handle, Igsn, Isbn, Raid, Url};
+    use IdentifierType::{ArXiv, Doi, Ean13, Handle, Igsn, Isbn, Raid, Rrid, Url};
 
     let value = value.trim();
+    if let Some(kind) = named_type(value) {
+        return if fitting.contains(&kind) {
+            Recognised::Known(kind)
+        } else {
+            Recognised::Unknown
+        };
+    }
     if let Some(doi) = bare_doi(value) {
         let is_offered = fitting.iter().any(|kind| [Doi, Igsn, Raid].contains(kind));
         return if is_offered {
@@ -33,6 +69,9 @@ pub fn recognise(value: &str, fitting: &[IdentifierType]) -> Recognised {
         .filter(|kind| has_check_digit(value, *kind))
         // Any number would be a handle.
         .filter(|kind| *kind != Handle || !is_number(value))
+        // The pattern accepts any two words with a colon between them. Without their name,
+        // these look like `SCR_014641`.
+        .filter(|kind| *kind != Rrid || value.contains('_'))
         .collect();
     // A wrong address of one of these is not just any address.
     let namespace = address.as_ref().and_then(|address| match address.host {
@@ -69,9 +108,12 @@ pub fn recognise(value: &str, fitting: &[IdentifierType]) -> Recognised {
     }
 }
 
-/// ISBN and EAN contain a digit that is calculated from the others.
+/// ISBN, ISSN and EAN contain a digit that is calculated from the others.
 pub fn has_check_digit(value: &str, kind: IdentifierType) -> bool {
     match kind {
+        IdentifierType::Issn | IdentifierType::Eissn | IdentifierType::Lissn => {
+            has_issn_digit(value.trim())
+        }
         IdentifierType::Isbn => has_isbn_digit(value.trim()),
         IdentifierType::Ean13 => has_ean_digit(value.trim()),
         _ => true,
@@ -90,6 +132,23 @@ fn has_ean_digit(value: &str) -> bool {
         .map(|(index, digit)| u32::from(digit - b'0') * if index % 2 == 0 { 1 } else { 3 })
         .sum();
     sum.is_multiple_of(10)
+}
+
+fn has_issn_digit(value: &str) -> bool {
+    let digits = |character: char| character.is_ascii_digit() || matches!(character, 'x' | 'X');
+    // A word such as "ISSN" may stand in front of the number.
+    let number = value.trim_start_matches(|character: char| !character.is_ascii_digit());
+    let number: Vec<char> = number.chars().filter(|it| digits(*it)).collect();
+    let [body @ .., last] = number.as_slice() else {
+        return false;
+    };
+    if body.len() != 7 {
+        return false;
+    }
+    let sum: u32 = (body.iter().zip((2..=8).rev()))
+        .map(|(digit, weight)| digit.to_digit(10).unwrap_or(0) * weight)
+        .sum();
+    (sum + last.to_digit(10).unwrap_or(10)).is_multiple_of(11)
 }
 
 fn has_isbn_digit(value: &str) -> bool {
@@ -205,6 +264,17 @@ mod tests {
             ("ISBN: 080442957X", &[Isbn], Isbn),
             ("4006381333931", &[Ean13, Handle], Ean13),
             ("21.T11998/0000", &[Handle], Handle),
+            ("PMID:12082125", &[Pmid, Rrid], Pmid),
+            ("urn:nbn:de:101:1-201102033592", &[Rrid, Urn], Urn),
+            ("urn:lsid:ubio.org:namebank:11815", &[Lsid, Urn], Lsid),
+            (
+                "swh:1:cnt:94a9ed024d3859793618152ea559a168bbcbb5e2",
+                &[Rrid, Swhid],
+                Swhid,
+            ),
+            ("RRID:SCR_014641", &[Rrid], Rrid),
+            ("SCR_014641", &[Rrid], Rrid),
+            ("1562-6865", &[Issn], Issn),
         ] {
             assert_eq!(
                 recognise(value, fitting),
@@ -227,6 +297,11 @@ mod tests {
             // Wrong check digits
             ("978-3-16-148410-1", &[Isbn]),
             ("4006381333932", &[Ean13]),
+            ("1562-6866", &[Issn]),
+            // ERNIE's pattern for RRID accepts this.
+            ("something:else", &[Rrid]),
+            // ERNIE does not offer the type.
+            ("PMID:12082125", &[Rrid]),
             // Addresses of known services that their own format does not accept
             ("https://arxiv.org/abs/x", &[Url]),
             ("https://user@arxiv.org/abs/2101.00001", &[ArXiv, Url]),
@@ -235,6 +310,20 @@ mod tests {
             ("10.1000/1", &[Handle]),
         ] {
             assert_eq!(recognise(value, fitting), Recognised::Unknown, "{value}");
+        }
+    }
+
+    #[test]
+    fn check_digits() {
+        for (value, kind, is_right) in [
+            ("0077-5606", Issn, true),
+            ("ISSN 2434-561X", Eissn, true),
+            ("2434-561x", Lissn, true),
+            ("0077-5607", Issn, false),
+            ("0077-560", Issn, false),
+            ("anything", Url, true),
+        ] {
+            assert_eq!(has_check_digit(value, kind), is_right, "{value}");
         }
     }
 
