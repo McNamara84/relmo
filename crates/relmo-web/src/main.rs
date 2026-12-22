@@ -30,6 +30,7 @@ mod i18n;
 mod icons;
 mod instruments;
 mod keywords;
+mod laboratories;
 mod lists;
 mod map_dialog;
 mod orcid_search;

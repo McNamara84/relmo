@@ -174,7 +174,7 @@ impl Profile {
     pub fn of(variant: Variant) -> Self {
         match variant {
             Variant::Msl => Self::ElmoMsl,
-            Variant::Standard | Variant::Igsn | Variant::Gem => Self::Elmo,
+            Variant::Standard | Variant::Gem => Self::Elmo,
         }
     }
 

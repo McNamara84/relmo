@@ -206,7 +206,7 @@ impl Environment<'_> {
 
     /// ELMO's switches still work, so its compose files can be taken over.
     fn variant(&self) -> Result<Variant, String> {
-        let variant = self.parse("RELMO_VARIANT", "standard, msl, igsn or gem")?;
+        let variant = self.parse("RELMO_VARIANT", "standard, msl or gem")?;
         let is_on = |name| self.switch(name).unwrap_or_default();
         Ok(variant.unwrap_or_else(|| {
             if is_on("SHOW_MSL_MODE") {

@@ -3,6 +3,7 @@
 use dioxus::core::Task;
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
+use relmo_core::config::Variant;
 
 use crate::api::{self, Draft, Found};
 use crate::form::Form;
@@ -14,8 +15,16 @@ use crate::{browser, doi};
 const PAUSE: u32 = 15_000;
 /// Milliseconds between two looks at whether the last request is finished.
 const PATIENCE: u32 = 100;
-/// Where the browser remembers the number of the draft.
-const STORAGE_KEY: &str = "draft";
+
+/// Where the browser remembers the number of the draft. All editions run on the same host
+/// and therefore share the storage, but not the drafts.
+fn storage_key(variant: Variant) -> &'static str {
+    match variant {
+        Variant::Standard => "draft",
+        Variant::Msl => "draft-msl",
+        Variant::Gem => "draft-gem",
+    }
+}
 
 #[derive(Clone, Debug, Default, PartialEq)]
 enum Status {
@@ -63,12 +72,16 @@ impl Drafts {
         drafts
     }
 
+    fn key(self) -> &'static str {
+        storage_key(self.form.variant)
+    }
+
     /// Looks for a draft from an earlier visit.
     pub async fn look(mut self) {
-        let id = browser::load(STORAGE_KEY);
+        let id = browser::load(self.key());
         match api::find_draft(id.as_deref()).await {
             Err(failure) => self.status.set(Status::Failed(failure.to_string())),
-            Ok(None) => browser::store(STORAGE_KEY, None),
+            Ok(None) => browser::store(self.key(), None),
             Ok(Some(found)) => match &found.draft {
                 Some(draft) if *draft == self.form.draft() => {
                     self.saved.set(draft.clone());
@@ -79,7 +92,7 @@ impl Drafts {
                     self.offer.set(Some(found));
                 }
                 // Another version of RELMO wrote it. The next draft gets a new number.
-                None => browser::store(STORAGE_KEY, None),
+                None => browser::store(self.key(), None),
             },
         }
     }
@@ -138,7 +151,7 @@ impl Drafts {
     }
 
     fn keep(mut self, id: String, at: String) {
-        browser::store(STORAGE_KEY, Some(&id));
+        browser::store(self.key(), Some(&id));
         self.id.set(Some(id));
         // Somebody may have typed something in the meantime.
         if self.timer.peek().is_none() {
@@ -178,7 +191,7 @@ impl Drafts {
             match api::delete_draft(&id).await {
                 Ok(()) | Err(api::Failure::Status(404)) => {
                     self.id.set(None);
-                    browser::store(STORAGE_KEY, None);
+                    browser::store(self.key(), None);
                     self.status.set(Status::Deleted);
                 }
                 // The next draft replaces it.

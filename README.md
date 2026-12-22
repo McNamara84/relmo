@@ -2,7 +2,13 @@
 
 RELMO is the port of the metadata editor [ELMO](https://github.com/McNamara84/elmo) to Rust. User interface and server are built with [Dioxus](https://dioxuslabs.com) and [Axum](https://github.com/tokio-rs/axum). In the end it should offer the same functions as ELMO.
 
-**Status:** the standard edition is complete: the form with all its sections, drafts, saving, loading, submitting, help and guide. What only the editions MSL, IGSN and GEM have is still missing.
+**Status:** the editions Standard and MSL are complete: the form with all its sections, drafts, saving, loading, submitting, help and guide. The edition GEM is still missing.
+
+| Edition | For | What is different |
+| --- | --- | --- |
+| `standard` | research data of all kinds | |
+| `msl` | [EPOS Multi-Scale Laboratories](https://epos-msl.uu.nl/) | additionally the originating laboratories and the MSL vocabularies, a list of resource types of its own, two free keywords from the start |
+| `gem` | gravity field models | not yet available, looks like `standard` |
 
 ## Try it with Docker
 
@@ -15,7 +21,7 @@ RELMO then runs at <http://localhost:8080/relmo/>. The first build takes a few m
 
 ## Stage
 
-Every merge into `main` that passes the tests runs a few minutes later at <https://env.rz-vm182.gfz.de/relmo/>. [Stage](docs/deployment.md) describes how that works and how to set it up in Portainer.
+Every merge into `main` that passes the tests runs a few minutes later at <https://env.rz-vm182.gfz.de/relmo/> and [`/relmo-msl/`](https://env.rz-vm182.gfz.de/relmo-msl/). [Stage](docs/deployment.md) describes how that works and how to set it up in Portainer.
 
 ## Development
 
@@ -64,7 +70,7 @@ RELMO understands the names that ELMO uses in its compose files. A value that ma
 | Variable | Meaning | Default |
 | --- | --- | --- |
 | `RELMO_BASE_PATH` | Path of the instance, for example `/relmo-msl`. If empty, the proxy's `X-Forwarded-Prefix` applies. | empty |
-| `RELMO_VARIANT` | `standard`, `msl`, `igsn` or `gem`. If empty, ELMO's switches `SHOW_MSL_MODE` and `SHOW_GGMS_PROPERTIES` decide. So far, the form has all sections only for `standard`. | `standard` |
+| `RELMO_VARIANT` | `standard`, `msl` or `gem`. If empty, ELMO's switches `SHOW_MSL_MODE` and `SHOW_GGMS_PROPERTIES` decide. | `standard` |
 | `INSTANCE_TITLE` | Title in the header and the browser tab | `RELMO – GFZ Metadata Editor` |
 | `GOOGLE_MAPS_API_KEY` | Key for Google Maps. It is readable in the page and has to be restricted to your own addresses at Google. | empty |
 | `GOOGLE_MAPS_MAP_ID` | Map ID for the markers. If empty, Google's test ID applies, which is not meant for production. | empty |

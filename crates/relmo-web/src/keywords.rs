@@ -1,5 +1,8 @@
 //! Keywords from thesauri, one field for each thesaurus.
+//!
+//! The vocabularies of the multi-scale laboratories have a section of their own.
 
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -28,7 +31,7 @@ pub type Loaded = Option<Result<Shared, String>>;
 fn names(thesaurus: KeywordThesaurus) -> (&'static str, &'static str) {
     match thesaurus {
         KeywordThesaurus::Science => ("thesaurus-science", "help-scienceKeywords-keyword"),
-        KeywordThesaurus::Msl => ("thesaurus-msl", "help-keywords-keywordviewer"),
+        KeywordThesaurus::Msl => ("msl-keyword", "help-mslKeywords-keyword"),
         KeywordThesaurus::Platforms => ("thesaurus-platforms", "help-gcmd-platforms-keyword"),
         KeywordThesaurus::Instruments => (
             "thesaurus-gcmd-instruments",
@@ -41,6 +44,9 @@ fn names(thesaurus: KeywordThesaurus) -> (&'static str, &'static str) {
         KeywordThesaurus::Gemet => ("thesaurus-gemet", "help-gemet-keyword"),
     }
 }
+
+/// RELMO brings the vocabularies of the multi-scale laboratories along, ERNIE has all others.
+const MSL_ADDRESS: &str = "data/thesauri/msl-vocabularies.json";
 
 /// Splits the path to a concept into the way to it and its own name.
 pub fn tag(keyword: &Keyword) -> Tag {
@@ -55,6 +61,41 @@ pub fn tag(keyword: &Keyword) -> Tag {
     }
 }
 
+/// How many keywords are chosen, next to the heading.
+#[component]
+fn Count(count: usize) -> Element {
+    let i18n = use_context::<I18n>();
+    if count == 0 {
+        return rsx! {};
+    }
+    let text = i18n.fill("relmo.tree.selectedCount", &[("count", &count.to_string())]);
+    rsx! {
+        span { class: "badge badge-brand", "{text}" }
+    }
+}
+
+#[component]
+pub fn MslKeywords() -> Element {
+    let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
+    let thesaurus = KeywordThesaurus::Msl;
+    let name = i18n.t("keywords.mslKeywords");
+    let keywords = form.keywords.read();
+    let own = keywords.iter().filter(|it| it.thesaurus == thesaurus);
+
+    rsx! {
+        Section {
+            id: "msl-keywords",
+            title: name.clone(),
+            help: names(thesaurus).1,
+            meta: rsx! {
+                Count { count: own.count() }
+            },
+            ThesaurusField { thesaurus, name, address: MSL_ADDRESS, is_alone: true }
+        }
+    }
+}
+
 #[component]
 pub fn ThesaurusKeywords() -> Element {
     let i18n = use_context::<I18n>();
@@ -63,13 +104,16 @@ pub fn ThesaurusKeywords() -> Element {
     let offered = entries(lists.thesauri);
     let has_arrived = lists.thesauri.read().is_some();
     let keywords = form.keywords.read();
+    let keywords = keywords
+        .iter()
+        .filter(|it| it.thesaurus != KeywordThesaurus::Msl);
+    let count = keywords.clone().count();
     // A file may contain keywords of a thesaurus that this server does not offer.
     let is_other = |keyword: &Keyword| {
         let is_same = |row: &crate::lists::ThesaurusRow| row.thesaurus == keyword.thesaurus;
         has_arrived && !offered.iter().any(is_same)
     };
-    let others: Vec<_> = keywords.iter().filter(|it| is_other(it)).cloned().collect();
-    let count = keywords.len();
+    let others: Vec<_> = keywords.filter(|it| is_other(it)).cloned().collect();
 
     rsx! {
         Section {
@@ -77,9 +121,7 @@ pub fn ThesaurusKeywords() -> Element {
             title: i18n.t("keywords.thesaurus.name"),
             help: "help-thesauriKeywords",
             meta: rsx! {
-                if count > 0 {
-                    span { class: "badge badge-brand", {i18n.fill("relmo.tree.selectedCount", &[("count", &count.to_string())])} }
-                }
+                Count { count }
             },
             if has_arrived && offered.is_empty() {
                 p { class: "empty", {i18n.t("keywords.thesaurus.unavailable")} }
@@ -90,7 +132,7 @@ pub fn ThesaurusKeywords() -> Element {
                         key: "{row.file}",
                         thesaurus: row.thesaurus,
                         name: row.name.clone(),
-                        file: row.file,
+                        address: "api/v2/vocabs/thesauri/{row.file}",
                     }
                 }
                 if !others.is_empty() {
@@ -121,7 +163,14 @@ fn Others(keywords: Vec<Keyword>) -> Element {
 }
 
 #[component]
-fn ThesaurusField(thesaurus: KeywordThesaurus, name: String, file: &'static str) -> Element {
+fn ThesaurusField(
+    thesaurus: KeywordThesaurus,
+    name: String,
+    address: String,
+    /// Whether the heading of the section already says all that this field could.
+    #[props(default)]
+    is_alone: bool,
+) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
@@ -142,19 +191,30 @@ fn ThesaurusField(thesaurus: KeywordThesaurus, name: String, file: &'static str)
             is_wanted.set(true);
         }
     });
-    let loaded = use_resource(move || async move {
-        if !is_wanted() {
-            return None;
+    let loaded = use_resource(move || {
+        let address = address.clone();
+        async move {
+            if !is_wanted() {
+                return None;
+            }
+            let parse = match thesaurus {
+                KeywordThesaurus::Msl => Thesaurus::parse_msl,
+                _ => Thesaurus::parse,
+            };
+            let text = api::fetch_text(&address).await;
+            let parsed = text
+                .map_err(|error| error.to_string())
+                .and_then(|text| parse(&text).map_err(|error| error.to_string()));
+            Some(parsed.map(|it| Shared(Rc::new(it))))
         }
-        let text = api::fetch_text(&format!("api/v2/vocabs/thesauri/{file}")).await;
-        let parsed = text
-            .map_err(|error| error.to_string())
-            .and_then(|text| Thesaurus::parse(&text).map_err(|error| error.to_string()));
-        Some(parsed.map(|it| Shared(Rc::new(it))))
     });
     let loaded: ReadSignal<Loaded> = use_memo(move || loaded.read().clone().flatten()).into();
-    // Files may name a concept in another way than the thesaurus.
+    // Files may name a concept in another way than the thesaurus. As in ELMO, keywords of the
+    // multi-scale laboratories keep the version of the vocabulary that they were taken from.
     use_effect(move || {
+        if thesaurus == KeywordThesaurus::Msl {
+            return;
+        }
         let Some(Ok(Shared(source))) = &*loaded.read() else {
             return;
         };
@@ -177,6 +237,15 @@ fn ThesaurusField(thesaurus: KeywordThesaurus, name: String, file: &'static str)
         }
     });
 
+    // By concept, because a file may name one in another way than the thesaurus.
+    let chosen = use_memo(move || match &*loaded.read() {
+        Some(Ok(Shared(source))) => {
+            let own = own.read();
+            own.iter().filter_map(|it| source.find(it)).collect()
+        }
+        _ => HashSet::new(),
+    });
+
     let typed = query.read().clone();
     let is_searching = typed.trim().chars().count() >= SHORTEST_SEARCH;
     let (found, status) = match &*loaded.read() {
@@ -185,47 +254,46 @@ fn ThesaurusField(thesaurus: KeywordThesaurus, name: String, file: &'static str)
         Some(Err(_)) => (Vec::new(), Some(i18n.t("keywords.thesaurus.unavailable"))),
         Some(Ok(Shared(source))) => {
             let found = source.suggest(&typed, MOST_SUGGESTIONS);
-            let found: Vec<_> = (found.into_iter())
-                .map(|index| source.keyword(index, thesaurus))
-                .collect();
             let is_empty = found.is_empty();
             (found, is_empty.then(|| i18n.t("relmo.tree.none")))
         }
     };
-    let suggestions = found.iter().map(|keyword| Suggestion {
-        text: keyword.text.replace(SEPARATOR, " › "),
-        detail: String::new(),
-        is_chosen: Some(own.read().iter().any(|it| it.text == keyword.text)),
-    });
+    let suggestions = match &*loaded.read() {
+        Some(Ok(Shared(source))) => (found.iter())
+            .map(|node| Suggestion {
+                text: source.path(*node).replace(SEPARATOR, " › "),
+                is_chosen: Some(chosen.read().contains(node)),
+                ..Suggestion::default()
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
     let tags = own.read().iter().map(tag).collect::<Vec<_>>();
     let button = i18n.t("keywords.thesaurus.button");
 
     rsx! {
         div { class: "field",
-            div { class: "field-head",
-                label { r#for: "{id}", class: "field-label", "{name}" }
-                HelpButton { section: help, about: name.clone() }
+            if !is_alone {
+                div { class: "field-head",
+                    label { r#for: "{id}", class: "field-label", "{name}" }
+                    HelpButton { section: help, about: name.clone() }
+                }
             }
             div { class: "flex flex-wrap gap-2",
                 div { class: "flex-1 min-w-60",
                     Combobox {
                         id: "{id}",
                         label: "{name}",
-                        has_label: true,
+                        has_label: !is_alone,
                         value: typed.clone(),
-                        suggestions: suggestions.collect::<Vec<_>>(),
+                        suggestions,
                         status,
                         placeholder: i18n.t("keywords.thesaurus.label"),
                         onfocus: move |()| is_wanted.set(true),
                         oninput: move |text| query.set(text),
                         onchoose: move |index: usize| {
-                            let keyword = found[index].clone();
-                            let mut keywords = keywords.write();
-                            match keywords.iter().position(|it| it.thesaurus == thesaurus && it.text == keyword.text) {
-                                Some(place) => {
-                                    keywords.remove(place);
-                                }
-                                None => keywords.push(keyword),
+                            if let Some(Ok(Shared(source))) = &*loaded.read() {
+                                source.toggle(&mut keywords.write(), found[index], thesaurus);
                             }
                             query.set(String::new());
                         },

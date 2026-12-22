@@ -268,6 +268,7 @@ fn FunderField(
         text: funder.name.clone(),
         detail: detail(funder.id_type, &funder.id),
         is_chosen: None,
+        ..Suggestion::default()
     });
     rsx! {
         Field {

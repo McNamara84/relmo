@@ -149,6 +149,7 @@ pub fn Affiliations(here: Entry, affiliations: Vec<Affiliation>) -> Element {
         text: affiliation.name.clone(),
         detail: format!("https://ror.org/{}", affiliation.ror),
         is_chosen: None,
+        ..Suggestion::default()
     });
     let count = affiliations.len();
 

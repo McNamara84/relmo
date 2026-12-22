@@ -4,7 +4,6 @@ use std::collections::HashSet;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use relmo_core::dataset::Keyword;
 use relmo_core::thesaurus::{Matches, Row, Thesaurus};
 use relmo_core::vocabulary::KeywordThesaurus;
 use web_sys::{ScrollIntoViewOptions, ScrollLogicalPosition};
@@ -111,6 +110,14 @@ fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
         searched.0.search(&query)
     });
     let searched_source = source.clone();
+    let chosen = {
+        let source = source.clone();
+        use_memo(move || {
+            let selected = selected.read();
+            let nodes = selected.iter().filter_map(|it| source.0.find(it));
+            nodes.collect::<HashSet<_>>()
+        })
+    };
     let hits = matches.read().as_ref().map(Matches::len);
 
     rsx! {
@@ -164,17 +171,9 @@ fn Browser(source: Shared, thesaurus: KeywordThesaurus) -> Element {
                 source,
                 matches,
                 toggled: if hits.is_some() { closed_in_search } else { opened },
-                chosen: selected.read().iter().map(|keyword| keyword.id.clone()).collect::<HashSet<_>>(),
+                chosen,
                 onselect: move |node: usize| {
-                    let keyword = searched_source.0.keyword(node, thesaurus);
-                    let mut keywords = keywords.write();
-                    let is_same = |it: &Keyword| it.thesaurus == thesaurus && it.id == keyword.id;
-                    match keywords.iter().position(is_same) {
-                        Some(place) => {
-                            keywords.remove(place);
-                        }
-                        None => keywords.push(keyword),
-                    }
+                    searched_source.0.toggle(&mut keywords.write(), node, thesaurus);
                 },
             }
             if !selected.read().is_empty() {
@@ -201,8 +200,8 @@ fn Tree(
     source: Shared,
     matches: ReadSignal<Option<Matches>>,
     toggled: Signal<HashSet<usize>>,
-    /// The ids of the chosen concepts.
-    chosen: HashSet<String>,
+    /// The chosen concepts.
+    chosen: ReadSignal<HashSet<usize>>,
     onselect: EventHandler<usize>,
 ) -> Element {
     let i18n = use_context::<I18n>();
@@ -262,6 +261,14 @@ fn Tree(
         }
     };
 
+    // The multi-scale laboratories have two kinds of vocabularies.
+    let end = source.0.general_end();
+    let split = rows.partition_point(|row| end.is_none_or(|end| row.node < end));
+    let groups = [
+        ("relmo.tree.general", 0, &rows[..split]),
+        ("relmo.tree.domains", split, &rows[split..]),
+    ];
+
     rsx! {
         div {
             id: "tree",
@@ -271,23 +278,35 @@ fn Tree(
             "aria-label": i18n.t("keywords.thesaurus.title"),
             "aria-activedescendant": rows.get(active_row).map(|row| row_id(row.node)),
             onkeydown,
-            for (index , row) in rows.iter().copied().enumerate() {
-                TreeRow {
-                    key: "{row.node}",
-                    row,
-                    text: source.0.node(row.node).text.clone(),
-                    description: source.0.node(row.node).description.clone(),
-                    active: index == active_row,
-                    hit: matches.read().as_ref().is_some_and(|matches| matches.contains(row.node)),
-                    checked: chosen.contains(&source.0.node(row.node).id),
-                    ontoggle: move |()| {
-                        active.set(row.node);
-                        toggle(row.node);
-                    },
-                    onselect: move |()| {
-                        active.set(row.node);
-                        onselect.call(row.node);
-                    },
+            for (name , start , rows) in groups {
+                if !rows.is_empty() {
+                    div {
+                        key: "{name}",
+                        role: if end.is_some() { "group" } else { "none" },
+                        "aria-label": end.map(|_| i18n.t(name)),
+                        if end.is_some() {
+                            p { class: "tree-heading", "aria-hidden": "true", {i18n.t(name)} }
+                        }
+                        for (index , row) in rows.iter().copied().enumerate() {
+                            TreeRow {
+                                key: "{row.node}",
+                                row,
+                                text: source.0.node(row.node).text.clone(),
+                                description: source.0.node(row.node).description.clone(),
+                                active: start + index == active_row,
+                                hit: matches.read().as_ref().is_some_and(|matches| matches.contains(row.node)),
+                                checked: chosen.read().contains(&row.node),
+                                ontoggle: move |()| {
+                                    active.set(row.node);
+                                    toggle(row.node);
+                                },
+                                onselect: move |()| {
+                                    active.set(row.node);
+                                    onselect.call(row.node);
+                                },
+                            }
+                        }
+                    }
                 }
             }
         }

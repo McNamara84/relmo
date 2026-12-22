@@ -2,7 +2,7 @@
 
 use dioxus::prelude::*;
 
-use relmo_core::config::ClientConfig;
+use relmo_core::config::{ClientConfig, Part};
 use relmo_core::submission::{Event, EventKind};
 
 use crate::actions::ActionBar;
@@ -19,7 +19,8 @@ use crate::header::Header;
 use crate::help::{Help, HelpDialog};
 use crate::i18n::I18n;
 use crate::instruments::Instruments;
-use crate::keywords::ThesaurusKeywords;
+use crate::keywords::{MslKeywords, ThesaurusKeywords};
+use crate::laboratories::Laboratories;
 use crate::lists::Lists;
 use crate::people::People;
 use crate::related_work::RelatedWorks;
@@ -71,7 +72,7 @@ pub fn App() -> Element {
 #[component]
 fn FormPage(config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
-    Form::provide();
+    let form = Form::provide(config.variant);
     Rights::provide();
     let drafts = Drafts::provide();
     use_future(move || async move {
@@ -85,13 +86,20 @@ fn FormPage(config: ClientConfig) -> Element {
         })
         .await;
     });
+    let has = |part| form.parts.read().contains(&part);
     rsx! {
         main { id: "form", class: "page-width page-main", tabindex: "-1",
             p { class: "notice", {i18n.t("alerts.languageWarning")} }
             ResourceInformation {}
             People { group: Group::Authors, config: config.clone() }
             People { group: Group::Contributors, config: config.clone() }
+            if has(Part::Laboratories) {
+                Laboratories {}
+            }
             Descriptions {}
+            if has(Part::MslKeywords) {
+                MslKeywords {}
+            }
             ThesaurusKeywords {}
             FreeKeywords {}
             Dates {}

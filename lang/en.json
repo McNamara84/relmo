@@ -580,7 +580,9 @@
             "keys": "Arrow keys move through the tree, the space bar selects.",
             "done": "Done",
             "retry": "Try again",
-            "others": "Keywords from other thesauri"
+            "others": "Keywords from other thesauri",
+            "general": "General Keywords",
+            "domains": "Domain Specific Keywords"
         },
         "map": {
             "add": "Add coverage",
@@ -676,6 +678,10 @@
             "nothing": "Nothing found.",
             "found": "{count} matches",
             "position": "Match {position} of {count}"
+        },
+        "laboratories": {
+            "placeholder": "Browse the list or start typing …",
+            "otherDomains": "Other domains"
         }
     }
 }

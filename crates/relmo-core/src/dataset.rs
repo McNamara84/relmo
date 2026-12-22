@@ -128,6 +128,21 @@ pub struct Laboratory {
     pub ror: String,
 }
 
+impl Laboratory {
+    /// Takes over what a list knows about this laboratory. What the list leaves out stays.
+    pub fn update(&mut self, known: &Self) {
+        for (own, known) in [
+            (&mut self.name, &known.name),
+            (&mut self.affiliation, &known.affiliation),
+            (&mut self.ror, &known.ror),
+        ] {
+            if !known.is_empty() {
+                own.clone_from(known);
+            }
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Description {
     #[serde(rename = "type")]

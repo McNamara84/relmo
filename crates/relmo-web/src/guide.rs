@@ -1,7 +1,8 @@
 //! The guide: which parts belong to this edition, and the page that shows all of it.
 
 use dioxus::prelude::*;
-use relmo_core::config::{ClientConfig, Variant};
+use relmo_core::config::{ClientConfig, Part, Variant};
+use relmo_core::dataset::Dataset;
 use relmo_core::vocabulary::{DescriptionType, KeywordThesaurus};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -60,19 +61,23 @@ impl Text {
     }
 }
 
-/// Reads a text, leaves out what this edition does not have and fills in the lists of
-/// ERNIE.
-pub fn prepare(html: &str, config: &ClientConfig, lists: Lists) -> Option<Document> {
+/// Reads a text, leaves out what the form does not have and fills in the lists of ERNIE.
+pub fn prepare(
+    html: &str,
+    config: &ClientConfig,
+    parts: &[Part],
+    lists: Lists,
+) -> Option<Document> {
     let page = DomParser::new()
         .ok()?
         .parse_from_string(html, SupportedType::TextHtml)
         .ok()?;
     for part in all(&page, "[data-only]") {
         let is_ours = match part.get_attribute("data-only").as_deref() {
-            Some("msl") => config.variant == Variant::Msl,
             Some("gem") => config.variant == Variant::Gem,
             Some("institution-contact") => config.institutions_as_contact,
-            _ => true,
+            Some(name) => Part::parse(name).is_none_or(|part| parts.contains(&part)),
+            None => true,
         };
         if !is_ours {
             part.remove();
@@ -178,7 +183,8 @@ pub fn TextPage(text: Text, config: ClientConfig) -> Element {
     let page = use_memo(move || {
         let loaded = loaded.read();
         let html = loaded.as_ref()?.as_ref().ok()?;
-        let page = prepare(html, &config, lists)?;
+        let parts = Part::needed(config.variant, &Dataset::default());
+        let page = prepare(html, &config, &parts, lists)?;
         let body = page.body()?.inner_html();
         Some((contents(&page), body))
     });

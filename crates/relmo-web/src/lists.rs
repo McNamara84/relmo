@@ -5,12 +5,14 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
+use relmo_core::dataset::Laboratory;
 use relmo_core::vocabulary::{DescriptionType, IdentifierType, RelationType, Role, TitleType};
 use relmo_core::vocabulary::{KeywordThesaurus, ResourceType};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::api::{self, Failure};
+use crate::browser;
 
 /// Seconds to wait before asking again for a list that did not arrive.
 const RETRIES: [u32; 4] = [2, 5, 15, 60];
@@ -74,6 +76,13 @@ pub struct ThesaurusRow {
     pub name: String,
     /// The end of the address of its file.
     pub file: &'static str,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct LaboratoryRow {
+    pub laboratory: Laboratory,
+    /// The field of research. Empty if ERNIE does not say.
+    pub domain: String,
 }
 
 /// A row that consists of a name and maybe a description.
@@ -210,8 +219,8 @@ impl Lists {
 }
 
 /// The thesauri of the form in its order, with their key in the list of what ERNIE offers
-/// and with the name of their file. Those of the multi-scale laboratories belong to the
-/// variant for MSL.
+/// and with the name of their file. ERNIE does not have those of the multi-scale
+/// laboratories, which also have a section of their own.
 const THESAURI: [(KeywordThesaurus, &str, &str); 5] = [
     (
         KeywordThesaurus::Science,
@@ -231,6 +240,44 @@ const THESAURI: [(KeywordThesaurus, &str, &str); 5] = [
     ),
     (KeywordThesaurus::Gemet, "gemet", "gemet"),
 ];
+
+/// The laboratories by domain and name. Only loaded where the form has them.
+pub async fn laboratories() -> Rc<Vec<LaboratoryRow>> {
+    #[derive(Deserialize)]
+    struct Answer {
+        data: Vec<Row>,
+    }
+    #[derive(Deserialize)]
+    struct Row {
+        identifier: String,
+        /// The name with the affiliation, which ELMO writes into its files.
+        display_name: Option<String>,
+        name: Option<String>,
+        affiliation_name: Option<String>,
+        affiliation_ror: Option<String>,
+        scientific_domain: Option<String>,
+    }
+    let answer: Answer = load("api/v2/vocabs/msl-laboratories").await;
+    let rows = answer.data.into_iter().filter_map(|row| {
+        let mut names = [row.display_name, row.name].into_iter().flatten();
+        Some(LaboratoryRow {
+            laboratory: Laboratory {
+                id: row.identifier,
+                name: names.find(|name| !name.is_empty())?,
+                affiliation: row.affiliation_name.unwrap_or_default(),
+                ror: row.affiliation_ror.unwrap_or_default(),
+            },
+            domain: row.scientific_domain.unwrap_or_default(),
+        })
+    });
+    let mut rows: Vec<_> = rows.collect();
+    // Those without a domain come last.
+    rows.sort_by_cached_key(|LaboratoryRow { laboratory, domain }| {
+        let names = [domain, &laboratory.name].map(|name| browser::folded(name));
+        (domain.is_empty(), names)
+    });
+    Rc::new(rows)
+}
 
 fn collect<Row, T>(rows: Vec<Row>, read: impl FnMut(Row) -> Option<T>) -> Rc<Vec<T>> {
     Rc::new(rows.into_iter().filter_map(read).collect())

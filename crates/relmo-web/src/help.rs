@@ -5,10 +5,11 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use relmo_core::config::ClientConfig;
+use relmo_core::config::{ClientConfig, Part};
 
 use crate::api::{self, Failure};
 use crate::browser;
+use crate::form::Form;
 use crate::guide::{Text, prepare};
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
@@ -150,7 +151,8 @@ pub fn HelpDialog(config: ClientConfig) -> Element {
 fn Extract(section: &'static str, guide: String, config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
     let lists = use_context::<Lists>();
-    match extract(&guide, section, &config, lists) {
+    let form = use_context::<Form>();
+    match extract(&guide, section, &config, &form.parts.read(), lists) {
         Some(html) => rsx! {
             div { class: "guide", lang: "en", dangerous_inner_html: html }
         },
@@ -161,8 +163,14 @@ fn Extract(section: &'static str, guide: String, config: ClientConfig) -> Elemen
 }
 
 /// The content of one element. Links to other sections open the whole guide.
-fn extract(guide: &str, section: &str, config: &ClientConfig, lists: Lists) -> Option<String> {
-    let page = prepare(guide, config, lists)?;
+fn extract(
+    guide: &str,
+    section: &str,
+    config: &ClientConfig,
+    parts: &[Part],
+    lists: Lists,
+) -> Option<String> {
+    let page = prepare(guide, config, parts, lists)?;
     let html = page.get_element_by_id(section)?.inner_html();
     let html = html.replace("href=\"guide#", "target=\"_blank\" href=\"guide#");
     (!html.trim().is_empty()).then_some(html)
