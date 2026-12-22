@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/relmo-core", "crates/relmo-server", "crates/relmo-web"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license-file = "LICENSE"
+repository = "https://github.com/McNamara84/relmo"
+
+[workspace.dependencies]
+relmo-core = { path = "crates/relmo-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# The browser downloads this binary, so size matters more than speed.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
