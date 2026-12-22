@@ -1,0 +1,536 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.015",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.015"
+    },
+    "creators": {
+        "creator": [
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Müller-Lüdenscheidt, Björn"
+                },
+                "givenName": {
+                    "value": "Björn"
+                },
+                "familyName": {
+                    "value": "Müller-Lüdenscheidt"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org/",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org/",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Working Group \"Rocks & Minerals\""
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org/",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Sukarno"
+                },
+                "familyName": {
+                    "value": "Sukarno"
+                },
+                "affiliation": {
+                    "value": "Institute without an identifier"
+                }
+            }
+        ]
+    },
+    "titles": {
+        "title": [
+            {
+                "attrs": {
+                    "lang": "en"
+                },
+                "value": "Geochemistry of the Potsdam drill core"
+            },
+            {
+                "attrs": {
+                    "titleType": "AlternativeTitle"
+                },
+                "value": "Potsdam core"
+            }
+        ]
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": {
+        "subject": [
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Earth Science Keywords",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/12ed4fa0-27cc-4e05-a2b7-bbf2fde871f6",
+                    "lang": "en"
+                },
+                "value": "EARTH SCIENCE > SOLID EARTH > GEOCHEMISTRY > GEOCHEMICAL PROPERTIES > CHEMICAL CONCENTRATIONS"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Platforms",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/182fc560-a2b1-4c9d-9acf-febe0e1bf179",
+                    "lang": "en"
+                },
+                "value": "In Situ Land-based Platforms > GEOPHYSICAL STATIONS/NETWORKS > SEISMOLOGICAL STATIONS"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Instruments",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/instruments",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/616bdf0f-8797-496b-af3d-50974baa470c",
+                    "lang": "en"
+                },
+                "value": "In Situ/Laboratory Instruments > Spectrometers/Radiometers > ICP-MS"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "International Chronostratigraphic Chart",
+                    "schemeURI": "http://resource.geosciml.org/vocabulary/timescale/gts2020",
+                    "valueURI": "http://resource.geosciml.org/classifier/ics/ischart/Jurassic",
+                    "lang": "en"
+                },
+                "value": "Phanerozoic > Mesozoic > Jurassic"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "GEMET - Concepts",
+                    "schemeURI": "http://www.eionet.europa.eu/gemet/gemetThesaurus",
+                    "valueURI": "http://www.eionet.europa.eu/gemet/concept/13195",
+                    "lang": "en"
+                },
+                "value": "environment > geophysical environment"
+            },
+            {
+                "value": "Potsdam"
+            },
+            {
+                "value": "drill core"
+            }
+        ]
+    },
+    "contributors": {
+        "contributor": [
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "value": "Müller-Lüdenscheidt, Björn"
+                },
+                "givenName": {
+                    "value": "Björn"
+                },
+                "familyName": {
+                    "value": "Müller-Lüdenscheidt"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "attrs": {
+                    "contributorType": "DataCurator"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Smith, Alex"
+                },
+                "givenName": {
+                    "value": "Alex"
+                },
+                "familyName": {
+                    "value": "Smith"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "attrs": {
+                    "contributorType": "ProjectLeader"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Smith, Alex"
+                },
+                "givenName": {
+                    "value": "Alex"
+                },
+                "familyName": {
+                    "value": "Smith"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "attrs": {
+                    "contributorType": "HostingInstitution"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Seismological Data Centre"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Contact, Chris"
+                },
+                "givenName": {
+                    "value": "Chris"
+                },
+                "familyName": {
+                    "value": "Contact"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/03bnmw459"
+                    },
+                    "value": "University of Potsdam"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "DataManager"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Contact, Chris"
+                },
+                "givenName": {
+                    "value": "Chris"
+                },
+                "familyName": {
+                    "value": "Contact"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/03bnmw459"
+                    },
+                    "value": "University of Potsdam"
+                }
+            }
+        ]
+    },
+    "dates": {
+        "date": [
+            {
+                "attrs": {
+                    "dateType": "Available"
+                },
+                "value": "2026-12-31"
+            },
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2025-01-01T08:00:00+01:00/2025-12-31T18:30:00+01:00"
+            },
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2024-06-01T00:00:00+00:00/2024-06-30T23:59:00+00:00"
+            },
+            {
+                "attrs": {
+                    "dateType": "Created"
+                },
+                "value": "2026-05-04"
+            }
+        ]
+    },
+    "language": {
+        "value": "en"
+    },
+    "relatedIdentifiers": {
+        "relatedIdentifier": [
+            {
+                "attrs": {
+                    "relatedIdentifierType": "DOI",
+                    "relationType": "IsSupplementTo"
+                },
+                "value": "10.5880/GFZ.1.2"
+            },
+            {
+                "attrs": {
+                    "relatedIdentifierType": "URL",
+                    "relationType": "References"
+                },
+                "value": "https://example.org/data?a=1&b=2"
+            },
+            {
+                "attrs": {
+                    "relatedIdentifierType": "Handle",
+                    "relationType": "IsCollectedBy"
+                },
+                "value": "20.500.12613/1234"
+            }
+        ]
+    },
+    "version": {
+        "value": "1.2"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": [
+            {
+                "attrs": {
+                    "descriptionType": "Abstract",
+                    "lang": "en"
+                },
+                "value": "First paragraph with ä, ß and é.\n\nSecond paragraph: a < b & c > d, \"quoted\".\n  - indented line"
+            },
+            {
+                "attrs": {
+                    "descriptionType": "Methods",
+                    "lang": "en"
+                },
+                "value": "Samples were heated to 1200 °C."
+            },
+            {
+                "attrs": {
+                    "descriptionType": "TechnicalInfo",
+                    "lang": "en"
+                },
+                "value": "Files are in CSV format."
+            }
+        ]
+    },
+    "geoLocations": {
+        "geoLocation": [
+            {
+                "geoLocationPlace": {
+                    "value": "Telegrafenberg"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "13.06"
+                    },
+                    "pointLatitude": {
+                        "value": "52.38"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Central Andes"
+                },
+                "geoLocationBox": {
+                    "westBoundLongitude": {
+                        "value": "-71.25"
+                    },
+                    "eastBoundLongitude": {
+                        "value": "-66.000001"
+                    },
+                    "southBoundLatitude": {
+                        "value": "-33.5"
+                    },
+                    "northBoundLatitude": {
+                        "value": "-20"
+                    }
+                }
+            }
+        ]
+    },
+    "fundingReferences": {
+        "fundingReference": [
+            {
+                "funderName": {
+                    "value": "Deutsche Forschungsgemeinschaft"
+                },
+                "funderIdentifier": {
+                    "attrs": {
+                        "schemeURI": "https://www.crossref.org/services/funder-registry/",
+                        "funderIdentifierType": "Crossref Funder ID"
+                    },
+                    "value": "https://doi.org/10.13039/1100001659"
+                },
+                "awardNumber": {
+                    "attrs": {
+                        "awardURI": "https://example.org/award?id=1&x=2"
+                    },
+                    "value": "ABC 123/4-1"
+                },
+                "awardTitle": {
+                    "value": "Rocks & more"
+                }
+            },
+            {
+                "funderName": {
+                    "value": "Helmholtz Association"
+                },
+                "funderIdentifier": {
+                    "attrs": {
+                        "schemeURI": "https://ror.org/",
+                        "funderIdentifierType": "ROR"
+                    },
+                    "value": "https://ror.org/0281dp749"
+                },
+                "awardNumber": {
+                    "value": "H-42"
+                }
+            }
+        ]
+    }
+}

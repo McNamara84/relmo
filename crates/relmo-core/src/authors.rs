@@ -1,79 +1,9 @@
-//! The ordered list of authors: persons and institutions.
+//! The ordered list of authors as the form edits it.
 
-use serde::{Deserialize, Serialize};
-
-use crate::{orcid, text};
-
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Person {
-    pub last_name: String,
-    pub first_name: String,
-    pub orcid: String,
-    pub is_contact: bool,
-    pub email: String,
-    pub website: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub enum Party {
-    Person(Person),
-    Institution { name: String },
-}
-
-impl Party {
-    pub fn is_person(&self) -> bool {
-        matches!(self, Self::Person(_))
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Author {
-    /// Identifies the entry while it moves through the list. Not part of the metadata.
-    pub id: u32,
-    pub party: Party,
-    pub affiliations: Vec<String>,
-}
-
-/// A field with a value that cannot be exported.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Issue {
-    LastName,
-    FirstName,
-    OrcidFormat,
-    OrcidChecksum,
-    Email,
-    Website,
-    InstitutionName,
-}
-
-impl Issue {
-    /// Key of the message in ELMO's language files.
-    pub fn message_key(self) -> &'static str {
-        match self {
-            Self::LastName => "general.lastNameInvalid",
-            Self::FirstName => "general.firstNameInvalid",
-            Self::OrcidFormat => "general.orcidInvalid",
-            Self::OrcidChecksum => "general.orcidChecksumInvalid",
-            Self::Email => "contactPersons.emailInvalid",
-            Self::Website => "contactPersons.websiteInvalid",
-            Self::InstitutionName => "authors.InstitutionsNameInvalid",
-        }
-    }
-}
+use crate::dataset::{Author, Party, Person, Reachability};
+use crate::list::Keyed;
 
 impl Author {
-    /// "Muster, Erika" for persons, the name for institutions, empty when nothing is entered.
-    pub fn display_name(&self) -> String {
-        match &self.party {
-            Party::Person(person) => [person.last_name.trim(), person.first_name.trim()]
-                .into_iter()
-                .filter(|part| !part.is_empty())
-                .collect::<Vec<_>>()
-                .join(", "),
-            Party::Institution { name } => name.trim().to_owned(),
-        }
-    }
-
     /// Up to two letters for the round badge in front of the name.
     pub fn initials(&self) -> String {
         let first_letter = |value: &str| value.trim().chars().next();
@@ -92,70 +22,27 @@ impl Author {
         }
     }
 
-    pub fn is_contact(&self) -> bool {
-        matches!(&self.party, Party::Person(person) if person.is_contact)
-    }
-
     /// The type can only change while no detail would get lost. Affiliations stay.
     pub fn can_switch_type(&self) -> bool {
         match &self.party {
             Party::Person(person) => {
-                *person
-                    == Person {
-                        is_contact: person.is_contact,
-                        ..Person::default()
-                    }
+                *person == Person::default()
+                    && !self.is_contact
+                    && self.reachability == Reachability::default()
             }
             Party::Institution { name } => name.trim().is_empty(),
         }
     }
-
-    pub fn issues(&self) -> Vec<Issue> {
-        let mut issues = Vec::new();
-        match &self.party {
-            Party::Person(person) => {
-                let last_name = person.last_name.trim();
-                if last_name.is_empty() || !text::is_person_name(last_name) {
-                    issues.push(Issue::LastName);
-                }
-                if !text::is_person_name(&person.first_name) {
-                    issues.push(Issue::FirstName);
-                }
-                if !person.orcid.is_empty() {
-                    match orcid::validate(&person.orcid) {
-                        Ok(()) => {}
-                        Err(orcid::OrcidError::Format) => issues.push(Issue::OrcidFormat),
-                        Err(orcid::OrcidError::Checksum) => issues.push(Issue::OrcidChecksum),
-                    }
-                }
-                if person.is_contact {
-                    if !text::is_email(person.email.trim()) {
-                        issues.push(Issue::Email);
-                    }
-                    let website = person.website.trim();
-                    if !website.is_empty() && !text::is_website(website) {
-                        issues.push(Issue::Website);
-                    }
-                }
-            }
-            Party::Institution { name } => {
-                if name.trim().is_empty() {
-                    issues.push(Issue::InstitutionName);
-                }
-            }
-        }
-        issues
-    }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct AuthorList {
-    entries: Vec<Author>,
+    entries: Vec<Keyed<Author>>,
     next_id: u32,
 }
 
 impl AuthorList {
-    pub fn entries(&self) -> &[Author] {
+    pub fn entries(&self) -> &[Keyed<Author>] {
         &self.entries
     }
 
@@ -168,10 +55,7 @@ impl AuthorList {
     }
 
     pub fn contacts(&self) -> usize {
-        self.entries
-            .iter()
-            .filter(|entry| entry.is_contact())
-            .count()
+        self.entries.iter().filter(|entry| entry.is_contact).count()
     }
 
     pub fn position(&self, id: u32) -> Option<usize> {
@@ -179,11 +63,12 @@ impl AuthorList {
     }
 
     pub fn get(&self, id: u32) -> Option<&Author> {
-        self.entries.iter().find(|entry| entry.id == id)
+        self.position(id).map(|index| &self.entries[index].value)
     }
 
     pub fn get_mut(&mut self, id: u32) -> Option<&mut Author> {
-        self.entries.iter_mut().find(|entry| entry.id == id)
+        self.position(id)
+            .map(|index| &mut self.entries[index].value)
     }
 
     /// Changes the person behind `id`. Does nothing for institutions.
@@ -210,16 +95,14 @@ impl AuthorList {
     fn add(&mut self, party: Party) -> u32 {
         let id = self.next_id;
         self.next_id += 1;
-        self.entries.push(Author {
-            id,
-            party,
-            affiliations: Vec::new(),
-        });
+        let value = Author::new(party);
+        self.entries.push(Keyed { id, value });
         id
     }
 
     pub fn remove(&mut self, id: u32) -> Option<Author> {
-        self.position(id).map(|index| self.entries.remove(index))
+        self.position(id)
+            .map(|index| self.entries.remove(index).value)
     }
 
     /// Moves an entry so that it ends up at `index`, and returns its new index.
@@ -250,9 +133,13 @@ impl AuthorList {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dataset::Affiliation;
 
     fn names(list: &AuthorList) -> Vec<String> {
-        list.entries().iter().map(Author::display_name).collect()
+        list.entries()
+            .iter()
+            .map(|entry| entry.party.display_name())
+            .collect()
     }
 
     fn list_of(names: &[&str]) -> AuthorList {
@@ -285,12 +172,16 @@ mod tests {
 
     #[test]
     fn type_switches_only_without_details() {
+        let gfz = Affiliation {
+            name: "GFZ".into(),
+            ror: "04z8jg394".into(),
+        };
         let mut list = AuthorList::default();
         let id = list.add_person();
-        list.get_mut(id).unwrap().affiliations.push("GFZ".into());
+        list.get_mut(id).unwrap().affiliations.push(gfz.clone());
         assert!(list.switch_type(id));
         assert!(!list.get(id).unwrap().party.is_person());
-        assert_eq!(list.get(id).unwrap().affiliations, ["GFZ"]);
+        assert_eq!(list.get(id).unwrap().affiliations, [gfz]);
 
         assert!(list.switch_type(id));
         list.edit_person(id, |person| person.orcid = "0000".into());
@@ -299,40 +190,18 @@ mod tests {
     }
 
     #[test]
-    fn contacts_need_an_email_address() {
+    fn contacts_are_counted() {
         let mut list = list_of(&["Muster"]);
-        assert!(list.entries()[0].issues().is_empty());
-        list.edit_person(0, |person| person.is_contact = true);
+        assert_eq!(list.contacts(), 0);
+        list.get_mut(0).unwrap().is_contact = true;
         assert_eq!(list.contacts(), 1);
-        assert_eq!(list.entries()[0].issues(), [Issue::Email]);
-        list.edit_person(0, |person| person.email = "erika@gfz.de".into());
-        assert!(list.entries()[0].issues().is_empty());
-    }
-
-    #[test]
-    fn issues_name_the_wrong_field() {
-        let mut list = AuthorList::default();
-        let person = list.add_person();
-        list.edit_person(person, |person| {
-            person.first_name = "Er1ka".into();
-            person.orcid = "0000-0002-1825-0098".into();
-        });
-        assert_eq!(
-            list.get(person).unwrap().issues(),
-            [Issue::LastName, Issue::FirstName, Issue::OrcidChecksum]
-        );
-        let institution = list.add_institution();
-        assert_eq!(
-            list.get(institution).unwrap().issues(),
-            [Issue::InstitutionName]
-        );
     }
 
     #[test]
     fn names_and_initials() {
         let mut list = list_of(&["Muster"]);
         list.edit_person(0, |person| person.first_name = "Erika".into());
-        assert_eq!(list.entries()[0].display_name(), "Muster, Erika");
+        assert_eq!(list.entries()[0].party.display_name(), "Muster, Erika");
         assert_eq!(list.entries()[0].initials(), "EM");
         let id = list.add_institution();
         assert_eq!(list.get(id).unwrap().initials(), "");

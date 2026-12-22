@@ -1,0 +1,218 @@
+{
+  "doi": "10.5880/relmo.2026.016",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "v1",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "  Values that ELMO changes "
+    },
+    {
+      "type": "AlternativeTitle",
+      "text": ""
+    },
+    {
+      "type": "AlternativeTitle",
+      "text": "Values"
+    },
+    {
+      "type": "AlternativeTitle",
+      "text": "Values"
+    },
+    {
+      "type": "Other",
+      "text": "Other title"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "",
+      "firstName": "",
+      "orcid": "0000-0002-1825-0097",
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        },
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "https://orcid.org/0000-0001-5109-3700",
+      "isContact": true,
+      "email": "jane.doe@example.org",
+      "website": "example.org",
+      "affiliations": []
+    },
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "isContact": false
+    },
+    {
+      "type": "institution",
+      "name": "",
+      "affiliations": []
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "  trimmed  \n"
+    },
+    {
+      "type": "Methods",
+      "text": "Line one\r\nLine two"
+    },
+    {
+      "type": "Other",
+      "text": "   "
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "coverages": [
+    {
+      "latMin": "52.100000",
+      "lngMin": "13.0",
+      "description": "Borehole 1000",
+      "dateStart": "2025-01-01",
+      "dateEnd": "2025-01-02"
+    },
+    {
+      "latMin": "-0.50",
+      "latMax": "10.0",
+      "lngMin": "100",
+      "lngMax": "-120.10",
+      "description": "Depth 0.500 m"
+    },
+    {
+      "latMin": "3",
+      "lngMin": "4",
+      "description": "Depth 1.50"
+    },
+    {
+      "description": "Only a start",
+      "dateStart": "2025-03-01"
+    },
+    {
+      "description": "Start with time",
+      "dateStart": "2025-04-01",
+      "timeStart": "10:00",
+      "dateEnd": "2025-04-02",
+      "timezone": "+02:00"
+    }
+  ],
+  "funding": [
+    {
+      "funder": "National Science Foundation",
+      "funderId": "https://doi.org/10.13039/100000001",
+      "funderIdType": "Crossref Funder ID"
+    },
+    {
+      "awardNumber": "42"
+    },
+    {
+      "funder": "Unknown id",
+      "funderId": "grid.4242.7",
+      "funderIdType": "GRID"
+    }
+  ],
+  "contributors": [
+    {
+      "type": "person",
+      "lastName": "doe",
+      "firstName": "Jane",
+      "roles": [
+        "ContactPerson"
+      ],
+      "email": "JANE.DOE@example.org",
+      "affiliations": []
+    },
+    {
+      "type": "person",
+      "lastName": "Smith",
+      "firstName": "",
+      "roles": [
+        "DataCurator",
+        "DataCurator"
+      ],
+      "affiliations": [
+        {
+          "name": "",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "institution",
+      "name": "Desk",
+      "roles": [
+        "ContactPerson"
+      ],
+      "email": "",
+      "affiliations": [
+        {
+          "name": "University of Potsdam",
+          "ror": "03bnmw459"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "",
+      "firstName": "",
+      "orcid": "0000-0002-1825-0097",
+      "roles": [
+        "Editor"
+      ],
+      "affiliations": []
+    }
+  ],
+  "relatedWorks": [
+    {
+      "identifier": "10.1/x",
+      "identifierType": "DOI"
+    },
+    {
+      "identifier": "10.1000/no-type",
+      "relation": "Cites"
+    },
+    {
+      "identifier": "",
+      "identifierType": "DOI",
+      "relation": "Cites"
+    },
+    {
+      "identifier": "HTTPS://DOI.ORG/10.1000/ABC",
+      "identifierType": "DOI",
+      "relation": "Cites"
+    }
+  ],
+  "instruments": [
+    {
+      "pid": "HTTPS://DOI.ORG/10.1000/ABC",
+      "pidType": "DOI"
+    }
+  ],
+  "freeKeywords": [
+    "Rock",
+    "rock"
+  ]
+}

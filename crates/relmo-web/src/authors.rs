@@ -4,8 +4,10 @@ use std::collections::HashSet;
 
 use dioxus::prelude::*;
 use dioxus::web::WebEventExt;
-use relmo_core::authors::{Author, AuthorList, Issue, Party, Person};
+use relmo_core::authors::AuthorList;
+use relmo_core::dataset::{Affiliation, Author, Party, Person};
 use relmo_core::orcid;
+use relmo_core::validation::Mistake;
 
 use crate::browser;
 use crate::i18n::I18n;
@@ -101,7 +103,7 @@ struct Editor {
 
 impl Editor {
     fn name(&self, author: &Author) -> String {
-        let name = author.display_name();
+        let name = author.party.display_name();
         if name.is_empty() {
             self.i18n.t("relmo.entry.unnamed")
         } else {
@@ -155,9 +157,12 @@ impl Editor {
             return;
         }
         if let Some(author) = self.list.write().get_mut(id)
-            && !author.affiliations.iter().any(|other| other == name)
+            && !author.affiliations.iter().any(|other| other.name == name)
         {
-            author.affiliations.push(name.to_owned());
+            author.affiliations.push(Affiliation {
+                name: name.to_owned(),
+                ror: String::new(),
+            });
         }
     }
 
@@ -242,7 +247,7 @@ pub fn Authors() -> Element {
             } else {
                 ol { class: "flex flex-col gap-3", role: "list",
                     for (index , author) in list.read().entries().iter().cloned().enumerate() {
-                        AuthorCard { key: "{author.id}", index, count, author }
+                        AuthorCard { key: "{author.id}", id: author.id, index, count, author: author.value }
                     }
                 }
             }
@@ -261,10 +266,9 @@ pub fn Authors() -> Element {
 }
 
 #[component]
-fn AuthorCard(index: usize, count: usize, author: Author) -> Element {
+fn AuthorCard(id: u32, index: usize, count: usize, author: Author) -> Element {
     let mut editor = use_context::<Editor>();
     let i18n = editor.i18n;
-    let id = author.id;
     let is_open = editor.open.read().contains(&id);
     let name = editor.name(&author);
     let is_person = author.party.is_person();
@@ -344,10 +348,10 @@ fn AuthorCard(index: usize, count: usize, author: Author) -> Element {
             div { id: "author-{id}-details", hidden: !is_open,
                 if is_open {
                     div { class: "card-details",
-                        TypeSwitch { author: author.clone() }
+                        TypeSwitch { id, author: author.clone() }
                         match author.party.clone() {
                             Party::Person(person) => rsx! {
-                                PersonFields { id, person, issues: author.issues() }
+                                PersonFields { id, person, author: author.clone() }
                             },
                             Party::Institution { name } => rsx! {
                                 TextField {
@@ -355,7 +359,7 @@ fn AuthorCard(index: usize, count: usize, author: Author) -> Element {
                                     label: i18n.t("authorsInstitutions.name"),
                                     value: name,
                                     required: true,
-                                    error: message(i18n, &author.issues(), &[Issue::InstitutionName]),
+                                    error: message(i18n, &author.mistakes(), &[Mistake::InstitutionName]),
                                     oninput: move |value| {
                                         if let Some(author) = editor.list.write().get_mut(id) {
                                             author.party = Party::Institution { name: value };
@@ -380,7 +384,10 @@ fn Summary(author: Author, name: String, is_open: bool) -> Element {
         Party::Person(person) if !person.orcid.is_empty() => Some(person.orcid.clone()),
         _ => None,
     };
-    let affiliations = author.affiliations.join(" · ");
+    let affiliations: Vec<_> = (author.affiliations.iter())
+        .map(|affiliation| affiliation.name.as_str())
+        .collect();
+    let affiliations = affiliations.join(" · ");
     rsx! {
         div { class: "min-w-0 flex-1",
             div { class: "flex flex-wrap items-center gap-x-2 gap-y-1",
@@ -388,13 +395,13 @@ fn Summary(author: Author, name: String, is_open: bool) -> Element {
                 span { class: "badge",
                     {i18n.t(if author.party.is_person() { "authors.person" } else { "authors.institution" })}
                 }
-                if author.is_contact() {
+                if author.is_contact {
                     span { class: "badge badge-brand",
                         Glyph { icon: Icon::Mail, class: "size-4" }
                         {i18n.t("authors.contactPersonBadge")}
                     }
                 }
-                if !is_open && !author.issues().is_empty() {
+                if !is_open && !author.mistakes().is_empty() {
                     span { class: "badge badge-danger",
                         Glyph { icon: Icon::Warning, class: "size-4" }
                         {i18n.t("relmo.entry.incomplete")}
@@ -499,10 +506,9 @@ fn scroll_near_edge(client_y: f64) {
 
 /// Person or institution. Locked as soon as switching would lose something.
 #[component]
-fn TypeSwitch(author: Author) -> Element {
+fn TypeSwitch(id: u32, author: Author) -> Element {
     let mut editor = use_context::<Editor>();
     let i18n = editor.i18n;
-    let id = author.id;
     let is_person = author.party.is_person();
     let locked = !author.can_switch_type();
 
@@ -541,7 +547,7 @@ fn TypeSwitch(author: Author) -> Element {
 }
 
 #[component]
-fn PersonFields(id: u32, person: Person, issues: Vec<Issue>) -> Element {
+fn PersonFields(id: u32, person: Person, author: Author) -> Element {
     let mut editor = use_context::<Editor>();
     let i18n = editor.i18n;
     let mut edit = move |change: fn(&mut Person, String), value: String| {
@@ -550,6 +556,13 @@ fn PersonFields(id: u32, person: Person, issues: Vec<Issue>) -> Element {
             .write()
             .edit_person(id, |person| change(person, value));
     };
+    let edit_author = move |change: fn(&mut Author, String), value: String| {
+        let mut list = editor.list;
+        if let Some(author) = list.write().get_mut(id) {
+            change(author, value);
+        }
+    };
+    let mistakes = author.mistakes();
 
     rsx! {
         TextField {
@@ -557,14 +570,14 @@ fn PersonFields(id: u32, person: Person, issues: Vec<Issue>) -> Element {
             label: i18n.t("general.lastName"),
             value: person.last_name,
             required: true,
-            error: message(i18n, &issues, &[Issue::LastName]),
+            error: message(i18n, &mistakes, &[Mistake::LastName]),
             oninput: move |value| edit(|person, value| person.last_name = value, value),
         }
         TextField {
             id: "author-{id}-first-name",
             label: i18n.t("general.firstName"),
             value: person.first_name,
-            error: message(i18n, &issues, &[Issue::FirstName]),
+            error: message(i18n, &mistakes, &[Mistake::FirstName]),
             oninput: move |value| edit(|person, value| person.first_name = value, value),
         }
         TextField {
@@ -572,51 +585,53 @@ fn PersonFields(id: u32, person: Person, issues: Vec<Issue>) -> Element {
             label: i18n.t("general.orcid"),
             value: person.orcid,
             placeholder: "0000-0000-0000-0000",
-            error: message(i18n, &issues, &[Issue::OrcidFormat, Issue::OrcidChecksum]),
+            error: message(i18n, &mistakes, &[Mistake::OrcidFormat, Mistake::OrcidChecksum]),
             oninput: move |value: String| edit(|person, value| person.orcid = orcid::format(&value), value),
         }
         label { class: "check self-end",
             input {
                 r#type: "checkbox",
-                checked: person.is_contact,
+                checked: author.is_contact,
                 onchange: move |event| {
                     let checked = event.checked();
-                    editor.list.write().edit_person(id, |person| person.is_contact = checked);
+                    if let Some(author) = editor.list.write().get_mut(id) {
+                        author.is_contact = checked;
+                    }
                 },
             }
             {i18n.t("authors.contactPersonLabel")}
         }
-        if person.is_contact {
+        if author.is_contact {
             TextField {
                 id: "author-{id}-email",
                 kind: Input::Email,
                 label: i18n.t("contactPersons.email"),
-                value: person.email,
+                value: author.reachability.email,
                 required: true,
-                error: message(i18n, &issues, &[Issue::Email]),
-                oninput: move |value| edit(|person, value| person.email = value, value),
+                error: message(i18n, &mistakes, &[Mistake::Email]),
+                oninput: move |value| edit_author(|author, value| author.reachability.email = value, value),
             }
             TextField {
                 id: "author-{id}-website",
                 kind: Input::Url,
                 label: i18n.t("contactPersons.website"),
-                value: person.website,
-                error: message(i18n, &issues, &[Issue::Website]),
-                oninput: move |value| edit(|person, value| person.website = value, value),
+                value: author.reachability.website,
+                error: message(i18n, &mistakes, &[Mistake::Website]),
+                oninput: move |value| edit_author(|author, value| author.reachability.website = value, value),
             }
         }
     }
 }
 
-fn message(i18n: I18n, issues: &[Issue], of_field: &[Issue]) -> Option<String> {
-    issues
+fn message(i18n: I18n, mistakes: &[Mistake], of_field: &[Mistake]) -> Option<String> {
+    mistakes
         .iter()
-        .find(|issue| of_field.contains(issue))
-        .map(|issue| i18n.t(issue.message_key()))
+        .find(|mistake| of_field.contains(mistake))
+        .map(|mistake| i18n.t(mistake.message_key()))
 }
 
 #[component]
-fn Affiliations(id: u32, affiliations: Vec<String>) -> Element {
+fn Affiliations(id: u32, affiliations: Vec<Affiliation>) -> Element {
     let mut editor = use_context::<Editor>();
     let i18n = editor.i18n;
     let mut draft = use_signal(String::new);
@@ -631,7 +646,7 @@ fn Affiliations(id: u32, affiliations: Vec<String>) -> Element {
             label { r#for: "{input_id}", class: "field-label", {i18n.t("authors.affiliations")} }
             if !affiliations.is_empty() {
                 ul { class: "mb-2 flex flex-wrap gap-2", role: "list",
-                    for (index , name) in affiliations.into_iter().enumerate() {
+                    for (index , Affiliation { name , .. }) in affiliations.into_iter().enumerate() {
                         li { key: "{name}", class: "tag",
                             span { class: "break-words min-w-0", "{name}" }
                             button {

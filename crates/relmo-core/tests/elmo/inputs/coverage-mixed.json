@@ -1,0 +1,67 @@
+{
+  "doi": "10.5880/relmo.2026.009",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Coverages with gaps"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "coverages": [
+    {
+      "description": "Only a place"
+    },
+    {
+      "latMin": "51.5",
+      "lngMin": "7.25",
+      "description": "Only a point"
+    },
+    {
+      "latMin": "52.38",
+      "lngMin": "13.06",
+      "description": "Dates",
+      "dateStart": "2025-01-01",
+      "dateEnd": "2025-12-31"
+    },
+    {
+      "dateStart": "2024-06-01",
+      "timeStart": "06:15",
+      "dateEnd": "2024-06-30",
+      "timeEnd": "07:45",
+      "timezone": "-03:00"
+    },
+    {
+      "latMin": "1.5",
+      "latMax": "2.5",
+      "lngMin": "3.5",
+      "lngMax": "4.5"
+    }
+  ]
+}

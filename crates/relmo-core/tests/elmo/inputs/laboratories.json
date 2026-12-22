@@ -1,0 +1,61 @@
+{
+  "doi": "10.5880/relmo.2026.012",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Laboratories of the multi-scale network"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "laboratories": [
+    {
+      "id": "0f2c1ee1c5e2b9ac5a1f1d6fd1a8b7c0",
+      "name": "High-pressure lab",
+      "affiliation": "GFZ Helmholtz Centre for Geosciences",
+      "ror": "04z8jg394"
+    },
+    {
+      "id": "9b1e6d5d2f6b4c0e8a3f7c2d1e0f9a8b",
+      "name": "Magnetics lab",
+      "affiliation": "University of Potsdam",
+      "ror": "03bnmw459"
+    }
+  ],
+  "keywords": [
+    {
+      "thesaurus": "msl",
+      "text": "Geological age > present-day",
+      "id": "https://epos-msl.uu.nl/voc/geologicalage/1.3/present-day",
+      "scheme": "EPOS MSL vocabulary",
+      "schemeUri": "https://epos-msl.uu.nl/voc/geologicalage/1.3/",
+      "language": "en"
+    }
+  ]
+}

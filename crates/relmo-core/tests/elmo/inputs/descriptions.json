@@ -1,0 +1,57 @@
+{
+  "doi": "10.5880/relmo.2026.004",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Descriptions of all types"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "First paragraph with ä, ß and é.\n\nSecond paragraph: a < b & c > d, \"quoted\".\n  - indented line"
+    },
+    {
+      "type": "Methods",
+      "text": "Samples were heated to 1200 °C."
+    },
+    {
+      "type": "TechnicalInfo",
+      "text": "Files are in CSV format."
+    },
+    {
+      "type": "SeriesInformation",
+      "text": "Scientific Technical Report; 26/01"
+    },
+    {
+      "type": "TableOfContents",
+      "text": "1. Data\n2. Scripts"
+    },
+    {
+      "type": "Other",
+      "text": "Funded in part by nobody."
+    }
+  ],
+  "dateCreated": "2026-05-04"
+}

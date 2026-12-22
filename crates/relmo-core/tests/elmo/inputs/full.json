@@ -1,0 +1,237 @@
+{
+  "doi": "10.5880/relmo.2026.015",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.2",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Geochemistry of the Potsdam drill core"
+    },
+    {
+      "type": "AlternativeTitle",
+      "text": "Potsdam core"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Müller-Lüdenscheidt",
+      "firstName": "Björn",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "bjoern@example.org",
+      "website": "https://example.org/~bjoern?lang=de&page=1",
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        },
+        {
+          "name": "University of Potsdam",
+          "ror": "03bnmw459"
+        }
+      ]
+    },
+    {
+      "type": "institution",
+      "name": "Working Group \"Rocks & Minerals\"",
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "Sukarno",
+      "firstName": "",
+      "affiliations": [
+        {
+          "name": "Institute without an identifier"
+        }
+      ]
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "First paragraph with ä, ß and é.\n\nSecond paragraph: a < b & c > d, \"quoted\".\n  - indented line"
+    },
+    {
+      "type": "Methods",
+      "text": "Samples were heated to 1200 °C."
+    },
+    {
+      "type": "TechnicalInfo",
+      "text": "Files are in CSV format."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "embargoUntil": "2026-12-31",
+  "contributors": [
+    {
+      "type": "person",
+      "lastName": "Smith",
+      "firstName": "Alex",
+      "orcid": "0000-0001-5109-3700",
+      "roles": [
+        "DataCurator",
+        "ProjectLeader"
+      ],
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        },
+        {
+          "name": "University of Potsdam",
+          "ror": "03bnmw459"
+        }
+      ]
+    },
+    {
+      "type": "institution",
+      "name": "Seismological Data Centre",
+      "roles": [
+        "HostingInstitution"
+      ],
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "Contact",
+      "firstName": "Chris",
+      "roles": [
+        "ContactPerson",
+        "DataManager"
+      ],
+      "email": "chris@example.org",
+      "website": "https://example.org/chris",
+      "affiliations": [
+        {
+          "name": "University of Potsdam",
+          "ror": "03bnmw459"
+        }
+      ]
+    }
+  ],
+  "keywords": [
+    {
+      "thesaurus": "science",
+      "text": "EARTH SCIENCE > SOLID EARTH > GEOCHEMISTRY > GEOCHEMICAL PROPERTIES > CHEMICAL CONCENTRATIONS",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/12ed4fa0-27cc-4e05-a2b7-bbf2fde871f6",
+      "scheme": "NASA/GCMD Earth Science Keywords",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+      "language": "en"
+    },
+    {
+      "thesaurus": "platforms",
+      "text": "In Situ Land-based Platforms > GEOPHYSICAL STATIONS/NETWORKS > SEISMOLOGICAL STATIONS",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/182fc560-a2b1-4c9d-9acf-febe0e1bf179",
+      "scheme": "NASA/GCMD Platforms",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+      "language": "en"
+    },
+    {
+      "thesaurus": "instruments",
+      "text": "In Situ/Laboratory Instruments > Spectrometers/Radiometers > ICP-MS",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/616bdf0f-8797-496b-af3d-50974baa470c",
+      "scheme": "NASA/GCMD Instruments",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/instruments",
+      "language": "en"
+    },
+    {
+      "thesaurus": "chronostratigraphy",
+      "text": "Phanerozoic > Mesozoic > Jurassic",
+      "id": "http://resource.geosciml.org/classifier/ics/ischart/Jurassic",
+      "scheme": "International Chronostratigraphic Chart",
+      "schemeUri": "http://resource.geosciml.org/vocabulary/timescale/gts2020",
+      "language": "en"
+    },
+    {
+      "thesaurus": "gemet",
+      "text": "environment > geophysical environment",
+      "id": "http://www.eionet.europa.eu/gemet/concept/13195",
+      "scheme": "GEMET - Concepts",
+      "schemeUri": "http://www.eionet.europa.eu/gemet/gemetThesaurus",
+      "language": "en"
+    }
+  ],
+  "freeKeywords": [
+    "Potsdam",
+    "drill core"
+  ],
+  "coverages": [
+    {
+      "latMin": "52.38",
+      "lngMin": "13.06",
+      "description": "Telegrafenberg",
+      "dateStart": "2025-01-01",
+      "timeStart": "08:00",
+      "dateEnd": "2025-12-31",
+      "timeEnd": "18:30",
+      "timezone": "+01:00"
+    },
+    {
+      "latMin": "-33.5",
+      "latMax": "-20",
+      "lngMin": "-71.25",
+      "lngMax": "-66.000001",
+      "description": "Central Andes",
+      "dateStart": "2024-06-01",
+      "timeStart": "00:00",
+      "dateEnd": "2024-06-30",
+      "timeEnd": "23:59",
+      "timezone": "+00:00"
+    }
+  ],
+  "relatedWorks": [
+    {
+      "identifier": "https://doi.org/10.5880/GFZ.1.2",
+      "identifierType": "DOI",
+      "relation": "IsSupplementTo"
+    },
+    {
+      "identifier": "https://example.org/data?a=1&b=2",
+      "identifierType": "URL",
+      "relation": "References"
+    }
+  ],
+  "instruments": [
+    {
+      "pid": "20.500.12613/1234",
+      "pidType": "Handle"
+    }
+  ],
+  "funding": [
+    {
+      "funder": "Deutsche Forschungsgemeinschaft",
+      "funderId": "501100001659",
+      "funderIdType": "Crossref Funder ID",
+      "awardNumber": "ABC 123/4-1",
+      "awardTitle": "Rocks & more",
+      "awardUri": "https://example.org/award?id=1&x=2"
+    },
+    {
+      "funder": "Helmholtz Association",
+      "funderId": "https://ror.org/0281dp749",
+      "funderIdType": "ROR",
+      "awardNumber": "H-42"
+    }
+  ]
+}

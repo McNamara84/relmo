@@ -1,0 +1,400 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.016",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.016"
+    },
+    "creators": {
+        "creator": [
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "0000-0002-1825-0097"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org/",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org/",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    }
+                ]
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                }
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                }
+            }
+        ]
+    },
+    "titles": {
+        "title": [
+            {
+                "attrs": {
+                    "lang": "en"
+                },
+                "value": "Values that ELMO changes"
+            },
+            {
+                "attrs": {
+                    "titleType": "AlternativeTitle"
+                },
+                "value": "Values"
+            },
+            {
+                "attrs": {
+                    "titleType": "Other"
+                },
+                "value": "Other title"
+            }
+        ]
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": {
+        "subject": {
+            "value": "Rock"
+        }
+    },
+    "contributors": {
+        "contributor": [
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "doe"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "DataCurator"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Smith"
+                },
+                "familyName": {
+                    "value": "Smith"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "https://ror.org/04z8jg394"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Desk"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/03bnmw459"
+                    },
+                    "value": "University of Potsdam"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "Editor"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "0000-0002-1825-0097"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                }
+            }
+        ]
+    },
+    "dates": {
+        "date": [
+            {
+                "attrs": {
+                    "dateType": "Created"
+                },
+                "value": "2026-05-04"
+            },
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2025-01-01/2025-01-02"
+            },
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2025-03-01/"
+            }
+        ]
+    },
+    "language": {
+        "value": "en"
+    },
+    "relatedIdentifiers": {
+        "relatedIdentifier": [
+            {
+                "attrs": {
+                    "relatedIdentifierType": "",
+                    "relationType": "Cites"
+                },
+                "value": "10.1000/no-type"
+            },
+            {
+                "attrs": {
+                    "relatedIdentifierType": "DOI",
+                    "relationType": "Cites"
+                },
+                "value": "10.1000/ABC"
+            },
+            {
+                "attrs": {
+                    "relatedIdentifierType": "DOI",
+                    "relationType": "IsCollectedBy"
+                },
+                "value": "HTTPS://DOI.ORG/10.1000/ABC"
+            }
+        ]
+    },
+    "version": {
+        "value": "v1"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": [
+            {
+                "attrs": {
+                    "descriptionType": "Abstract",
+                    "lang": "en"
+                },
+                "value": "trimmed"
+            },
+            {
+                "attrs": {
+                    "descriptionType": "Methods",
+                    "lang": "en"
+                },
+                "value": "Line one\r\nLine two"
+            }
+        ]
+    },
+    "geoLocations": {
+        "geoLocation": [
+            {
+                "geoLocationPlace": {
+                    "value": "Borehole 1000"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "13"
+                    },
+                    "pointLatitude": {
+                        "value": "52.1"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Depth 0.500 m"
+                },
+                "geoLocationBox": {
+                    "westBoundLongitude": {
+                        "value": "100"
+                    },
+                    "eastBoundLongitude": {
+                        "value": "-120.1"
+                    },
+                    "southBoundLatitude": {
+                        "value": "-0.5"
+                    },
+                    "northBoundLatitude": {
+                        "value": "10"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Depth 1.5"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "4"
+                    },
+                    "pointLatitude": {
+                        "value": "3"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Only a start"
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Start with time"
+                }
+            }
+        ]
+    },
+    "fundingReferences": {
+        "fundingReference": [
+            {
+                "funderName": {
+                    "value": "National Science Foundation"
+                },
+                "funderIdentifier": {
+                    "attrs": {
+                        "schemeURI": "https://www.crossref.org/services/funder-registry/",
+                        "funderIdentifierType": "Crossref Funder ID"
+                    },
+                    "value": "https://doi.org/10.13039/9100000001"
+                }
+            },
+            {
+                "funderName": [],
+                "awardNumber": {
+                    "value": "42"
+                }
+            },
+            {
+                "funderName": {
+                    "value": "Unknown id"
+                },
+                "funderIdentifier": {
+                    "attrs": {
+                        "schemeURI": "https://www.crossref.org/services/funder-registry/",
+                        "funderIdentifierType": "Crossref Funder ID"
+                    },
+                    "value": "https://doi.org/10.13039/42427"
+                }
+            }
+        ]
+    }
+}

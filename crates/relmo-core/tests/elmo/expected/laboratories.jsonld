@@ -1,0 +1,171 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.012",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.012"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Laboratories of the multi-scale network"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": {
+        "subject": {
+            "attrs": {
+                "subjectScheme": "EPOS MSL vocabulary",
+                "schemeURI": "https://epos-msl.uu.nl/voc/geologicalage/1.3/",
+                "valueURI": "https://epos-msl.uu.nl/voc/geologicalage/1.3/present-day",
+                "lang": "en"
+            },
+            "value": "Geological age > present-day"
+        }
+    },
+    "contributors": {
+        "contributor": [
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "HostingInstitution"
+                },
+                "contributorName": {
+                    "value": "High-pressure lab"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "labid"
+                    },
+                    "value": "0f2c1ee1c5e2b9ac5a1f1d6fd1a8b7c0"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "HostingInstitution"
+                },
+                "contributorName": {
+                    "value": "Magnetics lab"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "labid"
+                    },
+                    "value": "9b1e6d5d2f6b4c0e8a3f7c2d1e0f9a8b"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/03bnmw459"
+                    },
+                    "value": "University of Potsdam"
+                }
+            }
+        ]
+    },
+    "dates": {
+        "date": {
+            "attrs": {
+                "dateType": "Created"
+            },
+            "value": "2026-05-04"
+        }
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": []
+}

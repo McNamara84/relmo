@@ -1,6 +1,8 @@
-//! Spatial coverage: a point or a rectangle in decimal degrees.
+//! Spatial and temporal coverage: a point or a rectangle in decimal degrees, and a period.
 
 use serde::{Deserialize, Serialize};
+
+use crate::text;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
@@ -19,22 +21,82 @@ pub enum Shape {
 
 /// One entry as the form shows it. The coordinates stay text while someone types.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct Coverage {
-    /// Identifies the entry in the list. Not part of the metadata.
-    pub id: u32,
     pub lat_min: String,
     pub lat_max: String,
     pub lng_min: String,
     pub lng_max: String,
     pub description: String,
+    /// `YYYY-MM-DD`
+    pub date_start: String,
+    /// `HH:MM`, or `HH:MM:SS` from files that contain seconds.
+    pub time_start: String,
+    pub date_end: String,
+    pub time_end: String,
+    /// Offset from UTC such as `+01:00`. Belongs to the times.
+    pub timezone: String,
 }
 
 impl Coverage {
-    pub fn new(id: u32) -> Self {
-        Self {
-            id,
-            ..Self::default()
+    pub(crate) fn normalize(&mut self) {
+        for coordinate in [
+            &mut self.lat_min,
+            &mut self.lat_max,
+            &mut self.lng_min,
+            &mut self.lng_max,
+        ] {
+            *coordinate = shorten_decimal(coordinate.trim());
         }
+        self.description = text::unix_lines(self.description.trim());
+        for field in [
+            &mut self.date_start,
+            &mut self.time_start,
+            &mut self.date_end,
+            &mut self.time_end,
+            &mut self.timezone,
+        ] {
+            *field = field.trim().to_owned();
+        }
+        for time in [&mut self.time_start, &mut self.time_end] {
+            if time.len() == "HH:MM:SS".len() && time.ends_with(":00") {
+                time.truncate("HH:MM".len());
+            }
+        }
+        // The form always has a time zone selected, so it says nothing on its own.
+        if self.time_start.is_empty() && self.time_end.is_empty() {
+            self.timezone.clear();
+        }
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        *self
+            == Self {
+                timezone: self.timezone.clone(),
+                ..Self::default()
+            }
+    }
+
+    pub fn has_date(&self) -> bool {
+        !self.date_start.is_empty() || !self.date_end.is_empty()
+    }
+
+    /// The period as DataCite writes it, `start/end`. One side stays empty if it is not known.
+    pub(crate) fn period(&self) -> Option<String> {
+        self.has_date()
+            .then(|| format!("{}/{}", self.start(), self.end()))
+    }
+
+    pub(crate) fn start(&self) -> String {
+        moment(&self.date_start, &self.time_start, &self.timezone)
+    }
+
+    pub(crate) fn end(&self) -> String {
+        moment(&self.date_end, &self.time_end, &self.timezone)
+    }
+
+    pub fn has_coordinates(&self) -> bool {
+        !self.lat_min.is_empty() || !self.lng_min.is_empty()
     }
 
     /// The shape to draw. As in ELMO, the two minimum values alone make a point.
@@ -103,6 +165,28 @@ fn parse_degrees(value: &str, limit: f64) -> Option<f64> {
         .filter(|degrees| degrees.abs() <= limit)
 }
 
+/// `2026-01-31T08:00:00+01:00`, or only the date if there is no time.
+fn moment(date: &str, time: &str, timezone: &str) -> String {
+    if date.is_empty() || time.is_empty() {
+        return date.to_owned();
+    }
+    let seconds = if time.len() == "HH:MM".len() {
+        ":00"
+    } else {
+        ""
+    };
+    format!("{date}T{time}{seconds}{timezone}")
+}
+
+/// Removes zeros at the end of a decimal, `52.10` becomes `52.1`. Other text stays as it is.
+fn shorten_decimal(value: &str) -> String {
+    if parse_degrees(value, f64::MAX).is_none() || !value.contains('.') {
+        return value.to_owned();
+    }
+    let short = value.trim_end_matches('0').trim_end_matches('.');
+    if short == "-0" { "0" } else { short }.to_owned()
+}
+
 /// Six decimal places are about ten centimetres, finer than any click on a map.
 pub fn format_degrees(degrees: f64) -> String {
     let rounded = (degrees * 1e6).round() / 1e6;
@@ -123,6 +207,43 @@ mod tests {
             lng_max,
             ..Coverage::default()
         }
+    }
+
+    #[test]
+    fn saving_shortens_numbers_and_times() {
+        let mut entry = Coverage {
+            time_start: "08:00:00".into(),
+            time_end: " 18:30:15 ".into(),
+            timezone: "+01:00".into(),
+            description: "Depth 1.50".into(),
+            ..coverage(["52.100", "-0.0", "10", "5."])
+        };
+        entry.normalize();
+        assert_eq!(
+            [
+                &entry.lat_min,
+                &entry.lng_min,
+                &entry.lat_max,
+                &entry.lng_max
+            ],
+            ["52.1", "0", "10", "5."]
+        );
+        assert_eq!([&entry.time_start, &entry.time_end], ["08:00", "18:30:15"]);
+        assert_eq!(entry.timezone, "+01:00");
+        assert_eq!(entry.description, "Depth 1.50");
+    }
+
+    #[test]
+    fn a_time_zone_alone_says_nothing() {
+        let mut entry = Coverage {
+            timezone: "+01:00".into(),
+            ..Coverage::default()
+        };
+        assert!(entry.is_empty());
+        entry.date_start = "2026-01-01".into();
+        entry.normalize();
+        assert!(!entry.is_empty() && entry.has_date());
+        assert_eq!(entry.timezone, "");
     }
 
     #[test]

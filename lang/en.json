@@ -560,6 +560,9 @@
             "keywords": "No keywords selected yet.",
             "coverage": "No coverage yet."
         },
+        "coverage": {
+            "timeInvalid": "Please enter a valid time. A start time and an end time only work together."
+        },
         "affiliation": {
             "placeholder": "Name of the institution",
             "hint": "Confirm with Enter to add the affiliation."

@@ -8,8 +8,13 @@ license-file.workspace = true
 repository.workspace = true
 
 [dependencies]
+roxmltree = "0.21"
 serde.workspace = true
 serde_json.workspace = true
+
+[[test]]
+name = "elmo"
+path = "tests/elmo/main.rs"
 
 [lints]
 workspace = true

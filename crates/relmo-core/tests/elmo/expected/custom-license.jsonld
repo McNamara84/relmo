@@ -1,0 +1,109 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.014",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.014"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "A licence outside of SPDX"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": [],
+    "contributors": {
+        "contributor": {
+            "attrs": {
+                "contributorType": "ContactPerson"
+            },
+            "contributorName": {
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "dates": {
+        "date": {
+            "attrs": {
+                "dateType": "Created"
+            },
+            "value": "2026-05-04"
+        }
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "value": "All rights reserved & nothing allowed"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": []
+}

@@ -1,0 +1,10 @@
+XML
+-/envelope/resource/fundingReferences/fundingReference/funderIdentifier "https://doi.org/10.13039/1100001659"
++/envelope/resource/fundingReferences/fundingReference/funderIdentifier "https://doi.org/10.13039/501100001659"
+-/envelope/resource/fundingReferences/fundingReference/funderIdentifier "https://doi.org/10.13039/1100000780"
++/envelope/resource/fundingReferences/fundingReference/funderIdentifier "https://doi.org/10.13039/501100000780"
+JSON-LD
+-/fundingReferences/fundingReference/funderIdentifier/value "https://doi.org/10.13039/1100001659"
++/fundingReferences/fundingReference/funderIdentifier/value "https://doi.org/10.13039/501100001659"
+-/fundingReferences/fundingReference/funderIdentifier/value "https://doi.org/10.13039/1100000780"
++/fundingReferences/fundingReference/funderIdentifier/value "https://doi.org/10.13039/501100000780"

@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 use relmo_core::config::ClientConfig;
 use relmo_core::coverage::{Coverage, parse_latitude, parse_longitude};
+use relmo_core::list::Keyed;
 
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
@@ -14,14 +15,17 @@ pub fn Coverages(config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
     let mut assistant = use_context::<Assistant>();
     // As in ELMO, the form starts with one empty entry.
-    let mut entries = use_signal(|| vec![Coverage::new(0)]);
+    let mut entries = use_signal(|| vec![Keyed::<Coverage>::default()]);
     let mut next_id = use_signal(|| 1_u32);
     let mut on_map = use_signal(|| None::<u32>);
 
     let add = move |_| {
         let id = next_id();
         next_id += 1;
-        entries.write().push(Coverage::new(id));
+        entries.write().push(Keyed {
+            id,
+            value: Coverage::default(),
+        });
         assistant.focus(format!("coverage-{id}-lat-min"));
     };
 
@@ -35,7 +39,7 @@ pub fn Coverages(config: ClientConfig) -> Element {
                     CoverageCard {
                         key: "{entry.id}",
                         position: index + 1,
-                        onchange: move |changed: Coverage| {
+                        onchange: move |changed: Keyed<Coverage>| {
                             if let Some(entry) = entries.write().iter_mut().find(|it| it.id == changed.id) {
                                 *entry = changed;
                             }
@@ -77,9 +81,9 @@ pub fn Coverages(config: ClientConfig) -> Element {
 
 #[component]
 fn CoverageCard(
-    entry: Coverage,
+    entry: Keyed<Coverage>,
     position: usize,
-    onchange: EventHandler<Coverage>,
+    onchange: EventHandler<Keyed<Coverage>>,
     onmap: EventHandler<u32>,
     onremove: EventHandler<u32>,
 ) -> Element {

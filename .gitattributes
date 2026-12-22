@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The tests compare these files byte by byte, also on Windows.
+crates/relmo-core/tests/elmo/** -text

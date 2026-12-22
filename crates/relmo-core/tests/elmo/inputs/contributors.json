@@ -1,0 +1,139 @@
+{
+  "doi": "10.5880/relmo.2026.002",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Contributors of all kinds"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "isContact": true,
+      "email": "jane.doe@example.org",
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "Roe",
+      "firstName": "Richard"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "contributors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "roles": [
+        "DataCollector"
+      ],
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "Smith",
+      "firstName": "Alex",
+      "orcid": "0000-0001-5109-3700",
+      "roles": [
+        "DataCurator",
+        "ProjectLeader"
+      ],
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        },
+        {
+          "name": "University of Potsdam",
+          "ror": "03bnmw459"
+        }
+      ]
+    },
+    {
+      "type": "institution",
+      "name": "Seismological Data Centre",
+      "roles": [
+        "HostingInstitution"
+      ],
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "Contact",
+      "firstName": "Chris",
+      "roles": [
+        "ContactPerson",
+        "DataManager"
+      ],
+      "email": "chris@example.org",
+      "website": "https://example.org/chris",
+      "affiliations": [
+        {
+          "name": "University of Potsdam",
+          "ror": "03bnmw459"
+        }
+      ]
+    },
+    {
+      "type": "institution",
+      "name": "Help Desk",
+      "roles": [
+        "ContactPerson"
+      ],
+      "email": "help@example.org",
+      "website": "https://example.org/help",
+      "affiliations": []
+    },
+    {
+      "type": "person",
+      "lastName": "Norole",
+      "firstName": "Nils",
+      "roles": [],
+      "affiliations": []
+    },
+    {
+      "type": "institution",
+      "name": "Funding Agency",
+      "roles": [
+        "Sponsor",
+        "Other"
+      ],
+      "affiliations": []
+    }
+  ]
+}

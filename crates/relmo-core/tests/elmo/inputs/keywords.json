@@ -1,0 +1,125 @@
+{
+  "doi": "10.5880/relmo.2026.005",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Keywords from all thesauri"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "keywords": [
+    {
+      "thesaurus": "science",
+      "text": "EARTH SCIENCE > SOLID EARTH > GEOCHEMISTRY > GEOCHEMICAL PROPERTIES > CHEMICAL CONCENTRATIONS",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/12ed4fa0-27cc-4e05-a2b7-bbf2fde871f6",
+      "scheme": "NASA/GCMD Earth Science Keywords",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+      "language": "en"
+    },
+    {
+      "thesaurus": "science",
+      "text": "EARTH SCIENCE > LAND SURFACE > GEOMORPHOLOGY",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/d35b9ba5-d018-48a5-8f0d-92b9c55b3279",
+      "scheme": "NASA/GCMD Earth Science Keywords",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+      "language": "en"
+    },
+    {
+      "thesaurus": "msl",
+      "text": "Material > sedimentary rock",
+      "id": "https://epos-msl.uu.nl/voc/materials/1.3/sedimentary_rock",
+      "scheme": "EPOS MSL vocabulary",
+      "schemeUri": "https://epos-msl.uu.nl/voc/materials/1.3/",
+      "language": "en"
+    },
+    {
+      "thesaurus": "msl",
+      "text": "Paleomagnetism > Apparatus",
+      "id": "https://epos-msl.uu.nl/voc/paleomagnetism/1.3/apparatus",
+      "scheme": "EPOS MSL vocabulary",
+      "schemeUri": "https://epos-msl.uu.nl/voc/paleomagnetism/1.3/",
+      "language": "en"
+    },
+    {
+      "thesaurus": "msl",
+      "text": "Rock and melt physics > Apparatus",
+      "id": "https://epos-msl.uu.nl/voc/rockphysics/1.3/apparatus",
+      "scheme": "EPOS MSL vocabulary",
+      "schemeUri": "https://epos-msl.uu.nl/voc/rockphysics/1.3/",
+      "language": "en"
+    },
+    {
+      "thesaurus": "msl",
+      "text": "Material > igneous rock",
+      "id": "https://epos-msl.uu.nl/voc/materials/1.3/igneous_rock",
+      "scheme": "EPOS MSL vocabulary",
+      "schemeUri": "https://epos-msl.uu.nl/voc/materials/1.3/",
+      "language": "en"
+    },
+    {
+      "thesaurus": "platforms",
+      "text": "In Situ Land-based Platforms > GEOPHYSICAL STATIONS/NETWORKS > SEISMOLOGICAL STATIONS",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/182fc560-a2b1-4c9d-9acf-febe0e1bf179",
+      "scheme": "NASA/GCMD Platforms",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+      "language": "en"
+    },
+    {
+      "thesaurus": "instruments",
+      "text": "In Situ/Laboratory Instruments > Spectrometers/Radiometers > ICP-MS",
+      "id": "https://gcmd.earthdata.nasa.gov/kms/concept/616bdf0f-8797-496b-af3d-50974baa470c",
+      "scheme": "NASA/GCMD Instruments",
+      "schemeUri": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/instruments",
+      "language": "en"
+    },
+    {
+      "thesaurus": "chronostratigraphy",
+      "text": "Phanerozoic > Mesozoic > Jurassic",
+      "id": "http://resource.geosciml.org/classifier/ics/ischart/Jurassic",
+      "scheme": "International Chronostratigraphic Chart",
+      "schemeUri": "http://resource.geosciml.org/vocabulary/timescale/gts2020",
+      "language": "en"
+    },
+    {
+      "thesaurus": "gemet",
+      "text": "environment > geophysical environment",
+      "id": "http://www.eionet.europa.eu/gemet/concept/13195",
+      "scheme": "GEMET - Concepts",
+      "schemeUri": "http://www.eionet.europa.eu/gemet/gemetThesaurus",
+      "language": "en"
+    }
+  ],
+  "freeKeywords": [
+    "Potsdam",
+    "drilling & coring",
+    "Potsdam",
+    "Größe"
+  ]
+}

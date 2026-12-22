@@ -6,7 +6,14 @@
 pub mod authors;
 pub mod config;
 pub mod coverage;
+pub mod dataset;
+pub mod export;
 pub mod i18n;
+pub mod import;
+pub mod list;
 pub mod orcid;
 pub mod text;
 pub mod thesaurus;
+pub mod validation;
+pub mod vocabulary;
+mod xml;

@@ -2,7 +2,7 @@
 
 RELMO should be able to do the same as ELMO. This page lists where it behaves differently on purpose. It is compared with ELMO's branch `dev` (64dc6cb).
 
-## Different on purpose
+## User interface
 
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
@@ -16,9 +16,48 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Thesaurus, search | searches for the input as a whole | from 2 characters, the words may be in a different order | "rock igneous" finds "igneous rock". |
 | Browser storage | keys such as `userLanguage` | keys start with `relmo.` | ELMO and RELMO run on the same host during the beta test. |
 
+## Files
+
+RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/tests/elmo` proves this with 18 datasets: the real ELMO has saved them and written the files, RELMO writes them again, and every difference that is not in `tests/elmo/deviations` makes the tests fail. These are the differences.
+
+### Mistakes of ELMO that RELMO does not repeat
+
+| Area | ELMO | RELMO |
+| --- | --- | --- |
+| Funder identifier, saving | keeps only the last ten digits. `501100001659` (DFG) becomes `https://doi.org/10.13039/1100001659`, which is not the DOI of the DFG. This affects every funder whose number starts with `501100`, 16,083 of the 44,529 in ELMO's list. | writes the complete number |
+| Funder identifier, loading and saving again | `100000001` becomes `9100000001` | keeps the number. Shortened numbers in existing files are repaired while loading. |
+| Funder identifiers that are not from Crossref | become a Crossref identifier, for example `grid.4242.7` becomes `10.13039/42427` | keep their value and type |
+| ISO keywords | leaves out the MSL keywords and the GCMD platforms, because the names of the lists have changed since the stylesheet was written | writes them |
+| Coverage with a start time but no end time | loses its period in the file | writes `2025-04-01T10:00:00+02:00/2025-04-02`. Such an entry can be saved, but not submitted. |
+| Coverage, loading | combines places and periods in the order of the file. If an earlier place has no date, the others get the wrong one. | writes entries with a date first, and uses the ISO part to combine them. If a file has no ISO part, RELMO cannot know either. |
+| Coverage, description | removes zeros in the text as well, "Depth 1.50" becomes "Depth 1.5" | leaves the text as it is |
+| Contact persons with an ORCID, loading | appear twice, as author and as contributor | appear once |
+| Persons with only a `creatorName`, loading | lose their name | the name is split at the comma |
+| Related work without a type | writes an empty `relatedIdentifierType` | leaves the attribute out. Neither can be submitted. |
+| ISO `schemaLocation` | points to `file:///C:/xampp/…` | points to the official address |
+
+### Other differences
+
+| Area | ELMO | RELMO | Reason |
+| --- | --- | --- | --- |
+| A contact person who is an author and a contributor | appears twice as a contact | appears once, if name, affiliation and email address fit together | It is the same person. |
+| Line breaks | `\r\n` as sent by the browser | `\n` | An XML parser changes them to `\n` anyway. |
+| Empty ISO elements | are written | are left out | They say nothing. |
+| Date of a thesaurus in ISO | may contain a time, although the element only allows a date | only the date | valid ISO |
+
+### The same as ELMO, although one might expect otherwise
+
+- ISO contains neither chronostratigraphic keywords nor GEMET keywords.
+- JSON-LD contains no email addresses, because it is made from DataCite, which has no field for them.
+- Drafts can be saved without required fields. Their DataCite part is then incomplete and does not match the schema.
+
+## Submitting
+
+`crates/relmo-core/src/validation.rs` holds the rules. They are those of ELMO, except for longer endings of email addresses (see above). Two checks need the server and are still missing: whether a DOI exists at DataCite, and whether the version is the next one.
+
 ## Not yet part of the prototype
 
 - Search for ORCID and ROR; affiliations are free text for now.
 - Suggestions while typing in the keyword field, and the thesauri from GCMD, ICS and GEMET. The MSL vocabulary with almost 3,000 concepts serves as an example.
 - Date, time and time zone of the coverage.
-- Help icons, guide, all other form groups, saving, loading and submitting.
+- Help icons, guide, all other form groups, saving, loading and submitting. The data model and the files are ready, but the form does not use them yet.
