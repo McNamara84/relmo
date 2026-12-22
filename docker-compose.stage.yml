@@ -1,0 +1,64 @@
+# RELMO on Stage: https://env.rz-vm182.gfz.de/relmo/
+#
+# Portainer reads this file from the branch "deploy/stage", where CI has replaced the image
+# with the one that passed the tests. docs/deployment.md describes how to set it up.
+# The variables have the same names and values as those of ELMO's stack.
+
+services:
+  relmo:
+    image: "${RELMO_STAGE_IMAGE:-ghcr.io/mcnamara84/relmo@sha256:3668f7aa83246a2c79289610db54ca5bcbd5c0f5153b13759e1854239c725bcf}"
+    environment:
+      RELMO_BASE_PATH: /relmo
+      RELMO_VARIANT: standard
+      TZ: Europe/Berlin
+      # Without these two, nothing can be submitted.
+      ERNIE_URL: ${ERNIE_URL:?}
+      ERNIE_API_KEY: ${ERNIE_API_KEY:?}
+      ELMO_API_KEY: ${ELMO_API_KEY:-}
+      TIMEZONE_API_KEY: ${TIMEZONE_API_KEY:-}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
+      DATACITE_JSONLD_CONTEXT_URL: ${DATACITE_JSONLD_CONTEXT_URL:-}
+      FUNDER_PID: ${FUNDER_PID:-CFID}
+      # Nobody receives a mail until this is set to "false".
+      SIMULATE_EMAIL: ${SIMULATE_EMAIL:-true}
+      XML_SUBMIT_ADDRESS: ${XML_SUBMIT_ADDRESS:?}
+      FEEDBACK_ADDRESS: ${FEEDBACK_ADDRESS:-}
+      CONTACT_ADDRESS_REPOSITORY: ${CONTACT_ADDRESS_REPOSITORY:-datapub@gfz.de}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_AUTH: ${SMTP_AUTH:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SENDER: ${SMTP_SENDER:-}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      # PathPrefix(`/relmo`) alone would also match /relmo-msl. RELMO knows its path, so
+      # Traefik passes it on instead of removing it as for ELMO.
+      - "traefik.http.routers.relmo-stage.rule=Host(`env.rz-vm182.gfz.de`) && (Path(`/relmo`) || PathPrefix(`/relmo/`))"
+      - "traefik.http.routers.relmo-stage.entrypoints=https"
+      - "traefik.http.routers.relmo-stage.service=relmo-stage"
+      - "traefik.http.services.relmo-stage.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik"
+    volumes:
+      # Drafts, submissions and keywords of this variant
+      - relmo_storage:/relmo/storage
+      # Lists of ERNIE, ROR and Crossref, which all variants can share
+      - relmo_cache:/relmo/storage/cache
+
+volumes:
+  relmo_storage:
+  relmo_cache:
+
+networks:
+  frontend:
+    external: true
+    name: traefik
