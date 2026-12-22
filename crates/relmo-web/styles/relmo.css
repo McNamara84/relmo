@@ -378,6 +378,11 @@
     padding: 1rem 1.25rem 0;
   }
 
+  /* Stays at the right edge, even in a line of its own. */
+  .section-header > .help-button {
+    margin-left: auto;
+  }
+
   .section-title {
     margin-right: auto;
     color: var(--accent);
