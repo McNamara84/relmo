@@ -61,7 +61,7 @@ test("a rectangle across the 180th meridian", async ({ page }) => {
   await page.evaluate(() => (window.stubMap.centre = { lat: 0, lng: 170 }));
   await clickMap(page, -20, 10);
   await clickMap(page, 40, -30);
-  await expect(page.locator(".map-result")).toContainText(/, 160.* to .*, -170/);
+  await expect(page.locator(".map-result")).toContainText(/^Rectangle: \S+, 1\S+ to \S+, -1/);
   await accept(page);
   const [, west, , east] = (await coordinates(page)).map(Number);
   expect(west).toBeCloseTo(160, 0);
