@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { CONFIGURED, ERNIE, IGSN, NO_KEY, PROXY, PROXIED } from "./addresses.mjs";
+import { CONFIGURED, ERNIE, NO_KEY, PROXY, PROXIED } from "./addresses.mjs";
 
 const root = new URL("../..", import.meta.url).pathname;
 const server = (address, env) => ({
@@ -47,12 +47,11 @@ export default defineConfig({
     { name: "safari", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 900 } } },
     { name: "iphone", use: { ...devices["iPhone 15"] } },
   ],
-  // One build, four ways to run it.
+  // One build, three ways to run it.
   webServer: [
     { command: `node ernie.mjs ${ERNIE}`, url: `http://${ERNIE}/ernie/api/v1/languages/elmo` },
     server(CONFIGURED, { RELMO_BASE_PATH: "/relmo", GOOGLE_MAPS_API_KEY: "test-key" }),
     server(NO_KEY, { RELMO_BASE_PATH: "/relmo" }),
-    server(IGSN, { RELMO_BASE_PATH: "/relmo-igsn", RELMO_VARIANT: "igsn", INSTANCE_TITLE: "RELMO for IGSN" }),
     server(PROXIED, { RELMO_VARIANT: "msl", INSTANCE_TITLE: "RELMO for MSL" }),
     { command: `node proxy.mjs ${PROXY} ${PROXIED} /relmo-msl`, url: `http://${PROXY}/relmo-msl/` },
   ],

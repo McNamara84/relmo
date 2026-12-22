@@ -124,7 +124,6 @@ fn variant_name(variant: Variant) -> Option<&'static str> {
     match variant {
         Variant::Standard => None,
         Variant::Msl => Some("MSL"),
-        Variant::Igsn => Some("IGSN"),
         Variant::Gem => Some("GEM"),
     }
 }

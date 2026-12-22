@@ -6,7 +6,6 @@ RELMO runs next to ELMO on Stage. As with ELMO, GitHub builds the image and Port
 | --- | --- | --- |
 | Standard | <https://env.rz-vm182.gfz.de/relmo/> | `relmo_storage` |
 | MSL | <https://env.rz-vm182.gfz.de/relmo-msl/> | `relmo_msl_storage` |
-| IGSN | <https://env.rz-vm182.gfz.de/relmo-igsn/> | `relmo_igsn_storage` |
 
 1. Somebody merges into `main`.
 2. CI runs all tests, scans the image for vulnerabilities and publishes exactly this image as `ghcr.io/mcnamara84/relmo`.
@@ -45,7 +44,7 @@ You do not have to be an administrator of Portainer for this. If an ordinary use
 
 The stack uses the network `traefik`, which already exists for ELMO. If Portainer answers `network "traefik": forbidden to join this network`, an administrator has to open that network under **Networks → traefik → Access control** for you. If Portainer may not pull the image, the package is not public: GitHub → Packages → `relmo` → Package settings → Change visibility.
 
-The key for Google Maps has to allow the addresses `https://env.rz-vm182.gfz.de/relmo/*` and `https://env.rz-vm182.gfz.de/relmo-msl/*`. The edition for IGSN only shows a map if a file contains a coverage.
+The key for Google Maps has to allow the addresses `https://env.rz-vm182.gfz.de/relmo/*` and `https://env.rz-vm182.gfz.de/relmo-msl/*`.
 
 ### Mails
 

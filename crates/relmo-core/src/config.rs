@@ -7,14 +7,13 @@ use serde::{Deserialize, Serialize};
 use crate::dataset::Dataset;
 use crate::vocabulary::KeywordThesaurus;
 
-/// The edition of the form. One application serves all four.
+/// The edition of the form. One application serves all three.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Variant {
     #[default]
     Standard,
     Msl,
-    Igsn,
     Gem,
 }
 
@@ -25,10 +24,9 @@ impl FromStr for Variant {
         match value.trim().to_ascii_lowercase().as_str() {
             "" | "standard" => Ok(Self::Standard),
             "msl" => Ok(Self::Msl),
-            "igsn" => Ok(Self::Igsn),
             "gem" => Ok(Self::Gem),
             other => Err(format!(
-                "unknown variant \"{other}\", expected standard, msl, igsn or gem"
+                "unknown variant \"{other}\", expected standard, msl or gem"
             )),
         }
     }
@@ -39,9 +37,6 @@ impl Variant {
     pub fn has(self, part: Part) -> bool {
         match part {
             Part::Laboratories | Part::MslKeywords => self == Self::Msl,
-            Part::Thesauri | Part::FreeKeywords | Part::Coverage | Part::RelatedWork => {
-                self != Self::Igsn
-            }
         }
     }
 
@@ -50,7 +45,7 @@ impl Variant {
     pub fn free_keywords(self) -> &'static [&'static str] {
         match self {
             Self::Msl => &["EPOS", "multi-scale laboratories"],
-            Self::Standard | Self::Igsn | Self::Gem => &[],
+            Self::Standard | Self::Gem => &[],
         }
     }
 }
@@ -60,31 +55,16 @@ impl Variant {
 pub enum Part {
     Laboratories,
     MslKeywords,
-    Thesauri,
-    FreeKeywords,
-    Coverage,
-    RelatedWork,
 }
 
 impl Part {
-    pub const ALL: [Self; 6] = [
-        Self::Laboratories,
-        Self::MslKeywords,
-        Self::Thesauri,
-        Self::FreeKeywords,
-        Self::Coverage,
-        Self::RelatedWork,
-    ];
+    pub const ALL: [Self; 2] = [Self::Laboratories, Self::MslKeywords];
 
     /// Its name in the guide.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Laboratories => "laboratories",
             Self::MslKeywords => "msl-keywords",
-            Self::Thesauri => "thesauri",
-            Self::FreeKeywords => "free-keywords",
-            Self::Coverage => "coverage",
-            Self::RelatedWork => "related-work",
         }
     }
 
@@ -94,17 +74,10 @@ impl Part {
 
     /// Whether the dataset contains something that only this section shows.
     fn is_used(self, dataset: &Dataset) -> bool {
-        let has_keyword = |is_msl: bool| {
-            let mut keywords = dataset.keywords.iter();
-            keywords.any(|it| (it.thesaurus == KeywordThesaurus::Msl) == is_msl)
-        };
+        let mut keywords = dataset.keywords.iter();
         match self {
             Self::Laboratories => !dataset.laboratories.is_empty(),
-            Self::MslKeywords => has_keyword(true),
-            Self::Thesauri => has_keyword(false),
-            Self::FreeKeywords => !dataset.free_keywords.is_empty(),
-            Self::Coverage => !dataset.coverages.is_empty(),
-            Self::RelatedWork => !dataset.related_works.is_empty(),
+            Self::MslKeywords => keywords.any(|it| it.thesaurus == KeywordThesaurus::Msl),
         }
     }
 
@@ -148,14 +121,13 @@ mod tests {
         assert_eq!("".parse(), Ok(Variant::Standard));
         assert!("elmo".parse::<Variant>().is_err());
     }
+
     #[test]
     fn editions_differ_in_their_sections() {
         let new = Dataset::default();
         let parts = |variant| Part::needed(variant, &new);
-        let [_, _, common @ ..] = Part::ALL;
-        assert_eq!(parts(Variant::Standard), common);
+        assert_eq!(parts(Variant::Standard), []);
         assert_eq!(parts(Variant::Msl), Part::ALL);
-        assert_eq!(parts(Variant::Igsn), []);
         for part in Part::ALL {
             assert_eq!(Part::parse(part.as_str()), Some(part));
         }
@@ -163,17 +135,20 @@ mod tests {
 
     #[test]
     fn a_dataset_brings_the_sections_that_it_needs() {
-        let mut dataset = Dataset {
+        let dataset = Dataset {
             laboratories: vec![Default::default()],
-            free_keywords: vec!["ice".to_owned()],
             ..Default::default()
         };
-        let parts = Part::needed(Variant::Igsn, &dataset);
-        assert_eq!(parts, [Part::Laboratories, Part::FreeKeywords]);
+        let parts = Part::needed(Variant::Standard, &dataset);
+        assert_eq!(parts, [Part::Laboratories]);
 
-        let keyword = r#"{"thesaurus": "msl", "text": "Material"}"#;
-        dataset.keywords = vec![serde_json::from_str(keyword).unwrap()];
-        let parts = Part::needed(Variant::Igsn, &dataset);
-        assert!(parts.contains(&Part::MslKeywords) && !parts.contains(&Part::Thesauri));
+        for (thesaurus, expected) in [("msl", &[Part::MslKeywords][..]), ("gemet", &[])] {
+            let keyword = format!(r#"{{"thesaurus": "{thesaurus}", "text": "Material"}}"#);
+            let dataset = Dataset {
+                keywords: vec![serde_json::from_str(&keyword).unwrap()],
+                ..Default::default()
+            };
+            assert_eq!(Part::needed(Variant::Standard, &dataset), expected);
+        }
     }
 }

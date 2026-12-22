@@ -57,7 +57,7 @@ async fn fetch(
 #[tokio::test]
 async fn proxy_names_the_path() {
     let app = build("proxy", None);
-    for prefix in ["/relmo", "/relmo-msl", "/relmo-igsn/"] {
+    for prefix in ["/relmo", "/relmo-msl", "/relmo-gem/"] {
         let (status, page, headers) = fetch(&app, "/", Some(prefix)).await;
         assert_eq!(status, StatusCode::OK);
         let base = format!(r#"<base href="{}/">"#, prefix.trim_end_matches('/'));

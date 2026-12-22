@@ -1,7 +1,6 @@
 # RELMO on Stage:
 #   https://env.rz-vm182.gfz.de/relmo/       standard edition
 #   https://env.rz-vm182.gfz.de/relmo-msl/   multi-scale laboratories
-#   https://env.rz-vm182.gfz.de/relmo-igsn/  samples
 #
 # Portainer reads this file from the branch "deploy/stage", where CI has replaced the image
 # with the one that passed the tests. docs/deployment.md describes how to set it up.
@@ -85,29 +84,9 @@ services:
       - relmo_msl_storage:/relmo/storage
       - relmo_cache:/relmo/storage/cache
 
-  relmo-igsn:
-    <<: *edition
-    environment:
-      <<: *environment
-      RELMO_BASE_PATH: /relmo-igsn
-      RELMO_VARIANT: igsn
-      RELMO_FETCH_LISTS: "false"
-      INSTANCE_TITLE: "RELMO IGSN Edition – Alpha Version"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.relmo-stage-igsn.rule=Host(`env.rz-vm182.gfz.de`) && (Path(`/relmo-igsn`) || PathPrefix(`/relmo-igsn/`))"
-      - "traefik.http.routers.relmo-stage-igsn.entrypoints=https"
-      - "traefik.http.routers.relmo-stage-igsn.service=relmo-stage-igsn"
-      - "traefik.http.services.relmo-stage-igsn.loadbalancer.server.port=8080"
-      - "traefik.docker.network=traefik"
-    volumes:
-      - relmo_igsn_storage:/relmo/storage
-      - relmo_cache:/relmo/storage/cache
-
 volumes:
   relmo_storage:
   relmo_msl_storage:
-  relmo_igsn_storage:
   relmo_cache:
 
 networks:

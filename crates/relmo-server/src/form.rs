@@ -561,7 +561,6 @@ async fn feedback(
     let edition = match server.variant {
         Variant::Standard => "generic",
         Variant::Msl => "MSL",
-        Variant::Igsn => "IGSN",
         Variant::Gem => "GEM",
     };
     let now = ZonedDateTime::now();

@@ -1,4 +1,4 @@
-import { IGSN, PROXY } from "./addresses.mjs";
+import { PROXY } from "./addresses.mjs";
 import {
   expect,
   expectAccessible,
@@ -239,53 +239,41 @@ test.describe("MSL", () => {
   }
 });
 
-test.describe("IGSN", () => {
-  test.use({ baseURL: `http://${IGSN}/relmo-igsn/` });
+test("the standard edition shows everything that a file for MSL contains", async ({ page }) => {
+  const STANDARD = [
+    "resource",
+    "authors",
+    "contributors",
+    "descriptions",
+    "thesauri",
+    "free-keywords",
+    "dates",
+    "coverage",
+    "instruments",
+    "related",
+    "funding",
+    "rights",
+  ];
+  await open(page);
+  await expect(page.locator("#instruments")).toBeVisible();
+  expect(await sections(page)).toEqual(STANDARD);
+  await expect(page.getByRole("link", { name: "EPOS" })).toHaveCount(0);
 
-  const SHORT = ["resource", "authors", "contributors", "descriptions", "dates", "instruments", "funding", "rights"];
+  await load(page, reference("laboratories.xml"));
+  await expect(page.locator("#laboratories")).toBeVisible();
+  expect(await sections(page)).toEqual(
+    STANDARD.toSpliced(3, 1, "laboratories", "descriptions", "msl-keywords"),
+  );
+  await page.getByRole("button", { name: "Help: Originating Laboratory" }).click();
+  await expect(page.locator("#help .guide")).toHaveText(/\w{3}/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.locator("#laboratories")).toHaveCount(0);
+  expect(await sections(page)).toEqual(STANDARD);
 
-  test("the form is shorter", async ({ page }) => {
-    await open(page);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("RELMO for IGSN");
-    await expect(page.locator(".page-subheader")).toContainText("IGSN");
-    await expect(page.locator("#instruments")).toBeVisible();
-    expect(await sections(page)).toEqual(SHORT);
-    await expect(page.getByRole("link", { name: "EPOS" })).toHaveCount(0);
-
-    await page.goto("guide");
-    const guide = page.getByRole("article");
-    await expect(guide.getByRole("heading", { name: "Funding Reference" })).toBeVisible();
-    for (const name of ["Thesauri Keywords", "Free Keywords", "Related Work", "Originating Laboratory"]) {
-      await expect(guide.getByRole("heading", { name, exact: true })).toHaveCount(0);
-    }
-  });
-
-  test("a file shows everything that it contains", async ({ page }) => {
-    await open(page);
-    await expect(page.locator("#instruments")).toBeVisible();
-    await load(page, reference("coverages.xml"));
-    await expect(page.locator("#coverage")).toBeVisible();
-    expect(await sections(page)).toEqual(SHORT.toSpliced(5, 0, "coverage"));
-    await page.getByRole("button", { name: "Help: Spatial and Temporal Coverages" }).click();
-    await expect(page.locator("#help .guide")).toHaveText(/\w{3}/);
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
-    await expect(page.locator("#coverage")).toHaveCount(0);
-  });
-
-  test("a dataset can be submitted", async ({ page }) => {
-    await open(page);
-    await fillRequired(page, "A sample");
-    await submit(page);
-  });
-
-  for (const theme of ["light", "dark"]) {
-    test(`the form follows the rules in ${theme} mode`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-      await open(page);
-      await expect(page.locator("#instruments")).toBeVisible();
-      await expectAccessible(page);
-    });
-  }
+  await page.goto("guide");
+  const guide = page.getByRole("article");
+  await expect(guide.getByRole("heading", { name: "Funding Reference" })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "Originating Laboratory" })).toHaveCount(0);
 });

@@ -27,7 +27,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
-| IGSN | The release 2.2.2 leaves out thesauri, free keywords, coverage and related work. On `dev`, the switches for that are no longer in the compose files, but the tests still expect the short form. | leaves these sections out | |
+| Edition for IGSN | exists | does not exist | ELMO does not develop it any further. An IGSN as the identifier of a related work is still possible. |
 | A file from another edition | everything that this edition has no field for is lost without a message | the form also shows the sections that the file needs, until it is cleared | Nothing should get lost, and nobody should submit what they cannot see. |
 | Laboratories in a file that are not in ERNIE's list | leave an empty row | stay as they are in the file | same reason |
 

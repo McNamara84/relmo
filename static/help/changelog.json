@@ -9,7 +9,6 @@
           "entries": [
             { "text": "RELMO continues ELMO as an application written in Rust. This version contains the complete form of the standard edition.", "editions": ["standard"] },
             { "text": "The edition for the EPOS Multi-Scale Laboratories offers the originating laboratories by domain and the MSL vocabularies in one tree. New datasets have the keywords that its catalogue looks for.", "editions": ["msl"] },
-            { "text": "The edition for IGSN has a shorter form without thesauri, free keywords, coverage and related work.", "editions": ["igsn"] },
             { "text": "The form has a new design in GFZ blue for desktop and phone, in light and dark mode, in English, German and French.", "editions": ["all"], "pulls": [1] },
             { "text": "Files are written and read by the application itself, without XSLT and without a database. DataCite 4.7, ISO 19115 and JSON-LD are supported.", "editions": ["all"], "pulls": [2] },
             { "text": "The interfaces under /api/v2 give the same answers as those of ELMO.", "editions": ["all"], "pulls": [3] }

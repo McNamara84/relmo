@@ -94,7 +94,6 @@ fn Line(entry: Entry) -> Element {
         "standard" => "Standard",
         "msl" => "MSL",
         "gem" => "GEM",
-        "igsn" => "IGSN",
         other => other,
     });
     let issues = entry.issues.iter().map(|it| ("issues", "Issue", it));

@@ -100,20 +100,12 @@ fn FormPage(config: ClientConfig) -> Element {
             if has(Part::MslKeywords) {
                 MslKeywords {}
             }
-            if has(Part::Thesauri) {
-                ThesaurusKeywords {}
-            }
-            if has(Part::FreeKeywords) {
-                FreeKeywords {}
-            }
+            ThesaurusKeywords {}
+            FreeKeywords {}
             Dates {}
-            if has(Part::Coverage) {
-                Coverages { config: config.clone() }
-            }
+            Coverages { config: config.clone() }
             Instruments {}
-            if has(Part::RelatedWork) {
-                RelatedWorks {}
-            }
+            RelatedWorks {}
             FundingReferences { config: config.clone() }
             LicensesAndRights {}
         }
