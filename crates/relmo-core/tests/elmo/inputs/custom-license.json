@@ -1,0 +1,33 @@
+{
+  "doi": "10.5880/relmo.2026.014",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "A licence outside of SPDX"
+    }
+  ],
+  "license": {
+    "name": "All rights reserved & nothing allowed"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04"
+}

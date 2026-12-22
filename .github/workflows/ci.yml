@@ -27,6 +27,8 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --exclude relmo-web --all-targets -- -D warnings
       - run: cargo clippy --locked --package relmo-web --target wasm32-unknown-unknown -- -D warnings
+      - name: Install xmllint for the check against the DataCite schema
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libxml2-utils
       - run: cargo test --locked --workspace --exclude relmo-web
 
   browser:

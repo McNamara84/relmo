@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use futures_util::StreamExt;
 use relmo_core::config::ClientConfig;
 use relmo_core::coverage::{Coverage, Shape, format_degrees};
+use relmo_core::list::Keyed;
 use serde_json::json;
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlElement;
@@ -108,7 +109,7 @@ impl MapEvent {
 #[component]
 pub fn MapDialog(
     config: ClientConfig,
-    entries: Vec<Coverage>,
+    entries: Vec<Keyed<Coverage>>,
     current: u32,
     onaccept: EventHandler<Option<Shape>>,
     oncancel: EventHandler<()>,
@@ -116,7 +117,7 @@ pub fn MapDialog(
     let i18n = use_context::<I18n>();
     let theme = use_context::<Signal<Theme>>();
     let own = entries.iter().find(|entry| entry.id == current);
-    let mut shape = use_signal(|| own.and_then(Coverage::shape));
+    let mut shape = use_signal(|| own.and_then(|entry| entry.shape()));
     let mut state = use_signal(|| State::Loading);
     let mut tool = use_signal(Tool::default);
     let mut corner = use_signal(|| false);

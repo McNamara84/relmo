@@ -1,0 +1,629 @@
+//! Reads the files that ELMO, RELMO and DataCite write.
+//!
+//! The result is a normalized dataset. Everything that the form has no field for is
+//! left out, as in ELMO.
+
+use std::fmt;
+
+use serde_json::Value;
+
+use crate::coverage::Coverage;
+use crate::dataset::{
+    Affiliation, Author, Contributor, Dataset, Description, Funding, Instrument, Keyword,
+    Laboratory, License, Party, Person, Reachability, RelatedWork, Title,
+};
+use crate::vocabulary::{
+    DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
+    Role, TitleType,
+};
+use crate::xml::Element;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ImportError {
+    /// Neither XML nor JSON. Holds what the parser says.
+    Syntax(String),
+    /// A readable file without DataCite metadata.
+    NoMetadata,
+}
+
+impl fmt::Display for ImportError {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Syntax(message) => write!(out, "the file is damaged: {message}"),
+            Self::NoMetadata => out.write_str("the file contains no DataCite metadata"),
+        }
+    }
+}
+
+impl std::error::Error for ImportError {}
+
+/// Reads XML or JSON-LD, whichever the text is.
+pub fn read(text: &str) -> Result<Dataset, ImportError> {
+    let text = text.trim_start_matches('\u{FEFF}').trim_start();
+    if text.starts_with('{') {
+        read_jsonld(text)
+    } else {
+        read_xml(text)
+    }
+}
+
+/// Reads a DataCite file, or an envelope that holds DataCite and ISO.
+fn read_xml(text: &str) -> Result<Dataset, ImportError> {
+    let document =
+        roxmltree::Document::parse(text).map_err(|error| ImportError::Syntax(error.to_string()))?;
+    let elements = || document.descendants().filter(roxmltree::Node::is_element);
+    let resource = elements()
+        .find(|node| {
+            let namespace = node.tag_name().namespace().unwrap_or_default();
+            node.tag_name().name() == "resource"
+                && (namespace.is_empty()
+                    || namespace.starts_with("http://datacite.org/schema/kernel-4"))
+        })
+        .ok_or(ImportError::NoMetadata)?;
+    let iso = elements().find(|node| node.tag_name().name() == "MD_Metadata");
+    Ok(dataset(&resource.into(), iso.map(Element::from).as_ref()))
+}
+
+/// Turns the JSON back into the elements that it was made from.
+fn read_jsonld(text: &str) -> Result<Dataset, ImportError> {
+    let json: Value =
+        serde_json::from_str(text).map_err(|error| ImportError::Syntax(error.to_string()))?;
+    // Some tools put the metadata into another object.
+    let entries = json.get("resource").unwrap_or(&json);
+    let mut resource = element("resource", entries);
+    resource.children.retain(
+        |node| !matches!(node, crate::xml::Node::Element(child) if child.name.starts_with('@')),
+    );
+    if resource.child_content("identifier").is_empty() {
+        let id = entries
+            .get("@id")
+            .or(json.get("@id"))
+            .and_then(Value::as_str);
+        if let Some(id) = id.filter(|id| id.contains("doi.org/")) {
+            resource = resource.child(Element::with_text("identifier", id));
+        }
+    }
+    let is_datacite = ["identifier", "creators", "titles"]
+        .iter()
+        .any(|name| resource.first(name).is_some());
+    if !is_datacite {
+        return Err(ImportError::NoMetadata);
+    }
+    Ok(dataset(&resource, None))
+}
+
+fn element(name: &str, value: &Value) -> Element {
+    let mut element = Element::new(name.to_owned());
+    let text = |value: &Value| match value {
+        Value::String(text) => text.clone(),
+        Value::Number(number) => number.to_string(),
+        Value::Bool(value) => value.to_string(),
+        _ => String::new(),
+    };
+    let Value::Object(entries) = value else {
+        return element.text(text(value));
+    };
+    for (name, value) in entries {
+        match (name.as_str(), value) {
+            ("attrs", Value::Object(attributes)) => {
+                for (name, value) in attributes {
+                    element = element.attribute(name.clone(), text(value));
+                }
+            }
+            ("value", value) => element = element.text(text(value)),
+            (name, Value::Array(values)) => {
+                element = element.children(values.iter().map(|value| self::element(name, value)));
+            }
+            (name, value) => element = element.child(self::element(name, value)),
+        }
+    }
+    element
+}
+
+fn dataset(resource: &Element, iso: Option<&Element>) -> Dataset {
+    let entries = |list: &'static str, entry: &'static str| {
+        resource
+            .all(list)
+            .flat_map(move |element| element.all(entry))
+    };
+    let resource_type = resource.first("resourceType").or_else(|| {
+        // The order of DataCite's own JSON
+        resource
+            .first("types")
+            .and_then(|types| types.first("resourceType"))
+    });
+    let date = |kind: &str| {
+        let mut dates = entries("dates", "date").filter(|date| date.get("dateType") == kind);
+        dates.next().map(Element::content).unwrap_or_default()
+    };
+
+    let mut dataset = Dataset {
+        doi: resource.child_content("identifier"),
+        year: resource.child_content("publicationYear"),
+        resource_type: resource_type
+            .and_then(|element| ResourceType::parse(element.get("resourceTypeGeneral"))),
+        version: resource.child_content("version"),
+        language: resource.child_content("language").to_lowercase(),
+        titles: entries("titles", "title").map(title).collect(),
+        license: entries("rightsList", "rights").next().map(license),
+        authors: entries("creators", "creator").filter_map(author).collect(),
+        date_created: date("Created"),
+        embargo_until: date("Available"),
+        descriptions: entries("descriptions", "description")
+            .filter_map(description)
+            .collect(),
+        funding: entries("fundingReferences", "fundingReference")
+            .map(funding)
+            .collect(),
+        ..Dataset::default()
+    };
+
+    for entry in entries("contributors", "contributor") {
+        match laboratory(entry) {
+            Some(laboratory) => dataset.laboratories.push(laboratory),
+            None => add_contributor(&mut dataset.contributors, entry),
+        }
+    }
+    for contact in iso
+        .into_iter()
+        .flat_map(|iso| iso.descendants("pointOfContact"))
+    {
+        add_contact(&mut dataset.contributors, contact);
+    }
+    drop_repetitions(&mut dataset.contributors);
+
+    for subject in entries("subjects", "subject") {
+        match keyword(subject) {
+            Some(keyword) => dataset.keywords.push(keyword),
+            None => dataset.free_keywords.push(subject.content()),
+        }
+    }
+
+    let places: Vec<_> = entries("geoLocations", "geoLocation").collect();
+    let periods = entries("dates", "date")
+        .filter(|date| ["Coverage", "Collected"].contains(&date.get("dateType")))
+        .map(Element::content);
+    dataset.coverages = coverages(&places, periods.collect(), iso);
+
+    for identifier in entries("relatedIdentifiers", "relatedIdentifier") {
+        let kind = IdentifierType::parse(identifier.get("relatedIdentifierType"));
+        let relation = RelationType::parse(identifier.get("relationType"));
+        let identifier = identifier.content();
+        if relation == Some(RelationType::IsCollectedBy) {
+            dataset.instruments.push(Instrument {
+                pid: identifier,
+                pid_type: kind.unwrap_or(IdentifierType::Handle),
+            });
+        } else {
+            dataset.related_works.push(RelatedWork {
+                identifier,
+                identifier_type: kind,
+                relation,
+            });
+        }
+    }
+    dataset.normalized()
+}
+
+fn title(element: &Element) -> Title {
+    let kind = element.get("titleType");
+    Title {
+        kind: match TitleType::parse(kind) {
+            Some(kind) => kind,
+            None if kind.is_empty() => TitleType::MainTitle,
+            None => TitleType::Other,
+        },
+        text: element.content(),
+    }
+}
+
+fn license(element: &Element) -> License {
+    License {
+        name: element.content(),
+        identifier: element.get("rightsIdentifier").to_owned(),
+        uri: element.get("rightsURI").to_owned(),
+        scheme: element.get("rightsIdentifierScheme").to_owned(),
+        scheme_uri: element.get("schemeURI").to_owned(),
+    }
+}
+
+fn description(element: &Element) -> Option<Description> {
+    let kind = match element.get("descriptionType") {
+        // Older versions of ELMO
+        "TechnicalInformation" => DescriptionType::TechnicalInfo,
+        kind => DescriptionType::parse(kind)?,
+    };
+    let text = element.content();
+    Some(Description { kind, text })
+}
+
+fn funding(element: &Element) -> Funding {
+    let id = element.first("funderIdentifier");
+    let award = element.first("awardNumber");
+    Funding {
+        funder: element.child_content("funderName"),
+        funder_id: element.child_content("funderIdentifier"),
+        funder_id_type: id.and_then(|id| FunderIdType::parse(id.get("funderIdentifierType"))),
+        award_number: element.child_content("awardNumber"),
+        award_title: element.child_content("awardTitle"),
+        award_uri: award.map_or("", |award| award.get("awardURI")).to_owned(),
+    }
+}
+
+fn author(element: &Element) -> Option<Author> {
+    let mut author = Author::new(party(element, "creatorName"));
+    author.affiliations = affiliations(element);
+    (!author.party.is_empty()).then_some(author)
+}
+
+/// A person if the file says so or names the parts of the name, otherwise an institution.
+fn party(element: &Element, name: &str) -> Party {
+    let display_name = element.child_content(name);
+    let name_type = element.first(name).map_or("", |name| name.get("nameType"));
+    let mut person = Person {
+        last_name: element.child_content("familyName"),
+        first_name: element.child_content("givenName"),
+        orcid: orcid(element),
+    };
+    let has_parts = !person.last_name.is_empty() || !person.first_name.is_empty();
+    if !has_parts && name_type != "Personal" {
+        return Party::Institution { name: display_name };
+    }
+    // Someone without a name is shown with the ORCID.
+    if !has_parts && display_name != person.orcid {
+        (person.last_name, person.first_name) = split_name(&display_name);
+    }
+    Party::Person(person)
+}
+
+/// "Muster, Erika" as last name and first name.
+fn split_name(name: &str) -> (String, String) {
+    let (last, first) = name.split_once(',').unwrap_or((name, ""));
+    (last.trim().to_owned(), first.trim().to_owned())
+}
+
+fn orcid(element: &Element) -> String {
+    element
+        .all("nameIdentifier")
+        .find(|identifier| {
+            identifier
+                .get("nameIdentifierScheme")
+                .eq_ignore_ascii_case("ORCID")
+                || identifier.get("schemeURI").contains("orcid.org")
+        })
+        .map(|identifier| crate::orcid::format(&identifier.content()))
+        .unwrap_or_default()
+}
+
+fn affiliations(element: &Element) -> Vec<Affiliation> {
+    let entries = element
+        .elements()
+        .filter(|child| ["affiliation", "personAffiliation"].contains(&child.name.as_ref()));
+    entries.map(affiliation).collect()
+}
+
+fn affiliation(element: &Element) -> Affiliation {
+    let id = element.get("affiliationIdentifier");
+    let is_ror = element
+        .get("affiliationIdentifierScheme")
+        .eq_ignore_ascii_case("ROR")
+        || id.contains("ror.org/");
+    Affiliation {
+        name: element.content(),
+        ror: if is_ror { id } else { "" }.to_owned(),
+    }
+}
+
+/// Laboratories of the multi-scale network are contributors with an identifier of their own.
+fn laboratory(element: &Element) -> Option<Laboratory> {
+    let id = element
+        .all("nameIdentifier")
+        .find(|id| id.get("nameIdentifierScheme") == "labid")?;
+    let affiliation = affiliations(element).into_iter().next().unwrap_or_default();
+    Some(Laboratory {
+        id: id.content(),
+        name: element.child_content("contributorName"),
+        affiliation: affiliation.name,
+        ror: affiliation.ror,
+    })
+}
+
+/// DataCite repeats a contributor for every role. The form shows one entry with all roles.
+fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
+    let party = party(element, "contributorName");
+    if party.is_empty() {
+        return;
+    }
+    let role = Role::parse(element.get("contributorType")).unwrap_or(Role::Other);
+    let known = (contributors.iter_mut())
+        // The same role twice stands for two contacts with different addresses.
+        .find(|entry| entry.party.is_same(&party) && !entry.roles.contains(&role));
+    if let Some(known) = known {
+        known.roles.push(role);
+        for affiliation in affiliations(element) {
+            if !known.affiliations.contains(&affiliation) {
+                known.affiliations.push(affiliation);
+            }
+        }
+    } else {
+        contributors.push(Contributor {
+            party,
+            affiliations: affiliations(element),
+            roles: vec![role],
+            reachability: Reachability::default(),
+        });
+    }
+}
+
+/// Adds the addresses from ISO. DataCite has no place for them.
+fn add_contact(contributors: &mut Vec<Contributor>, element: &Element) {
+    let text = |name: &str| {
+        let found = element.descendants(name).into_iter().next();
+        found.map(Element::content).unwrap_or_default()
+    };
+    let individual = text("individualName");
+    let organisation = text("organisationName");
+    let party = if individual.is_empty() {
+        Party::Institution { name: organisation }
+    } else if crate::orcid::validate(&individual).is_ok() {
+        Party::Person(Person {
+            orcid: individual,
+            ..Person::default()
+        })
+    } else {
+        let (last_name, first_name) = split_name(&individual);
+        Party::Person(Person {
+            last_name,
+            first_name,
+            orcid: String::new(),
+        })
+    };
+    if party.is_empty() {
+        return;
+    }
+    let reachability = Reachability {
+        email: text("electronicMailAddress"),
+        website: text("URL"),
+    };
+
+    let mut same = (contributors.iter_mut())
+        .filter(|entry| entry.is_contact() && entry.party.is_same(&party))
+        .collect::<Vec<_>>();
+    // ISO repeats a person for every affiliation.
+    if same.iter().any(|entry| entry.reachability == reachability) {
+        return;
+    }
+    let open = (same.iter_mut()).find(|entry| entry.reachability == Reachability::default());
+    if let Some(open) = open {
+        open.reachability = reachability;
+    } else {
+        contributors.push(Contributor {
+            party,
+            affiliations: Vec::new(),
+            roles: vec![Role::ContactPerson],
+            reachability,
+        });
+    }
+}
+
+/// Published files name the contact person a second time at the end. An entry that says
+/// nothing new would only be one more card to fill in.
+fn drop_repetitions(contributors: &mut Vec<Contributor>) {
+    let mut kept: Vec<Contributor> = Vec::new();
+    for entry in contributors.drain(..) {
+        let is_known = kept.iter().any(|known| {
+            known.party.is_same(&entry.party)
+                && entry.roles.iter().all(|role| known.roles.contains(role))
+                && (entry.affiliations.iter())
+                    .all(|affiliation| known.affiliations.contains(affiliation))
+                && (entry.reachability == Reachability::default()
+                    || entry.reachability == known.reachability)
+        });
+        if !is_known {
+            kept.push(entry);
+        }
+    }
+    *contributors = kept;
+}
+
+fn keyword(element: &Element) -> Option<Keyword> {
+    let scheme = element.get("subjectScheme");
+    let scheme_uri = element.get("schemeURI");
+    Some(Keyword {
+        thesaurus: KeywordThesaurus::recognise(scheme, scheme_uri)?,
+        text: element.content(),
+        id: element.get("valueURI").to_owned(),
+        scheme: scheme.to_owned(),
+        scheme_uri: scheme_uri.to_owned(),
+        language: element.get("lang").to_owned(),
+    })
+}
+
+/// DataCite lists places and periods apart from each other. Usually the first period
+/// belongs to the first place and so on, but entries without a period break this order.
+/// ISO keeps both together, so it decides if it is there.
+fn coverages(
+    places: &[&Element],
+    mut periods: Vec<String>,
+    iso: Option<&Element>,
+) -> Vec<Coverage> {
+    let extents = iso
+        .map(|iso| iso.descendants("EX_Extent"))
+        .unwrap_or_default();
+    if extents.len() == places.len() && !extents.is_empty() {
+        let position = |extent: &Element, name: &str| {
+            let found = extent.descendants(name).into_iter().next();
+            found.map(Element::content).unwrap_or_default()
+        };
+        periods = extents
+            .iter()
+            .map(|extent| {
+                let start = position(extent, "beginPosition");
+                let end = position(extent, "endPosition");
+                format!("{start}/{end}")
+            })
+            .collect();
+    }
+    let empty = Element::new("geoLocation");
+    let count = places.len().max(periods.len());
+    (0..count)
+        .map(|index| {
+            let place = places.get(index).copied().unwrap_or(&empty);
+            let period = periods.get(index).map_or("", String::as_str);
+            coverage(place, period)
+        })
+        .collect()
+}
+
+fn coverage(place: &Element, period: &str) -> Coverage {
+    let mut coverage = Coverage {
+        description: place.child_content("geoLocationPlace"),
+        ..Coverage::default()
+    };
+    if let Some(area) = place.first("geoLocationBox") {
+        coverage.lat_min = area.child_content("southBoundLatitude");
+        coverage.lat_max = area.child_content("northBoundLatitude");
+        coverage.lng_min = area.child_content("westBoundLongitude");
+        coverage.lng_max = area.child_content("eastBoundLongitude");
+    } else if let Some(point) = place.first("geoLocationPoint") {
+        coverage.lat_min = point.child_content("pointLatitude");
+        coverage.lng_min = point.child_content("pointLongitude");
+    }
+
+    let (start, end) = period.split_once('/').unwrap_or((period, ""));
+    let (date_start, time_start, start_zone) = moment(start);
+    let (date_end, time_end, end_zone) = moment(end);
+    coverage.date_start = date_start;
+    coverage.time_start = time_start;
+    coverage.date_end = date_end;
+    coverage.time_end = time_end;
+    coverage.timezone = if start_zone.is_empty() {
+        end_zone
+    } else {
+        start_zone
+    };
+    coverage
+}
+
+/// Date, time and time zone of a text such as `2026-01-31T08:00:00+01:00`.
+fn moment(text: &str) -> (String, String, String) {
+    let (rest, zone) = split_time_zone(text.trim());
+    let (date, time) = rest.split_once('T').unwrap_or((rest, ""));
+    // Fractions of a second have no place in the form.
+    let time = time.split('.').next().unwrap_or_default();
+    (date.to_owned(), time.to_owned(), zone.to_owned())
+}
+
+fn split_time_zone(text: &str) -> (&str, &str) {
+    if let Some(rest) = text.strip_suffix('Z') {
+        return (rest, "+00:00");
+    }
+    let start = text.len().saturating_sub("+00:00".len());
+    let is_zone = |zone: &str| {
+        let bytes = zone.as_bytes();
+        bytes.len() == 6
+            && matches!(bytes[0], b'+' | b'-')
+            && bytes[3] == b':'
+            && [1, 2, 4, 5]
+                .iter()
+                .all(|&index| bytes[index].is_ascii_digit())
+    };
+    match text.split_at_checked(start) {
+        Some((rest, zone)) if is_zone(zone) => (rest, zone),
+        _ => (text, ""),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read_resource(content: &str) -> Dataset {
+        read(&format!(
+            r#"<resource xmlns="http://datacite.org/schema/kernel-4">{content}</resource>"#
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn other_files_are_refused() {
+        for text in ["", "Hello", "<resource>", "{\"titles\": "] {
+            assert!(matches!(read(text), Err(ImportError::Syntax(_))), "{text}");
+        }
+        for text in [
+            "<html/>",
+            "{\"name\": \"relmo\"}",
+            "<resource xmlns='http://datacite.org/schema/kernel-3'/>",
+        ] {
+            assert_eq!(read(text), Err(ImportError::NoMetadata), "{text}");
+        }
+    }
+
+    #[test]
+    fn json_may_be_wrapped() {
+        let dataset = read(
+            r#"{"@id": "https://doi.org/10.5880/x", "resource": {
+                "titles": {"title": {"value": "One"}}, "publicationYear": {"value": 2026}
+            }}"#,
+        )
+        .unwrap();
+        assert_eq!(dataset.doi, "10.5880/x");
+        assert_eq!(dataset.year, "2026");
+        assert_eq!(dataset.titles[0].text, "One");
+    }
+
+    #[test]
+    fn names_are_complete_without_their_parts() {
+        let dataset = read_resource(
+            r#"<creators>
+                <creator><creatorName nameType="Personal">Doe, Jane</creatorName></creator>
+                <creator><creatorName>GFZ Data Services</creatorName></creator>
+            </creators>"#,
+        );
+        let person = dataset.authors[0].party.person().unwrap();
+        assert_eq!((&*person.last_name, &*person.first_name), ("Doe", "Jane"));
+        let institution = &dataset.authors[1].party;
+        assert!(!institution.is_person());
+        assert_eq!(institution.display_name(), "GFZ Data Services");
+    }
+
+    #[test]
+    fn only_ror_identifies_an_affiliation() {
+        let dataset = read_resource(
+            r#"<creators><creator>
+                <creatorName nameType="Personal">Doe, Jane</creatorName>
+                <affiliation affiliationIdentifier="https://ror.org/04z8jg394"
+                    affiliationIdentifierScheme="ROR">GFZ</affiliation>
+                <affiliation affiliationIdentifier="grid.23731.34"
+                    affiliationIdentifierScheme="GRID">GFZ</affiliation>
+                <affiliation affiliationIdentifier="https://isni.org/isni/0000000121832885"
+                    affiliationIdentifierScheme="ISNI">DataCite</affiliation>
+            </creator></creators>"#,
+        );
+        let affiliations = &dataset.authors[0].affiliations;
+        let found: Vec<_> = affiliations.iter().map(|a| (&*a.name, &*a.ror)).collect();
+        assert_eq!(found, [("GFZ", "04z8jg394"), ("GFZ", ""), ("DataCite", "")]);
+    }
+
+    #[test]
+    fn older_spellings_are_understood() {
+        let dataset = read_resource(
+            r#"<descriptions>
+                <description descriptionType="TechnicalInformation">one<br/>two</description>
+            </descriptions>
+            <relatedIdentifiers>
+                <relatedIdentifier relatedIdentifierType="DOI" relationType="Is Cited By"
+                    >https://doi.org/10.1000/1</relatedIdentifier>
+            </relatedIdentifiers>"#,
+        );
+        assert_eq!(
+            dataset.description(DescriptionType::TechnicalInfo),
+            Some("one\ntwo")
+        );
+        assert_eq!(dataset.related_works[0].identifier, "10.1000/1");
+        assert_eq!(
+            dataset.related_works[0].relation,
+            Some(RelationType::IsCitedBy)
+        );
+    }
+}

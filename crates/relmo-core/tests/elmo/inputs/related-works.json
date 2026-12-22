@@ -1,0 +1,79 @@
+{
+  "doi": "10.5880/relmo.2026.010",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Related works and instruments"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "relatedWorks": [
+    {
+      "identifier": "https://doi.org/10.5880/GFZ.1.2",
+      "identifierType": "DOI",
+      "relation": "IsSupplementTo"
+    },
+    {
+      "identifier": "https://example.org/data?a=1&b=2",
+      "identifierType": "URL",
+      "relation": "References"
+    },
+    {
+      "identifier": "doi:10.1000/182",
+      "identifierType": "DOI",
+      "relation": "IsDocumentedBy"
+    },
+    {
+      "identifier": "10.1000/182",
+      "identifierType": "DOI",
+      "relation": "IsDocumentedBy"
+    },
+    {
+      "identifier": "ICDP5071EGG0001",
+      "identifierType": "IGSN",
+      "relation": "HasPart"
+    },
+    {
+      "identifier": "arXiv:2105.12345",
+      "identifierType": "arXiv",
+      "relation": "IsTranslationOf"
+    }
+  ],
+  "instruments": [
+    {
+      "pid": "20.500.12613/1234",
+      "pidType": "Handle"
+    },
+    {
+      "pid": "http://hdl.handle.net/21.12132/3.d8b717b816e7476a",
+      "pidType": "Handle"
+    }
+  ]
+}

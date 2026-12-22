@@ -34,6 +34,11 @@ pub fn is_website(value: &str) -> bool {
     is_host(host) && !path.chars().any(char::is_whitespace)
 }
 
+/// Browsers send line breaks as `\r\n`. Files use `\n`.
+pub fn unix_lines(value: &str) -> String {
+    value.replace("\r\n", "\n").replace('\r', "\n")
+}
+
 fn is_host(host: &str) -> bool {
     let labels: Vec<&str> = host.split('.').collect();
     let Some(top_level) = labels.last() else {

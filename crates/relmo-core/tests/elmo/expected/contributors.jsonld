@@ -1,0 +1,363 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.002",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.002"
+    },
+    "creators": {
+        "creator": [
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org/",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Roe, Richard"
+                },
+                "givenName": {
+                    "value": "Richard"
+                },
+                "familyName": {
+                    "value": "Roe"
+                }
+            }
+        ]
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Contributors of all kinds"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": [],
+    "contributors": {
+        "contributor": [
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "DataCollector"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Doe, Jane"
+                },
+                "givenName": {
+                    "value": "Jane"
+                },
+                "familyName": {
+                    "value": "Doe"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "DataCurator"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Smith, Alex"
+                },
+                "givenName": {
+                    "value": "Alex"
+                },
+                "familyName": {
+                    "value": "Smith"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "attrs": {
+                    "contributorType": "ProjectLeader"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Smith, Alex"
+                },
+                "givenName": {
+                    "value": "Alex"
+                },
+                "familyName": {
+                    "value": "Smith"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "attrs": {
+                    "contributorType": "HostingInstitution"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Seismological Data Centre"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Contact, Chris"
+                },
+                "givenName": {
+                    "value": "Chris"
+                },
+                "familyName": {
+                    "value": "Contact"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/03bnmw459"
+                    },
+                    "value": "University of Potsdam"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "DataManager"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Contact, Chris"
+                },
+                "givenName": {
+                    "value": "Chris"
+                },
+                "familyName": {
+                    "value": "Contact"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org",
+                        "affiliationIdentifier": "https://ror.org/03bnmw459"
+                    },
+                    "value": "University of Potsdam"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Help Desk"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "Other"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Norole, Nils"
+                },
+                "givenName": {
+                    "value": "Nils"
+                },
+                "familyName": {
+                    "value": "Norole"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "Sponsor"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Funding Agency"
+                }
+            },
+            {
+                "attrs": {
+                    "contributorType": "Other"
+                },
+                "contributorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Funding Agency"
+                }
+            }
+        ]
+    },
+    "dates": {
+        "date": {
+            "attrs": {
+                "dateType": "Created"
+            },
+            "value": "2026-05-04"
+        }
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": []
+}

@@ -1,0 +1,217 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.005",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.005"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Keywords from all thesauri"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": {
+        "subject": [
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Earth Science Keywords",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/12ed4fa0-27cc-4e05-a2b7-bbf2fde871f6",
+                    "lang": "en"
+                },
+                "value": "EARTH SCIENCE > SOLID EARTH > GEOCHEMISTRY > GEOCHEMICAL PROPERTIES > CHEMICAL CONCENTRATIONS"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Earth Science Keywords",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/d35b9ba5-d018-48a5-8f0d-92b9c55b3279",
+                    "lang": "en"
+                },
+                "value": "EARTH SCIENCE > LAND SURFACE > GEOMORPHOLOGY"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "EPOS MSL vocabulary",
+                    "schemeURI": "https://epos-msl.uu.nl/voc/materials/1.3/",
+                    "valueURI": "https://epos-msl.uu.nl/voc/materials/1.3/sedimentary_rock",
+                    "lang": "en"
+                },
+                "value": "Material > sedimentary rock"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "EPOS MSL vocabulary",
+                    "schemeURI": "https://epos-msl.uu.nl/voc/paleomagnetism/1.3/",
+                    "valueURI": "https://epos-msl.uu.nl/voc/paleomagnetism/1.3/apparatus",
+                    "lang": "en"
+                },
+                "value": "Paleomagnetism > Apparatus"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "EPOS MSL vocabulary",
+                    "schemeURI": "https://epos-msl.uu.nl/voc/rockphysics/1.3/",
+                    "valueURI": "https://epos-msl.uu.nl/voc/rockphysics/1.3/apparatus",
+                    "lang": "en"
+                },
+                "value": "Rock and melt physics > Apparatus"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "EPOS MSL vocabulary",
+                    "schemeURI": "https://epos-msl.uu.nl/voc/materials/1.3/",
+                    "valueURI": "https://epos-msl.uu.nl/voc/materials/1.3/igneous_rock",
+                    "lang": "en"
+                },
+                "value": "Material > igneous rock"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Platforms",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/182fc560-a2b1-4c9d-9acf-febe0e1bf179",
+                    "lang": "en"
+                },
+                "value": "In Situ Land-based Platforms > GEOPHYSICAL STATIONS/NETWORKS > SEISMOLOGICAL STATIONS"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "NASA/GCMD Instruments",
+                    "schemeURI": "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/instruments",
+                    "valueURI": "https://gcmd.earthdata.nasa.gov/kms/concept/616bdf0f-8797-496b-af3d-50974baa470c",
+                    "lang": "en"
+                },
+                "value": "In Situ/Laboratory Instruments > Spectrometers/Radiometers > ICP-MS"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "International Chronostratigraphic Chart",
+                    "schemeURI": "http://resource.geosciml.org/vocabulary/timescale/gts2020",
+                    "valueURI": "http://resource.geosciml.org/classifier/ics/ischart/Jurassic",
+                    "lang": "en"
+                },
+                "value": "Phanerozoic > Mesozoic > Jurassic"
+            },
+            {
+                "attrs": {
+                    "subjectScheme": "GEMET - Concepts",
+                    "schemeURI": "http://www.eionet.europa.eu/gemet/gemetThesaurus",
+                    "valueURI": "http://www.eionet.europa.eu/gemet/concept/13195",
+                    "lang": "en"
+                },
+                "value": "environment > geophysical environment"
+            },
+            {
+                "value": "Potsdam"
+            },
+            {
+                "value": "drilling & coring"
+            },
+            {
+                "value": "Größe"
+            }
+        ]
+    },
+    "contributors": {
+        "contributor": {
+            "attrs": {
+                "contributorType": "ContactPerson"
+            },
+            "contributorName": {
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "dates": {
+        "date": {
+            "attrs": {
+                "dateType": "Created"
+            },
+            "value": "2026-05-04"
+        }
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": []
+}

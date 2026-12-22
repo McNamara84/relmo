@@ -1,0 +1,50 @@
+{
+  "doi": "10.5880/relmo.2026.003",
+  "year": "2026",
+  "resourceType": "ComputationalNotebook",
+  "version": "2",
+  "language": "de",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Eine Messreihe aus Potsdam"
+    },
+    {
+      "type": "AlternativeTitle",
+      "text": "Potsdam 2026"
+    },
+    {
+      "type": "TranslatedTitle",
+      "text": "A series of measurements from Potsdam"
+    },
+    {
+      "type": "Subtitle",
+      "text": "Part 1 < Part 2"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "embargoUntil": "2027-01-31"
+}

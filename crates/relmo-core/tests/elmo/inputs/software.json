@@ -1,0 +1,37 @@
+{
+  "doi": "10.5880/relmo.2026.013",
+  "year": "2026",
+  "resourceType": "Software",
+  "version": "2026.12",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "A program"
+    }
+  ],
+  "license": {
+    "name": "MIT License",
+    "identifier": "MIT",
+    "uri": "https://opensource.org/license/mit/",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04"
+}

@@ -557,6 +557,9 @@
             "keywords": "Aucun mot-clé sélectionné.",
             "coverage": "Aucune couverture pour l’instant."
         },
+        "coverage": {
+            "timeInvalid": "Veuillez indiquer une heure valide. L'heure de début et l'heure de fin vont ensemble."
+        },
         "affiliation": {
             "placeholder": "Nom de l’institution",
             "hint": "Validez avec Entrée pour ajouter l’affiliation."

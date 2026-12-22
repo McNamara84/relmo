@@ -1,0 +1,35 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        }
+    },
+    "creators": [],
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Work in progress"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": [],
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": ""
+        }
+    },
+    "subjects": [],
+    "contributors": [],
+    "dates": [],
+    "language": [],
+    "descriptions": [],
+    "geoLocations": []
+}

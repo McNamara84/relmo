@@ -1,0 +1,257 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.001",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.001"
+    },
+    "creators": {
+        "creator": [
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Müller-Lüdenscheidt, Björn"
+                },
+                "givenName": {
+                    "value": "Björn"
+                },
+                "familyName": {
+                    "value": "Müller-Lüdenscheidt"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org/",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org/",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Working Group \"Rocks & Minerals\""
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org/",
+                        "affiliationIdentifier": "https://ror.org/04z8jg394"
+                    },
+                    "value": "GFZ Helmholtz Centre for Geosciences"
+                }
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "Sukarno"
+                },
+                "familyName": {
+                    "value": "Sukarno"
+                },
+                "affiliation": {
+                    "value": "Institute without an identifier"
+                }
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "O'Neil, Mary Ann"
+                },
+                "givenName": {
+                    "value": "Mary Ann"
+                },
+                "familyName": {
+                    "value": "O'Neil"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                }
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Organizational"
+                    },
+                    "value": "Geological Survey"
+                }
+            },
+            {
+                "creatorName": {
+                    "attrs": {
+                        "nameType": "Personal"
+                    },
+                    "value": "ten Brink, Uri <Jr.>"
+                },
+                "givenName": {
+                    "value": "Uri <Jr.>"
+                },
+                "familyName": {
+                    "value": "ten Brink"
+                },
+                "affiliation": {
+                    "attrs": {
+                        "affiliationIdentifierScheme": "ROR",
+                        "schemeURI": "https://ror.org/",
+                        "affiliationIdentifier": "https://ror.org/012m9bp23"
+                    },
+                    "value": "https://ror.org/012m9bp23"
+                }
+            }
+        ]
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Authors of all kinds"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": [],
+    "contributors": {
+        "contributor": [
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "value": "Müller-Lüdenscheidt, Björn"
+                },
+                "givenName": {
+                    "value": "Björn"
+                },
+                "familyName": {
+                    "value": "Müller-Lüdenscheidt"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0002-1825-0097"
+                },
+                "affiliation": [
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/04z8jg394"
+                        },
+                        "value": "GFZ Helmholtz Centre for Geosciences"
+                    },
+                    {
+                        "attrs": {
+                            "affiliationIdentifierScheme": "ROR",
+                            "schemeURI": "https://ror.org",
+                            "affiliationIdentifier": "https://ror.org/03bnmw459"
+                        },
+                        "value": "University of Potsdam"
+                    }
+                ]
+            },
+            {
+                "attrs": {
+                    "contributorType": "ContactPerson"
+                },
+                "contributorName": {
+                    "value": "O'Neil, Mary Ann"
+                },
+                "givenName": {
+                    "value": "Mary Ann"
+                },
+                "familyName": {
+                    "value": "O'Neil"
+                },
+                "nameIdentifier": {
+                    "attrs": {
+                        "nameIdentifierScheme": "ORCID",
+                        "schemeURI": "https://orcid.org/"
+                    },
+                    "value": "0000-0001-5109-3700"
+                }
+            }
+        ]
+    },
+    "dates": {
+        "date": {
+            "attrs": {
+                "dateType": "Created"
+            },
+            "value": "2026-05-04"
+        }
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": []
+}

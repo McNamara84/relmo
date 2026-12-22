@@ -1,0 +1,152 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.004",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.004"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Descriptions of all types"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": [],
+    "contributors": {
+        "contributor": {
+            "attrs": {
+                "contributorType": "ContactPerson"
+            },
+            "contributorName": {
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "dates": {
+        "date": {
+            "attrs": {
+                "dateType": "Created"
+            },
+            "value": "2026-05-04"
+        }
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": [
+            {
+                "attrs": {
+                    "descriptionType": "Abstract",
+                    "lang": "en"
+                },
+                "value": "First paragraph with ä, ß and é.\n\nSecond paragraph: a < b & c > d, \"quoted\".\n  - indented line"
+            },
+            {
+                "attrs": {
+                    "descriptionType": "Methods",
+                    "lang": "en"
+                },
+                "value": "Samples were heated to 1200 °C."
+            },
+            {
+                "attrs": {
+                    "descriptionType": "TechnicalInfo",
+                    "lang": "en"
+                },
+                "value": "Files are in CSV format."
+            },
+            {
+                "attrs": {
+                    "descriptionType": "SeriesInformation",
+                    "lang": "en"
+                },
+                "value": "Scientific Technical Report; 26/01"
+            },
+            {
+                "attrs": {
+                    "descriptionType": "TableOfContents",
+                    "lang": "en"
+                },
+                "value": "1. Data\n2. Scripts"
+            },
+            {
+                "attrs": {
+                    "descriptionType": "Other",
+                    "lang": "en"
+                },
+                "value": "Funded in part by nobody."
+            }
+        ]
+    },
+    "geoLocations": []
+}

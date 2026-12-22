@@ -1,0 +1,93 @@
+{
+  "doi": "10.5880/relmo.2026.001",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Authors of all kinds"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Müller-Lüdenscheidt",
+      "firstName": "Björn",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "bjoern@example.org",
+      "website": "https://example.org/~bjoern?lang=de&page=1",
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        },
+        {
+          "name": "University of Potsdam",
+          "ror": "03bnmw459"
+        }
+      ]
+    },
+    {
+      "type": "institution",
+      "name": "Working Group \"Rocks & Minerals\"",
+      "affiliations": [
+        {
+          "name": "GFZ Helmholtz Centre for Geosciences",
+          "ror": "04z8jg394"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "Sukarno",
+      "firstName": "",
+      "affiliations": [
+        {
+          "name": "Institute without an identifier"
+        }
+      ]
+    },
+    {
+      "type": "person",
+      "lastName": "O'Neil",
+      "firstName": "Mary Ann",
+      "orcid": "0000-0001-5109-3700",
+      "isContact": true,
+      "email": "mary@example.org",
+      "affiliations": []
+    },
+    {
+      "type": "institution",
+      "name": "Geological Survey",
+      "affiliations": []
+    },
+    {
+      "type": "person",
+      "lastName": "ten Brink",
+      "firstName": "Uri <Jr.>",
+      "affiliations": [
+        {
+          "name": "",
+          "ror": "012m9bp23"
+        }
+      ]
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04"
+}

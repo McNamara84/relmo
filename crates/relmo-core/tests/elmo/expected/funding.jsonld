@@ -1,0 +1,180 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.011",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.011"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Funding of all kinds"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": [],
+    "contributors": {
+        "contributor": {
+            "attrs": {
+                "contributorType": "ContactPerson"
+            },
+            "contributorName": {
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "dates": {
+        "date": {
+            "attrs": {
+                "dateType": "Created"
+            },
+            "value": "2026-05-04"
+        }
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": [],
+    "fundingReferences": {
+        "fundingReference": [
+            {
+                "funderName": {
+                    "value": "Deutsche Forschungsgemeinschaft"
+                },
+                "funderIdentifier": {
+                    "attrs": {
+                        "schemeURI": "https://www.crossref.org/services/funder-registry/",
+                        "funderIdentifierType": "Crossref Funder ID"
+                    },
+                    "value": "https://doi.org/10.13039/1100001659"
+                },
+                "awardNumber": {
+                    "attrs": {
+                        "awardURI": "https://example.org/award?id=1&x=2"
+                    },
+                    "value": "ABC 123/4-1"
+                },
+                "awardTitle": {
+                    "value": "Rocks & more"
+                }
+            },
+            {
+                "funderName": {
+                    "value": "Helmholtz Association"
+                },
+                "funderIdentifier": {
+                    "attrs": {
+                        "schemeURI": "https://ror.org/",
+                        "funderIdentifierType": "ROR"
+                    },
+                    "value": "https://ror.org/0281dp749"
+                },
+                "awardNumber": {
+                    "value": "H-42"
+                }
+            },
+            {
+                "funderName": {
+                    "value": "Private Foundation"
+                }
+            },
+            {
+                "funderName": {
+                    "value": "European Commission"
+                },
+                "funderIdentifier": {
+                    "attrs": {
+                        "schemeURI": "https://www.crossref.org/services/funder-registry/",
+                        "funderIdentifierType": "Crossref Funder ID"
+                    },
+                    "value": "https://doi.org/10.13039/1100000780"
+                },
+                "awardNumber": {
+                    "attrs": {
+                        "awardURI": "https://example.org/only-uri"
+                    }
+                },
+                "awardTitle": {
+                    "value": "Only a title"
+                }
+            }
+        ]
+    }
+}

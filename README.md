@@ -2,7 +2,7 @@
 
 RELMO is the port of the metadata editor [ELMO](https://github.com/McNamara84/elmo) to Rust. User interface and server are built with [Dioxus](https://dioxuslabs.com) and [Axum](https://github.com/tokio-rs/axum). In the end it should offer the same functions as ELMO.
 
-**Status:** technical prototype (phase 0). It shows author cards, a thesaurus tree, Google Maps and operation under a subpath. Nothing you enter is saved or sent.
+**Status:** technical prototype of the form (phase 0) and the complete domain core (phase 1): data model, rules for submitting, and reading and writing DataCite 4.7, ISO 19115 and JSON-LD. Server and form do not use the core yet, so nothing you enter is saved or sent.
 
 ## Try it with Docker
 
@@ -33,6 +33,8 @@ npx playwright install chromium firefox webkit
 npm run test:e2e                              # in the browser, after "npm run build"
 ```
 
+Some of the tests in `crates/relmo-core/tests/elmo` compare RELMO with files that the real ELMO has written. [tools/elmo-reference](tools/elmo-reference/README.md) describes how to add a case. They also check the DataCite files against the official schema if `xmllint` is installed (package `libxml2-utils`).
+
 The browser tests replace Google Maps with a stub (`tests/e2e/google-maps-stub.js`). They therefore need no key, but say nothing about how Google's own code behaves.
 
 ## Structure
@@ -45,6 +47,7 @@ The browser tests replace Google Maps with a stub (`tests/e2e/google-maps-stub.j
 | `lang` | Translations from ELMO, new texts under `relmo`. Every further file appears in the language menu. |
 | `data/thesauri` | Vocabularies in the format of ELMO |
 | `static` | Logos and icons |
+| `tools/elmo-reference` | Writes the files of ELMO that the tests compare with |
 | `docs` | [Deviations from ELMO](docs/deviations-from-elmo.md), [Running under a subpath](docs/subpath.md) |
 
 ## Settings

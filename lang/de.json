@@ -560,6 +560,9 @@
             "keywords": "Noch keine Schlagwörter ausgewählt.",
             "coverage": "Noch keine Abdeckung eingetragen."
         },
+        "coverage": {
+            "timeInvalid": "Bitte geben Sie eine gültige Uhrzeit an. Startzeit und Endzeit gehören zusammen."
+        },
         "affiliation": {
             "placeholder": "Name der Institution",
             "hint": "Mit der Eingabetaste bestätigen, um die Affiliation hinzuzufügen."

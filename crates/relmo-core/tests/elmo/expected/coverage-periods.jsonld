@@ -1,0 +1,216 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.019",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.019"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Coverages with periods that are easy to mix up"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": [],
+    "contributors": {
+        "contributor": {
+            "attrs": {
+                "contributorType": "ContactPerson"
+            },
+            "contributorName": {
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "dates": {
+        "date": [
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2025-06-01T08:00:00+02:00/2025-06-02T18:00:00+02:00"
+            },
+            {
+                "attrs": {
+                    "dateType": "Created"
+                },
+                "value": "2026-05-04"
+            },
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2024-01-01/2024-01-31"
+            },
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2023-05-01/"
+            }
+        ]
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": {
+        "geoLocation": [
+            {
+                "geoLocationPlace": {
+                    "value": "Place 1"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "11"
+                    },
+                    "pointLatitude": {
+                        "value": "51"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Place 2"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "12"
+                    },
+                    "pointLatitude": {
+                        "value": "52"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Place 3"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "13"
+                    },
+                    "pointLatitude": {
+                        "value": "53"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Place 4"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "14"
+                    },
+                    "pointLatitude": {
+                        "value": "54"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Place 5"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "15"
+                    },
+                    "pointLatitude": {
+                        "value": "55"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Place 6"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "16"
+                    },
+                    "pointLatitude": {
+                        "value": "56"
+                    }
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,180 @@
+{
+    "@context": "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld",
+    "@id": "https://doi.org/10.5880/relmo.2026.009",
+    "identifier": {
+        "attrs": {
+            "identifierType": "DOI"
+        },
+        "value": "10.5880/relmo.2026.009"
+    },
+    "creators": {
+        "creator": {
+            "creatorName": {
+                "attrs": {
+                    "nameType": "Personal"
+                },
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "titles": {
+        "title": {
+            "attrs": {
+                "lang": "en"
+            },
+            "value": "Coverages with gaps"
+        }
+    },
+    "publisher": {
+        "attrs": {
+            "lang": "en"
+        },
+        "value": "GFZ Data Services"
+    },
+    "publicationYear": {
+        "value": "2026"
+    },
+    "resourceType": {
+        "attrs": {
+            "resourceTypeGeneral": "Dataset"
+        },
+        "value": "Dataset"
+    },
+    "subjects": [],
+    "contributors": {
+        "contributor": {
+            "attrs": {
+                "contributorType": "ContactPerson"
+            },
+            "contributorName": {
+                "value": "Doe, Jane"
+            },
+            "givenName": {
+                "value": "Jane"
+            },
+            "familyName": {
+                "value": "Doe"
+            },
+            "nameIdentifier": {
+                "attrs": {
+                    "nameIdentifierScheme": "ORCID",
+                    "schemeURI": "https://orcid.org/"
+                },
+                "value": "0000-0002-1825-0097"
+            }
+        }
+    },
+    "dates": {
+        "date": [
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2024-06-01T06:15:00-03:00/2024-06-30T07:45:00-03:00"
+            },
+            {
+                "attrs": {
+                    "dateType": "Created"
+                },
+                "value": "2026-05-04"
+            },
+            {
+                "attrs": {
+                    "dateType": "Coverage"
+                },
+                "value": "2025-01-01/2025-12-31"
+            }
+        ]
+    },
+    "language": {
+        "value": "en"
+    },
+    "version": {
+        "value": "1.0"
+    },
+    "rightsList": {
+        "rights": {
+            "attrs": {
+                "rightsURI": "https://creativecommons.org/licenses/by/4.0/legalcode",
+                "rightsIdentifier": "CC-BY-4.0",
+                "rightsIdentifierScheme": "SPDX",
+                "schemeURI": "https://spdx.org/licenses/"
+            },
+            "value": "Creative Commons Attribution 4.0 International"
+        }
+    },
+    "descriptions": {
+        "description": {
+            "attrs": {
+                "descriptionType": "Abstract",
+                "lang": "en"
+            },
+            "value": "A dataset for the comparison with ELMO."
+        }
+    },
+    "geoLocations": {
+        "geoLocation": [
+            {
+                "geoLocationPlace": {
+                    "value": "Only a place"
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Only a point"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "7.25"
+                    },
+                    "pointLatitude": {
+                        "value": "51.5"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Dates"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "13.06"
+                    },
+                    "pointLatitude": {
+                        "value": "52.38"
+                    }
+                }
+            },
+            [],
+            {
+                "geoLocationBox": {
+                    "westBoundLongitude": {
+                        "value": "3.5"
+                    },
+                    "eastBoundLongitude": {
+                        "value": "4.5"
+                    },
+                    "southBoundLatitude": {
+                        "value": "1.5"
+                    },
+                    "northBoundLatitude": {
+                        "value": "2.5"
+                    }
+                }
+            }
+        ]
+    }
+}
