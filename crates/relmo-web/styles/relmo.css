@@ -124,8 +124,9 @@
     *,
     ::before,
     ::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+      animation: none !important;
+      /* A very short duration would start a transition for every property that changes. */
+      transition: none !important;
     }
   }
 }

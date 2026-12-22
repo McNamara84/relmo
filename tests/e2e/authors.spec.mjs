@@ -78,13 +78,15 @@ test("sorting by dragging", async ({ page, isMobile, browserName }) => {
     const box = await page.getByRole("button", { name: `Drag & Drop ändern: ${name}` }).boundingBox();
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   };
-  await page.locator("#author-0").scrollIntoViewIfNeeded();
+  // All handles have to lie inside the window, otherwise the mouse would press beside the page.
+  const showList = () => page.locator("#authors ol").evaluate((list) => list.scrollIntoView({ block: "center" }));
 
   // Fingers and mouse produce the same pointer events, but only fingers can scroll.
   // Playwright can drag with a finger only in Chromium.
   const touch = isMobile && browserName === "chromium" ? await page.context().newCDPSession(page) : null;
   const send = (type, points) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: points });
   const drag = async (name, target, cancel = false) => {
+    await showList();
     const from = await centre(name);
     const to = await centre(target);
     const steps = 8;
