@@ -117,7 +117,8 @@ impl Client {
             .http
             .get(address)
             .headers(headers)
-            .header(ACCEPT, "application/json")
+            // Archives are welcome, too.
+            .header(ACCEPT, "application/json, */*;q=0.5")
             .timeout(timeout)
             .send()
             .await?;

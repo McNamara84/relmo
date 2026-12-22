@@ -6,7 +6,7 @@
 | --- | --- |
 | `scenarios.json` | the requests, in groups that each start with a fresh installation |
 | `answers` | status, headers and body of ELMO's answers, unchanged |
-| `upstream.json` | what ERNIE, DataCite, Crossref, Zenodo, TimeZoneDB and GitHub answer. Both ELMO and RELMO ask a stand-in, so no request leaves the computer. |
+| `upstream.json` | what ERNIE, DataCite, Crossref, Zenodo, TimeZoneDB and GitHub answer. Both ELMO and RELMO ask a stand-in, so no request leaves the computer. The archive of ROR contains the CSV file that ELMO reads and the JSON file that RELMO reads. |
 | `affiliations.json`, `keywords.json` | a small list of organisations and the keywords of ELMO's test data |
 
 ## Steps of a scenario

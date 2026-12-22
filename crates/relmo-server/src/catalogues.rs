@@ -5,7 +5,7 @@
 //! format. All but the organisations are also delivered to the browser.
 
 use std::fs;
-use std::io::{Cursor, Read};
+use std::io::{BufReader, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, SystemTime};
@@ -26,8 +26,8 @@ const CROSSREF_PAUSE: Duration = Duration::from_secs(1);
 const CROSSREF_RETRIES: u32 = 3;
 const CROSSREF_RETRY_PAUSE: Duration = Duration::from_secs(5);
 
-/// The unpacked list of organisations has 200 MB. More than this is not our file.
-const LARGEST_CSV: u64 = 1_000_000_000;
+/// The unpacked list of organisations has some 300 MB. More than this is not our file.
+const LARGEST_DUMP: u64 = 2_000_000_000;
 
 /// The MSL vocabulary is looked for in these versions, the known one first.
 const MSL_VERSIONS: [u8; 11] = [3, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
@@ -109,7 +109,13 @@ impl Catalogues {
             !self.public_directory().join(name).is_file() && !data_dir.join(name).is_file()
         };
         let mut results = Vec::new();
-        if !self.organisations_file().is_file() {
+        // Files of the first version have no names, because ROR had changed its format.
+        let has_organisations = !self
+            .organisations
+            .read()
+            .expect("nothing panics here")
+            .is_empty();
+        if !has_organisations {
             results.push(("organisations", self.update_organisations().await.map(drop)));
         }
         if is_missing("funders.json") {
@@ -402,74 +408,64 @@ fn read_organisations(file: &Path) -> Result<Vec<Organisation>, String> {
     serde_json::from_slice(&content).map_err(|error| format!("{}: {error}", file.display()))
 }
 
-/// Reads the CSV file in the archive that ROR publishes at Zenodo.
+/// Reads the JSON file in the archive that ROR publishes at Zenodo. Next to it is a CSV file
+/// that is only there "for convenience" and changes its columns.
 fn organisations_from_dump(archive: &[u8]) -> Result<Vec<Organisation>, String> {
     let mut archive = zip::ZipArchive::new(Cursor::new(archive))
         .map_err(|error| format!("Failed to open ZIP file: {error}"))?;
     let name = archive
         .file_names()
         .flatten()
-        .find(|name| name.ends_with("-ror-data.csv"))
+        .find(|name| name.ends_with("ror-data.json"))
         .map(String::from)
-        .ok_or("CSV file not found in ZIP archive")?;
+        .ok_or("JSON file not found in ZIP archive")?;
     let file = archive
         .by_name(&name)
-        .map_err(|error| format!("Failed to open CSV file: {error}"))?;
-    organisations_from_csv(file.take(LARGEST_CSV))
-        .map_err(|error| format!("Failed to read CSV file: {error}"))
-}
-
-fn organisations_from_csv(content: impl Read) -> Result<Vec<Organisation>, csv::Error> {
-    let mut reader = csv::ReaderBuilder::new()
-        .flexible(true)
-        .from_reader(content);
-    let headers = reader.headers()?.clone();
-    let position = |column: &str| headers.iter().position(|header| header == column);
-    let columns = ["id", "name", "aliases", "labels", "acronyms"].map(position);
-
-    let mut organisations = Vec::new();
-    for row in reader.records() {
-        let row = row?;
-        let [id, name, aliases, labels, acronyms] = columns.map(|column| {
-            column
-                .and_then(|column| row.get(column))
-                .unwrap_or_default()
-        });
-        let mut other: Vec<String> = Vec::new();
-        for name in list(aliases)
-            .chain(list(labels).map(without_language))
-            .chain(list(acronyms))
-        {
-            if !name.is_empty() && !other.iter().any(|known| known == name) {
-                other.push(name.to_owned());
-            }
-        }
-        organisations.push(Organisation {
-            id: id.to_owned(),
-            name: name.to_owned(),
-            other,
-        });
+        .map_err(|error| format!("Failed to open JSON file: {error}"))?;
+    let organisations = organisations_from_json(BufReader::new(file.take(LARGEST_DUMP)))
+        .map_err(|error| format!("Failed to read JSON file: {error}"))?;
+    if organisations.is_empty() {
+        return Err("The JSON file contains no organisations".to_owned());
     }
     Ok(organisations)
 }
 
-fn list(cell: &str) -> impl Iterator<Item = &str> {
-    cell.split(['|', ';']).map(str::trim)
-}
+/// Reads version 2 of the format, see <https://ror.readme.io/v2/docs/data-structure>.
+fn organisations_from_json(content: impl Read) -> serde_json::Result<Vec<Organisation>> {
+    #[derive(Deserialize)]
+    struct Record {
+        id: String,
+        names: Vec<Name>,
+        #[serde(default)]
+        status: String,
+    }
+    #[derive(Deserialize)]
+    struct Name {
+        value: String,
+        types: Vec<String>,
+    }
 
-/// "de: Universität Potsdam" and "Universität Potsdam (de)" become "Universität Potsdam".
-fn without_language(label: &str) -> &str {
-    let is_code =
-        |code: &str| code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_alphabetic());
-    let label = match label.split_once(':') {
-        Some((code, name)) if is_code(code) => name.trim_start(),
-        _ => label,
+    let records: Vec<Record> = serde_json::from_reader(content)?;
+    let organisation = |record: Record| {
+        let is = |name: &Name, wanted: &str| name.types.iter().any(|kind| kind == wanted);
+        let name = record.names.iter().find(|name| is(name, "ror_display"))?;
+        let mut other: Vec<String> = Vec::new();
+        for kind in ["alias", "label", "acronym"] {
+            for known in record.names.iter().filter(|known| is(known, kind)) {
+                if known.value != name.value && !other.contains(&known.value) {
+                    other.push(known.value.clone());
+                }
+            }
+        }
+        Some(Organisation {
+            name: name.value.clone(),
+            id: record.id,
+            other,
+        })
     };
-    label
-        .strip_suffix(')')
-        .and_then(|label| label.rsplit_once('('))
-        .filter(|(_, code)| is_code(code))
-        .map_or(label, |(name, _)| name.trim_end())
+    // ROR withdraws entries that were a mistake.
+    let valid = (records.into_iter()).filter(|record| record.status != "withdrawn");
+    Ok(valid.filter_map(organisation).collect())
 }
 
 /// For example "UTC+01:00 (Europe/Berlin)".
@@ -502,21 +498,56 @@ fn msl_term(term: &Value) -> Value {
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+
     use super::*;
 
     #[test]
-    fn labels_lose_their_language() {
+    fn organisations_come_from_the_dump_of_ror() {
+        let records = json!([
+            {
+                "id": "https://ror.org/04z8jg394",
+                "names": [
+                    { "lang": null, "types": ["acronym"], "value": "GFZ" },
+                    { "lang": "en", "types": ["alias"], "value": "GFZ Potsdam" },
+                    { "lang": "en", "types": ["ror_display", "label"], "value": "GFZ Helmholtz Centre for Geosciences" },
+                    { "lang": "de", "types": ["label"], "value": "GFZ Helmholtz-Zentrum für Geoforschung" },
+                ],
+                "status": "active",
+                "locations": [{ "geonames_id": 2852458 }],
+            },
+            {
+                "id": "https://ror.org/000000000",
+                "names": [{ "types": ["ror_display"], "value": "A mistake" }],
+                "status": "withdrawn",
+            },
+        ]);
+        let dump = |name: &str, content: &str| {
+            let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+            for (name, content) in [("v2.16-2026-11-19-ror-data.csv", "id\n"), (name, content)] {
+                let options = zip::write::SimpleFileOptions::default();
+                archive.start_file(name, options).unwrap();
+                archive.write_all(content.as_bytes()).unwrap();
+            }
+            organisations_from_dump(&archive.finish().unwrap().into_inner())
+        };
+        let name = "v2.16-2026-11-19-ror-data.json";
         assert_eq!(
-            without_language("de: Universität Potsdam"),
-            "Universität Potsdam"
+            dump(name, &records.to_string()).unwrap(),
+            [Organisation {
+                id: "https://ror.org/04z8jg394".into(),
+                name: "GFZ Helmholtz Centre for Geosciences".into(),
+                other: [
+                    "GFZ Potsdam",
+                    "GFZ Helmholtz-Zentrum für Geoforschung",
+                    "GFZ"
+                ]
+                .map(String::from)
+                .into(),
+            }]
         );
-        assert_eq!(
-            without_language("Universität Potsdam (de)"),
-            "Universität Potsdam"
-        );
-        assert_eq!(without_language("Institute (GFZ)"), "Institute (GFZ)");
-        assert_eq!(without_language("CERN: Geneva"), "CERN: Geneva");
-        assert_eq!(without_language(""), "");
+        assert!(dump(name, "[]").is_err());
+        assert!(dump("readme.txt", "").is_err());
     }
 
     #[test]
