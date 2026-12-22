@@ -588,6 +588,24 @@ mod tests {
     }
 
     #[test]
+    fn only_ror_identifies_an_affiliation() {
+        let dataset = read_resource(
+            r#"<creators><creator>
+                <creatorName nameType="Personal">Doe, Jane</creatorName>
+                <affiliation affiliationIdentifier="https://ror.org/04z8jg394"
+                    affiliationIdentifierScheme="ROR">GFZ</affiliation>
+                <affiliation affiliationIdentifier="grid.23731.34"
+                    affiliationIdentifierScheme="GRID">GFZ</affiliation>
+                <affiliation affiliationIdentifier="https://isni.org/isni/0000000121832885"
+                    affiliationIdentifierScheme="ISNI">DataCite</affiliation>
+            </creator></creators>"#,
+        );
+        let affiliations = &dataset.authors[0].affiliations;
+        let found: Vec<_> = affiliations.iter().map(|a| (&*a.name, &*a.ror)).collect();
+        assert_eq!(found, [("GFZ", "04z8jg394"), ("GFZ", ""), ("DataCite", "")]);
+    }
+
+    #[test]
     fn older_spellings_are_understood() {
         let dataset = read_resource(
             r#"<descriptions>

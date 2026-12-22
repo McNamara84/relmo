@@ -117,6 +117,16 @@
       "timeStart": "10:00",
       "dateEnd": "2025-04-02",
       "timezone": "+02:00"
+    },
+    {
+      "latMin": "5",
+      "lngMin": "6",
+      "description": "Site no. 10"
+    },
+    {
+      "latMin": "7",
+      "lngMin": "8",
+      "description": "At the summit."
     }
   ],
   "funding": [

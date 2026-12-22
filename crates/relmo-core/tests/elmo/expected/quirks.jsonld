@@ -360,6 +360,32 @@
                 "geoLocationPlace": {
                     "value": "Start with time"
                 }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "Site no. 1"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "6"
+                    },
+                    "pointLatitude": {
+                        "value": "5"
+                    }
+                }
+            },
+            {
+                "geoLocationPlace": {
+                    "value": "At the summit"
+                },
+                "geoLocationPoint": {
+                    "pointLongitude": {
+                        "value": "8"
+                    },
+                    "pointLatitude": {
+                        "value": "7"
+                    }
+                }
             }
         ]
     },

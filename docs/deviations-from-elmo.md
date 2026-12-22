@@ -18,7 +18,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 ## Files
 
-RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/tests/elmo` proves this with 18 datasets: the real ELMO has saved them and written the files, RELMO writes them again, and every difference that is not in `tests/elmo/deviations` makes the tests fail. These are the differences.
+RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/tests/elmo` proves this with 19 datasets: the real ELMO has saved them and written the files, RELMO writes them again, and every difference that is not in `tests/elmo/deviations` makes the tests fail. These are the differences.
 
 ### Mistakes of ELMO that RELMO does not repeat
 
@@ -28,11 +28,14 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Funder identifier, loading and saving again | `100000001` becomes `9100000001` | keeps the number. Shortened numbers in existing files are repaired while loading. |
 | Funder identifiers that are not from Crossref | become a Crossref identifier, for example `grid.4242.7` becomes `10.13039/42427` | keep their value and type |
 | ISO keywords | leaves out the MSL keywords and the GCMD platforms, because the names of the lists have changed since the stylesheet was written | writes them |
-| Coverage with a start time but no end time | loses its period in the file | writes `2025-04-01T10:00:00+02:00/2025-04-02`. Such an entry can be saved, but not submitted. |
-| Coverage, loading | combines places and periods in the order of the file. If an earlier place has no date, the others get the wrong one. | writes entries with a date first, and uses the ISO part to combine them. If a file has no ISO part, RELMO cannot know either. |
-| Coverage, description | removes zeros in the text as well, "Depth 1.50" becomes "Depth 1.5" | leaves the text as it is |
-| Contact persons with an ORCID, loading | appear twice, as author and as contributor | appear once |
-| Persons with only a `creatorName`, loading | lose their name | the name is split at the comma |
+| Coverage with only one time | loses its period in the file | writes `2025-04-01T10:00:00+02:00/2025-04-02`. Such an entry can be saved, but not submitted. |
+| Coverage with only an end date | loses its period in the file, although it can be submitted | writes `/2024-01-31` |
+| Coverages with the same period | the period is written once, so the second place loses it when the file is loaded | writes it once for each place |
+| Coverage, loading | combines places and periods in the order of the file. They get mixed up if an earlier place has no date, or if only some periods have times, because ELMO writes those without times last. | writes entries with a date first and all periods in the order of the places, and uses the ISO part to combine them. If a file has no ISO part, RELMO cannot know either. |
+| Coverage, description | treats the text like a coordinate and removes zeros and a full stop at its end, "Site no. 10" becomes "Site no. 1" | leaves the text as it is |
+| Contact persons with an ORCID, loading | appear twice among the contributors, once without the ORCID | appear once |
+| Authors with only a `creatorName`, loading | lose their name, and disappear if they have no ORCID | the name is split at the comma |
+| Affiliation identifiers that are not from ROR, loading | become a ROR address, for example `https://ror.org/grid.23731.34`. An ISNI is too long for the database, so the dataset cannot be saved. | are left out, the name stays |
 | Related work without a type | writes an empty `relatedIdentifierType` | leaves the attribute out. Neither can be submitted. |
 | ISO `schemaLocation` | points to `file:///C:/xampp/…` | points to the official address |
 
@@ -43,7 +46,6 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | A contact person who is an author and a contributor | appears twice as a contact | appears once, if name, affiliation and email address fit together | It is the same person. |
 | Line breaks | `\r\n` as sent by the browser | `\n` | An XML parser changes them to `\n` anyway. |
 | Empty ISO elements | are written | are left out | They say nothing. |
-| Date of a thesaurus in ISO | may contain a time, although the element only allows a date | only the date | valid ISO |
 
 ### The same as ELMO, although one might expect otherwise
 

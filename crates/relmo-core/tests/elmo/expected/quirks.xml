@@ -110,6 +110,20 @@ Line two</description>
       <geoLocationPlace>Start with time</geoLocationPlace>
       
     </geoLocation>
+    <geoLocation>
+      <geoLocationPlace>Site no. 1</geoLocationPlace>
+      <geoLocationPoint>
+        <pointLongitude>6</pointLongitude>
+        <pointLatitude>5</pointLatitude>
+      </geoLocationPoint>
+    </geoLocation>
+    <geoLocation>
+      <geoLocationPlace>At the summit</geoLocationPlace>
+      <geoLocationPoint>
+        <pointLongitude>8</pointLongitude>
+        <pointLatitude>7</pointLatitude>
+      </geoLocationPoint>
+    </geoLocation>
   </geoLocations>
   <fundingReferences>
     <fundingReference>
@@ -542,6 +556,66 @@ Line two</description>
                 <gml:TimePeriod gml:id="timePeriod-5">
                   <gml:endPosition>2025-04-02</gml:endPosition>
                 </gml:TimePeriod>
+              </extent>
+            </EX_TemporalExtent>
+          </temporalElement>
+        </EX_Extent>
+      </extent>
+      <extent>
+        <EX_Extent>
+          <description>
+            <gco:CharacterString>Site no. 10</gco:CharacterString>
+          </description>
+          <geographicElement>
+            <EX_GeographicBoundingBox>
+              <westBoundLongitude>
+                <gco:Decimal>6</gco:Decimal>
+              </westBoundLongitude>
+              <eastBoundLongitude>
+                <gco:Decimal>6</gco:Decimal>
+              </eastBoundLongitude>
+              <southBoundLatitude>
+                <gco:Decimal>5</gco:Decimal>
+              </southBoundLatitude>
+              <northBoundLatitude>
+                <gco:Decimal>5</gco:Decimal>
+              </northBoundLatitude>
+            </EX_GeographicBoundingBox>
+          </geographicElement>
+          <temporalElement>
+            <EX_TemporalExtent>
+              <extent>
+                <gml:TimePeriod gml:id="timePeriod-6"/>
+              </extent>
+            </EX_TemporalExtent>
+          </temporalElement>
+        </EX_Extent>
+      </extent>
+      <extent>
+        <EX_Extent>
+          <description>
+            <gco:CharacterString>At the summit.</gco:CharacterString>
+          </description>
+          <geographicElement>
+            <EX_GeographicBoundingBox>
+              <westBoundLongitude>
+                <gco:Decimal>8</gco:Decimal>
+              </westBoundLongitude>
+              <eastBoundLongitude>
+                <gco:Decimal>8</gco:Decimal>
+              </eastBoundLongitude>
+              <southBoundLatitude>
+                <gco:Decimal>7</gco:Decimal>
+              </southBoundLatitude>
+              <northBoundLatitude>
+                <gco:Decimal>7</gco:Decimal>
+              </northBoundLatitude>
+            </EX_GeographicBoundingBox>
+          </geographicElement>
+          <temporalElement>
+            <EX_TemporalExtent>
+              <extent>
+                <gml:TimePeriod gml:id="timePeriod-7"/>
               </extent>
             </EX_TemporalExtent>
           </temporalElement>

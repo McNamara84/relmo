@@ -1,0 +1,80 @@
+{
+  "doi": "10.5880/relmo.2026.019",
+  "year": "2026",
+  "resourceType": "Dataset",
+  "version": "1.0",
+  "language": "en",
+  "titles": [
+    {
+      "type": "MainTitle",
+      "text": "Coverages with periods that are easy to mix up"
+    }
+  ],
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "scheme": "SPDX"
+  },
+  "authors": [
+    {
+      "type": "person",
+      "lastName": "Doe",
+      "firstName": "Jane",
+      "orcid": "0000-0002-1825-0097",
+      "isContact": true,
+      "email": "jane.doe@example.org"
+    }
+  ],
+  "descriptions": [
+    {
+      "type": "Abstract",
+      "text": "A dataset for the comparison with ELMO."
+    }
+  ],
+  "dateCreated": "2026-05-04",
+  "coverages": [
+    {
+      "latMin": "51",
+      "lngMin": "11",
+      "description": "Place 1",
+      "dateStart": "2024-01-01",
+      "dateEnd": "2024-01-31"
+    },
+    {
+      "latMin": "52",
+      "lngMin": "12",
+      "description": "Place 2",
+      "dateStart": "2025-06-01",
+      "timeStart": "08:00",
+      "dateEnd": "2025-06-02",
+      "timeEnd": "18:00",
+      "timezone": "+02:00"
+    },
+    {
+      "latMin": "53",
+      "lngMin": "13",
+      "description": "Place 3",
+      "dateStart": "2024-01-01",
+      "dateEnd": "2024-01-31"
+    },
+    {
+      "latMin": "54",
+      "lngMin": "14",
+      "description": "Place 4",
+      "dateEnd": "2024-01-31"
+    },
+    {
+      "latMin": "55",
+      "lngMin": "15",
+      "description": "Place 5"
+    },
+    {
+      "latMin": "56",
+      "lngMin": "16",
+      "description": "Place 6",
+      "dateStart": "2023-05-01"
+    }
+  ]
+}

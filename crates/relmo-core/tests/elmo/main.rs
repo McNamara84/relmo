@@ -159,7 +159,7 @@ fn files_of_elmo_contain_the_same_dataset() {
         }
         let loaded = import::read(&elmo_xml).unwrap();
         assert_eq!(loaded, dataset.normalized(), "{name}");
-        if name == "coverage-mixed" {
+        if ["coverage-mixed", "coverage-periods"].contains(&name.as_str()) {
             // Without ISO, nothing tells which of ELMO's dates belongs to which place.
             continue;
         }
