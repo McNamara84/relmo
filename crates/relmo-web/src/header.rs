@@ -6,18 +6,22 @@ use relmo_core::config::{ClientConfig, Variant};
 use wasm_bindgen::JsCast;
 
 use crate::browser;
+use crate::egg::use_egg;
+use crate::guide::Text;
+use crate::help::Help;
 use crate::i18n::{I18n, language_name};
 use crate::icons::{Glyph, Icon};
 use crate::theme::Theme;
-use crate::ui::{Assistant, BUTTON_PRIMARY, Dialog};
+use crate::ui::{Assistant, BUTTON_PRIMARY, Dialog, Rich};
 
 #[component]
-pub fn Header(config: ClientConfig) -> Element {
+pub fn Header(config: ClientConfig, text: Option<Text>) -> Element {
     let i18n = use_context::<I18n>();
     let mut menu_open = use_signal(|| false);
     let mut about_open = use_signal(|| false);
     let mut assistant = use_context::<Assistant>();
     let new_tab = i18n.t("relmo.opensNewTab");
+    let egg = use_egg();
 
     rsx! {
         a { class: "skip-link", href: "#form",
@@ -26,7 +30,7 @@ pub fn Header(config: ClientConfig) -> Element {
                 event.prevent_default();
                 assistant.focus("form");
             },
-            {i18n.t("relmo.skipToForm")}
+            {i18n.t(if text.is_some() { "relmo.skipToText" } else { "relmo.skipToForm" })}
         }
         // "contents" lets the bar stick to the top of the whole page.
         header { class: "contents",
@@ -48,6 +52,15 @@ pub fn Header(config: ClientConfig) -> Element {
                         Glyph { icon: if menu_open() { Icon::Close } else { Icon::Menu }, class: "size-6" }
                     }
                     nav { id: "page-menu", class: "page-menu", "data-open": "{menu_open}", "aria-label": i18n.t("relmo.menu"),
+                        a { class: "menu-button", href: "guide", target: "_blank", rel: "noopener noreferrer",
+                            onmouseenter: move |_| egg.pass(),
+                            onmouseleave: move |_| egg.pass(),
+                            Glyph { icon: Icon::Book }
+                            span {
+                                {i18n.t("buttons.elmoGuide")}
+                                span { class: "sr-only", " ({new_tab})" }
+                            }
+                        }
                         HelpMenu { onabout: move |_| about_open.set(true) }
                         ThemeMenu {}
                         LanguageMenu { languages: config.languages.clone() }
@@ -56,9 +69,17 @@ pub fn Header(config: ClientConfig) -> Element {
             }
             div { class: "page-subheader",
                 div { class: "page-width flex flex-wrap items-center gap-x-3 gap-y-1 py-3",
-                    h1 { class: "text-lg font-semibold", "{config.instance_title}" }
+                    h1 { class: "text-lg font-semibold",
+                        match text {
+                            Some(text) => i18n.t(text.title()),
+                            None => config.instance_title.clone(),
+                        }
+                    }
                     if let Some(name) = variant_name(config.variant) {
                         span { class: "badge badge-brand", "{name}" }
+                    }
+                    if text.is_some() {
+                        a { class: "link ml-auto", href: "./", {i18n.t("relmo.toForm")} }
                     }
                 }
             }
@@ -66,7 +87,7 @@ pub fn Header(config: ClientConfig) -> Element {
         if about_open() {
             Dialog {
                 id: "about",
-                title: i18n.t("relmo.about"),
+                title: i18n.t("modals.about.heading"),
                 onclose: move |_| {
                     about_open.set(false);
                     assistant.focus("menu-help");
@@ -82,8 +103,13 @@ pub fn Header(config: ClientConfig) -> Element {
                         {i18n.t("relmo.close")}
                     }
                 },
-                p { class: "font-semibold", "RELMO {config.version}" }
-                p { class: "mt-2", {i18n.t("relmo.aboutText")} }
+                p { {i18n.t("welcome.paragraph1")} }
+                p { class: "mt-3", {i18n.t("welcome.paragraph2")} }
+                p { class: "mt-3",
+                    Rich { text: i18n.rich("welcome.paragraph3") }
+                }
+                h3 { class: "mt-5 font-semibold", "RELMO {config.version}" }
+                p { class: "mt-2", {i18n.t("modals.about.text")} }
             }
         }
     }
@@ -179,11 +205,24 @@ fn MenuItem(
 #[component]
 fn HelpMenu(onabout: EventHandler<()>) -> Element {
     let i18n = use_context::<I18n>();
+    let help = use_context::<Help>();
+    let mut assistant = use_context::<Assistant>();
     let mut open = use_signal(|| false);
     rsx! {
         Menu { id: "menu-help", icon: Icon::Help, label: i18n.t("header.help"), open,
+            for (is_on , name) in [(true, "header.on"), (false, "header.off")] {
+                MenuItem {
+                    key: "{name}",
+                    label: i18n.t(name),
+                    current: help.is_on() == is_on,
+                    onclick: move |_| {
+                        help.switch(is_on);
+                        open.set(false);
+                        assistant.focus("menu-help");
+                    },
+                }
+            }
             MenuItem {
-                icon: Icon::Info,
                 label: i18n.t("relmo.about"),
                 onclick: move |_| {
                     open.set(false);

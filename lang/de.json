@@ -25,8 +25,6 @@
         "language": "Sprache"
     },
     "general": {
-        "logoTitle": "ELMO - Enhanced Linked Metadata Organizer 2.0",
-        "logoTitleShort": "ELMO 2.0",
         "choose": "Auswählen...",
         "valid": "Gültig",
         "pleaseChoose": "Bitte auswählen",
@@ -451,7 +449,7 @@
         },
         "icgemWrongApp": {
             "title": "ICGEM-Metadatendatei erkannt",
-            "body": "Sehr geehrte Nutzende,\n\nes scheint, als wollten Sie eine ICGEM-Metadatendatei auf ELMO hochladen. Dies ist zwar möglich, aber nicht in dieser Version. Bitte besuchen Sie ELMOGEM (https://icgem.gfz.de/elmogem), um die Metadatenübermittlung für das gravitationsbezogene Produkt abzuschließen.",
+            "body": "Sehr geehrte Nutzende,\n\nes scheint, als wollten Sie eine ICGEM-Metadatendatei auf RELMO hochladen. Dies ist zwar möglich, aber nicht in dieser Version. Bitte besuchen Sie ELMOGEM (https://icgem.gfz.de/elmogem), um die Metadatenübermittlung für das gravitationsbezogene Produkt abzuschließen.",
             "close": "Schließen"
         },
         "changelog": {
@@ -460,8 +458,8 @@
             "error": "Das Änderungsprotokoll konnte nicht geladen werden. Bitte erneut versuchen."
         },
         "about": {
-            "text": "Die Grundlagen für den ELMO Metadateneditor wurden 2024 von Studierenden der Fachhochschule Potsdam in Zusammenarbeit mit dem GFZ Helmholtz-Zentrum für Geoforschung Potsdam entwickelt. Anschließend hat das Entwicklungsteam des GFZ weiter optimiert. Der ELMO Metadateneditor wird unter der GNU General Public License, Version 2, veröffentlicht.",
-            "heading": "Über ELMO - Enhanced Linked Metadata Organizer",
+            "text": "Die Grundlagen für den Metadateneditor ELMO wurden 2024 von Studierenden der Fachhochschule Potsdam in Zusammenarbeit mit dem GFZ Helmholtz-Zentrum für Geoforschung Potsdam entwickelt. Anschließend hat das Entwicklungsteam des GFZ weiter optimiert. RELMO setzt ELMO in der Programmiersprache Rust fort und wird unter der GNU General Public License, Version 3, veröffentlicht.",
+            "heading": "Über RELMO",
             "metadataEditorLink": "Über den Metadateneditor"
         },
         "save": {
@@ -488,7 +486,7 @@
             "body": "es scheint, als möchten Sie Daten übermitteln. Leider haben Sie nicht alle Pflichtfelder ausgefüllt.",
             "saveHint": "Falls Sie bereits mit dem Datenkuratierungsteam vereinbart haben, dass Ihre Einreichung noch nicht vollständig ist, können Sie auf <strong>Als XML speichern</strong> klicken und die erzeugte XML-Datei per E-Mail an <a href='mailto:{email}'>{email}</a> senden.",
             "fixHint": "Andernfalls füllen Sie bitte die rot markierten Felder aus und versuchen Sie es erneut.",
-            "guideHint": "Wenn Sie weitere Hilfe beim Ausfüllen des Formulars benötigen, finden Sie den <a href='doc/help.php' target='_blank'>ELMO Guide</a> hier.",
+            "guideHint": "Wenn Sie weitere Hilfe beim Ausfüllen des Formulars benötigen, finden Sie den <a href='doc/help.php' target='_blank'>RELMO Guide</a> hier.",
             "close": "Schließen"
         }
     },
@@ -515,8 +513,8 @@
         "cancel": "Abbrechen"
     },
     "welcome": {
-        "title": "Willkommen bei ELMO 😊",
-        "paragraph1": "Willkommen bei ELMO – dem neuen Online-Metadateneditor der GFZ Data Services.",
+        "title": "Willkommen bei RELMO 😊",
+        "paragraph1": "Willkommen bei RELMO – dem neuen Online-Metadateneditor der GFZ Data Services.",
         "paragraph2": "Bitte geben Sie Ihre Informationen ein und klicken Sie auf „Absenden“, um Ihre Metadaten an die Kuratorinnen und Kuratoren der GFZ Data Services zu übermitteln. Wir empfehlen außerdem, eine Kopie der Metadaten für Ihre Unterlagen auf Ihrem Computer zu speichern.",
         "paragraph3": "Weitere Hinweise finden Sie in unseren <a href='https://dataservices.gfz.de/web/publish-data/publication-instructions' target='_blank' rel='noopener noreferrer'>Veröffentlichungshinweise</a>.",
         "button": "Weiter"
@@ -647,6 +645,37 @@
             "failed": "Die Hilfe konnte nicht geladen werden.",
             "none": "Zu diesem Feld gibt es keine Hilfe."
         },
-        "aboutText": "RELMO ist der Metadateneditor der GFZ Data Services und setzt ELMO fort, den Enhanced Linked Metadata Organizer."
+        "actions": "Speichern und einreichen",
+        "feedback": {
+            "mailFailed": "Ihr Feedback konnte leider nicht gesendet werden. Sie erreichen uns direkt unter {contact}."
+        },
+        "submit": {
+            "weeks": "{name} ({weeks} Wochen)",
+            "file": "Datenbeschreibung auswählen (PDF, DOC oder DOCX, bis 10 MB)",
+            "urlInvalid": "Bitte geben Sie eine gültige Web- oder FTP-Adresse ein.",
+            "fileType": "Bitte wählen Sie eine PDF-, DOC- oder DOCX-Datei.",
+            "fileSize": "Die Datei darf nicht größer als 10 MB sein.",
+            "token": "Die Verbindung zum Server musste erneuert werden. Bitte reichen Sie noch einmal ein.",
+            "notSaved": "Der Server konnte Ihre Einreichung nicht speichern. Bitte versuchen Sie es später noch einmal. Speichern Sie Ihre Daten bis dahin als XML.",
+            "mailFailed": "Ihre Daten wurden unter der Nummer {id} gespeichert, aber das Datenkurationsteam konnte nicht per E-Mail benachrichtigt werden. Bitte wenden Sie sich an {contact} und nennen Sie diese Nummer.",
+            "number": "Ihre Einreichung hat die Nummer {id}.",
+            "unconfirmed": "An diese Kontakte konnte keine Bestätigung per E-Mail gesendet werden: {addresses}",
+            "simulated": "Dieser Server simuliert E-Mails nur. Niemand hat Ihre Einreichung erhalten."
+        },
+        "links": "Weitere Informationen",
+        "toForm": "Zurück zum Formular",
+        "skipToText": "Zum Text springen",
+        "changelog": {
+            "upcoming": "in Entwicklung"
+        },
+        "guide": {
+            "contents": "Inhalt",
+            "search": "Diese Anleitung durchsuchen",
+            "previous": "Vorheriger Treffer",
+            "next": "Nächster Treffer",
+            "nothing": "Nichts gefunden.",
+            "found": "{count} Treffer",
+            "position": "Treffer {position} von {count}"
+        }
     }
 }

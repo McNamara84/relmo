@@ -57,6 +57,7 @@ pub struct Relation {
 pub struct IdentifierKind {
     pub kind: IdentifierType,
     pub pattern: String,
+    pub description: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -143,12 +144,14 @@ impl Lists {
                 struct Row {
                     name: String,
                     pattern: String,
+                    description: Option<String>,
                 }
                 let answer: Kinds = load("api/v2/validation/identifiertypes/active").await;
                 collect(answer.identifier_types, |row| {
                     Some(IdentifierKind {
                         kind: IdentifierType::parse(&row.name)?,
                         pattern: row.pattern,
+                        description: row.description.unwrap_or_default(),
                     })
                 })
             }),

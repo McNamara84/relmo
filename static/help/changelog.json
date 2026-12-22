@@ -1,0 +1,26 @@
+{
+  "releases": [
+    {
+      "version": "0.1.0",
+      "date": null,
+      "sections": [
+        {
+          "title": "New features",
+          "entries": [
+            { "text": "RELMO continues ELMO as an application written in Rust. This version contains the complete form of the standard edition.", "editions": ["standard"] },
+            { "text": "The form has a new design in GFZ blue for desktop and phone, in light and dark mode, in English, German and French.", "editions": ["all"], "pulls": [1] },
+            { "text": "Files are written and read by the application itself, without XSLT and without a database. DataCite 4.7, ISO 19115 and JSON-LD are supported.", "editions": ["all"], "pulls": [2] },
+            { "text": "The interfaces under /api/v2 give the same answers as those of ELMO.", "editions": ["all"], "pulls": [3] }
+          ]
+        },
+        {
+          "title": "Different from ELMO",
+          "entries": [
+            { "text": "Spatial and temporal coverages have a named time zone. The offset from UTC follows from the date, so daylight saving time is right.", "editions": ["all"] },
+            { "text": "If something is missing, a list leads to the fields.", "editions": ["all"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

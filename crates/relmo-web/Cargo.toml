@@ -46,6 +46,7 @@ features = [
     "Location",
     "MediaQueryList",
     "Navigator",
+    "Performance",
     "PointerEvent",
     "ScrollIntoViewOptions",
     "ScrollLogicalPosition",

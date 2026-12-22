@@ -105,7 +105,8 @@ pub fn Affiliations(here: Entry, affiliations: Vec<Affiliation>) -> Element {
     let search = use_ror(move || text().unwrap_or_default());
     // An entry that is being changed keeps its place.
     let mut edited = use_signal(|| None::<usize>);
-    let mut has_left = use_signal(|| false);
+    // Text that is already there was left behind when the card was closed.
+    let mut has_left = use_signal(move || form.open_inputs.peek().contains_key(&key));
     let value = text().unwrap_or_default();
     let is_pending = !value.trim().is_empty() && (has_left() || (form.is_checked)());
 
@@ -123,9 +124,11 @@ pub fn Affiliations(here: Entry, affiliations: Vec<Affiliation>) -> Element {
             assistant.focus(id.clone());
         }
     };
-    // The exact name of an organisation means that organisation.
+    // The exact name of an organisation means that organisation. Another text is a new
+    // name for the affiliation that is being changed, whose ROR ID stays.
     let mut add_text = {
         let mut add = add.clone();
+        let rors: Vec<String> = affiliations.iter().map(|it| it.ror.clone()).collect();
         move |text: String| {
             let name = text.trim();
             if name.is_empty() {
@@ -134,9 +137,10 @@ pub fn Affiliations(here: Entry, affiliations: Vec<Affiliation>) -> Element {
             let known = (search.peek().found().iter())
                 .find(|found| found.name.eq_ignore_ascii_case(name))
                 .cloned();
+            let ror = edited.peek().and_then(|index| rors.get(index).cloned());
             add(known.unwrap_or_else(|| Affiliation {
                 name: name.to_owned(),
-                ror: String::new(),
+                ror: ror.unwrap_or_default(),
             }));
         }
     };

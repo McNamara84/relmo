@@ -7,7 +7,7 @@ use wasm_bindgen::JsCast;
 use crate::browser;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
-use crate::ui::described_by;
+use crate::ui::{Assistant, BUTTON, described_by};
 
 #[component]
 pub fn FileField(
@@ -16,8 +16,12 @@ pub fn FileField(
     accept: &'static str,
     #[props(default)] error: Option<String>,
     onchoose: EventHandler<web_sys::File>,
+    /// Adds a button that takes the file back.
+    #[props(default)]
+    onremove: Option<EventHandler<()>>,
 ) -> Element {
     let i18n = use_context::<I18n>();
+    let mut assistant = use_context::<Assistant>();
     let mut is_above = use_signal(|| false);
     let mut name = use_signal(String::new);
     let mut choose = move |files: Option<web_sys::FileList>| {
@@ -67,6 +71,19 @@ pub fn FileField(
                         // Otherwise the same file could not be chosen again.
                         input.set_value("");
                     },
+                }
+            }
+            if let Some(onremove) = onremove.filter(|_| !name.read().is_empty()) {
+                button {
+                    r#type: "button",
+                    class: "{BUTTON} mt-2",
+                    onclick: move |_| {
+                        name.set(String::new());
+                        onremove.call(());
+                        assistant.focus(id);
+                    },
+                    Glyph { icon: Icon::Close }
+                    {i18n.fill("relmo.tree.remove", &[("name", &name.read())])}
                 }
             }
             if let Some(error) = &error {

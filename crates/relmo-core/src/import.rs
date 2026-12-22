@@ -20,12 +20,16 @@ use crate::vocabulary::{
 };
 use crate::xml::Element;
 
+const ICGEM: &str = "http://icgem.gfz.de/schema";
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum ImportError {
     /// Neither XML nor JSON. Holds what the parser says.
     Syntax(String),
     /// A readable file without DataCite metadata.
     NoMetadata,
+    /// A model of the gravity field in the format of ICGEM.
+    GravityModel,
 }
 
 impl fmt::Display for ImportError {
@@ -33,6 +37,7 @@ impl fmt::Display for ImportError {
         match self {
             Self::Syntax(message) => write!(out, "the file is damaged: {message}"),
             Self::NoMetadata => out.write_str("the file contains no DataCite metadata"),
+            Self::GravityModel => out.write_str("the file describes a model of the gravity field"),
         }
     }
 }
@@ -55,6 +60,9 @@ pub fn read(text: &str) -> Result<Dataset, ImportError> {
 fn read_xml(text: &str) -> Result<Dataset, ImportError> {
     let document =
         roxmltree::Document::parse(text).map_err(|error| ImportError::Syntax(error.to_string()))?;
+    if document.root_element().tag_name().namespace() == Some(ICGEM) {
+        return Err(ImportError::GravityModel);
+    }
     let elements = || document.descendants().filter(roxmltree::Node::is_element);
     let resource = elements()
         .find(|node| {
@@ -562,6 +570,10 @@ mod tests {
         ] {
             assert_eq!(read(text), Err(ImportError::NoMetadata), "{text}");
         }
+        assert_eq!(
+            read("<icgem:model xmlns:icgem='http://icgem.gfz.de/schema'/>"),
+            Err(ImportError::GravityModel)
+        );
     }
 
     #[test]

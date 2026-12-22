@@ -102,9 +102,13 @@ pub fn app(settings: Settings) -> Result<Router, String> {
 
     let routes = Router::new()
         .route("/", get(index))
+        // The same page. The user interface decides by the address what it shows.
+        .route("/guide", get(index))
+        .route("/privacy", get(index))
         .nest(&format!("/{assets}"), build)
         .nest("/lang", revalidated(settings.lang_dir))
         .nest("/data", data)
+        .nest("/help", revalidated(settings.web_dir.join("help")))
         .nest("/icons", revalidated(settings.web_dir.join("icons")))
         .nest("/logos", revalidated(settings.web_dir.join("logos")))
         .with_state(page)

@@ -5,19 +5,17 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use web_sys::{DomParser, SupportedType};
+use relmo_core::config::ClientConfig;
 
 use crate::api::{self, Failure};
 use crate::browser;
+use crate::guide::{Text, prepare};
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
-use crate::lists::{Lists, entries};
+use crate::lists::Lists;
 use crate::ui::{Assistant, BUTTON, BUTTON_PRIMARY, Busy, Dialog};
 
-const GUIDE: &str = "help/guide.html";
 const STORAGE_KEY: &str = "help";
-/// The section whose definitions come from ERNIE.
-const RESOURCE_TYPES: &str = "help-resourceinformation-resourcetype";
 
 /// A part of the guide that somebody asked for.
 #[derive(Clone, Debug, PartialEq)]
@@ -88,7 +86,7 @@ pub fn HelpButton(section: &'static str, about: String) -> Element {
 
 /// The dialog for all help buttons.
 #[component]
-pub fn HelpDialog() -> Element {
+pub fn HelpDialog(config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
     let help = use_context::<Help>();
     let mut assistant = use_context::<Assistant>();
@@ -97,7 +95,7 @@ pub fn HelpDialog() -> Element {
     let mut guide = use_signal(|| None::<Result<Rc<str>, Failure>>);
     let load = move || async move {
         guide.set(None);
-        let loaded = api::fetch_text(GUIDE).await.map(Rc::from);
+        let loaded = api::fetch_text(Text::Guide.file()).await.map(Rc::from);
         guide.set(Some(loaded));
     };
     use_effect(move || {
@@ -141,7 +139,7 @@ pub fn HelpDialog() -> Element {
                     }
                 },
                 Some(Ok(guide)) => rsx! {
-                    Extract { section, guide: guide.to_string() }
+                    Extract { section, guide: guide.to_string(), config }
                 },
             }
         }
@@ -149,20 +147,10 @@ pub fn HelpDialog() -> Element {
 }
 
 #[component]
-fn Extract(section: &'static str, guide: String) -> Element {
+fn Extract(section: &'static str, guide: String, config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
     let lists = use_context::<Lists>();
-    if section == RESOURCE_TYPES {
-        return rsx! {
-            dl { class: "guide", lang: "en",
-                for row in entries(lists.resource_types).iter() {
-                    dt { "{row.kind.label()}" }
-                    dd { "{row.description}" }
-                }
-            }
-        };
-    }
-    match extract(&guide, section) {
+    match extract(&guide, section, &config, lists) {
         Some(html) => rsx! {
             div { class: "guide", lang: "en", dangerous_inner_html: html }
         },
@@ -173,11 +161,8 @@ fn Extract(section: &'static str, guide: String) -> Element {
 }
 
 /// The content of one element. Links to other sections open the whole guide.
-fn extract(guide: &str, section: &str) -> Option<String> {
-    let parser = DomParser::new().ok()?;
-    let page = parser
-        .parse_from_string(guide, SupportedType::TextHtml)
-        .ok()?;
+fn extract(guide: &str, section: &str, config: &ClientConfig, lists: Lists) -> Option<String> {
+    let page = prepare(guide, config, lists)?;
     let html = page.get_element_by_id(section)?.inner_html();
     let html = html.replace("href=\"guide#", "target=\"_blank\" href=\"guide#");
     (!html.trim().is_empty()).then_some(html)

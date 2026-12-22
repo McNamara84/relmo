@@ -25,8 +25,6 @@
         "language": "Langue"
     },
     "general": {
-        "logoTitle": "ELMO - Enhanced Linked Metadata Organizer 2.0",
-        "logoTitleShort": "ELMO 2.0",
         "choose": "Sélectionner...",
         "valid": "Valide",
         "pleaseChoose": "Veuillez sélectionner",
@@ -448,7 +446,7 @@
         },
         "icgemWrongApp": {
             "title": "Fichier de métadonnées ICGEM détecté",
-            "body": "Cher utilisateur,\nil semble que vous souhaitiez télécharger un fichier de métadonnées ICGEM sur ELMO. Cela est certes possible, mais pas avec cette version. Veuillez vous rendre sur ELMOGEM (https://icgem.gfz.de/elmogem) pour finaliser la transmission des métadonnées relatives au produit gravimétrique.",
+            "body": "Cher utilisateur,\nil semble que vous souhaitiez télécharger un fichier de métadonnées ICGEM sur RELMO. Cela est certes possible, mais pas avec cette version. Veuillez vous rendre sur ELMOGEM (https://icgem.gfz.de/elmogem) pour finaliser la transmission des métadonnées relatives au produit gravimétrique.",
             "close": "Fermer"
         },
         "changelog": {
@@ -457,8 +455,8 @@
             "error": "Le journal des modifications n'a pas pu être chargé. Veuillez réessayer."
         },
         "about": {
-            "text": "Les bases de l'éditeur de métadonnées ELMO ont été développées en 2024 par des étudiants de l'Université des sciences appliquées Potsdam en collaboration avec le Centre Helmholtz pour les sciences de la Terre (GFZ) Potsdam. L'équipe de développement du GFZ a ensuite poursuivi son optimisation. L'éditeur de métadonnées ELMO est publié sous licence GNU General Public License, version 2.",
-            "heading": "À propos d'ELMO - Enhanced Linked Metadata Organizer",
+            "text": "Les bases de l'éditeur de métadonnées ELMO ont été développées en 2024 par des étudiants de l'Université des sciences appliquées Potsdam en collaboration avec le Centre Helmholtz pour les sciences de la Terre (GFZ) Potsdam. L'équipe de développement du GFZ a ensuite poursuivi son optimisation. RELMO prend la suite d'ELMO dans le langage de programmation Rust et est publié sous licence GNU General Public License, version 3.",
+            "heading": "À propos de RELMO",
             "metadataEditorLink": "À propos de l'éditeur de métadonnées"
         },
         "save": {
@@ -485,7 +483,7 @@
             "body": "il semble que vous souhaitiez soumettre des données. Malheureusement, vous n'avez pas rempli tous les champs obligatoires.",
             "saveHint": "Si vous avez déjà convenu avec l'équipe de curation des données que votre soumission n'est pas encore complète, vous pouvez cliquer sur <strong>Enregistrer en XML</strong> et envoyer le fichier XML généré par e-mail à <a href='mailto:{email}'>{email}</a>.",
             "fixHint": "Sinon, veuillez compléter les champs marqués en rouge et réessayer.",
-            "guideHint": "Si vous avez besoin d'aide pour remplir le formulaire, vous pouvez consulter le <a href='doc/help.php' target='_blank'>Guide ELMO</a> ici.",
+            "guideHint": "Si vous avez besoin d'aide pour remplir le formulaire, vous pouvez consulter le <a href='doc/help.php' target='_blank'>Guide RELMO</a> ici.",
             "close": "Fermer"
         }
     },
@@ -512,8 +510,8 @@
         "cancel": "Annuler"
     },
     "welcome": {
-        "title": "Bienvenue sur ELMO 😊",
-        "paragraph1": "Bienvenue sur ELMO – le nouvel éditeur de métadonnées en ligne des GFZ Data Services.",
+        "title": "Bienvenue sur RELMO 😊",
+        "paragraph1": "Bienvenue sur RELMO – le nouvel éditeur de métadonnées en ligne des GFZ Data Services.",
         "paragraph2": "Veuillez saisir vos informations et cliquer sur « Soumettre » pour transmettre vos métadonnées aux curatrices et curateurs des GFZ Data Services. Nous vous recommandons également d’enregistrer une copie de vos métadonnées sur votre ordinateur pour vos dossiers.",
         "paragraph3": "Pour plus d'informations, veuillez consulter nos <a href='https://dataservices.gfz.de/web/publish-data/publication-instructions' target='_blank' rel='noopener noreferrer'>instructions de publication</a>.",
         "button": "Continuer"
@@ -644,6 +642,37 @@
             "failed": "L’aide n’a pas pu être chargée.",
             "none": "Il n’y a pas d’aide pour ce champ."
         },
-        "aboutText": "RELMO est l’éditeur de métadonnées des GFZ Data Services et prend la suite d’ELMO, l’Enhanced Linked Metadata Organizer."
+        "actions": "Enregistrer et soumettre",
+        "feedback": {
+            "mailFailed": "Votre retour n’a malheureusement pas pu être envoyé. Vous pouvez nous joindre directement à l’adresse {contact}."
+        },
+        "submit": {
+            "weeks": "{name} ({weeks} semaines)",
+            "file": "Choisir la description des données (PDF, DOC ou DOCX, 10 Mo au maximum)",
+            "urlInvalid": "Veuillez saisir une adresse web ou FTP valide.",
+            "fileType": "Veuillez choisir un fichier PDF, DOC ou DOCX.",
+            "fileSize": "Le fichier ne doit pas dépasser 10 Mo.",
+            "token": "La connexion au serveur a dû être renouvelée. Veuillez soumettre à nouveau.",
+            "notSaved": "Le serveur n’a pas pu enregistrer votre soumission. Veuillez réessayer plus tard. D’ici là, enregistrez vos données en XML.",
+            "mailFailed": "Vos données ont été enregistrées sous le numéro {id}, mais l’équipe de curation n’a pas pu être informée par e-mail. Veuillez contacter {contact} en indiquant ce numéro.",
+            "number": "Votre soumission porte le numéro {id}.",
+            "unconfirmed": "Aucune confirmation n’a pu être envoyée par e-mail à ces contacts : {addresses}",
+            "simulated": "Ce serveur ne fait que simuler les e-mails. Personne n’a reçu votre soumission."
+        },
+        "links": "Informations complémentaires",
+        "toForm": "Retour au formulaire",
+        "skipToText": "Aller au texte",
+        "changelog": {
+            "upcoming": "en développement"
+        },
+        "guide": {
+            "contents": "Sommaire",
+            "search": "Rechercher dans ce guide",
+            "previous": "Résultat précédent",
+            "next": "Résultat suivant",
+            "nothing": "Aucun résultat.",
+            "found": "{count} résultats",
+            "position": "Résultat {position} sur {count}"
+        }
     }
 }

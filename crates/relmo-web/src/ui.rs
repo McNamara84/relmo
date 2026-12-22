@@ -5,7 +5,6 @@ use dioxus::web::WebEventExt;
 use gloo_timers::future::TimeoutFuture;
 use relmo_core::i18n::Piece;
 use relmo_core::validation::Mistake;
-use wasm_bindgen::JsCast;
 
 use crate::browser;
 use crate::form::Form;
@@ -469,7 +468,9 @@ pub fn Select(
 pub fn Dialog(
     id: &'static str,
     title: String,
-    onclose: EventHandler<()>,
+    /// Without it, only the buttons in the footer close the dialog.
+    #[props(default)]
+    onclose: Option<EventHandler<()>>,
     #[props(default)] class: &'static str,
     children: Element,
     footer: Element,
@@ -480,29 +481,47 @@ pub fn Dialog(
             id,
             class: "dialog {class}",
             "aria-labelledby": "{id}-title",
-            onmounted: move |event| {
-                let element = event.as_web_event();
-                if let Ok(dialog) = element.dyn_into::<web_sys::HtmlDialogElement>() {
-                    let _ = dialog.show_modal();
-                }
-            },
+            onmounted: move |event| browser::open_dialog(&event.as_web_event()),
             // Escape on a keyboard or "back" on a phone.
             oncancel: move |event| {
                 event.prevent_default();
-                onclose.call(());
+                if let Some(onclose) = onclose {
+                    onclose.call(());
+                }
             },
             header { class: "dialog-header",
                 h2 { id: "{id}-title", class: "text-lg font-semibold", "{title}" }
-                button {
-                    r#type: "button",
-                    class: ICON_BUTTON,
-                    "aria-label": i18n.t("relmo.close"),
-                    onclick: move |_| onclose.call(()),
-                    Glyph { icon: Icon::Close }
+                if let Some(onclose) = onclose {
+                    button {
+                        r#type: "button",
+                        class: ICON_BUTTON,
+                        "aria-label": i18n.t("relmo.close"),
+                        onclick: move |_| onclose.call(()),
+                        Glyph { icon: Icon::Close }
+                    }
                 }
             }
             div { class: "dialog-body", {children} }
             footer { class: "dialog-footer", {footer} }
+        }
+    }
+}
+
+/// A field that people do not notice, but bots fill in. The server refuses what comes
+/// with it.
+#[component]
+pub fn Trap(value: Signal<String>) -> Element {
+    let mut value = value;
+    rsx! {
+        div { class: "trap", "aria-hidden": "true",
+            input {
+                r#type: "text",
+                name: "please-fill-in-this-field",
+                tabindex: "-1",
+                autocomplete: "off",
+                value: "{value}",
+                oninput: move |event| value.set(event.value()),
+            }
         }
     }
 }

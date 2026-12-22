@@ -2,7 +2,7 @@
 
 use relmo_core::config::ClientConfig;
 use wasm_bindgen::prelude::*;
-use web_sys::{Document, Element, HtmlElement, Storage, Window};
+use web_sys::{Document, Element, HtmlElement, HtmlInputElement, Storage, Window};
 
 #[wasm_bindgen(module = "/js/browser.js")]
 extern "C" {
@@ -23,9 +23,15 @@ extern "C" {
 
     /// The date on this computer, such as `2026-01-31`.
     pub fn today() -> String;
+    /// Day and time for the name of a file, such as `20260131_140500`.
+    pub fn timestamp() -> String;
 
     /// Hands a text to the browser as a file to save.
     pub fn download(name: &str, media_type: &str, text: &str);
+
+    /// Shows a `<dialog>` in front of everything else.
+    #[wasm_bindgen(js_name = openDialog)]
+    pub fn open_dialog(dialog: &Element);
 
     /// The content of a file that somebody chose.
     #[wasm_bindgen(js_name = textOf)]
@@ -38,8 +44,9 @@ extern "C" {
     pub fn formatted(moment: &str, language: &str, with_day: bool) -> String;
 }
 
-pub async fn text_of(file: &web_sys::File) -> String {
-    text_of_js(file).await.as_string().unwrap_or_default()
+/// `None` if the browser cannot read the file.
+pub async fn text_of(file: &web_sys::File) -> Option<String> {
+    text_of_js(file).await.as_string()
 }
 
 pub fn window() -> Window {
@@ -52,6 +59,18 @@ pub fn document() -> Document {
 
 pub fn element(id: &str) -> Option<Element> {
     document().get_element_by_id(id)
+}
+
+pub fn scroll_to_top() {
+    window().scroll_to_with_x_and_y(0.0, 0.0);
+}
+
+/// Moves the focus into a text field and selects what is in there.
+pub fn select(id: &str) {
+    if let Some(input) = element(id).and_then(|it| it.dyn_into::<HtmlInputElement>().ok()) {
+        let _ = input.focus();
+        input.select();
+    }
 }
 
 pub fn html_element(id: &str) -> Option<HtmlElement> {
@@ -102,6 +121,18 @@ pub fn view() -> String {
     let address = address.split(['?', '#']).next().unwrap_or_default();
     let view = address.strip_prefix(&base).unwrap_or_default();
     view.trim_matches('/').to_owned()
+}
+
+/// Whether this media query is true at the moment.
+pub fn matches(query: &str) -> bool {
+    let list = window().match_media(query);
+    list.ok().flatten().is_some_and(|list| list.matches())
+}
+
+/// How long the page has been open.
+pub fn seconds_since_start() -> f64 {
+    let time = window().performance().map(|performance| performance.now());
+    (time.unwrap_or_default() / 1000.0).round()
 }
 
 /// Milliseconds since 1970.

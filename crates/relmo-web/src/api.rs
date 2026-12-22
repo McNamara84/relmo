@@ -181,6 +181,7 @@ pub struct Saved {
     pub updated_at: String,
 }
 
+#[derive(Clone, Debug, PartialEq)]
 pub struct Found {
     pub id: String,
     pub updated_at: String,

@@ -25,8 +25,6 @@
         "language": "Language"
     },
     "general": {
-        "logoTitle": "ELMO - Enhanced Linked Metadata Organizer 2.0",
-        "logoTitleShort": "ELMO 2.0",
         "choose": "Choose...",
         "valid": "Valid",
         "pleaseChoose": "Please choose",
@@ -451,7 +449,7 @@
         },
         "icgemWrongApp": {
             "title": "ICGEM Metadata File Detected",
-            "body": "Dear user,\n\nit looks like you are uploading an ICGEM metadata file to ELMO. This is possible, but not in this version. Please go to ELMOGEM (https://icgem.gfz.de/elmogem) to complete the metadata delivery for the gravity-related product.",
+            "body": "Dear user,\n\nit looks like you are uploading an ICGEM metadata file to RELMO. This is possible, but not in this version. Please go to ELMOGEM (https://icgem.gfz.de/elmogem) to complete the metadata delivery for the gravity-related product.",
             "close": "Close"
         },
         "changelog": {
@@ -460,8 +458,8 @@
             "error": "The changelog could not be loaded. Please try again."
         },
         "about": {
-            "text": "The foundations for the ELMO metadata editor were laid in 2024 by students at the University of Applied Sciences Potsdam in collaboration with the GFZ Helmholtz Centre for Geosciences Potsdam. The GFZ development team then continued to optimize it. The ELMO metadata editor is published under the GNU General Public License, Version 2.",
-            "heading": "About ELMO - Enhanced Linked Metadata Organizer",
+            "text": "The foundations for the metadata editor ELMO were laid in 2024 by students at the University of Applied Sciences Potsdam in collaboration with the GFZ Helmholtz Centre for Geosciences Potsdam. The GFZ development team then continued to optimize it. RELMO continues ELMO in the programming language Rust and is published under the GNU General Public License, Version 3.",
+            "heading": "About RELMO",
             "metadataEditorLink": "About the metadata editor"
         },
         "save": {
@@ -488,7 +486,7 @@
             "body": "it appears that you want to submit data. Unfortunately, you have not filled in all the required fields.",
             "saveHint": "If you have already agreed with the data curation team that your submission is not yet complete, you can press <strong>Save as XML</strong> and then send the generated XML file to <a href='mailto:{email}'>{email}</a> by email.",
             "fixHint": "Otherwise, please complete the fields marked in red and try again.",
-            "guideHint": "If you need further help filling in the form, you can find the <a href='doc/help.php' target='_blank'>ELMO Guide</a> here.",
+            "guideHint": "If you need further help filling in the form, you can find the <a href='doc/help.php' target='_blank'>RELMO Guide</a> here.",
             "close": "Close"
         }
     },
@@ -515,8 +513,8 @@
         "cancel": "Cancel"
     },
     "welcome": {
-        "title": "Welcome to ELMO 😊",
-        "paragraph1": "Welcome to ELMO – the new online metadata editor for GFZ Data Services.",
+        "title": "Welcome to RELMO 😊",
+        "paragraph1": "Welcome to RELMO – the new online metadata editor for GFZ Data Services.",
         "paragraph2": "Please provide your information and click the ´Submit´ button to send your metadata to the curators of GFZ Data Services. Additionally, we recommend saving a copy of the metadata on your computer for your records.",
         "paragraph3": "For further guidance, please refer to our <a href='https://dataservices.gfz.de/web/publish-data/publication-instructions' target='_blank' rel='noopener noreferrer'>Publication Instructions</a>.",
         "button": "Continue"
@@ -647,6 +645,37 @@
             "failed": "The help could not be loaded.",
             "none": "There is no help for this field."
         },
-        "aboutText": "RELMO is the metadata editor of GFZ Data Services and continues ELMO, the Enhanced Linked Metadata Organizer."
+        "actions": "Save and submit",
+        "feedback": {
+            "mailFailed": "Sorry, your feedback could not be sent. You can reach us directly at {contact}."
+        },
+        "submit": {
+            "weeks": "{name} ({weeks} weeks)",
+            "file": "Choose the data description (PDF, DOC or DOCX, up to 10 MB)",
+            "urlInvalid": "Please enter a valid web or FTP address.",
+            "fileType": "Please choose a PDF, DOC or DOCX file.",
+            "fileSize": "The file must not be larger than 10 MB.",
+            "token": "The connection to the server had to be renewed. Please submit again.",
+            "notSaved": "The server could not save your submission. Please try again later. Until then, save your data as XML.",
+            "mailFailed": "Your data has been saved with the number {id}, but the data curation team could not be informed by email. Please contact {contact} and mention this number.",
+            "number": "Your submission has the number {id}.",
+            "unconfirmed": "These contacts could not be sent a confirmation by email: {addresses}",
+            "simulated": "This server only simulates emails. Nobody has received your submission."
+        },
+        "links": "Further information",
+        "toForm": "Back to the form",
+        "skipToText": "Skip to the text",
+        "changelog": {
+            "upcoming": "in development"
+        },
+        "guide": {
+            "contents": "Contents",
+            "search": "Search this guide",
+            "previous": "Previous match",
+            "next": "Next match",
+            "nothing": "Nothing found.",
+            "found": "{count} matches",
+            "position": "Match {position} of {count}"
+        }
     }
 }

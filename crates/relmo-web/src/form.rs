@@ -15,6 +15,7 @@ use relmo_core::vocabulary::TitleType;
 use crate::api::{Draft, OpenInput};
 use crate::browser;
 use crate::doi::DoiState;
+use crate::i18n::I18n;
 use crate::ui::Assistant;
 
 /// New datasets are nearly always in English.
@@ -244,8 +245,28 @@ impl Form {
         }
     }
 
-    /// Shows all mistakes and moves the focus to the first one.
-    pub fn point_out(&mut self, issues: &[Issue], mut assistant: Assistant) {
+    /// Text in a search field for affiliations belongs to the dataset or it does not. As
+    /// long as nobody has said so, this shows the field and returns `true`.
+    pub fn has_open_input(&mut self, i18n: I18n, mut assistant: Assistant) -> bool {
+        let open = self
+            .open_inputs
+            .peek()
+            .iter()
+            .find_map(|((group, id), text)| {
+                let is_there = self.people(*group).peek().position(*id).is_some();
+                (is_there && !text.trim().is_empty()).then_some((*group, *id))
+            });
+        let Some((group, id)) = open else {
+            return false;
+        };
+        self.open(group.prefix(), id);
+        assistant.focus(format!("{}-{id}-affiliation", group.prefix()));
+        assistant.notify(true, i18n.t("affiliations.pending"));
+        true
+    }
+
+    /// Shows all mistakes, also those in cards that are closed.
+    pub fn point_out(&mut self, issues: &[Issue]) {
         self.is_checked.set(true);
         for issue in issues {
             let (prefix, id) = match issue.place {
@@ -257,9 +278,6 @@ impl Form {
             if let Some(id) = id {
                 self.open(prefix, id);
             }
-        }
-        if let Some(first) = issues.first() {
-            assistant.focus(self.field(first));
         }
     }
 }
@@ -322,4 +340,52 @@ fn part(mistake: Mistake) -> &'static str {
         Mistake::Funder => "funder",
         Mistake::AwardUri => "uri",
     }
+}
+
+/// The keys of the words that name the field with this mistake, and its list if it is in one.
+pub fn names(issue: &Issue) -> (Option<(&'static str, usize)>, &'static str) {
+    let list = match issue.place {
+        Place::Dataset => None,
+        Place::Author(index) => Some(("authors.title", index)),
+        Place::Contributor(index) => Some(("contributors.title", index)),
+        Place::Coverage(index) => Some(("coverage.title", index)),
+        Place::RelatedWork(index) => Some(("relatedWork.title", index)),
+        Place::Funding(index) => Some(("funding.title", index)),
+    };
+    let field = match issue.mistake {
+        Mistake::Doi | Mistake::DoiPrefix => "resourceInfo.doi",
+        Mistake::Year => "resourceInfo.publicationYear",
+        Mistake::ResourceType => "resourceInfo.resourceType",
+        Mistake::Version => "resourceInfo.version",
+        Mistake::Language => "resourceInfo.datasetLanguage",
+        Mistake::MainTitle => "resourceInfo.resourceTitle",
+        Mistake::License => "rights.licenseTitle",
+        Mistake::AuthorMissing => "authors.title",
+        Mistake::ContactMissing => "authors.contactPersonLabel",
+        Mistake::LastName => "general.lastName",
+        Mistake::FirstName => "general.firstName",
+        Mistake::OrcidFormat | Mistake::OrcidChecksum => "general.orcid",
+        Mistake::InstitutionName => "authors.institution",
+        Mistake::Roles => "general.roleLabel",
+        Mistake::Email => "contactPersons.email",
+        Mistake::Website => "contactPersons.website",
+        Mistake::Abstract => "descriptions.abstract",
+        Mistake::DateCreated => "dates.created",
+        Mistake::EmbargoUntil | Mistake::EmbargoBeforeCreated => "dates.embargoUntil",
+        Mistake::LatitudeMin => "relmo.map.latMin",
+        Mistake::LatitudeMax => "relmo.map.latMax",
+        Mistake::LongitudeMin => "relmo.map.lngMin",
+        Mistake::LongitudeMax => "relmo.map.lngMax",
+        Mistake::DateStart => "relmo.coverage.dateStart",
+        Mistake::TimeStart => "relmo.coverage.timeStart",
+        Mistake::DateEnd | Mistake::EndDateBeforeStart => "relmo.coverage.dateEnd",
+        Mistake::TimeEnd | Mistake::EndTimeBeforeStart => "relmo.coverage.timeEnd",
+        Mistake::Timezone => "coverage.timezone",
+        Mistake::Relation => "relatedWork.relation",
+        Mistake::RelatedIdentifier => "relatedWork.identifier",
+        Mistake::RelatedIdentifierType => "relatedWork.identifierType",
+        Mistake::Funder => "funding.funder",
+        Mistake::AwardUri => "funding.awardURI",
+    };
+    (list, field)
 }

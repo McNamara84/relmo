@@ -53,6 +53,13 @@ export function today() {
   return new Date(now - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 }
 
+/** Day and time on this computer for the name of a file, such as "20260131_140500". */
+export function timestamp() {
+  const now = new Date();
+  const local = new Date(now - now.getTimezoneOffset() * 60_000).toISOString();
+  return local.slice(0, 19).replace(/[-:]/g, "").replace("T", "_");
+}
+
 /** The offset from UTC that a time zone has on a day, such as "+01:00".
  *
  * An empty date stands for today and an empty time for noon. */
@@ -97,9 +104,16 @@ export function download(name, type, text) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
-/** The content of a file, or an empty text if it cannot be read. */
+/** Shows a <dialog> until the program removes it. */
+export function openDialog(dialog) {
+  dialog.showModal();
+  // Pressing Escape twice closes every dialog, whether the program wants it or not.
+  dialog.addEventListener("close", () => dialog.isConnected && dialog.showModal());
+}
+
+/** The content of a file, or nothing if it cannot be read. */
 export function textOf(file) {
-  return file.text().catch(() => "");
+  return file.text().catch(() => null);
 }
 
 /** Lower case without accents, for searching. */

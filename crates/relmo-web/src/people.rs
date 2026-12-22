@@ -410,7 +410,7 @@ fn PersonFields(here: Entry, person: Person, mistakes: Vec<Mistake>) -> Element 
             id: here.part("orcid"),
             class: "sm:col-span-2",
             label: i18n.t("general.orcid"),
-            help: "help-authors-orcid",
+            help: "help-author-orcid",
             value: person.orcid,
             placeholder: "0000-0000-0000-0000",
             hint: i18n.t("relmo.orcid.hint"),

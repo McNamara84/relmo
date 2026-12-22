@@ -168,7 +168,7 @@ fn CsvDialog(onclose: EventHandler<()>) -> Element {
                         error.set(Some("relmo.csv.wrongFile"));
                         return;
                     }
-                    let text = browser::text_of(&file).await;
+                    let text = browser::text_of(&file).await.unwrap_or_default();
                     let keywords = search::keywords(&text, &['\n', '\r', ',', ';']);
                     error.set(keywords.is_empty().then_some("relmo.csv.empty"));
                     found.set(keywords);
