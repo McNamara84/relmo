@@ -17,11 +17,8 @@ const REPOSITORY: &str = "GFZ Helmholtz Centre for Geosciences";
 
 /// Expects a normalized dataset. Leaves out what the dataset does not contain.
 pub fn metadata(dataset: &Dataset, context: &Context) -> Element {
-    let doi = if dataset.doi.is_empty() {
-        "N/A"
-    } else {
-        &dataset.doi
-    };
+    // Without a DOI, there is neither an identifier nor a page to download the data from.
+    let doi = Some(dataset.doi.as_str()).filter(|doi| !doi.is_empty());
     Element::new("MD_Metadata")
         .attribute("xmlns", "http://www.isotc211.org/2005/gmd")
         .attribute("xmlns:gco", "http://www.isotc211.org/2005/gco")
@@ -32,7 +29,7 @@ pub fn metadata(dataset: &Dataset, context: &Context) -> Element {
             "xsi:schemaLocation",
             "http://www.isotc211.org/2005/gmd http://www.isotc211.org/2005/gmd/gmd.xsd",
         )
-        .child(string("fileIdentifier", &format!("doi:{doi}")))
+        .children(doi.map(|doi| string("fileIdentifier", &format!("doi:{doi}"))))
         .children((!dataset.language.is_empty()).then(|| {
             Element::new("language").child(
                 Element::with_text("LanguageCode", &dataset.language)
@@ -57,7 +54,7 @@ pub fn metadata(dataset: &Dataset, context: &Context) -> Element {
             ["identificationInfo"],
             identification(dataset, context),
         ))
-        .child(distribution(doi))
+        .children(doi.map(distribution))
         .child(nest(
             [
                 "dataQualityInfo",

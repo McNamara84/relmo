@@ -48,6 +48,11 @@ fn flatten(prefix: String, value: &Value, entries: &mut HashMap<String, String>)
     }
 }
 
+/// Whether a language uses the singular for this number. In French, zero belongs to it.
+pub fn is_singular(language: &str, count: usize) -> bool {
+    count == 1 || (count == 0 && language == "fr")
+}
+
 /// Replaces `{name}` in a translation.
 pub fn fill(template: &str, values: &[(&str, &str)]) -> String {
     values
@@ -152,6 +157,13 @@ mod tests {
         let catalog = Catalog::parse(r#"{"a":{"b":{"c":"text"}},"n":1}"#).unwrap();
         assert_eq!(catalog.get("a.b.c"), Some("text"));
         assert_eq!(catalog.get("n"), None);
+    }
+
+    #[test]
+    fn zero_is_singular_in_french() {
+        let singular = |language| [0, 1, 2].map(|count| is_singular(language, count));
+        assert_eq!(singular("fr"), [true, true, false]);
+        assert_eq!(singular("de"), [false, true, false]);
     }
 
     #[test]

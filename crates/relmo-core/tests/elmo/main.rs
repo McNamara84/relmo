@@ -191,12 +191,17 @@ fn unfinished_entries_survive() {
                 ..Author::new(institution())
             },
         ],
-        contributors: vec![Contributor {
-            party: institution(),
-            affiliations: Vec::new(),
-            roles: vec![Role::Sponsor, Role::ContactPerson],
-            reachability,
-        }],
+        contributors: vec![
+            Contributor {
+                party: institution(),
+                affiliations: Vec::new(),
+                roles: vec![Role::Sponsor, Role::ContactPerson],
+                reachability,
+            },
+            Contributor::new(Party::Institution {
+                name: "Without a role".into(),
+            }),
+        ],
         related_works: vec![
             RelatedWork {
                 identifier: "10.5880/x".into(),
@@ -277,7 +282,7 @@ fn files_of_elmo_contain_the_same_dataset() {
     for case in cases() {
         let Case {
             name,
-            dataset,
+            mut dataset,
             context,
             elmo_xml,
             elmo_jsonld,
@@ -285,6 +290,12 @@ fn files_of_elmo_contain_the_same_dataset() {
         if name == "quirks" {
             // ELMO already lost or changed values while saving.
             continue;
+        }
+        for contributor in &mut dataset.contributors {
+            if contributor.roles.is_empty() {
+                // ELMO made one up, see docs/deviations-from-elmo.md.
+                contributor.roles.push(Role::Other);
+            }
         }
         let loaded = import::read(&elmo_xml).unwrap().dataset;
         let mut expected = with_public_entries(dataset.normalized());
@@ -309,6 +320,15 @@ fn files_of_elmo_contain_the_same_dataset() {
             &export::jsonld(&loaded, &context),
         );
         assert_eq!(differences, "", "{name}");
+    }
+}
+
+/// The form has a field for everything that RELMO writes, so there is nothing to report.
+#[test]
+fn own_files_come_back_completely() {
+    for case in cases() {
+        let loaded = import::read(&case.xml(&case.dataset)).unwrap();
+        assert_eq!(loaded.left_out, [], "{}", case.name);
     }
 }
 

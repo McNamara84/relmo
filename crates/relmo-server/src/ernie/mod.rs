@@ -189,12 +189,32 @@ impl Profile {
 /// A list as ERNIE sent it.
 #[derive(Debug)]
 pub struct Snapshot {
+    /// When this instance has fetched it.
     last_updated: Timestamp,
     data: Box<RawValue>,
     items: usize,
+    /// When the vocabulary itself was updated, if ERNIE says so.
+    state: Option<String>,
 }
 
 impl Snapshot {
+    /// `None` if there is nothing in it.
+    fn new(list: List, data: Box<RawValue>, last_updated: Timestamp) -> Option<Self> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase")]
+        struct Vocabulary {
+            last_updated: String,
+        }
+        let items = count(list, data.get()).filter(|_| !is_empty(data.get()))?;
+        let vocabulary = serde_json::from_str::<Vocabulary>(data.get());
+        Some(Self {
+            last_updated,
+            items,
+            state: vocabulary.ok().map(|vocabulary| vocabulary.last_updated),
+            data,
+        })
+    }
+
     /// The unchanged JSON text.
     pub fn json(&self) -> &str {
         self.data.get()
@@ -294,6 +314,15 @@ impl Ernie {
         slot.snapshot.as_ref().map(|snapshot| snapshot.last_updated)
     }
 
+    /// The state of the vocabulary that is there right now. Does not fetch anything.
+    pub async fn state(&self, list: List) -> Option<String> {
+        let mut slot = self.slots[list as usize].lock().await;
+        self.read_file(list, &mut slot);
+        let snapshot = slot.snapshot.as_deref()?;
+        let state = snapshot.state.clone();
+        Some(state.unwrap_or_else(|| rfc3339(snapshot.last_updated)))
+    }
+
     /// Whether there is anything to show for this list. Only asks ERNIE if there is nothing yet.
     pub async fn has(&self, list: List) -> bool {
         self.last_updated(list).await.is_some() || self.get(list).await.is_some()
@@ -369,14 +398,7 @@ impl Ernie {
         }
         let data: Box<RawValue> = serde_json::from_slice(&answer.body)
             .map_err(|error| format!("the answer is not JSON: {error}"))?;
-        match count(list, data.get()) {
-            Some(items) if !is_empty(data.get()) => Ok(Snapshot {
-                last_updated: Timestamp::now(),
-                data,
-                items,
-            }),
-            _ => Err("the answer is empty".to_owned()),
-        }
+        Snapshot::new(list, data, Timestamp::now()).ok_or_else(|| "the answer is empty".to_owned())
     }
 
     /// Takes over what another instance or an earlier run has written.
@@ -393,14 +415,11 @@ impl Ernie {
                 .map_err(|error| error.to_string())
         });
         match file {
-            Ok(file) if !is_empty(file.data.get()) => {
-                slot.snapshot = Some(Arc::new(Snapshot {
-                    last_updated: file.last_updated,
-                    items: count(list, file.data.get()).unwrap_or_default(),
-                    data: file.data,
-                }));
+            Ok(file) => {
+                if let Some(snapshot) = Snapshot::new(list, file.data, file.last_updated) {
+                    slot.snapshot = Some(Arc::new(snapshot));
+                }
             }
-            Ok(_) => {}
             Err(error) => tracing::warn!("{} is damaged: {error}", path.display()),
         }
     }
@@ -531,6 +550,20 @@ mod tests {
             assert!(is_empty(empty), "{empty}");
         }
         assert!(!is_empty("[0]"));
+    }
+
+    #[test]
+    fn a_vocabulary_knows_its_own_state() {
+        let snapshot = |json: &str| {
+            let data = RawValue::from_string(json.to_owned()).unwrap();
+            Snapshot::new(List::Chronostratigraphy, data, Timestamp::now())
+        };
+        let state = |json: &str| snapshot(json).unwrap().state;
+        let vocabulary = r#"{"lastUpdated": "2026-05-13T08:00:00+00:00", "data": [{}]}"#;
+        assert_eq!(state(vocabulary).unwrap(), "2026-05-13T08:00:00+00:00");
+        assert_eq!(state(r#"{"data": [{}]}"#), None);
+        assert_eq!(state("[1]"), None);
+        assert!(snapshot("{}").is_none());
     }
 
     #[test]

@@ -34,6 +34,8 @@ pub fn ResourceInformation() -> Element {
     let dataset = general.read().clone();
     let mistakes = form.general_mistakes();
     let is_gem = form.variant == Variant::Gem;
+    let wrong_version = doi::wrong_version(form)
+        .map(|next| i18n.fill("resourceInfo.doiVersionMismatch", &[("version", &next)]));
 
     let mut kinds: Vec<_> = (entries(lists.resource_types).iter())
         .map(|row| row.kind)
@@ -97,6 +99,7 @@ pub fn ResourceInformation() -> Element {
                     value: dataset.version,
                     hint: i18n.t("resourceInfo.versionHint"),
                     error: message(i18n, &mistakes, &[Mistake::Version]),
+                    finding: wrong_version,
                     oninput: move |version| general.write().version = version,
                     onleave: move |()| {
                         let version = general.peek().version.trim().to_owned();
@@ -131,19 +134,20 @@ fn SubmissionDoi(mistakes: Vec<Mistake>) -> Element {
     let mut checked = use_signal(String::new);
 
     let doi = general.read().doi.clone();
-    let version = general.read().version.trim().to_owned();
     let error = message(i18n, &mistakes, &[Mistake::Doi, Mistake::DoiPrefix]);
     let is_locked = doi.is_empty() && !is_editable();
-    let (tone, status) = match &*form.doi_state.read() {
+    let mut state = form.doi_state;
+    let mut blocked = None;
+    let (tone, status) = match &*state.read() {
         _ if error.is_some() => ("", String::new()),
         DoiState::New if doi.is_empty() => ("notice", i18n.t("resourceInfo.newDoiNotice")),
         DoiState::New => ("", String::new()),
         DoiState::Checking => ("notice", i18n.t("resourceInfo.verifyingDoi")),
-        DoiState::Blocked(key) => ("notice notice-danger", i18n.t(key)),
-        DoiState::Published { next } if *next != version => (
-            "notice notice-danger",
-            i18n.fill("resourceInfo.doiVersionMismatch", &[("version", next)]),
-        ),
+        DoiState::Blocked(key) => {
+            blocked = Some(i18n.t(key));
+            // The field shows it, but nobody would hear it there.
+            ("sr-only", i18n.t(key))
+        }
         DoiState::Published { .. } => (
             "notice notice-warning",
             i18n.t("resourceInfo.existingDoiCuration"),
@@ -159,7 +163,11 @@ fn SubmissionDoi(mistakes: Vec<Mistake>) -> Element {
                 value: doi.clone(),
                 readonly: is_locked,
                 error,
+                finding: blocked,
                 oninput: move |value: String| {
+                    // What is known about the DOI is not true for another one.
+                    state.set(DoiState::New);
+                    checked.set(String::new());
                     let mut general = general.write();
                     // Nobody has to remove the address in front of the DOI.
                     general.doi = bare_doi(&value).unwrap_or(value);
@@ -422,8 +430,10 @@ fn SourceDoi() -> Element {
                 p { {i18n.t("doiPrefill.modalMessage")} }
                 Preview { dataset: import.dataset.clone() }
                 if !import.left_out.is_empty() {
-                    h3 { class: "mt-6 mb-2 font-semibold", {i18n.t("relmo.leftOut.title")} }
-                    LeftOutList { left_out: import.left_out.clone() }
+                    div { class: "notice notice-warning mt-6",
+                        h3 { class: "mb-2 font-semibold", {i18n.t("relmo.leftOut.title")} }
+                        LeftOutList { left_out: import.left_out.clone() }
+                    }
                 }
             }
         }

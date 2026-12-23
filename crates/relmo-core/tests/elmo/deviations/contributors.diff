@@ -1,0 +1,4 @@
+XML
+-/envelope/resource/contributors/contributor @contributorType="Other"
+JSON-LD
+-/contributors/contributor/attrs/contributorType "Other"

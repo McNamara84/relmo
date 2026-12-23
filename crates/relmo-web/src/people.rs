@@ -65,12 +65,11 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
             problems.push(i18n.t(Mistake::ContactMissing.message_key()));
         }
     }
-    let label = |singular: &str, plural: &str, count: usize| {
-        i18n.t(&format!(
-            "{texts}.{}",
-            if count == 1 { singular } else { plural }
-        ))
-    };
+    let entries = i18n.count(
+        count,
+        &format!("{texts}.entrySingular"),
+        &format!("{texts}.entryPlural"),
+    );
     let mut add = move |party: Party| {
         let field = if party.is_person() {
             "last-name"
@@ -93,11 +92,11 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
                 Group::Contributors => "help-contributors",
             },
             meta: rsx! {
-                span { class: "badge", {format!("{count} {}", label("entrySingular", "entryPlural", count))} }
+                span { class: "badge", "{entries}" }
                 if contacts > 0 {
                     span { class: "badge badge-brand",
                         Glyph { icon: Icon::Mail, class: "size-4" }
-                        {format!("{contacts} {}", i18n.t(if contacts == 1 { "authors.contactSingular" } else { "authors.contactPlural" }))}
+                        {i18n.count(contacts, "authors.contactSingular", "authors.contactPlural")}
                     }
                 } else if group == Group::Authors {
                     // Contributors are optional.

@@ -19,7 +19,7 @@ const REMEMBER_UNKNOWN: Duration = Duration::from_secs(60);
 const REMEMBERED_DOIS: usize = 1024;
 
 /// The part of DataCite's record that the form can be filled with.
-const ATTRIBUTES: [&str; 17] = [
+const ATTRIBUTES: [&str; 20] = [
     "doi",
     "titles",
     "creators",
@@ -37,6 +37,10 @@ const ATTRIBUTES: [&str; 17] = [
     "rightsList",
     "formats",
     "sizes",
+    // The form has no fields for these, but it says so.
+    "publisher",
+    "alternateIdentifiers",
+    "relatedItems",
 ];
 
 #[derive(Debug, PartialEq)]

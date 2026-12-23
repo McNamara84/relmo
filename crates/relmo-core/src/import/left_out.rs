@@ -1,8 +1,9 @@
-//! What a file says, but the form has no field for. It would otherwise disappear without
-//! a word when the dataset is saved again.
+//! What a file says, but the form has no field for, or shows in another way. It would
+//! otherwise disappear or change without a word when the dataset is saved again.
 
 use std::collections::BTreeMap;
 
+use super::time;
 use crate::dataset::Dataset;
 use crate::export::PUBLISHER;
 use crate::vocabulary::{KeywordThesaurus, RelationType, ResourceType, TitleType, same_name};
@@ -35,6 +36,8 @@ details! {
     /// The type in own words, next to the one from the list.
     ResourceType => "relmo.leftOut.resourceType",
     TitleTypes => "relmo.leftOut.titleTypes",
+    /// Languages of titles and descriptions
+    Languages => "relmo.leftOut.languages",
     Dates => "relmo.leftOut.dates",
     Sizes => "relmo.leftOut.sizes",
     Formats => "relmo.leftOut.formats",
@@ -44,13 +47,30 @@ details! {
     NameIdentifiers => "relmo.leftOut.nameIdentifiers",
     /// Identifiers of affiliations other than those from ROR.
     AffiliationIdentifiers => "relmo.leftOut.affiliationIdentifiers",
-    /// The keyword itself becomes a free keyword.
-    KeywordSchemes => "relmo.leftOut.keywordSchemes",
+    ClassificationCodes => "relmo.leftOut.classificationCodes",
     /// Polygons, and everything but the first shape of a place.
     Shapes => "relmo.leftOut.shapes",
     /// Works that are described without an identifier.
     RelatedItems => "relmo.leftOut.relatedItems",
     RelatedWorkTypes => "relmo.leftOut.relatedWorkTypes",
+    /// What DataCite can say about a relation besides its type.
+    RelationDetails => "relmo.leftOut.relationDetails",
+    /// What `dateInformation` says about a date that the form has.
+    DateNotes => "relmo.leftOut.dateNotes",
+    Version => "relmo.leftOut.version",
+    /// Years and months that have become whole days
+    ChangedDates => "relmo.leftOut.changedDates",
+    /// Periods in which data were collected. They become part of the coverage.
+    CollectionPeriods => "relmo.leftOut.collectionPeriods",
+    /// The keyword itself becomes a free keyword.
+    KeywordSchemes => "relmo.leftOut.keywordSchemes",
+}
+
+impl Detail {
+    /// Whether the form has it in another way, so nothing is missing.
+    pub fn is_changed(self) -> bool {
+        self >= Self::Version
+    }
 }
 
 /// One kind with everything of it that is in the file.
@@ -96,10 +116,20 @@ pub(super) fn find(resource: &Element, dataset: &Dataset) -> Vec<LeftOut> {
             add(Detail::ResourceType, text);
         }
     }
+    let version = resource.child_content("version");
+    if version != dataset.version {
+        add(Detail::Version, changed(&version, &dataset.version));
+    }
+    // Files always say that the main title and the descriptions are in English.
+    let is_english = |language: &str| language.is_empty() || language.starts_with("en");
     for title in entries("titles", "title") {
         let kind = title.get("titleType");
         if !kind.is_empty() && TitleType::parse(kind).is_none() {
             add(Detail::TitleTypes, with_note(title.content(), kind));
+        }
+        let language = title.get("lang");
+        if !language.is_empty() && !(kind.is_empty() && is_english(language)) {
+            add(Detail::Languages, with_note(title.content(), language));
         }
     }
 
@@ -107,20 +137,33 @@ pub(super) fn find(resource: &Element, dataset: &Dataset) -> Vec<LeftOut> {
     for date in entries("dates", "date") {
         let kind = date.get("dateType");
         let text = date.content();
-        let is_known = match kind {
-            "Coverage" | "Collected" => true,
+        let information = date.get("dateInformation");
+        // How the form shows it, if it does at all.
+        let shown = match kind {
+            "Coverage" | "Collected" => time::changed_period(&text).unwrap_or_else(|| text.clone()),
             // The form has one field for each of them.
-            "Created" | "Available" => !known_dates.contains(&kind),
-            // The server writes the day of the submission itself.
-            "Submitted" => true,
+            "Created" | "Available" if !known_dates.contains(&kind) => {
+                time::day(&text).unwrap_or_default()
+            }
             // DataCite repeats the year of the publication here.
-            "Issued" => text == dataset.year,
-            _ => false,
+            "Issued" if text == dataset.year => text.clone(),
+            _ => String::new(),
         };
         known_dates.push(kind);
-        if !is_known {
-            let note = [kind, date.get("dateInformation")].join(" ");
+        if shown.is_empty() {
+            let note = [kind, information].join(" ");
             add(Detail::Dates, with_note(text, note.trim()));
+            continue;
+        }
+        if !information.is_empty() {
+            add(Detail::DateNotes, with_note(information.to_owned(), kind));
+        }
+        if shown != text {
+            let before = with_note(text, kind);
+            add(Detail::ChangedDates, changed(&before, &shown));
+        }
+        if kind == "Collected" {
+            add(Detail::CollectionPeriods, shown);
         }
     }
     for size in entries("sizes", "size") {
@@ -145,6 +188,11 @@ pub(super) fn find(resource: &Element, dataset: &Dataset) -> Vec<LeftOut> {
         if super::description_type(kind).is_none() {
             let start: String = description.content().chars().take(80).collect();
             add(Detail::Descriptions, with_note(start, kind));
+        } else if !is_english(description.get("lang")) {
+            add(
+                Detail::Languages,
+                with_note(kind.to_owned(), description.get("lang")),
+            );
         }
     }
 
@@ -179,6 +227,13 @@ pub(super) fn find(resource: &Element, dataset: &Dataset) -> Vec<LeftOut> {
         if !note.is_empty() && KeywordThesaurus::recognise(scheme, scheme_uri).is_none() {
             add(Detail::KeywordSchemes, with_note(subject.content(), note));
         }
+        let code = subject.get("classificationCode");
+        if !code.is_empty() {
+            add(
+                Detail::ClassificationCodes,
+                with_note(subject.content(), code),
+            );
+        }
     }
     for place in entries("geoLocations", "geoLocation") {
         let is_shape = |name: &str| {
@@ -205,11 +260,28 @@ pub(super) fn find(resource: &Element, dataset: &Dataset) -> Vec<LeftOut> {
         if !kind.is_empty() && !is_instrument {
             add(Detail::RelatedWorkTypes, with_note(work.content(), kind));
         }
+        let details = [
+            work.get("relationTypeInformation"),
+            work.get("relatedMetadataScheme"),
+            work.get("schemeURI"),
+            work.get("schemeType"),
+        ];
+        let details: Vec<_> = (details.into_iter())
+            .filter(|detail| !detail.is_empty())
+            .collect();
+        if !details.is_empty() {
+            let note = details.join(", ");
+            add(Detail::RelationDetails, with_note(work.content(), &note));
+        }
     }
 
     (found.into_iter())
         .map(|(detail, values)| LeftOut { detail, values })
         .collect()
+}
+
+fn changed(before: &str, after: &str) -> String {
+    format!("{before} → {after}")
 }
 
 fn with_note(text: String, note: &str) -> String {
@@ -223,7 +295,7 @@ fn with_note(text: String, note: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::import::read;
+    use crate::import::{Import, read};
 
     #[test]
     fn the_example_of_datacite_has_much_more_than_the_form() {
@@ -248,6 +320,7 @@ mod tests {
                 "(Accepted)",
                 "(Copyrighted)",
                 "(Issued)",
+                "(Submitted)",
                 "(Updated)",
                 "(Valid)",
                 "(Withdrawn)",
@@ -270,6 +343,7 @@ mod tests {
         );
         assert_eq!(values(Detail::RelatedItems), ["Example RelatedItem Title"]);
         assert_eq!(values(Detail::RelatedWorkTypes).len(), 30);
+        assert_eq!(values(Detail::CollectionPeriods), ["2024-01-01/2024-12-31"]);
         // The form has everything else.
         for detail in [
             Detail::TitleTypes,
@@ -315,12 +389,75 @@ mod tests {
         assert_eq!(
             found,
             [
-                (Detail::Dates, "2021-01-01 (Created)"),
+                (
+                    Detail::Dates,
+                    "2021-01-01 (Created), 2021-02-01 (Submitted)"
+                ),
                 (Detail::Licenses, "https://example.org/license"),
                 (Detail::AffiliationIdentifiers, "grid.23731.34 (GRID)"),
                 (Detail::Shapes, ""),
             ]
         );
+    }
+
+    #[test]
+    fn what_the_form_shows_differently_is_named_too() {
+        let Import { dataset, left_out } = read(
+            r#"<resource>
+                <publisher>GFZ Data Services</publisher>
+                <version>1</version>
+                <titles>
+                    <title xml:lang="en">Salt</title>
+                    <title xml:lang="de" titleType="TranslatedTitle">Salz</title>
+                </titles>
+                <dates>
+                    <date dateType="Created">2020-05</date>
+                    <date dateType="Available">2021-05-01T12:00:00Z</date>
+                    <date dateType="Collected">2019/2021</date>
+                    <date dateType="Coverage" dateInformation="wet season">2020-01-01/2020-02-01</date>
+                </dates>
+                <descriptions>
+                    <description descriptionType="Abstract" xml:lang="de">Text</description>
+                </descriptions>
+                <subjects>
+                    <subject subjectScheme="Own list" classificationCode="4.2">salt</subject>
+                </subjects>
+                <relatedIdentifiers>
+                    <relatedIdentifier relatedIdentifierType="DOI" relationType="Other"
+                        relationTypeInformation="is a friend of">10.1000/1</relatedIdentifier>
+                </relatedIdentifiers>
+            </resource>"#,
+        )
+        .unwrap();
+        // A date field would look empty with a month in it.
+        assert_eq!(dataset.date_created, "");
+        assert_eq!(dataset.embargo_until, "2021-05-01");
+        assert_eq!(dataset.coverages[0].date_start, "2019-01-01");
+        assert_eq!(dataset.coverages[0].date_end, "2021-12-31");
+
+        let found = left_out.iter().map(|entry| {
+            let values = entry.values.join(", ");
+            (entry.detail, entry.detail.is_changed(), values)
+        });
+        let expected = [
+            (Detail::Languages, false, "Salz (de), Abstract (de)"),
+            (Detail::Dates, false, "2020-05 (Created)"),
+            (Detail::ClassificationCodes, false, "salt (4.2)"),
+            (Detail::RelationDetails, false, "10.1000/1 (is a friend of)"),
+            (Detail::DateNotes, false, "wet season (Coverage)"),
+            (Detail::Version, true, "1 → 1.0"),
+            (
+                Detail::ChangedDates,
+                true,
+                "2021-05-01T12:00:00Z (Available) → 2021-05-01, \
+                 2019/2021 (Collected) → 2019-01-01/2021-12-31",
+            ),
+            (Detail::CollectionPeriods, true, "2019-01-01/2021-12-31"),
+            (Detail::KeywordSchemes, true, "salt (Own list)"),
+        ];
+        let expected =
+            expected.map(|(detail, is_changed, values)| (detail, is_changed, values.to_owned()));
+        assert_eq!(found.collect::<Vec<_>>(), expected);
     }
 
     #[test]

@@ -21,6 +21,8 @@ test.describe("in a German browser", () => {
     await page.getByRole("button", { name: "Français" }).click();
     await expect(page.getByRole("button", { name: french("relmo.map.add") })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    // Zero is singular in French.
+    await expect(page.locator("#authors .badge").first()).toHaveText("0 entrée");
 
     await page.reload();
     await expect(page.getByRole("button", { name: french("relmo.map.add") })).toBeVisible();

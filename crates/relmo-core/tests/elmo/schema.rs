@@ -88,7 +88,9 @@ fn exports_are_valid() {
             ],
             // GFZ Data Services assigns the DOI after the submission.
             "minimal" | "gravity-temporal" => &["identifier"],
-            // Submitting refuses these: a work without its type, funding without a funder.
+            // Submitting refuses these: a contributor without a role,
+            "contributors" => &["contributor"],
+            // a work without its type, funding without a funder.
             "quirks" => &["funderName", "relatedIdentifier"],
             _ => &[],
         };
