@@ -13,8 +13,8 @@ use crate::icons::{Glyph, Icon};
 use crate::people::Entry;
 use crate::ui::{Assistant, BUTTON, ICON_BUTTON, described_by};
 
-/// A shorter text would find nearly everything.
-pub const SHORTEST_SEARCH: usize = 3;
+/// As in ELMO, and long enough for `EU` or `TU`. The server does not answer to less.
+const SHORTEST_SEARCH: usize = 2;
 const MOST_RESULTS: usize = 20;
 /// Milliseconds without a key press before the server is asked.
 const PAUSE: u32 = 250;
@@ -22,8 +22,9 @@ const PAUSE: u32 = 250;
 /// The result of a search in ROR.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Search {
-    /// The text is too short.
+    /// There is no text.
     Idle,
+    TooShort,
     Running,
     Found(Vec<Affiliation>),
     Failed(Failure),
@@ -32,12 +33,14 @@ pub enum Search {
 /// Searches ROR for a text, once nobody has typed for a moment.
 pub fn use_ror(query: impl Fn() -> String + 'static) -> Memo<Search> {
     let mut answer = use_signal(|| (String::new(), Search::Idle));
+    let text = use_memo(move || query().trim().to_owned());
     let wanted = use_memo(move || {
-        let query = query().trim().to_owned();
-        if query.chars().count() < SHORTEST_SEARCH {
-            String::new()
+        let text = text.read();
+        let is_enough = text.chars().count() >= SHORTEST_SEARCH;
+        if is_enough {
+            text.clone()
         } else {
-            query
+            String::new()
         }
     });
     let _search = use_resource(move || {
@@ -58,7 +61,8 @@ pub fn use_ror(query: impl Fn() -> String + 'static) -> Memo<Search> {
     use_memo(move || {
         let wanted = wanted.read();
         match &*answer.read() {
-            _ if wanted.is_empty() => Search::Idle,
+            _ if text.read().is_empty() => Search::Idle,
+            _ if wanted.is_empty() => Search::TooShort,
             (query, result) if *query == *wanted => result.clone(),
             _ => Search::Running,
         }
@@ -76,6 +80,10 @@ impl Search {
     /// What to show below the results.
     pub fn status(&self, i18n: I18n) -> Option<String> {
         match self {
+            Self::TooShort => {
+                let count = [("count", &*SHORTEST_SEARCH.to_string())];
+                Some(i18n.fill("relmo.list.tooShort", &count))
+            }
             Self::Running => Some(i18n.t("affiliations.loading")),
             Self::Found(found) if found.is_empty() => Some(i18n.t("affiliations.noResults")),
             Self::Failed(_) => Some(i18n.t("affiliations.error")),

@@ -5,22 +5,24 @@
 use super::Context;
 use super::datacite::{self, optional};
 use crate::dataset::{Dataset, Party, Reachability};
-use crate::gravity::{DataSource, GravityModel, ModelType, SourceType};
+use crate::gravity::{DataSource, Density, GravityModel, ModelType, SourceType};
 use crate::vocabulary::DescriptionType;
 use crate::xml::{Element, Node};
+
+/// Stands in for the DOI until there is one, because the schema of DataCite does not accept
+/// an empty one.
+pub(crate) const DOI_PLACEHOLDER: &str = "10.5072/placeholder";
 
 /// `public` is the version of the dataset for DataCite.
 ///
 /// Expects normalized datasets.
-pub fn envelope(public: &Dataset, dataset: &Dataset, context: &Context) -> Element {
-    let mut resource = datacite::resource(public, context);
+pub fn envelope(mut public: Dataset, dataset: &Dataset, context: &Context) -> Element {
+    if public.doi.is_empty() {
+        public.doi = DOI_PLACEHOLDER.to_owned();
+    }
+    let mut resource = datacite::resource(&public, context);
     // Namespaces and schemas belong to the envelope here.
     resource.attributes.clear();
-    let product = Element::new("globalGravityProduct")
-        .children(contacts(dataset))
-        .children(dataset.gravity.as_ref().map(|it| model(it, dataset)))
-        .children((dataset.gravity.iter()).flat_map(|it| it.sources.iter().flat_map(sources)))
-        .children(descriptions(dataset));
     Element::new("grav:envelope")
         .attribute("xmlns:grav", "http://icgem.gfz.de/schema")
         .attribute("xmlns:dace", "http://datacite.org/schema/kernel-4")
@@ -30,7 +32,18 @@ pub fn envelope(public: &Dataset, dataset: &Dataset, context: &Context) -> Eleme
             "http://icgem.gfz.de/schema http://icgem.gfz.de/schema/icgemSchemaBase.xsd",
         )
         .child(with_prefix(resource, "dace"))
-        .child(with_prefix(product, "grav"))
+        .child(with_prefix(product(dataset), "grav"))
+}
+
+/// The part that describes the model, without prefixes.
+///
+/// Expects a normalized dataset.
+pub(crate) fn product(dataset: &Dataset) -> Element {
+    Element::new("globalGravityProduct")
+        .children(contacts(dataset))
+        .children(dataset.gravity.as_ref().map(|it| model(it, dataset)))
+        .children((dataset.gravity.iter()).flat_map(|it| it.sources.iter().flat_map(sources)))
+        .children(descriptions(dataset))
 }
 
 fn with_prefix(mut element: Element, prefix: &str) -> Element {
@@ -148,15 +161,18 @@ fn temporal(model: &GravityModel) -> Element {
 fn topography(model: &GravityModel) -> Element {
     let topography = &model.topography;
     let densities = topography.densities();
-    let densities = (densities.into_iter()).filter_map(|(domain, density)| {
-        let kind = density.kind?;
-        Some(
+    // Details without a type are not finished. They are only in files, not in submissions.
+    let densities = (densities.into_iter())
+        .filter(|(_, density)| **density != Density::default())
+        .map(|(domain, density)| {
             Element::new("densityInformation")
                 .child(Element::with_text("densityInformationDomain", domain))
-                .child(Element::with_text("densityInformationType", kind.as_str()))
-                .children(optional("densityInformationDescription", &density.details)),
-        )
-    });
+                .children(
+                    (density.kind)
+                        .map(|kind| Element::with_text("densityInformationType", kind.as_str())),
+                )
+                .children(optional("densityInformationDescription", &density.details))
+        });
     Element::new("topographicModelProperties")
         .children((topography.layers).map(|it| Element::with_text("layerApproach", it.as_str())))
         .children(

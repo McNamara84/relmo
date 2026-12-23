@@ -20,7 +20,8 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Latitude, smallest and largest | may be the wrong way round | are checked | Such a place does not exist. |
 | Coordinates with a decimal comma | are refused | the comma becomes a point | |
 | Affiliations from ORCID | replace the entered ones, even if ORCID has none. Those without a ROR ID are left out. | only replace them if ORCID has some, those without a ROR ID come with their name | Nothing should get lost. |
-| Affiliations and organisations, search | the beginning of a name comes first, and the search stops after a few hits. `KIT`, `AWI` or `NASA` do not find the organisations with this abbreviation. | exact names and abbreviations come first, and the search looks at the whole list. Among organisations with the same abbreviation, those with the most names in ROR come first. | Most people type the abbreviation, and most of them mean the well-known organisation. |
+| Affiliations and organisations, search | the beginning of a name comes first, and the search stops after a few hits. `KIT`, `AWI` or `NASA` do not find the organisations with this abbreviation. | exact names and abbreviations come first, and the search looks at the whole list. Among organisations with the same abbreviation, those with many relations to others in ROR come first (`tools/ror/prominent.py` makes the list of them), then those with the most names, and companies come last. | Most people type the abbreviation, and most of them mean the well-known organisation. |
+| Searches with too little text | show nothing | say how many characters they need | Otherwise it looks like there are no matches. |
 | First name of a contributor | required | optional, as for authors | Some people have only one name. |
 | Website of a contact person, URI of an award | `example.org` is accepted and written like that, addresses with umlauts are refused | `https://` is added, umlauts are possible, and the URI of an award can be a DOI | Without a scheme, it is no address that a program can open. |
 | ISSN | any eight digits | the check digit is checked, as for an ISBN | |
@@ -57,6 +58,12 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Radius | the label says "in km" | "in metres" | ICGEM's schema and all model files use metres. |
 | Other temporal resolutions | a check box shows a second field | "Other" is an entry of the list | |
 | Header of a model file | empties the fields that it does not mention | leaves them unchanged | Nothing should get lost. |
+| Header of a model file, fields | fills in the fields of the characteristics | also fills in the name of the model and the file format | Both are in the header, too. |
+| Header of a model file, radius of a model with ellipsoidal harmonics | is not used, without a message | is not used, and a message says so | These models have a reference ellipsoid instead. |
+| Numbers of the characteristics | can be zero, and any number can be a flattening, for example 298 | have to be possible: positive radius, axes, gravity constant and depth, a semiminor axis that is not longer than the semimajor one, a flattening from 0 to less than 1, a reciprocal flattening greater than 1 | Nobody could calculate with the model. |
+| Value of the reference ellipsoid | can be entered before somebody has chosen what it is, and is then missing in the file | can be entered after that | Nothing should get lost. |
+| Data source "Elevation/Terrain" after the type of the model has changed | becomes a satellite without a message | stays and is marked. The dataset cannot be submitted like that. | Only topographic models are calculated from the terrain, but whoever has entered the source should decide. |
+| Name of the model in the title | is only added in the file | same, and a hint below the title shows the result | Otherwise nobody knows where it comes from. |
 | Details of a data source | the first entry applies until somebody chooses another one | have to be chosen | Otherwise a wrong detail can go unnoticed. |
 | Data source that nobody has filled in | becomes a satellite without a name in the file | is left out | |
 
@@ -67,7 +74,12 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Something is missing | a dialog says so, the fields are red | the dialog also lists the fields, and choosing one leads there. A DOI or version that cannot be submitted is in the same list, and the field is red, too. | WCAG 2.2, criteria 3.3.1 and 3.3.3 |
 | Autosave | after 15 seconds without a change | after 3 seconds without a change, at the latest after 10 seconds, and when the page is left. The browser warns if there are changes that are not saved. | Whoever types without a pause should not lose everything. |
 | Loading a file or the metadata of a DOI | says nothing about details that the form has no field for, or that it changes | lists them | They would be missing or different in the next file without anybody noticing. |
+| Loading a gravity field model | The satellites come back as keywords, the models that it is derived from as related works, and the title with the name of the model. After a change of the model, the old ones stay in the file, too. | leaves out what follows from the model, it is written again when saving | Otherwise a file could contain two names, or satellites that the model no longer uses. |
+| Taking over the metadata of a DOI for a gravity field model | takes over the resource type, which the list may not have, such as "Model" | sets "Dataset" and says so. The file format of the model is taken over, too. | Gravity field models are always datasets here. |
+| A file for ICGEM in another edition | a dialog links to a page at ICGEM that no longer exists | same dialog, with a link to RELMO's own edition for gravity field models (setting `RELMO_GEM_URL`) | |
+| JSON-LD of a gravity field model | is saved without a message | the dialog says that the model itself is only in the XML file | |
 | Loading a year or a month instead of a day | leaves the date field empty without a message | A period starts on the first day and ends on the last one, `2019/2021` becomes `2019-01-01/2021-12-31`. "Date created" and "Embargo until" stay empty. The list mentions both. | A date field can only show whole days. |
+| GEMET keywords | have the address `…/gemet/group/9184`, because ERNIE only corrects the addresses of the groups themselves | have the address of the concept, `…/gemet/concept/9184`, also in files that are loaded | The other address belongs to nothing or to something else. |
 | MSL keywords from a DOI that ERNIE has registered | become free keywords, because ERNIE gives the address `https://epos-msl.uu.nl/voc` without a slash at the end | are recognised by the name of the vocabulary | Otherwise they would lose their address. |
 | Files | are written by the server | are written in the browser | It also works while the server is away. |
 | Clearing the form | leaves the draft on the server until the next change | deletes the draft | Otherwise the cleared data would come back on the next visit. |
@@ -116,11 +128,11 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | ISO keywords from the chronostratigraphic chart and GEMET | are left out | are written |
 | Entries that are not complete, such as a related work without a relation | are partly left out by "Save as XML" | are written, so the same form comes back when the file is loaded. They cannot be submitted. |
 | Time zone with a name, loading | `America/New_York` becomes any other zone with the same offset | stays |
-| Licenses, loading | are only recognised if their address is spelled exactly as in ERNIE's list | are recognised by their identifier, address or name, for example `CC BY 4.0`, `http://creativecommons.org/licenses/by/4.0` or the old identifier `GPL-3.0+` for `GPL-3.0-or-later` |
+| Licenses, loading | are only recognised if their address is spelled exactly as in ERNIE's list | are recognised by their identifier, address or name, for example `CC BY 4.0`, `http://creativecommons.org/licenses/by/4.0` or the old identifier `GPL-3.0+` for `GPL-3.0-or-later`. The addresses of common licenses are recognised even if there is no list from ERNIE. The address of the GPL alone does not say which version it means, so it stays as it is. |
 | Descriptions that contain HTML, loading | show tags such as `<br>` | become plain text with line breaks |
 | Several main titles, ISO | only the first one is written | the others become an `alternateTitle` |
 | Laboratories | have the affiliation in their name, too, for example `Rock Physics Laboratory - Utrecht University` | have only their name and `nameType="Organizational"`, as in published datasets. Files with the long name are recognised. |
-| MSL keywords from a published dataset | consist of the last concept, for example `cohesion`, which exists twice | get their whole path from the vocabulary |
+| MSL keywords from a published dataset | consist of the last concept, for example `cohesion`, which exists twice | get their whole path from the vocabulary. If a concept is only known in another vocabulary, it stays as it is. |
 
 ### Mistakes in the files for ICGEM that RELMO does not repeat
 
@@ -130,9 +142,10 @@ The [schema of ICGEM](https://github.com/Daetha/ICGEMxsd) refuses the first four
 | --- | --- | --- |
 | Reciprocal flattening | `reciprocalFlattening` | `inverseFlattening` |
 | Detail of a data source | `Density Model` | `Density model` |
-| Data source "Satellite" without a satellite | writes no `satelliteValueName` | writes an empty one |
-| Dataset without a DOI | the placeholder `10.5072/placeholder` is meant to stand in for it, but does not reach the file | leaves out the DOI. ICGEM gets such a file only to prepare the upload, it waits for the DOI. |
+| Data source "Satellite" without a satellite | writes no `satelliteValueName`, and the dataset can be submitted | writes an empty one, and the dataset cannot be submitted |
+| Dataset without a DOI | the placeholder `10.5072/placeholder` is meant to stand in for it, but does not reach the file | writes the placeholder, because the schema wants an identifier. It is not shown when the file is loaded. |
 | Numbers such as the gravity constant | are calculated with, so `0.3986004415D+15` becomes `0.3986004415` | keep all digits. Only the exponent `D` becomes `E`, because XML does not know it. |
+| Details of the density without a type of density information | are missing without a message | are in the file |
 | Satellites that are GCMD platforms, too | appear twice among the keywords | appear once |
 | JSON-LD | lacks the file format and the models that a model is derived from | contains them, like the XML file |
 

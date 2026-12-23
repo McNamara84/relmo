@@ -474,7 +474,14 @@ pub fn Characteristics() -> Element {
                         help: "help-second-variable",
                         value: model.ellipsoid.value,
                         required: true,
-                        error: error(Mistake::EllipsoidValue),
+                        // The files only have a place for it if they know what it is.
+                        readonly: model.ellipsoid.parameter.is_none(),
+                        error: message(i18n, &mistakes, &[
+                            Mistake::EllipsoidValue,
+                            Mistake::SemiminorAxis,
+                            Mistake::Flattening,
+                            Mistake::InverseFlattening,
+                        ]),
                         oninput: move |value| form.edit_model(|model| model.ellipsoid.value = value),
                     }
                 } else {

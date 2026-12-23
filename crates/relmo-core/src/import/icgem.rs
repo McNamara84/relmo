@@ -14,14 +14,21 @@ pub fn contacts(product: &Element) -> Vec<(Party, Reachability)> {
     let contacts = product.first("contacts");
     let contacts = contacts.into_iter().flat_map(|it| it.all("contact"));
     contacts
-        .map(|contact| {
-            let reachability = Reachability {
-                email: contact.child_content("address"),
-                website: contact.child_content("onlineResource"),
-            };
-            (party(contact), reachability)
-        })
+        .map(|contact| (party(contact), reachability(contact)))
         .collect()
+}
+
+/// Until October 2026, the schema had only one contact, and no name for it.
+pub fn nameless_contact(product: &Element) -> Option<Reachability> {
+    let reachability = reachability(product.first("contact")?);
+    (reachability != Reachability::default()).then_some(reachability)
+}
+
+fn reachability(contact: &Element) -> Reachability {
+    Reachability {
+        email: contact.child_content("address"),
+        website: contact.child_content("onlineResource"),
+    }
 }
 
 fn party(contact: &Element) -> Party {

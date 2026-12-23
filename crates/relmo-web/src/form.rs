@@ -432,8 +432,13 @@ fn part(mistake: Mistake) -> &'static str {
         Mistake::Radius => "model-radius",
         Mistake::SemimajorAxis => "model-semimajor-axis",
         Mistake::EllipsoidParameter => "model-parameter",
-        Mistake::EllipsoidValue => "model-parameter-value",
+        Mistake::EllipsoidValue
+        | Mistake::SemiminorAxis
+        | Mistake::Flattening
+        | Mistake::InverseFlattening => "model-parameter-value",
         Mistake::GravityConstant => "model-gravity-constant",
+        Mistake::SourceTerrain => "type",
+        Mistake::SourceSatellites => "satellites",
         Mistake::SourceDetail => "detail",
         Mistake::CompensationDepth => "depth",
         Mistake::SourceModelName => "name",
@@ -506,8 +511,13 @@ pub fn names(issue: &Issue) -> (Option<(&'static str, usize)>, &'static str) {
         Mistake::Radius => "relmo.gravity.radius",
         Mistake::SemimajorAxis => "technical.referenceEllipsoid",
         Mistake::EllipsoidParameter => "technical.secondVariable",
-        Mistake::EllipsoidValue => "relmo.gravity.ellipsoidValue",
+        Mistake::EllipsoidValue
+        | Mistake::SemiminorAxis
+        | Mistake::Flattening
+        | Mistake::InverseFlattening => "relmo.gravity.ellipsoidValue",
         Mistake::GravityConstant => "technical.earthGravityConstant",
+        Mistake::SourceTerrain => "dataSources.type",
+        Mistake::SourceSatellites => "relmo.gravity.satellites",
         Mistake::SourceDetail => "dataSources.details",
         Mistake::CompensationDepth => "dataSources.compensationDepth",
         Mistake::SourceModelName => "dataSources.modelName",

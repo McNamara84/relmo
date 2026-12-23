@@ -16,7 +16,9 @@ use crate::icons::{Glyph, Icon};
 use crate::laboratories::KnownLaboratories;
 use crate::left_out::LeftOutList;
 use crate::submit::SubmitButton;
-use crate::ui::{Assistant, BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Busy, Dialog, TextField};
+use crate::ui::{
+    Assistant, BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Busy, Dialog, ExternalLink, TextField,
+};
 use crate::{api, browser, doi};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -147,7 +149,7 @@ pub fn ActionBar(config: ClientConfig) -> Element {
                 }
             },
             Open::Load => rsx! {
-                LoadDialog { variant: config.variant, onclose: move |button: &'static str| close(button) }
+                LoadDialog { config, onclose: move |button: &'static str| close(button) }
             },
             Open::Save(format) => rsx! {
                 SaveDialog {
@@ -188,6 +190,7 @@ fn ClearDialog(onclose: EventHandler<()>, onclear: EventHandler<()>) -> Element 
 #[component]
 fn SaveDialog(format: Format, onclose: EventHandler<()>, onsave: EventHandler<String>) -> Element {
     let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
     let mut name = use_signal(|| format!("dataset_{}", browser::timestamp()));
     let mut is_missing = use_signal(|| false);
     use_effect(|| browser::select("save-name"));
@@ -222,6 +225,9 @@ fn SaveDialog(format: Format, onclose: EventHandler<()>, onsave: EventHandler<St
                     {i18n.t("modals.save.save")}
                 }
             },
+            if format == Format::JsonLd && form.variant == Variant::Gem {
+                p { class: "notice notice-warning mb-4", {i18n.t("relmo.gravity.jsonLdHint")} }
+            }
             TextField {
                 id: "save-name",
                 label: i18n.t("modals.save.filename"),
@@ -296,13 +302,14 @@ enum Loading {
 
 /// `onclose` gets the id of the element that comes next.
 #[component]
-fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element {
+fn LoadDialog(config: ClientConfig, onclose: EventHandler<&'static str>) -> Element {
     let i18n = use_context::<I18n>();
     let mut form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
     let known = use_context::<KnownLaboratories>();
     let mut state = use_signal(|| Loading::Waiting);
     let cancel = move || onclose.call("action-load");
+    let is_gem = config.variant == Variant::Gem;
 
     let mut fail = move |key: &str| state.set(Loading::Failed(i18n.t(key)));
     let load = move |file: web_sys::File| async move {
@@ -318,11 +325,17 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
             return;
         };
         match import::read(&text) {
-            Ok(import) if import.dataset.gravity.is_some() && variant != Variant::Gem => {
+            Ok(import) if import.dataset.gravity.is_some() && !is_gem => {
                 state.set(Loading::GravityModel);
             }
-            Ok(Import { dataset, left_out }) => {
+            Ok(import) => {
+                let Import { dataset, left_out } = if is_gem {
+                    import.for_gravity_models()
+                } else {
+                    import
+                };
                 let laboratories = dataset.laboratories.clone();
+                known.load_for(&laboratories).await;
                 form.fill(dataset);
                 let success = i18n.t("modals.upload.successToast");
                 assistant.notify(false, format!("{name} {success}"));
@@ -371,6 +384,11 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
                     button { r#type: "button", class: BUTTON_PRIMARY, onclick: move |_| cancel(), {i18n.t("modals.icgemWrongApp.close")} }
                 },
                 p { class: "whitespace-pre-line", {i18n.t("modals.icgemWrongApp.body")} }
+                if let Some(address) = config.gem_url {
+                    p { class: "mt-4",
+                        ExternalLink { address, text: i18n.t("modals.icgemWrongApp.open"), i18n }
+                    }
+                }
             }
         };
     }

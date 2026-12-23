@@ -72,6 +72,7 @@ RELMO understands the names that ELMO uses in its compose files. A value that ma
 | `RELMO_BASE_PATH` | Path of the instance, for example `/relmo-msl`. If empty, the proxy's `X-Forwarded-Prefix` applies. | empty |
 | `RELMO_VARIANT` | `standard`, `msl` or `gem`. If empty, ELMO's switches `SHOW_MSL_MODE` and `SHOW_GGMS_PROPERTIES` decide. | `standard` |
 | `INSTANCE_TITLE` | Title in the header and the browser tab | `RELMO – GFZ Metadata Editor` |
+| `RELMO_GEM_URL` | Not for `gem`: address of the edition `gem`, for example `/relmo-gem/`. Whoever loads a file for ICGEM gets a link to it. | empty, the message then has no link |
 | `GOOGLE_MAPS_API_KEY` | Key for Google Maps. It is readable in the page and has to be restricted to your own addresses at Google. | empty |
 | `GOOGLE_MAPS_MAP_ID` | Map ID for the markers. If empty, Google's test ID applies, which is not meant for production. | empty |
 | `TZ` | Time zone for the dates in files and mails | that of the system |

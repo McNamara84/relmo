@@ -87,6 +87,7 @@ pub fn app(settings: Settings) -> Result<Router, String> {
                 .submission_address
                 .as_ref()
                 .map(ToString::to_string),
+            gem_url: settings.gem_url,
         },
         assets: assets.clone(),
     });

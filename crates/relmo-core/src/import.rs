@@ -18,7 +18,8 @@ use crate::dataset::{
     Affiliation, Author, Contributor, Dataset, Description, Funding, Instrument, Keyword,
     Laboratory, License, Party, Person, Reachability, RelatedWork, Title,
 };
-use crate::export::TIME_ZONES;
+use crate::export::{DOI_PLACEHOLDER, TIME_ZONES};
+use crate::gravity::{self, FileFormat, GravityModel};
 use crate::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
     Role, TitleType,
@@ -26,9 +27,6 @@ use crate::vocabulary::{
 use crate::xml::Element;
 
 const ICGEM: &str = "http://icgem.gfz.de/schema";
-
-/// Stands in files for ICGEM that were written before there was a DOI.
-const DOI_PLACEHOLDER: &str = "10.5072/placeholder";
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ImportError {
@@ -75,6 +73,36 @@ impl From<serde_json::Error> for ImportError {
 pub struct Import {
     pub dataset: Dataset,
     pub left_out: Vec<LeftOut>,
+}
+
+impl Import {
+    /// Fits anything into the edition for models of the gravity field.
+    pub fn for_gravity_models(mut self) -> Self {
+        let dataset = &mut self.dataset;
+        let model = dataset.gravity.get_or_insert_with(GravityModel::new);
+        // Without a description of the model, its format is among those of DataCite.
+        if let Some(formats) = (self.left_out.iter_mut()).find(|it| it.detail == Detail::Formats) {
+            formats.values.retain(|value| {
+                let format = FileFormat::parse(value.trim());
+                let is_new = format.is_some() && model.file_format.is_none();
+                if is_new {
+                    model.file_format = format;
+                }
+                !is_new
+            });
+        }
+        (self.left_out).retain(|it| it.detail != Detail::Formats || !it.values.is_empty());
+
+        let only = ResourceType::Dataset;
+        if let Some(kind) = dataset.resource_type.replace(only).filter(|it| *it != only) {
+            self.left_out.push(LeftOut {
+                detail: Detail::OnlyDatasets,
+                values: vec![left_out::changed(&kind.label(), &only.label())],
+            });
+            self.left_out.sort_by_key(|it| it.detail);
+        }
+        self
+    }
 }
 
 pub use left_out::{Detail, LeftOut};
@@ -173,7 +201,9 @@ fn element(name: &str, value: &Value) -> Element {
 /// `iso` and `product` are the other parts of the file.
 fn import(resource: &Element, iso: Option<&Element>, product: Option<&Element>) -> Import {
     let dataset = dataset(resource, iso, product);
-    let left_out = left_out::find(resource, &dataset);
+    let mut left_out = left_out::find(resource, &dataset);
+    left_out.extend(product.and_then(|product| left_out::find_in_model(product, &dataset)));
+    left_out.sort_by_key(|entry| entry.detail);
     Import { dataset, left_out }
 }
 
@@ -229,6 +259,9 @@ fn dataset(resource: &Element, iso: Option<&Element>, product: Option<&Element>)
     for (party, reachability) in contacts {
         add_contact(&mut dataset.contributors, party, reachability);
     }
+    if let Some(reachability) = product.and_then(icgem::nameless_contact) {
+        add_nameless_contact(&mut dataset.contributors, reachability);
+    }
     drop_repetitions(&mut dataset.contributors);
 
     for subject in entries("subjects", "subject") {
@@ -268,7 +301,7 @@ fn dataset(resource: &Element, iso: Option<&Element>, product: Option<&Element>)
     if dataset.doi == DOI_PLACEHOLDER {
         dataset.doi.clear();
     }
-    dataset.normalized()
+    gravity::from_datacite(dataset.normalized())
 }
 
 fn title(element: &Element) -> Title {
@@ -284,13 +317,14 @@ fn title(element: &Element) -> Title {
 }
 
 fn license(element: &Element) -> License {
-    License {
+    let license = License {
         name: element.content(),
         identifier: element.get("rightsIdentifier").to_owned(),
         uri: element.get("rightsURI").to_owned(),
         scheme: element.get("rightsIdentifierScheme").to_owned(),
         scheme_uri: element.get("schemeURI").to_owned(),
-    }
+    };
+    license.with_known_identifier()
 }
 
 fn description(element: &Element) -> Option<Description> {
@@ -481,6 +515,23 @@ fn add_contact(contributors: &mut Vec<Contributor>, party: Party, reachability: 
     } else {
         contributors.push(Contributor {
             party,
+            affiliations: Vec::new(),
+            roles: vec![Role::ContactPerson],
+            reachability,
+        });
+    }
+}
+
+/// Adds an address that comes without a name. It most likely belongs to the contact person
+/// that DataCite names.
+fn add_nameless_contact(contributors: &mut Vec<Contributor>, reachability: Reachability) {
+    let is_open =
+        |entry: &Contributor| entry.is_contact() && entry.reachability == Reachability::default();
+    if let Some(open) = contributors.iter_mut().find(|entry| is_open(entry)) {
+        open.reachability = reachability;
+    } else {
+        contributors.push(Contributor {
+            party: Party::Person(Person::default()),
             affiliations: Vec::new(),
             roles: vec![Role::ContactPerson],
             reachability,

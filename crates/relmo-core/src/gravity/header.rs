@@ -4,15 +4,24 @@
 //! lines with a keyword and its value between `begin_of_head` and `end_of_head`. Older
 //! files have no `begin_of_head`, and people paste single lines into the form.
 
-use super::{Errors, GravityModel, TideSystem, is_number};
+use super::{Errors, FileFormat, GravityModel, TideSystem, is_number};
 
 /// How much of a file is enough for its head. The coefficients can take gigabytes.
 pub const LARGEST_HEADER: usize = 1024 * 1024;
 
+/// What came of reading a head.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Header {
+    /// Whether there was anything to take over.
+    pub has_values: bool,
+    /// Whether it has a radius, although the form asks for an ellipsoid instead.
+    pub has_unused_radius: bool,
+}
+
 impl GravityModel {
     /// Takes over what the head says about the model. Everything that it does not
-    /// mention stays as it is. Tells whether there was anything to take over.
-    pub fn fill_from_header(&mut self, text: &str) -> bool {
+    /// mention stays as it is.
+    pub fn fill_from_header(&mut self, text: &str) -> Header {
         let keyword = |line: &str| line.split_whitespace().next().unwrap_or("").to_owned();
         let lines: Vec<&str> = (text.lines())
             .take_while(|line| keyword(line) != "end_of_head")
@@ -21,8 +30,9 @@ impl GravityModel {
             .iter()
             .position(|line| keyword(line) == "begin_of_head");
 
-        let mut has_found = false;
-        let mut found = |has_value: bool| has_found |= has_value;
+        let mut has_values = false;
+        let mut has_radius = false;
+        let mut found = |has_value: bool| has_values |= has_value;
         // Sentences above the head can start with a keyword, too. The last one counts.
         for line in &lines[start.unwrap_or_default()..] {
             let mut words = line.split_whitespace();
@@ -30,6 +40,15 @@ impl GravityModel {
                 continue;
             };
             match keyword {
+                "modelname" => {
+                    found(true);
+                    self.name = value.to_owned();
+                }
+                "format" => {
+                    let format = FileFormat::parse(value);
+                    found(format.is_some());
+                    self.file_format = format.or(self.file_format);
+                }
                 "tide_system" => {
                     let tide_system = TideSystem::parse(&value.replace('_', "-"));
                     found(tide_system.is_some());
@@ -49,6 +68,8 @@ impl GravityModel {
                 }
                 "radius" if is_number(value) => {
                     found(true);
+                    has_radius = true;
+                    // Even if the form does not show it now, it may do so later.
                     self.radius = value.to_owned();
                 }
                 "earth_gravity_constant" | "gravity_constant" if is_number(value) => {
@@ -58,23 +79,28 @@ impl GravityModel {
                 _ => {}
             }
         }
-        has_found
+        Header {
+            has_values,
+            has_unused_radius: has_radius && self.is_ellipsoidal(),
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::gravity::Representation;
 
     #[test]
     fn a_complete_head_fills_all_fields() {
         let mut model = GravityModel::default();
-        assert!(model.fill_from_header(
+        let header = model.fill_from_header(
             "\
 radius of the drill holes: unknown
 errors 12
 begin_of_head ================================================
 product_type                gravity_field
+format                      icgem2.0
 modelname                   EIGEN-X
 earth_gravity_constant      0.3986004415D+15
 radius                      6378136.460
@@ -86,14 +112,16 @@ key    L    M        C              S
 end_of_head ==================================================
 gfc    0    0     1.0000e+00     0.0000e+00
 radius 1
-"
-        ));
+",
+        );
+        assert!(header.has_values && !header.has_unused_radius);
         assert_eq!(model.gravity_constant, "0.3986004415D+15");
         assert_eq!(model.radius, "6378136.460");
         assert_eq!(model.degree, "2190");
         assert_eq!(model.errors, Some(Errors::Calibrated));
         assert_eq!(model.tide_system, Some(TideSystem::TideFree));
-        assert_eq!(model.name, "");
+        assert_eq!(model.name, "EIGEN-X");
+        assert_eq!(model.file_format, Some(FileFormat::Icgem2));
     }
 
     #[test]
@@ -104,14 +132,26 @@ radius 1
             ..GravityModel::default()
         };
         // Neither begin_of_head nor a tide system, as in WGS72.
-        assert!(model.fill_from_header("Errors of the past\r\nradius of Earth\r\nradius 0.6378135E+07\r\nerrors no\r\nend_of_head\r\n"));
+        assert!(model.fill_from_header("Errors of the past\r\nradius of Earth\r\nradius 0.6378135E+07\r\nerrors no\r\nend_of_head\r\n").has_values);
         assert_eq!(model.degree, "60");
         assert_eq!(model.radius, "0.6378135E+07");
         assert_eq!(model.errors, Some(Errors::No));
         assert_eq!(model.tide_system, Some(TideSystem::ZeroTide));
 
         let before = model.clone();
-        assert!(!model.fill_from_header("tide_system unknown\nerrors n/a\nmax_degree\n"));
+        let header =
+            model.fill_from_header("tide_system unknown\nerrors n/a\nmax_degree\nformat x\n");
+        assert!(!header.has_values);
         assert_eq!(model, before);
+    }
+
+    #[test]
+    fn ellipsoidal_harmonics_have_no_radius() {
+        let mut model = GravityModel {
+            representation: Some(Representation::Ellipsoidal),
+            ..GravityModel::default()
+        };
+        assert!(!model.fill_from_header("max_degree 7200").has_unused_radius);
+        assert!(model.fill_from_header("radius 6378137.0").has_unused_radius);
     }
 }

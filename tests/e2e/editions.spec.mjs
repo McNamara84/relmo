@@ -441,8 +441,8 @@ test("the standard edition shows everything that a file for MSL contains", async
   expect(await sections(page)).toEqual(STANDARD);
   await expect(page.getByRole("link", { name: "EPOS" })).toHaveCount(0);
 
-  await load(page, reference("laboratories.xml"));
   // This edition only asks for the list of laboratories when it needs it.
+  await loadLaboratories(page);
   await expect(page.locator("#laboratories").getByText(UNKNOWN)).toHaveCount(2);
   expect(await sections(page)).toEqual(
     STANDARD.toSpliced(3, 1, "laboratories", "descriptions", "msl-keywords"),
@@ -459,4 +459,18 @@ test("the standard edition shows everything that a file for MSL contains", async
   const guide = page.getByRole("article");
   await expect(guide.getByRole("heading", { name: "Funding Reference" })).toBeVisible();
   await expect(guide.getByRole("heading", { name: "Originating Laboratories" })).toHaveCount(0);
+});
+
+test("the first DOI in the standard edition already says what is wrong with its laboratory", async ({ page }) => {
+  const nameIdentifiers = [{ nameIdentifier: "0c5e", nameIdentifierScheme: "labid" }];
+  const laboratory = { nameType: "Organizational", contributorType: "HostingInstitution", nameIdentifiers };
+  const contributors = [{ name: "Tectonics Modelling Laboratory", ...laboratory }];
+  await page.route("**/api/v2/doi/lookup/**", (route) =>
+    route.fulfill({ json: { found: true, doi: "10.5880/fidgeo.2024.048", attributes: { contributors } } }),
+  );
+  await open(page);
+  await page.getByLabel(/^Re-use metadata/).fill("10.5880/fidgeo.2024.048");
+  await page.getByRole("button", { name: "Import metadata from an existing DOI" }).click();
+  const dialog = page.getByRole("dialog", { name: "Pre-fill from DOI" });
+  await expect(dialog.locator("#to-check").getByRole("listitem")).toHaveText([/belongs to “Fort Hoofddijk Laboratory/]);
 });

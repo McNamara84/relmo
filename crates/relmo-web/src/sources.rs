@@ -73,11 +73,12 @@ fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
             change(source);
         }
     };
-    let mistakes = source.mistakes();
+    let of_model = form.model().kind;
+    let mistakes = source.mistakes(of_model);
     let error = |mistake| message(i18n, &mistakes, &[mistake]);
 
     // Only topographic models are calculated from the terrain.
-    let is_topographic = form.model().kind == Some(ModelType::Topographic);
+    let is_topographic = of_model == Some(ModelType::Topographic);
     let types = (SourceType::ALL.iter())
         .filter(|it| **it != SourceType::Terrain || is_topographic || source.kind == **it)
         .map(|it| (it.as_str().to_owned(), type_name(*it)));
@@ -112,6 +113,8 @@ fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
                     value: source.kind.as_str(),
                     options: types.collect::<Vec<_>>(),
                     required: true,
+                    // The type of the model has changed after this one was chosen.
+                    finding: error(Mistake::SourceTerrain),
                     onchange: move |name: String| {
                         let kind = SourceType::parse(&name).unwrap_or_default();
                         edit(&|source| {
@@ -127,6 +130,7 @@ fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
                             name: i18n.t("relmo.gravity.satellites"),
                             address: PLATFORMS_ADDRESS,
                             placeholder: i18n.t("dataSources.satelliteNameEntry"),
+                            error: error(Mistake::SourceSatellites),
                         }
                     }
                 } else {
@@ -183,7 +187,7 @@ fn ModelFields(id: u32, source: DataSource) -> Element {
     let detection = use_detection(move |kind| edit(&|source| source.identifier_type = kind));
 
     let kinds = entries(lists.identifier_types);
-    let mut mistakes = source.mistakes();
+    let mut mistakes = source.mistakes(form.model().kind);
     let has_identifier = !source.identifier.trim().is_empty();
     if let Some(kind) = source.identifier_type.filter(|_| has_identifier)
         && !has_format(&source.identifier, kind, &kinds)

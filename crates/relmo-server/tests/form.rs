@@ -414,8 +414,13 @@ async fn a_model_without_a_doi_goes_to_the_curators_and_to_icgem() {
         .map(|file| import::read(file).unwrap().dataset);
     assert!(for_curators.gravity.is_none());
     assert_eq!(for_icgem.gravity.unwrap().name, "GOCO06s");
+    assert_eq!(for_curators.titles[0].text, TITLE);
+    let title = TITLE
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;");
+    assert!(files[1].contains(&title), "{}", files[1]);
     for dataset in [&for_curators, &import::read(&files[1]).unwrap().dataset] {
-        assert_eq!(dataset.titles[0].text, TITLE);
         let names = dataset
             .contributors
             .iter()

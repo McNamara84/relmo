@@ -98,6 +98,7 @@ pub fn prepare(
     for part in all(&page, "[data-only]") {
         let is_ours = match part.get_attribute("data-only").as_deref() {
             Some("gem") => config.variant == Variant::Gem,
+            Some("not-gem") => config.variant != Variant::Gem,
             Some("msl") => config.variant == Variant::Msl,
             Some("institution-contact") => config.institutions_as_contact,
             Some(name) => Part::parse(name).is_none_or(|part| parts.contains(&part)),

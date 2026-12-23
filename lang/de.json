@@ -449,7 +449,8 @@
         },
         "icgemWrongApp": {
             "title": "ICGEM-Metadatendatei erkannt",
-            "body": "Sehr geehrte Nutzende,\n\nes scheint, als wollten Sie eine ICGEM-Metadatendatei auf RELMO hochladen. Dies ist zwar möglich, aber nicht in dieser Version. Bitte besuchen Sie ELMOGEM (https://icgem.gfz.de/elmogem), um die Metadatenübermittlung für das gravitationsbezogene Produkt abzuschließen.",
+            "body": "Diese Datei beschreibt ein Schwerefeldmodell für ICGEM. Nur die RELMO-Edition für Schwerefeldmodelle hat die Felder dafür und kann es absenden.\n\nIhr Formular wurde nicht geändert.",
+            "open": "Edition für Schwerefeldmodelle öffnen",
             "close": "Schließen"
         },
         "changelog": {
@@ -619,6 +620,7 @@
         },
         "filled": "ausgefüllt",
         "list": {
+            "tooShort": "Bitte mindestens {count} Zeichen eingeben.",
             "none": "Nichts passt zu Ihrer Suche.",
             "pending": "„{text}“ gehört noch nicht zum Datensatz. Wählen Sie einen Eintrag aus der Liste oder leeren Sie das Feld.",
             "more": "{shown} von {total} Treffern. Weitertippen, um die übrigen zu finden."
@@ -733,6 +735,13 @@
             "radius": "Radius (in Metern)",
             "ellipsoidValue": "Referenzellipsoid: Wert der zweiten Variable",
             "numberInvalid": "Bitte eine positive Zahl mit Dezimalpunkt eingeben, zum Beispiel 6378136.3 oder 3.986004415e14.",
+            "semiminorAxisInvalid": "Die kleine Halbachse kann nicht länger sein als die große Halbachse.",
+            "flatteningInvalid": "Bitte die Abplattung als Zahl von 0 bis unter 1 eingeben, zum Beispiel 0.0033528107.",
+            "inverseFlatteningInvalid": "Bitte die reziproke Abplattung als Zahl größer als 1 eingeben, zum Beispiel 298.257223563.",
+            "terrainInvalid": "Nur topographische Modelle werden aus Höhen- oder Geländedaten berechnet. Bitte hier einen anderen Typ wählen oder den Modelltyp ändern.",
+            "satellitesInvalid": "Bitte mindestens einen Satelliten auswählen.",
+            "titleInFiles": "In der Datei steht der Modellname davor: {title}",
+            "jsonLdHint": "JSON-LD enthält nur die Metadaten für DataCite. Definition, Eigenschaften und Datenquellen des Modells stehen nur in der XML-Datei.",
             "errorHandlingInvalid": "Bitte die Vorgehensweise zur Fehlerbehandlung in höchstens 512 Zeichen beschreiben.",
             "satellites": "Satelliten",
             "source": "Datenquelle {position}",
@@ -748,6 +757,7 @@
             },
             "header": {
                 "filled": "Die Felder wurden aus dem Kopf der Modelldatei ausgefüllt.",
+                "unusedRadius": "Der Radius wurde nicht übernommen, weil Modelle mit ellipsoidalen harmonischen Funktionen stattdessen ein Referenzellipsoid haben.",
                 "nothing": "In diesem Text steht nichts, was in das Formular gehört. Bitte eine .gfc-Datei auswählen oder ihren Kopf einfügen."
             },
             "removeSource": "Datenquelle {position} entfernen"
@@ -775,8 +785,10 @@
             "relatedItems": "Verwandte Werke mit eigener Beschreibung (relatedItem)",
             "relatedWorkTypes": "Ressourcentypen verwandter Werke",
             "relationDetails": "Genauere Angaben zur Beziehung zu verwandten Werken",
+            "gravityModel": "Angaben zum Schwerefeldmodell",
             "dateNotes": "Erläuterungen zu Datumsangaben",
             "version": "Version",
+            "onlyDatasets": "Ressourcentyp (Schwerefeldmodelle sind immer Datensätze)",
             "changedDates": "Datumsangaben (das Formular kennt nur ganze Tage)",
             "collectionPeriods": "Zeiträume der Datenerhebung (sie gehören jetzt zur räumlichen und zeitlichen Abdeckung)",
             "keywordSchemes": "Vokabulare von Schlagwörtern (die Schlagwörter sind jetzt freie Schlagwörter)",

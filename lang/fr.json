@@ -449,7 +449,8 @@
         },
         "icgemWrongApp": {
             "title": "Fichier de métadonnées ICGEM détecté",
-            "body": "Chère utilisatrice, cher utilisateur,\n\nil semble que vous souhaitiez téléverser un fichier de métadonnées ICGEM sur RELMO. Cela est certes possible, mais pas avec cette version. Veuillez vous rendre sur ELMOGEM (https://icgem.gfz.de/elmogem) pour finaliser la transmission des métadonnées relatives au produit gravimétrique.",
+            "body": "Ce fichier décrit un modèle de champ de gravité pour ICGEM. Seule l'édition de RELMO pour les modèles de champ de gravité possède les champs nécessaires et peut l'envoyer.\n\nVotre formulaire n'a pas été modifié.",
+            "open": "Ouvrir l'édition pour les modèles de champ de gravité",
             "close": "Fermer"
         },
         "changelog": {
@@ -619,6 +620,7 @@
         },
         "filled": "rempli",
         "list": {
+            "tooShort": "Veuillez saisir au moins {count} caractères.",
             "none": "Rien ne correspond à votre recherche.",
             "pending": "« {text} » ne fait pas partie du jeu de données. Choisissez une entrée dans la liste ou videz le champ.",
             "more": "{shown} résultats sur {total}. Continuez à taper pour trouver les autres."
@@ -733,6 +735,13 @@
             "radius": "Rayon (en mètres)",
             "ellipsoidValue": "Ellipsoïde de référence : valeur de la deuxième variable",
             "numberInvalid": "Veuillez saisir un nombre positif avec un point décimal, par exemple 6378136.3 ou 3.986004415e14.",
+            "semiminorAxisInvalid": "Le demi-petit axe ne peut pas être plus long que le demi-grand axe.",
+            "flatteningInvalid": "Veuillez saisir l'aplatissement sous forme de nombre compris entre 0 et 1 (exclu), par exemple 0.0033528107.",
+            "inverseFlatteningInvalid": "Veuillez saisir l'aplatissement réciproque sous forme de nombre supérieur à 1, par exemple 298.257223563.",
+            "terrainInvalid": "Seuls les modèles topographiques sont calculés à partir de données d'altitude ou de terrain. Veuillez choisir un autre type ici ou modifier le type de modèle.",
+            "satellitesInvalid": "Veuillez choisir au moins un satellite.",
+            "titleInFiles": "Dans le fichier, le nom du modèle vient en premier : {title}",
+            "jsonLdHint": "JSON-LD ne contient que les métadonnées pour DataCite. La définition, les caractéristiques et les sources de données du modèle ne figurent que dans le fichier XML.",
             "errorHandlingInvalid": "Veuillez décrire l’approche de gestion des erreurs en 512 caractères au maximum.",
             "satellites": "Satellites",
             "source": "Source de données {position}",
@@ -748,6 +757,7 @@
             },
             "header": {
                 "filled": "Les champs ont été remplis à partir de l’en-tête du fichier modèle.",
+                "unusedRadius": "Le rayon n'a pas été repris, car les modèles à harmoniques ellipsoïdales ont un ellipsoïde de référence à la place.",
                 "nothing": "Ce texte ne contient rien qui corresponde au formulaire. Veuillez choisir un fichier .gfc ou coller son en-tête."
             },
             "removeSource": "Supprimer la source de données {position}"
@@ -775,8 +785,10 @@
             "relatedItems": "Éléments liés avec leur propre description (relatedItem)",
             "relatedWorkTypes": "Types de ressource des travaux connexes",
             "relationDetails": "Précisions sur la relation avec des travaux connexes",
+            "gravityModel": "Informations sur le modèle de champ de gravité",
             "dateNotes": "Précisions sur des dates",
             "version": "Version",
+            "onlyDatasets": "Type de ressource (les modèles de champ de gravité sont toujours des jeux de données)",
             "changedDates": "Dates (le formulaire ne connaît que des jours entiers)",
             "collectionPeriods": "Périodes de collecte des données (elles font désormais partie de la couverture spatiale et temporelle)",
             "keywordSchemes": "Vocabulaires de mots-clés (les mots-clés sont désormais des mots-clés libres)",

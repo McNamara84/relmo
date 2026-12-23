@@ -7,7 +7,8 @@ use crate::dataset::{
     Author, Contributor, Dataset, Funding, Party, Person, Reachability, RelatedWork,
 };
 use crate::gravity::{
-    DataSource, Errors, GravityModel, ModelType, SourceDetail, SourceType, is_number,
+    self, DataSource, Ellipsoid, EllipsoidParameter, Errors, GravityModel, ModelType, SourceDetail,
+    SourceType, is_positive,
 };
 use crate::identifier::bare_doi;
 use crate::orcid::{self, OrcidError};
@@ -119,7 +120,13 @@ mistakes! {
     SemimajorAxis => "relmo.gravity.numberInvalid",
     EllipsoidParameter => "technical.secondVariableInvalid",
     EllipsoidValue => "relmo.gravity.numberInvalid",
+    SemiminorAxis => "relmo.gravity.semiminorAxisInvalid",
+    Flattening => "relmo.gravity.flatteningInvalid",
+    InverseFlattening => "relmo.gravity.inverseFlatteningInvalid",
     GravityConstant => "relmo.gravity.numberInvalid",
+    /// The terrain is only a source of topographic models.
+    SourceTerrain => "relmo.gravity.terrainInvalid",
+    SourceSatellites => "relmo.gravity.satellitesInvalid",
     SourceDetail => "general.pleaseChoose",
     CompensationDepth => "relmo.gravity.numberInvalid",
     SourceModelName => "dataSources.modelNameInvalid",
@@ -168,7 +175,7 @@ pub fn issues(dataset: &Dataset, rules: Rules) -> Vec<Issue> {
     if let Some(model) = &dataset.gravity {
         add(Place::Dataset, model.mistakes());
         for (index, source) in model.sources.iter().enumerate() {
-            add(Place::DataSource(index), source.mistakes());
+            add(Place::DataSource(index), source.mistakes(model.kind));
         }
     }
     for (index, contributor) in dataset.contributors.iter().enumerate() {
@@ -441,7 +448,7 @@ impl GravityModel {
             (end == Moment::Wrong, Mistake::TemporalEnd),
             (end.is_before(&start), Mistake::TemporalEndBeforeStart),
             (
-                !resolution.is_empty() && !is_count(resolution),
+                !resolution.is_empty() && !(is_count(resolution) && is_positive(resolution)),
                 Mistake::Resolution,
             ),
         ])
@@ -449,7 +456,7 @@ impl GravityModel {
 
     fn topography_mistakes(&self) -> Vec<Mistake> {
         let topography = &self.topography;
-        // The files have no place for details without a type.
+        // ICGEM needs the type to every detail.
         let is_incomplete = |domain: &str| {
             let mut densities = topography.densities().into_iter();
             densities.any(|(name, density)| {
@@ -469,7 +476,7 @@ impl GravityModel {
         let error_handling = self.error_handling.trim();
         let ellipsoid = &self.ellipsoid;
         let is_ellipsoidal = self.is_ellipsoidal();
-        found([
+        let mut mistakes = found([
             (self.tide_system.is_none(), Mistake::TideSystem),
             (!is_count(self.degree.trim()), Mistake::Degree),
             (self.errors.is_none(), Mistake::Errors),
@@ -479,9 +486,12 @@ impl GravityModel {
                         || error_handling.chars().count() > Self::LONGEST_ERROR_HANDLING),
                 Mistake::ErrorHandling,
             ),
-            (!is_ellipsoidal && !is_number(&self.radius), Mistake::Radius),
             (
-                is_ellipsoidal && !is_number(&ellipsoid.semimajor_axis),
+                !is_ellipsoidal && !is_positive(&self.radius),
+                Mistake::Radius,
+            ),
+            (
+                is_ellipsoidal && !is_positive(&ellipsoid.semimajor_axis),
                 Mistake::SemimajorAxis,
             ),
             (
@@ -489,28 +499,62 @@ impl GravityModel {
                 Mistake::EllipsoidParameter,
             ),
             (
-                is_ellipsoidal && !is_number(&ellipsoid.value),
-                Mistake::EllipsoidValue,
+                !is_positive(&self.gravity_constant),
+                Mistake::GravityConstant,
             ),
-            (!is_number(&self.gravity_constant), Mistake::GravityConstant),
-        ])
+        ]);
+        if is_ellipsoidal {
+            mistakes.extend(ellipsoid.mistake_in_value());
+        }
+        mistakes
+    }
+}
+
+impl Ellipsoid {
+    /// What the second value can be depends on what it stands for.
+    fn mistake_in_value(&self) -> Option<Mistake> {
+        let Some(value) = gravity::value(&self.value) else {
+            return Some(Mistake::EllipsoidValue);
+        };
+        match self.parameter {
+            Some(EllipsoidParameter::Flattening) => {
+                (!(0.0..1.0).contains(&value)).then_some(Mistake::Flattening)
+            }
+            Some(EllipsoidParameter::InverseFlattening) => {
+                (!(value > 1.0 && value.is_finite())).then_some(Mistake::InverseFlattening)
+            }
+            _ if !is_positive(&self.value) => Some(Mistake::EllipsoidValue),
+            Some(EllipsoidParameter::SemiminorAxis) => gravity::value(&self.semimajor_axis)
+                .is_some_and(|semimajor_axis| value > semimajor_axis)
+                .then_some(Mistake::SemiminorAxis),
+            None => None,
+        }
     }
 }
 
 impl DataSource {
-    pub fn mistakes(&self) -> Vec<Mistake> {
+    /// `of_model` is the type of the model that was calculated from this source.
+    pub fn mistakes(&self, of_model: Option<ModelType>) -> Vec<Mistake> {
+        let is_satellite = self.kind == SourceType::Satellite;
         let is_model = self.kind == SourceType::Model;
         let has_detail = (self.detail).is_some_and(|detail| self.kind.details().contains(&detail));
         let depth = self.compensation_depth.trim();
         found([
             (
-                self.kind != SourceType::Satellite && !has_detail,
-                Mistake::SourceDetail,
+                self.kind == SourceType::Terrain
+                    && of_model.is_some_and(|kind| kind != ModelType::Topographic),
+                Mistake::SourceTerrain,
             ),
+            (
+                // A source that nobody has touched is not in the files at all.
+                is_satellite && self.satellites.is_empty() && *self != Self::default(),
+                Mistake::SourceSatellites,
+            ),
+            (!is_satellite && !has_detail, Mistake::SourceDetail),
             (
                 self.detail == Some(SourceDetail::Isostasy)
                     && !depth.is_empty()
-                    && !is_number(depth),
+                    && !is_positive(depth),
                 Mistake::CompensationDepth,
             ),
             (
@@ -802,6 +846,66 @@ mod tests {
     }
 
     #[test]
+    fn numbers_of_a_model_are_possible() {
+        for number in ["0", "0.000", "0E+15", "-6378136.3", "1e999", ""] {
+            let found = model_after(|model| model.radius = number.into());
+            assert_eq!(found, [Mistake::Radius], "{number}");
+            let found = model_after(|model| model.gravity_constant = number.into());
+            assert_eq!(found, [Mistake::GravityConstant], "{number}");
+        }
+
+        use EllipsoidParameter::{Flattening, InverseFlattening, SemiminorAxis};
+        let axis = "6378137.0";
+        for (axis, parameter, value, expected) in [
+            (axis, SemiminorAxis, "6356752.3142", None),
+            (axis, SemiminorAxis, "6378137", None),
+            (
+                axis,
+                SemiminorAxis,
+                "6378137.1",
+                Some(Mistake::SemiminorAxis),
+            ),
+            (axis, SemiminorAxis, "0", Some(Mistake::EllipsoidValue)),
+            (axis, SemiminorAxis, "b", Some(Mistake::EllipsoidValue)),
+            (axis, Flattening, "3.35281066474D-03", None),
+            (axis, Flattening, "0", None),
+            (axis, Flattening, "1", Some(Mistake::Flattening)),
+            (axis, Flattening, "5", Some(Mistake::Flattening)),
+            (axis, InverseFlattening, "298.257223563", None),
+            (
+                axis,
+                InverseFlattening,
+                "0",
+                Some(Mistake::InverseFlattening),
+            ),
+            (
+                axis,
+                InverseFlattening,
+                "1",
+                Some(Mistake::InverseFlattening),
+            ),
+            (
+                "0",
+                InverseFlattening,
+                "298.25",
+                Some(Mistake::SemimajorAxis),
+            ),
+        ] {
+            let found = model_after(|model| {
+                model.representation = Some(crate::gravity::Representation::Ellipsoidal);
+                model.ellipsoid.semimajor_axis = axis.into();
+                model.ellipsoid.parameter = Some(parameter);
+                model.ellipsoid.value = value.into();
+            });
+            assert_eq!(
+                found,
+                Vec::from_iter(expected),
+                "{axis}, {parameter:?} {value}"
+            );
+        }
+    }
+
+    #[test]
     fn errors_are_explained_when_they_were_calibrated() {
         for (text, expected) in [
             (String::new(), vec![Mistake::ErrorHandling]),
@@ -826,6 +930,17 @@ mod tests {
         });
         let expected = [Mistake::TemporalEndBeforeStart, Mistake::Resolution];
         assert_eq!(temporal, expected);
+        for (days, expected) in [
+            ("0", vec![Mistake::Resolution]),
+            ("30", vec![]),
+            ("", vec![]),
+        ] {
+            let found = model_after(|model| {
+                model.kind = Some(ModelType::Temporal);
+                model.temporal.resolution = days.into();
+            });
+            assert_eq!(found, expected, "{days}");
+        }
 
         let topographic = |is_separate| {
             model_after(|model| {
@@ -857,22 +972,43 @@ mod tests {
             compensation_depth: "deep".into(),
             ..source(SourceType::Terrain)
         };
+        let shallow = DataSource {
+            compensation_depth: "0".into(),
+            ..isostasy.clone()
+        };
+        let nameless = DataSource {
+            description: "GPS tracking".into(),
+            ..source(SourceType::Satellite)
+        };
         let found: Vec<_> = [
             source(SourceType::Satellite),
+            nameless,
             source(SourceType::Ground),
             of_model,
-            isostasy,
+            isostasy.clone(),
+            shallow,
         ]
         .iter()
-        .map(DataSource::mistakes)
+        .map(|source| source.mistakes(Some(ModelType::Topographic)))
         .collect();
         let expected = [
             vec![],
+            vec![Mistake::SourceSatellites],
             vec![Mistake::SourceDetail],
             vec![Mistake::SourceModelName, Mistake::SourceIdentifierType],
             vec![Mistake::CompensationDepth],
+            vec![Mistake::CompensationDepth],
         ];
         assert_eq!(found, expected);
+
+        // The type of the model may still be missing.
+        let terrain = DataSource {
+            compensation_depth: String::new(),
+            ..isostasy
+        };
+        assert_eq!(terrain.mistakes(None), []);
+        let of_static = terrain.mistakes(Some(ModelType::Static));
+        assert_eq!(of_static, [Mistake::SourceTerrain]);
 
         let mut dataset = complete();
         let mut model = model();

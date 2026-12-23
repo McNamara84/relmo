@@ -50,6 +50,8 @@ pub struct Settings {
     pub submission_address: Option<Address>,
     pub feedback_address: Option<Address>,
     pub icgem: Icgem,
+    /// Where the other editions send somebody with a file for ICGEM.
+    pub gem_url: Option<String>,
     /// The contact in the files and in messages to researchers.
     pub repository_email: String,
     pub jsonld_context: String,
@@ -121,6 +123,7 @@ impl Default for Settings {
             submission_address: None,
             feedback_address: None,
             icgem: Icgem::default(),
+            gem_url: None,
             repository_email: context.repository_email,
             jsonld_context: context.jsonld_context,
             institutions_as_contact: false,
@@ -191,6 +194,7 @@ impl Settings {
                     .switch("SEND_RESEARCHER_CONFIRMATION_EMAIL")
                     .unwrap_or(default.icgem.confirms_submissions),
             },
+            gem_url: environment.address("RELMO_GEM_URL")?,
             repository_email: environment
                 .parse::<Address>("CONTACT_ADDRESS_REPOSITORY", EMAIL)?
                 .map_or(default.repository_email, |address| address.to_string()),
@@ -230,6 +234,22 @@ impl Environment<'_> {
                     .map_err(|_| format!("{name}: \"{value}\" is not {expected}"))
             })
             .transpose()
+    }
+
+    /// Something that a link can lead to, on this host or on another one.
+    fn address(&self, name: &str) -> Result<Option<String>, String> {
+        let address = self.text(name);
+        let is_link = |it: &String| {
+            ["/", "https://", "http://"]
+                .iter()
+                .any(|start| it.starts_with(start))
+        };
+        match address {
+            Some(other) if !is_link(&other) => Err(format!(
+                "{name}: \"{other}\" is neither a path nor a web address"
+            )),
+            address => Ok(address),
+        }
     }
 
     /// The same words count as "yes" as in ELMO.
@@ -343,6 +363,7 @@ mod tests {
             ("FUNDER_PID", "DOI"),
             ("XML_SUBMIT_ADDRESS", "nobody"),
             ("ICGEM_SUBMIT_ADDRESS", "nobody"),
+            ("RELMO_GEM_URL", "relmo-gem"),
             ("SUBMIT_RATE_LIMIT", "many"),
         ] {
             let others = [

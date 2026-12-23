@@ -122,12 +122,15 @@ fn files_for_icgem_are_valid() {
         }
         models += 1;
         let mut dataset = case.dataset;
-        dataset.doi = "10.5880/icgem.2026.001".to_owned();
-        let Some(complaints) = complaints_of(&schema, &export::icgem(&dataset, &case.context))
-        else {
-            return;
-        };
-        assert_eq!(complaints, "", "{}", case.name);
+        // ICGEM prepares a model before it has a DOI.
+        for doi in ["", "10.5880/icgem.2026.001"] {
+            dataset.doi = doi.to_owned();
+            let xml = export::icgem(&dataset, &case.context);
+            let Some(complaints) = complaints_of(&schema, &xml) else {
+                return;
+            };
+            assert_eq!(complaints, "", "{}, DOI \"{doi}\"", case.name);
+        }
         // The schema has an opinion about the words in the file.
         let model = dataset.gravity.as_mut().unwrap();
         model.degree = "many".to_owned();

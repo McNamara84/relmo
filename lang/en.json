@@ -449,7 +449,8 @@
         },
         "icgemWrongApp": {
             "title": "ICGEM Metadata File Detected",
-            "body": "Dear user,\n\nit looks like you are uploading an ICGEM metadata file to RELMO. This is possible, but not in this version. Please go to ELMOGEM (https://icgem.gfz.de/elmogem) to complete the metadata delivery for the gravity-related product.",
+            "body": "This file describes a gravity field model for ICGEM. Only the RELMO edition for gravity field models has the fields for it and can submit it.\n\nYour form was not changed.",
+            "open": "Open the edition for gravity field models",
             "close": "Close"
         },
         "changelog": {
@@ -619,6 +620,7 @@
         },
         "filled": "filled in",
         "list": {
+            "tooShort": "Please type at least {count} characters.",
             "none": "Nothing matches your search.",
             "pending": "“{text}” is not part of the dataset. Choose an entry from the list or empty the field.",
             "more": "{shown} of {total} matches. Type more to find the others."
@@ -733,6 +735,13 @@
             "radius": "Radius (in metres)",
             "ellipsoidValue": "Reference ellipsoid: value of the second variable",
             "numberInvalid": "Please enter a positive number with a decimal point, for example 6378136.3 or 3.986004415e14.",
+            "semiminorAxisInvalid": "The semiminor axis cannot be longer than the semimajor axis.",
+            "flatteningInvalid": "Please enter the flattening as a number from 0 to less than 1, for example 0.0033528107.",
+            "inverseFlatteningInvalid": "Please enter the reciprocal flattening as a number greater than 1, for example 298.257223563.",
+            "terrainInvalid": "Only topographic models are calculated from elevation or terrain data. Please choose another type here or change the model type.",
+            "satellitesInvalid": "Please choose at least one satellite.",
+            "titleInFiles": "In the file, the model name comes first: {title}",
+            "jsonLdHint": "JSON-LD only contains the metadata for DataCite. The definition, the characteristics and the data sources of the model are only in the XML file.",
             "errorHandlingInvalid": "Please describe the error handling approach in up to 512 characters.",
             "satellites": "Satellites",
             "source": "Data source {position}",
@@ -748,6 +757,7 @@
             },
             "header": {
                 "filled": "The fields were filled in from the header of the model file.",
+                "unusedRadius": "The radius was not taken over, because models with ellipsoidal harmonics have a reference ellipsoid instead.",
                 "nothing": "There is nothing in this text that belongs into the form. Please choose a .gfc file or paste its header."
             },
             "removeSource": "Remove data source {position}"
@@ -775,8 +785,10 @@
             "relatedItems": "Related items with a description of their own (relatedItem)",
             "relatedWorkTypes": "Resource types of related works",
             "relationDetails": "Further details of the relation to related works",
+            "gravityModel": "Details of the gravity field model",
             "dateNotes": "Notes on dates",
             "version": "Version",
+            "onlyDatasets": "Resource type (gravity field models are always datasets)",
             "changedDates": "Dates (the form only has whole days)",
             "collectionPeriods": "Periods of data collection (they are now part of the spatial and temporal coverage)",
             "keywordSchemes": "Vocabularies of keywords (the keywords are now free keywords)",

@@ -36,7 +36,9 @@ test("affiliations with and without a ROR ID", async ({ page }) => {
   await add(page, "person");
   await page.keyboard.type("Sample");
   const input = page.getByRole("combobox", { name: "Affiliations" });
-  await input.fill("GFZ");
+  await input.fill("G");
+  await expect(page.getByText("Please type at least 2 characters.").first()).toBeVisible();
+  await input.fill("GF");
   await expect(suggestions(page)).toContainText(["GFZ Helmholtz Centre for Geosciences"]);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");

@@ -20,13 +20,16 @@
           "entries": [
             { "text": "Spatial and temporal coverages have a named time zone. The offset from UTC follows from the date, so daylight saving time is right.", "editions": ["all"] },
             { "text": "If something is missing, a list leads to the fields.", "editions": ["all"] },
-            { "text": "A file from another edition shows all its sections, so that nothing in it gets lost.", "editions": ["all"] },
+            { "text": "A file from the standard or the MSL edition shows all its sections, so that nothing in it gets lost. Files for ICGEM can only be loaded in the edition for gravity field models.", "editions": ["all"] },
             { "text": "After loading a file or the metadata of a DOI, a list names the details that the form has no field for or shows in another way, such as a year instead of a day.", "editions": ["all"] },
             { "text": "The draft is saved every few seconds and when the page is left, and a removed entry can be brought back.", "editions": ["all"] },
-            { "text": "The search for affiliations finds abbreviations such as KIT or AWI first.", "editions": ["all"] },
+            { "text": "The search for affiliations finds abbreviations such as KIT or AWI first, and well-known organisations before others with the same abbreviation.", "editions": ["all"] },
             { "text": "Text in a search field that has not led to an entry is marked before the dataset is saved or submitted, so that it does not get lost.", "editions": ["all"] },
             { "text": "Laboratories in a file or from a DOI keep their details. If the current list does not contain them, or gives their number to another laboratory, a message says so.", "editions": ["msl"] },
             { "text": "The MSL vocabularies have version 1.4, and keywords from published datasets get their whole path.", "editions": ["msl"] },
+            { "text": "Numbers that no model can have, such as a radius of zero or a flattening of 298, and satellite data without a satellite are marked before the model is submitted.", "editions": ["gem"] },
+            { "text": "The header of a .gfc file also fills in the name of the model and the file format.", "editions": ["gem"] },
+            { "text": "Satellites, derived models and the name in the title follow the model again after a file has been loaded.", "editions": ["gem"] },
             { "text": "Help, guide and privacy policy are available in English, German and French.", "editions": ["all"] }
           ]
         }
