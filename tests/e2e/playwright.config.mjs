@@ -3,8 +3,10 @@ import { defineConfig, devices } from "@playwright/test";
 import { CONFIGURED, ERNIE, GEM, NO_KEY, PROXY, PROXIED } from "./addresses.mjs";
 
 const root = new URL("../..", import.meta.url).pathname;
+// Lists from an earlier run would hide what has changed in the answers of ERNIE.
+const EMPTY_STORAGE = `node -e "fs.rmSync(process.env.RELMO_STORAGE_DIR, { recursive: true, force: true })"`;
 const server = (address, env) => ({
-  command: "cargo run --quiet --locked --package relmo-server",
+  command: `${EMPTY_STORAGE} && cargo run --quiet --locked --package relmo-server`,
   cwd: root,
   url: `http://${address}/api/v2/general/alive`,
   env: {
