@@ -80,10 +80,15 @@ jobs:
           fi
       - run: npm run build
       - run: cargo build --locked --package relmo-server
+      # On its own, because Ubuntu's servers can be slow, and apt goes on and keeps its lock
+      # when only the command that has started it is stopped.
+      - name: Install the packages for the browser
+        timeout-minutes: 30
+        run: npx playwright install-deps ${{ matrix.browser }}
       - name: Install the browser
         # Once in a while, this download never ends.
         run: |
-          install() { timeout 5m npx playwright install --with-deps ${{ matrix.browser }}; }
+          install() { timeout 5m npx playwright install ${{ matrix.browser }}; }
           install || install
       - run: npm run test:e2e -- ${{ matrix.projects }}
       - if: failure()
