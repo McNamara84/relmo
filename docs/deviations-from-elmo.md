@@ -62,6 +62,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Something is missing | a dialog says so, the fields are red | the dialog also lists the fields, and choosing one leads there. A DOI or version that cannot be submitted is in the same list. | WCAG 2.2, criteria 3.3.1 and 3.3.3 |
 | Autosave | after 15 seconds without a change | after 3 seconds without a change, at the latest after 10 seconds, and when the page is left. The browser warns if there are changes that are not saved. | Whoever types without a pause should not lose everything. |
 | Loading a file or the metadata of a DOI | says nothing about details that the form has no field for | lists them | They would be missing in the next file without anybody noticing. |
+| MSL keywords from a DOI that ERNIE has registered | become free keywords, because ERNIE gives the address `https://epos-msl.uu.nl/voc` without a slash at the end | are recognised by the name of the vocabulary | Otherwise they would lose their address. |
 | Files | are written by the server | are written in the browser | It also works while the server is away. |
 | Clearing the form | leaves the draft on the server until the next change | deletes the draft | Otherwise the cleared data would come back on the next visit. |
 | Restoring a draft | Escape closes the question without a decision | needs a decision | The next change would overwrite the draft. |
