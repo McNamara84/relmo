@@ -1,5 +1,7 @@
 //! The guide: which parts belong to this edition, and the page that shows all of it.
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use relmo_core::config::{ClientConfig, Part, Variant};
 use relmo_core::dataset::Dataset;
@@ -8,7 +10,7 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::wasm_bindgen;
 use web_sys::{Document, DomParser, Element as Node, SupportedType};
 
-use crate::api;
+use crate::api::{self, Answer};
 use crate::browser;
 use crate::descriptions;
 use crate::i18n::I18n;
@@ -40,11 +42,24 @@ impl Text {
         }
     }
 
-    pub fn file(self) -> &'static str {
-        match self {
-            Self::Guide => "help/guide.html",
-            Self::Privacy => "help/privacy.html",
+    /// The file in this language and the language that it is really in.
+    fn file(self, language: &str) -> (&'static str, &'static str) {
+        match (self, language) {
+            (Self::Guide, "de") => ("help/guide.de.html", "de"),
+            (Self::Guide, "fr") => ("help/guide.fr.html", "fr"),
+            (Self::Guide, _) => ("help/guide.html", "en"),
+            (Self::Privacy, "de") => ("help/privacy.de.html", "de"),
+            (Self::Privacy, "fr") => ("help/privacy.fr.html", "fr"),
+            (Self::Privacy, _) => ("help/privacy.html", "en"),
         }
+    }
+
+    pub async fn fetch(self, language: &str) -> Answer<Translation> {
+        let (file, language) = self.file(language);
+        Ok(Translation {
+            language,
+            html: api::fetch_text(file).await?.into(),
+        })
     }
 
     pub fn title(self) -> &'static str {
@@ -60,6 +75,13 @@ impl Text {
             Self::Privacy => "privacy",
         }
     }
+}
+
+/// A text in one of its languages.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Translation {
+    pub language: &'static str,
+    pub html: Rc<str>,
 }
 
 /// Reads a text, leaves out what the form does not have and fills in the lists of ERNIE.
@@ -147,6 +169,8 @@ fn define(page: &Document, place: &Node, rows: Vec<(String, String)>) {
     let Some(list) = add(place, "dl", "") else {
         return;
     };
+    // ERNIE only has them in English.
+    let _ = list.set_attribute("lang", "en");
     for (name, description) in rows {
         add(&list, "dt", &name);
         add(
@@ -176,7 +200,7 @@ fn contents(page: &Document) -> Vec<(String, String)> {
 pub fn TextPage(text: Text, config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
     let lists = use_context::<Lists>();
-    let mut loaded = use_resource(move || api::fetch_text(text.file()));
+    let mut loaded = use_resource(move || async move { text.fetch(&i18n.language()).await });
     let instance_title = config.instance_title.clone();
     let is_wide = use_hook(|| browser::matches("(min-width: 60rem)"));
     use_effect(move || {
@@ -185,11 +209,13 @@ pub fn TextPage(text: Text, config: ClientConfig) -> Element {
     });
     let page = use_memo(move || {
         let loaded = loaded.read();
-        let html = loaded.as_ref()?.as_ref().ok()?;
+        let Ok(Translation { language, html }) = loaded.as_ref()? else {
+            return None;
+        };
         let parts = Part::needed(config.variant, &Dataset::default());
         let page = prepare(html, &config, &parts, lists)?;
         let body = page.body()?.inner_html();
-        Some((contents(&page), body))
+        Some((*language, contents(&page), body))
     });
     // The browser looked for the place in the address before the text was there.
     use_effect(move || {
@@ -204,15 +230,16 @@ pub fn TextPage(text: Text, config: ClientConfig) -> Element {
     rsx! {
         main { id: "form", class: "page-width page-main", tabindex: "-1",
             match (&*page.read(), &*loaded.read()) {
-                (Some((contents, body)), _) => rsx! {
+                (Some((language, contents, body)), _) => rsx! {
                     div { class: "guide-page",
                         nav { class: "guide-contents", "aria-label": i18n.t("relmo.guide.contents"),
                             if text == Text::Guide {
-                                Search {}
+                                // The places that it found are gone with the old text.
+                                Search { key: "{language}" }
                             }
                             details { open: is_wide,
                                 summary { {i18n.t("relmo.guide.contents")} }
-                                ul { lang: "en",
+                                ul { lang: *language,
                                     for (id , name) in contents {
                                         li { key: "{id}",
                                             a { class: "link", href: "{text.view()}#{id}", "{name}" }
@@ -221,7 +248,12 @@ pub fn TextPage(text: Text, config: ClientConfig) -> Element {
                                 }
                             }
                         }
-                        article { id: "guide", class: "guide section guide-text", lang: "en", dangerous_inner_html: "{body}" }
+                        div {
+                            if text == Text::Privacy && *language != "en" {
+                                p { class: "notice mb-4", {i18n.t("relmo.guide.translation")} }
+                            }
+                            article { id: "guide", class: "guide section guide-text", lang: *language, dangerous_inner_html: "{body}" }
+                        }
                     }
                 },
                 (None, Some(Err(_))) => rsx! {

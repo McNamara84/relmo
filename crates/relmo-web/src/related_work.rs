@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 use relmo_core::dataset::RelatedWork;
 use relmo_core::gravity::SourceType;
-use relmo_core::identifier::{Recognised, has_check_digit, recognise};
+use relmo_core::identifier::{Recognised, bare, has_check_digit, recognise};
 use relmo_core::validation::{Issue, Mistake, Place};
 use relmo_core::vocabulary::{IdentifierType, RelationType};
 
@@ -22,7 +22,7 @@ const PAUSE: u32 = 300;
 /// Whether an identifier looks as ERNIE wants it for this type. Types that ERNIE does not
 /// offer, and all of them before its list has arrived, cannot be checked.
 pub fn has_format(identifier: &str, kind: IdentifierType, kinds: &[IdentifierKind]) -> bool {
-    let identifier = identifier.trim();
+    let identifier = bare(identifier, kind);
     let is_known = |row: &&IdentifierKind| row.kind == kind;
     kinds.iter().find(is_known).is_none_or(|row| {
         has_check_digit(identifier, kind) && browser::fits(&row.pattern, identifier)
@@ -70,7 +70,7 @@ pub fn format_issues(form: Form, lists: Lists) -> Vec<Issue> {
 
 /// Works out the type of an identifier, if necessary with the help of its registry.
 async fn detect(identifier: String, kinds: &[IdentifierKind]) -> Option<IdentifierType> {
-    let fits = |row: &&IdentifierKind| browser::fits(&row.pattern, identifier.trim());
+    let fits = |row: &&IdentifierKind| browser::fits(&row.pattern, bare(&identifier, row.kind));
     let fitting: Vec<_> = kinds.iter().filter(fits).map(|row| row.kind).collect();
     match recognise(&identifier, &fitting) {
         Recognised::Unknown => None,

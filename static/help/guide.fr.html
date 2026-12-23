@@ -1,0 +1,681 @@
+<!-- The guide in French, a translation of guide.html. It needs the same elements in the same order, a test compares them. -->
+<div id="help-introduction">
+  <h2>Introduction</h2>
+  <p>Vous pouvez utiliser l’éditeur de métadonnées en français, en anglais et en allemand. Choisissez la langue dans le menu en haut à droite. Ce guide et l’aide suivent votre choix. Le formulaire doit toutefois être rempli en anglais.</p>
+  <p>Dans le menu <strong>Mode</strong>, choisissez <strong>Clair</strong>, <strong>Sombre</strong> ou <strong>Automatique</strong>. Automatique suit la préférence de couleur de votre système et change avec elle. Votre choix est enregistré dans ce navigateur et s’applique aussi à ce guide.</p>
+  <p>Le menu <strong>Aide</strong> permet de masquer et d’afficher les boutons d’aide à côté des champs et des titres. Votre choix est enregistré dans ce navigateur. Le menu <strong>Aide</strong> et les liens vers ce guide restent toujours disponibles.</p>
+  <p>Cliquez sur le numéro de version en bas de la page pour ouvrir le journal des modifications. Des informations sur l’éditeur de métadonnées se trouvent sous <strong>Aide → À propos</strong>.</p>
+</div>
+<div id="help-file-exchange">
+  <h2>Enregistrer, charger et soumettre</h2>
+  <p><strong>Enregistrer en XML</strong> télécharge l’état actuel du formulaire sous forme de fichier XML. C’est le format recommandé, car il contient tout ce que vous avez saisi. Le formulaire n’a pas besoin d’être complet.</p>
+  <p><strong>Enregistrer en JSON-LD</strong> télécharge les métadonnées DataCite au format JSON-LD. Ce format ne contient que ce que le modèle de données liées de DataCite peut représenter. Les autres informations n’y figurent pas et restent vides lorsque vous chargez de nouveau le fichier.</p>
+  <p>La fenêtre <strong>Charger</strong> accepte les deux types de fichiers. Le fichier remplace tout ce qui se trouve dans le formulaire. Si un fichier contient des informations pour lesquelles le formulaire n’a pas de champ, une liste indique ce qui n’a pas été repris.</p>
+  <h3>Sauvegarde automatique</h3>
+  <p>L’éditeur enregistre un brouillon sur le serveur dès que vous faites une pause de trois secondes, et au moins toutes les dix secondes pendant que vous continuez à écrire. Le bas de la page indique quand cela a eu lieu. Si vos dernières modifications n’ont pas pu être enregistrées, le navigateur vous avertit avant que vous ne quittiez la page. Si vous revenez avec le même navigateur, vous pouvez restaurer le brouillon ou le supprimer. Cela fonctionne jusqu’à ce que vous quittiez complètement le navigateur ; enregistrez donc un fichier XML avant une pause plus longue. Les brouillons sont effacés au bout de 30 jours, après une soumission réussie et lorsque vous réinitialisez le formulaire.</p>
+  <h3>Supprimer des entrées</h3>
+  <p>Si vous supprimez une entrée par erreur, choisissez <strong>Annuler</strong> dans le message qui apparaît. Il reste affiché pendant 30 secondes.</p>
+  <h3>Soumettre</h3>
+  <p><strong>Soumettre</strong> envoie les métadonnées à l’équipe de curation des données des GFZ Data Services. S’il manque quelque chose, une liste vous mène aux champs concernés. Vous pouvez ensuite indiquer l’urgence de la publication, donner l’adresse de vos données et joindre une description des données.</p>
+</div>
+<div id="help-resourceinformation">
+  <div id="help-resourceinformation-fg">
+    <h2>Informations sur la ressource</h2>
+    <p>Indiquez ici les informations essentielles telles que l’année de publication, le type de ressource, la langue et le titre (obligatoires). Laissez le DOI vide, sauf si vous soumettez une nouvelle version d’un jeu de données publié ; le GFZ l’enregistre après la soumission. Les années s’écrivent au format AAAA (1901–2155). Le titre décrit les données, pas l’article.</p>
+    <h3>Réutiliser les métadonnées d’un DOI existant</h3>
+    <p>Si une publication existante a des métadonnées similaires, saisissez son DOI ou son lien doi.org dans le champ de recherche en haut de cette section. RELMO cherche ses métadonnées publiques auprès de <a href="https://datacite.org/" target="_blank" rel="noopener noreferrer">DataCite</a> et remplit les champs pris en charge après que vous avez confirmé l’aperçu. Vous gagnez du temps lorsque des publications d’un même projet ou des versions d’un jeu de données partagent des informations.</p>
+    <ul>
+      <li>Seules les publications ayant un enregistrement DataCite public permettent d’importer des métadonnées.</li>
+      <li>Les valeurs importées, y compris les types de titres, correspondent à l’enregistrement DataCite public. Elles peuvent différer de celles de la page de la publication.</li>
+      <li>Les affiliations des auteurs sont aussi importées lorsqu’elles n’ont pas d’identifiant ROR.</li>
+      <li>Les personnes de contact de l’enregistrement sont marquées automatiquement. Si un contact correspond sans ambiguïté à un auteur, cet auteur est marqué ; sinon, le contact apparaît parmi les contributeurs.</li>
+      <li>L’adresse e-mail et le site web restent vides après l’importation. Saisissez vous-même les coordonnées pour cette soumission. Une adresse e-mail est obligatoire pour un contact, le site web est facultatif.</li>
+      <li>Vérifiez les champs importés ; certaines informations doivent peut-être être modifiées ou saisies à la main.</li>
+      <li>Le DOI d’origine reste visible dans le champ de recherche après l’importation. Le champ DOI de la soumission reste vide.</li>
+    </ul>
+    <h3>Éditeur</h3>
+    <p>Veuillez noter que l’éditeur est nommé dans la citation du jeu de données, comme le demandent les recommandations de citation de DataCite. Par défaut, il s’agit de GFZ Data Services. Si ce n’est pas le cas pour vous (par exemple dans certains projets de coopération), veuillez nous contacter.</p>
+  </div>
+  <div id="help-resourceinformation-doi">
+    <h3>DOI</h3>
+    <p>Le DOI est un identifiant unique au format 10.ORGANISATION/ID. La recherche de DOI distincte en haut de cette section permet d’importer des métadonnées sans copier ce DOI dans le champ de la soumission.</p>
+    <p><strong>Laissez le DOI de la soumission vide pour demander un nouveau DOI de GFZ Data Services.</strong> N’utilisez <strong>Modifier le DOI de la soumission</strong> que si vous soumettez une nouvelle version majeure d’un DOI GFZ existant commençant par 10.5880. RELMO le vérifie auprès des métadonnées publiques de DataCite et le transmet à la curation manuelle pour examen. DataCite recommande un nouvel identifiant pour un changement de version majeure ; l’équipe de curation décide comment enregistrer la nouvelle version. RELMO ne modifie pas lui-même l’enregistrement DataCite publié. Si le DOI est introuvable, contactez l’équipe de curation des données. Les DOI d’autres éditeurs ne peuvent pas être utilisés dans ce champ.</p>
+    <div data-only="gem">
+      <p>Laissez ce champ vide si votre modèle n’a pas encore de DOI : GFZ Data Services reçoit alors l’e-mail de soumission habituel et réserve un DOI ; l’équipe ICGEM attend ce DOI avant de charger le modèle dans la base de données ICGEM. Si vous saisissez un DOI existant, seule l’équipe ICGEM est prévenue et le chargement peut commencer tout de suite.</p>
+    </div>
+  </div>
+  <div id="help-resourceinformation-publicationyear">
+    <h3>Année de publication</h3>
+    <p>L’année où les données ont été ou seront rendues publiques. Pour les jeux de données, « publier » signifie mettre les données à la disposition de la communauté scientifique à une date précise. Les valeurs entre 1901 et 2155 au format AAAA sont autorisées.</p>
+    <ul>
+      <li>Si cette date ne peut pas être déterminée, utilisez la date d’enregistrement.</li>
+      <li>Si un embargo est en vigueur, utilisez la date à laquelle il prend fin.</li>
+      <li>S’il n’y a pas d’année de publication habituelle, utilisez la date qui convient le mieux à une citation.</li>
+    </ul>
+  </div>
+  <div id="help-resourceinformation-resourcetype">
+    <h3>Type de ressource</h3>
+    <p>Veuillez indiquer ici le type du jeu de données.</p>
+    <p>Les types de ressources disponibles sont :</p>
+    <div data-list="resource-types"></div>
+    <p>Lorsque c’est possible, les définitions reposent sur les <a href="https://datacite-metadata-schema.readthedocs.io/en/4.7/appendices/appendix-1/resourceTypeGeneral/" target="_blank" rel="noopener noreferrer">définitions des types de ressources de DataCite</a> afin d’assurer la compatibilité.</p>
+  </div>
+  <div id="help-resourceinformation-version">
+    <h3>Version</h3>
+    <p>Le numéro de version de la ressource. RELMO accepte la forme <em>majeure.mineure</em>, avec un ou plusieurs chiffres de chaque côté du point, par exemple <strong>1.4</strong> ou <strong>12.3</strong>. Une valeur comme 1.2.3 n’est pas acceptée. C’est une règle de cet éditeur qui suit la pratique suggérée dans la <a href="https://datacite-metadata-schema.readthedocs.io/en/4.7/properties/version/" target="_blank" rel="noopener noreferrer">documentation de DataCite 4.7</a> ; le schéma DataCite lui-même n’exige pas cette notation.</p>
+    <p><strong>Champ facultatif. En cas de doute, laissez-le vide.</strong> Lorsque vous soumettez un DOI GFZ existant, RELMO propose et exige la version majeure suivante : 2.4 devient 3.0 ; un DOI sans version publiée commence à 1.0. Cette soumission est transmise à la curation manuelle, qui examine l’enregistrement de la nouvelle version. Indiquer le DOI existant ne garantit pas que la nouvelle version majeure conservera ce DOI.</p>
+    <p>DataCite recommande d’enregistrer un nouvel identifiant pour un changement de version majeure. Les responsables de la ressource décident quels changements sont majeurs ou mineurs. AlternateIdentifier, RelatedIdentifier et Description peuvent fournir des informations supplémentaires sur les versions et les changements.</p>
+  </div>
+  <div id="help-resourceinformation-language">
+    <h3>Langue du jeu de données</h3>
+    <p>La langue principale du jeu de données. Choisissez-la dans la liste des langues prises en charge. Par défaut, c’est l’anglais.</p>
+  </div>
+  <div id="help-resourceinformation-title">
+    <h3>Titre</h3>
+    <p>Le titre du jeu de données. Veuillez noter que le titre doit décrire les données et ne pas répéter le titre de l’article correspondant ! Le premier champ est réservé au titre principal. Vous pouvez indiquer un titre supplémentaire si votre jeu de données est connu sous un autre nom ou dans une autre langue.</p>
+  </div>
+  <div id="help-resourceinformation-titletype">
+    <h4>Type de titre</h4>
+    <p>Indique de quel type de titre il s’agit. Il est obligatoire pour chaque titre, sauf le titre principal.</p>
+    <ul>
+      <li><strong lang="en">Alternative Title:</strong> Un autre titre sous lequel le jeu de données est connu.</li>
+      <li><strong lang="en">Subtitle:</strong> Un titre complémentaire qui précise le titre principal.</li>
+      <li><strong lang="en">Translated Title:</strong> Une version du titre dans une autre langue.</li>
+      <li><strong lang="en">Other:</strong> Un type de titre qui n’entre dans aucune des autres catégories.</li>
+    </ul>
+  </div>
+</div>
+<div id="help-rights">
+  <h2>Licences et droits</h2>
+  <p>Informations sur les droits du jeu de données. Conformément aux directives du GFZ sur la gestion des données de recherche et dans l’esprit de la science ouverte, nous recommandons si possible une licence Creative Commons Attribution 4.0 (CC-BY).</p>
+  <p>Choisissez d’abord un type de ressource. La liste montre alors les licences actuellement autorisées par ERNIE pour ce type de ressource et cet éditeur. CC-BY-4.0 n’est sélectionnée automatiquement que si elle est autorisée et si aucune licence n’a été choisie.</p>
+  <p>Une licence importée ou choisie auparavant qui n’est plus autorisée reste disponible pour les brouillons et les exports. Choisissez une licence autorisée avant de soumettre. Si aucune licence ne peut être chargée, réessayez plus tard ; aucune licence de remplacement n’est attribuée.</p>
+  <p>Les exemples suivants expliquent des licences courantes. La liste actuelle détermine lesquelles sont disponibles :</p>
+  <ul>
+    <li><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a> : autorise la libre utilisation, la diffusion et l’adaptation de l’œuvre à condition que l’auteur soit nommé.</li>
+    <li><a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial 4.0 International</a> : autorise l’utilisation, la diffusion et l’adaptation de l’œuvre à des fins non commerciales uniquement. <strong>Cette licence nécessite un accord préalable. Veuillez en discuter avec nous à l’avance.</strong></li>
+    <li><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Creative Commons Zero v1.0 Universal</a> : renonce à tous les droits sur l’œuvre, qui peut ainsi être utilisée sans aucune restriction.</li>
+    <li><a href="https://joinup.ec.europa.eu/sites/default/files/custom-page/attachment/2020-03/EUPL-1.2%20EN.txt" target="_blank" rel="noopener noreferrer">European Union Public License 1.2</a> : une licence open source avec copyleft élaborée par l’Union européenne pour favoriser la diffusion et l’utilisation de logiciels au sein de l’UE.</li>
+    <li><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache License 2.0</a> (pour les logiciels) : autorise la libre utilisation et la diffusion du code source à condition que les termes de la licence soient respectés.</li>
+    <li><a href="https://opensource.org/licenses/BSD-3-Clause" target="_blank" rel="noopener noreferrer">BSD 3-Clause License</a> (pour les logiciels) : une licence permissive qui autorise la redistribution et l’utilisation sous forme de code source ou binaire, avec ou sans modification, à certaines conditions.</li>
+    <li><a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT License</a> (pour les logiciels) : autorise la libre utilisation, la diffusion et la modification du code source à condition que les mentions de droit d’auteur soient conservées.</li>
+    <li><a href="https://www.gnu.org/licenses/gpl-3.0-standalone.html" target="_blank" rel="noopener noreferrer">GNU General Public License v3.0 or later</a> (pour les logiciels) : une licence open source avec copyleft qui garantit que le code source reste librement accessible et que les modifications sont publiées sous la même licence.</li>
+  </ul>
+</div>
+<div id="help-authors">
+  <div id="help-authors-fg">
+    <h2>Auteurs</h2>
+    <p>Veuillez saisir dans cette liste tous les auteurs du jeu de données. Une personne a besoin d’un nom de famille ; le prénom et l’ORCID sont facultatifs. Si vous saisissez un ORCID, le nom et les affiliations sont repris du profil ORCID lorsqu’ils y figurent. Une institution a besoin d’un nom.</p>
+    <p>Utilisez <strong>Ajouter une personne</strong> et <strong>Ajouter une institution</strong> pour créer des entrées. Le crayon ouvre et referme une entrée. Tant qu’une entrée ne contient que des affiliations, vous pouvez passer de personne à institution et inversement. Un nom, un ORCID et des coordonnées verrouillent le type afin de protéger ces champs.</p>
+    <p>Vous pouvez changer l’ordre en faisant glisser une entrée ou avec ses boutons fléchés. La citation du jeu de données suit cet ordre.</p>
+    <p><strong>Veuillez indiquer au moins un contact parmi les auteurs ou les contributeurs.</strong> Une personne parmi les auteurs devient un contact avec l’option <strong>Personne de contact</strong>, un contributeur avec le rôle <span lang="en">Contact Person</span>.</p>
+  </div>
+  <div id="help-author-orcid">
+    <h3>ORCID</h3>
+    <p>Identifie une personne de façon unique. Veuillez saisir un ORCID valide au format XXXX-XXXX-XXXX-XXXX (par exemple 0000-0001-5727-2427). Si vous n’avez pas encore d’ORCID iD, vous pouvez vous informer et vous inscrire <a href="https://orcid.org/register" target="_blank" rel="noopener noreferrer">ici</a>. Après la saisie d’un ORCID valide, l’éditeur essaie de remplir automatiquement les autres champs obligatoires. Le résultat dépend des informations du profil ORCID.</p>
+    <p>Vous pouvez aussi chercher un ORCID par nom. Le bouton de recherche ouvre une fenêtre qui affiche jusqu’à dix personnes du registre ORCID. Vous pouvez chercher par prénom, par nom ou par les deux.</p>
+    <p><strong>Champ facultatif.</strong></p>
+  </div>
+  <div id="help-author-affiliation">
+    <h3>Affiliation</h3>
+    <p>L’organisation ou l’institution à laquelle appartient une personne ou une institution.</p>
+    <p>Les suggestions de ROR apparaissent automatiquement à partir de trois caractères. Sélectionnez un résultat pour l’ajouter avec son identifiant ROR. Les flèches mettent une suggestion en évidence, Entrée la sélectionne. Si aucune suggestion n’est en évidence, Entrée ajoute votre texte sans identifiant ROR, tout comme « Ajouter sans identifiant ROR ». Échap ferme les suggestions sans modifier votre texte.</p>
+    <p>Les boutons à côté d’une affiliation permettent de la modifier, de la déplacer ou de la supprimer. Avant d’enregistrer ou de soumettre, confirmez ou abandonnez tout texte inachevé. Vous pouvez fermer l’entrée à tout moment ; le texte inachevé est conservé lorsque vous la rouvrez, ainsi que dans les brouillons.</p>
+    <p>Lorsque vous modifiez le texte d’une affiliation, elle garde son identifiant ROR. Pour ajouter une autre organisation, saisissez-la comme nouvelle affiliation.</p>
+    <h3>Identifiant ROR</h3>
+    <p>Les données des affiliations proviennent du <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. L’identifiant ROR désigne les organisations du monde entier de façon unique et assure une attribution claire et cohérente. Lorsqu’un résultat ROR est sélectionné, vous pouvez modifier le nom affiché ; l’identifiant ROR enregistré reste lié à cette affiliation. Pour en savoir plus sur ROR, consultez <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+  <div id="help-author-institution-fg">
+    <h3>Institutions auteurs</h3>
+    <p>Il s’agit d’organisations, de projets ou de groupes qui doivent figurer comme auteurs du jeu de données. Ajoutez-les avec <strong>Ajouter une institution</strong>. Le nom de l’institution désigne l’auteur ; les affiliations décrivent les départements, instituts ou unités associés.</p>
+    <p><strong>Remarque sur la différence entre nom de l’institution et affiliation :</strong><br> Le <strong>nom de l’institution</strong> désigne l’institution ou l’organisation indiquée comme auteur. Une <strong>affiliation</strong> décrit en revanche un lien particulier au sein d’organisations ou entre elles. Plusieurs organisations peuvent avoir la même affiliation, et une organisation peut avoir plusieurs affiliations.</p>
+  </div>
+  <div id="help-contactperson-email">
+    <h3>Personne(s) de contact</h3>
+    <p>Une personne qui sait comment accéder à la ressource, résoudre des problèmes ou répondre à d’autres questions à son sujet. Il peut aussi s’agir du point de contact d’une organisation qui contrôle l’accès à la ressource. Veuillez choisir au moins un contact parmi les auteurs ou les contributeurs.</p>
+    <p>Marquez une personne parmi les auteurs avec <strong>Personne de contact</strong> ou choisissez le rôle <span lang="en">Contact Person</span> pour un contributeur. Un contact a besoin d’un nom et d’une adresse e-mail valide avant la soumission. Le site web est facultatif.</p>
+    <p>Lorsque vous réutilisez les métadonnées d’un DOI, RELMO importe aussi les rôles de contact publiés. L’adresse e-mail et le site web restent vides. Saisissez l’adresse e-mail qui convient à cette soumission et, si vous le souhaitez, un site web.</p>
+    <h4>Adresse e-mail</h4>
+    <p>Veuillez indiquer une adresse e-mail valide (par exemple name@institution.org). D’autres personnes peuvent utiliser cette adresse pour poser des questions sur le jeu de données.</p>
+    <p><strong>Champ obligatoire.</strong></p>
+  </div>
+  <div id="help-contactperson-website">
+    <h4>Site web</h4>
+    <p>Un site web professionnel ou spécialisé, pas un site privé. Un site web, par exemple celui de votre institution, offre un moyen de contact supplémentaire en cas de questions. Si vous omettez <code>https://</code>, l’éditeur l’ajoute dans les fichiers.</p>
+    <p><strong>Champ facultatif.</strong></p>
+  </div>
+</div>
+<div data-only="laboratories">
+  <div id="help-originatinglaboratory">
+    <div id="help-originatinglaboratory-fg">
+      <h2>Laboratoire d’origine</h2>
+      <p>Veuillez indiquer le laboratoire d’où proviennent les données. C’est essentiel pour retrouver les publications de données d’un laboratoire et pour rendre vos données plus faciles à trouver.<br> Vous pouvez choisir dans une liste des EPOS Multi-Scale Laboratories. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">Cette liste</a> est fournie et tenue à jour par l’université d’Utrecht.</p>
+    </div>
+    <div id="help-originatinglaboratory-name">
+      <h3>Nom du laboratoire d’origine</h3>
+      <p>Cliquez dans le champ pour parcourir la liste des Multi-Scale Laboratories ou commencez à taper pour la filtrer.</p>
+    </div>
+  </div>
+</div>
+<div id="help-contributors">
+  <div id="help-contributors-fg">
+    <h2>Contributeurs</h2>
+    <p>Utilisez <strong>Ajouter une personne</strong> ou <strong>Ajouter une institution</strong> pour ajouter les contributeurs dans l’ordre où ils doivent apparaître dans les métadonnées. Vous pouvez déplacer, modifier ou supprimer chaque entrée. Cette section est facultative.</p>
+    <p>Tant qu’une entrée ne contient que des affiliations, vous pouvez passer de personne à institution et inversement. Un nom, un ORCID, des coordonnées et des rôles verrouillent le type.</p>
+    <p>Choisissez le rôle <span lang="en">Contact Person</span> pour faire d’une personne un contact. Un contact a besoin d’un nom et d’une adresse e-mail valide avant la soumission. Un seul contact suffit, parmi les auteurs ou parmi les contributeurs.</p>
+    <div data-only="institution-contact">
+      <p>Les institutions contributrices peuvent aussi avoir le rôle <span lang="en">Contact Person</span>.</p>
+    </div>
+  </div>
+</div>
+<div id="help-contributorpersons">
+  <div id="help-contributorpersons-fg">
+    <h2>Champs pour les personnes contributrices</h2>
+    <p>Une personne contributrice a collecté, géré ou diffusé les données de la ressource ou a contribué d’une autre manière à son élaboration. Ajoutez-la dans la section Contributeurs avec <strong>Ajouter une personne</strong>.</p>
+    <p>Les contributeurs permettent de mentionner d’autres personnes ou institutions liées au jeu de données que vous ne citeriez normalement pas comme auteurs. Ils n’apparaissent pas dans la citation, mais restent toujours liés au jeu de données et peuvent être trouvés comme tous les autres champs de métadonnées.</p>
+    <p><strong>Champ facultatif.</strong></p>
+  </div>
+  <div id="help-contributorpersons-orcid">
+    <h3>ORCID</h3>
+    <p>Identifie une personne de façon unique. Veuillez saisir un ORCID valide au format XXXX-XXXX-XXXX-XXXX (par exemple 0000-0001-5727-2427). Vous trouverez l’ORCID de vos collègues sur la <a href="https://orcid.org/orcid-search/search" target="_blank" rel="noopener noreferrer">page de recherche d’ORCID</a>. Après la saisie d’un ORCID valide, l’éditeur essaie de remplir automatiquement les autres champs obligatoires. Le résultat dépend des informations du profil ORCID.</p>
+    <p>Vous pouvez aussi chercher un ORCID par nom. Le bouton de recherche ouvre une fenêtre qui affiche jusqu’à dix personnes du registre ORCID. Vous pouvez chercher par prénom, par nom ou par les deux.</p>
+    <p><strong>Champ facultatif.</strong></p>
+  </div>
+  <div id="help-contributorpersons-role">
+    <h3>Rôles</h3>
+    <p>Le rôle de la ou des personnes dans la création de la ressource. Veuillez choisir un ou plusieurs rôles dans la liste contrôlée de DataCite. Les rôles y portent des noms anglais.</p>
+    <ul>
+      <li><strong lang="en">Data Collector:</strong> Personne chargée de trouver ou de collecter les données selon les consignes des auteurs ou de la direction du projet (Principal Investigator, PI).</li>
+      <li><strong lang="en">Data Curator:</strong> Personne chargée d’examiner, de compléter, de nettoyer ou d’harmoniser les métadonnées et les données associées soumises en vue de leur stockage, de leur utilisation et de leur maintenance dans un centre de données ou un entrepôt. Alors que le « Data Manager » s’occupe de la maintenance numérique, le rôle du « Data Curator » porte sur la qualité du contenu et des métadonnées. Il s’agit notamment de vérifier si le jeu de données est complet, avec tous les fichiers et composants décrits, si les métadonnées suivent les systèmes et schémas appropriés et si des métadonnées spécialisées sont nécessaires pour accroître leur utilité et garantir l’accès à d’autres disciplines, ainsi que de déterminer comment les métadonnées correspondent aux moteurs de recherche, aux bases de données et aux flux automatisés.</li>
+      <li><strong lang="en">Data Manager:</strong> Personne responsable de la maintenance de la ressource achevée. Son travail garantit que la ressource est régulièrement adaptée aux évolutions des logiciels et du matériel, qu’elle reste disponible ou protégée contre tout accès non autorisé, qu’elle est stockée selon les normes du secteur et traitée conformément aux exigences de gestion documentaire applicables.</li>
+      <li><strong lang="en">Editor:</strong> Personne qui supervise les détails du format de publication de la ressource. Remarque : si cette personne doit être citée à la place de plusieurs auteurs, son nom peut être indiqué comme auteur, suivi de « (Ed.) ».</li>
+      <li><strong lang="en">Producer:</strong> En général, une personne ou une organisation responsable de la conception artistique et de la forme d’un produit médiatique. Dans le domaine des données, il peut s’agir d’une entreprise.</li>
+      <li><strong lang="en">Project Leader:</strong> Personne officiellement désignée pour diriger l’équipe ou la sous-équipe du projet qui a joué un rôle déterminant dans l’élaboration de la ressource.</li>
+      <li><strong lang="en">Project Manager:</strong> Personne officiellement chargée de la gestion d’un projet. Un projet peut comprendre une ou plusieurs équipes et sous-équipes. La gestion de projet comporte en général plus de responsabilités administratives que de participation au travail lui-même.</li>
+      <li><strong lang="en">Member:</strong> Personne figurant sur la liste des membres d’un projet ou d’une équipe de projet. Ce terme n’indique pas nécessairement la qualité, l’ampleur ou le contenu de sa participation.</li>
+      <li><strong lang="en">Related Person:</strong> Personne sans rôle précisément défini dans l’élaboration de la ressource, mais que l’auteur souhaite mentionner. Il peut s’agir par exemple d’un mentor intellectuel de l’auteur ou d’une personne qui fait référence dans la discipline ou le domaine.</li>
+      <li><strong lang="en">Researcher:</strong> Personne ayant participé à l’analyse des données ou des résultats d’une expérience ou d’une étude. Il peut s’agir d’un stagiaire ou d’un assistant des auteurs qui a aidé à la recherche sans que sa contribution soit assez importante pour être cité comme auteur.</li>
+      <li><strong lang="en">Rights Holder:</strong> Personne qui détient ou gère des droits de propriété sur la ressource, y compris les droits de propriété intellectuelle.</li>
+      <li><strong lang="en">Sponsor:</strong> Personne qui a passé un contrat ou sous l’égide de laquelle une œuvre a été écrite, imprimée, publiée ou élaborée. Cela comprend les organisations qui apportent un soutien en nature, par un don ou en mettant à disposition du personnel, des locaux ou des instruments nécessaires à l’élaboration de la ressource.</li>
+      <li><strong lang="en">Supervisor:</strong> Personne responsable d’un ou de plusieurs groupes ou équipes qui travaillent à la ressource, ou d’une ou de plusieurs étapes de son élaboration.</li>
+      <li><strong lang="en">WorkPackage Leader:</strong> Un lot de travaux est un produit de données reconnu qui n’est pas entièrement inclus dans la publication. Il peut contenir des notes, des documents écartés, etc. Cette personne veille à ce que le contenu, les versions et la disponibilité du lot de travaux soient assurés pendant l’élaboration de la ressource.</li>
+      <li><strong lang="en">Other:</strong> Toute personne ayant contribué de manière significative à l’élaboration ou à la maintenance de la ressource, mais dont la contribution ne correspond à aucun des autres rôles.</li>
+    </ul>
+  </div>
+  <div id="help-contributorpersons-affiliation">
+    <h3>Affiliation</h3>
+    <p>L’organisation ou l’institution à laquelle appartient la personne.</p>
+    <p>Les suggestions de ROR apparaissent automatiquement à partir de trois caractères. Sélectionnez un résultat pour l’ajouter avec son identifiant ROR. Les flèches mettent une suggestion en évidence, Entrée la sélectionne. Si aucune suggestion n’est en évidence, Entrée ajoute votre texte sans identifiant ROR, tout comme « Ajouter sans identifiant ROR ». Échap ferme les suggestions sans modifier votre texte.</p>
+    <p>Les boutons à côté d’une affiliation permettent de la modifier, de la déplacer ou de la supprimer. Lorsque vous modifiez le texte, elle garde son identifiant ROR.</p>
+    <p>Avant d’enregistrer ou de soumettre, confirmez ou abandonnez tout texte inachevé. Vous pouvez fermer l’entrée à tout moment ; le texte inachevé est conservé lorsque vous la rouvrez, ainsi que dans les brouillons.</p>
+    <h3>Identifiant ROR</h3>
+    <p>Les données des affiliations proviennent du <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. L’identifiant ROR désigne les organisations du monde entier de façon unique et assure une attribution claire et cohérente. Pour en savoir plus sur ROR, consultez <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+</div>
+<div id="help-contributorinstitutions">
+  <div id="help-contributorinstitutions-fg">
+    <h2>Champs pour les institutions contributrices</h2>
+    <p>Une institution contributrice a collecté, géré ou diffusé les données de la ressource ou a contribué d’une autre manière à son élaboration. Ajoutez-la dans la section Contributeurs avec <strong>Ajouter une institution</strong>.</p>
+    <p>Les contributeurs permettent de mentionner d’autres personnes ou institutions liées au jeu de données que vous ne citeriez normalement pas comme auteurs. Ils n’apparaissent pas dans la citation, mais restent toujours liés au jeu de données et peuvent être trouvés comme tous les autres champs de métadonnées.</p>
+    <p><strong>Champ facultatif.</strong></p>
+  </div>
+  <div id="help-contributorinstitutions-organisationname">
+    <h3>Nom de l’institution</h3>
+    <p>Le nom de l’institution.</p>
+  </div>
+  <div id="help-contributorinstitutions-organisationrole">
+    <h3>Rôles</h3>
+    <p>Le rôle de l’organisation ou des organisations dans la création de la ressource. Veuillez choisir un ou plusieurs rôles dans la liste contrôlée de DataCite. Les rôles y portent des noms anglais :</p>
+    <ul>
+      <li><strong lang="en">Data Collector:</strong> Institution chargée de trouver ou de collecter les données selon les consignes des auteurs ou de la direction du projet (Principal Investigator, PI).</li>
+      <li><strong lang="en">Data Manager:</strong> Institution responsable de la maintenance de la ressource achevée. Son travail garantit que la ressource est régulièrement adaptée aux évolutions des logiciels et du matériel, qu’elle reste disponible ou protégée contre tout accès non autorisé, qu’elle est stockée selon les normes du secteur et traitée conformément aux exigences de gestion documentaire applicables.</li>
+      <li><strong lang="en">Distributor:</strong> Institution chargée de produire ou de diffuser des copies de la ressource sous forme électronique ou imprimée. Si une œuvre est conservée dans plusieurs archives ou entrepôts, chacun peut être cité comme distributeur.</li>
+      <li><strong lang="en">Hosting Institution:</strong> En général, l’organisation qui rend la ressource disponible sur Internet grâce à son matériel, à ses logiciels et à son exploitation. Ce rôle convient aussi à une organisation qui conserve les données hors ligne. Si vos données proviennent d’un laboratoire, veuillez indiquer le nom du laboratoire (avec son affiliation) comme contributeur avec le rôle « HostingInstitution ». Il peut y avoir deux institutions d’hébergement si les données ou l’œuvre sont conservées dans les deux. Il s’agit souvent d’un centre de données.</li>
+      <li><strong lang="en">Producer:</strong> En général, une organisation responsable de la conception artistique et de la forme d’un produit médiatique. Dans le domaine des données, il peut s’agir d’une entreprise.</li>
+      <li><strong lang="en">Registration Agency:</strong> Institution ou organisation officiellement chargée par une Registration Authority de tâches précises dans un domaine de compétence défini. DataCite est une Registration Agency de l’International DOI Foundation (IDF). L’une des tâches de DataCite est d’attribuer des préfixes DOI aux organismes d’attribution, qui donnent ensuite la chaîne complète à leurs clients, transmettent les métadonnées au registre DataCite, etc.</li>
+      <li><strong lang="en">Registration Authority:</strong> Organisme de normalisation dont les Registration Agencies tiennent leur reconnaissance officielle et leurs directives. L’IDF est la Registration Authority de l’Organisation internationale de normalisation (ISO) pour les Digital Object Identifiers.</li>
+      <li><strong lang="en">Research Group:</strong> Désigne en général un groupe de personnes au sein d’un laboratoire, d’un département ou d’une division, avec un domaine d’activité défini. Il peut être plus spécialisé qu’une équipe de projet et avoir moins de responsabilités administratives, mais pas nécessairement.</li>
+      <li><strong lang="en">Rights Holder:</strong> Institution qui détient ou gère des droits de propriété sur la ressource, y compris les droits de propriété intellectuelle.</li>
+      <li><strong lang="en">Sponsor:</strong> Organisation qui a passé un contrat ou sous l’égide de laquelle une œuvre a été écrite, imprimée, publiée ou élaborée. Cela comprend les organisations qui apportent un soutien en nature, par un don ou en mettant à disposition du personnel, des locaux ou des instruments nécessaires à l’élaboration de la ressource.</li>
+      <li><strong lang="en">Other:</strong> Toute institution ayant contribué de manière significative à l’élaboration ou à la maintenance de la ressource, mais dont la contribution ne correspond à aucun des autres rôles.</li>
+    </ul>
+  </div>
+  <div id="help-contributorinstitutions-affiliation">
+    <h3>Affiliation</h3>
+    <p>L’organisation ou l’institution à laquelle appartient l’institution.</p>
+    <p>Les suggestions de ROR apparaissent automatiquement à partir de trois caractères. Sélectionnez un résultat pour l’ajouter avec son identifiant ROR. Les flèches mettent une suggestion en évidence, Entrée la sélectionne. Si aucune suggestion n’est en évidence, Entrée ajoute votre texte sans identifiant ROR, tout comme « Ajouter sans identifiant ROR ». Échap ferme les suggestions sans modifier votre texte.</p>
+    <p>Les boutons à côté d’une affiliation permettent de la modifier, de la déplacer ou de la supprimer. Lorsque vous modifiez le texte, elle garde son identifiant ROR.</p>
+    <p>Avant d’enregistrer ou de soumettre, confirmez ou abandonnez tout texte inachevé. Vous pouvez fermer l’entrée à tout moment ; le texte inachevé est conservé lorsque vous la rouvrez, ainsi que dans les brouillons.</p>
+    <h3>Identifiant ROR</h3>
+    <p>Les données des affiliations proviennent du <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. L’identifiant ROR désigne les organisations du monde entier de façon unique et assure une attribution claire et cohérente. Pour en savoir plus sur ROR, consultez <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+</div>
+<div id="help-descriptions">
+  <div id="help-descriptions-fg">
+    <h2>Descriptions</h2>
+    <p>Remplir les champs de description rend votre publication de données beaucoup plus facile à trouver.<br> Le résumé est obligatoire, car (tout comme celui d’un article) il aide les autres scientifiques à trouver vos données et à décider si la ressource mérite d’être étudiée de plus près, réutilisée ou validée.<br> <strong>N’oubliez pas que les descriptions doivent décrire la ressource elle-même et non l’article correspondant.</strong></p>
+  </div>
+  <div id="help-description-abstract">
+    <h3>Résumé</h3>
+    <p>Une brève description de la ressource et du contexte dans lequel elle a été créée. <strong>N’oubliez pas que ce résumé décrit la ressource elle-même et ne doit pas simplement reprendre le résumé d’un article correspondant.</strong><br> Lorsque vous rédigez le résumé, tenez compte des points suivants :</p>
+    <ul>
+      <li>Il s’adresse à l’ensemble de la communauté scientifique, pas seulement à votre propre domaine.</li>
+      <li>Même si votre résumé doit être centré sur les données, nous recommandons de commencer par l’objectif initial de la collecte des données et une courte introduction au projet ou à la méthode. Veuillez ne pas indiquer ici le résumé de l’article.</li>
+      <li>Veuillez décrire techniquement comment les données ont été produites (par exemple échantillonnage, lieu, méthode d’analyse, limites de détection, étapes de traitement, conversions), nommer les partenaires et institutions partenaires et résumer les jeux de données contenus dans cette publication (par exemple <span lang="en">“7 boreholes reaching depths from 2-14 m”</span> ou <span lang="en">“This dataset encompasses broadband seismic data from c. 20 stations in Northern Chile, recorded since 2006”</span> ou <span lang="en">“… paleomagnetic and rock magnetic dataset from two Calypso giant piston cores collected at the crest of the Bellsund (GS191-01PC) and Isfjorden (GS191-02PC) sediment drifts during the Eurofleets-2 PREPARED cruise, on board the R/V G.O. Sars (Lucchi et al., 2014).”</span>).</li>
+      <li>Veuillez préciser les formats et la forme des données (par exemple plusieurs jeux de données séparés ou des fichiers regroupés, comme un dossier ZIP). Pour les structures de dossiers (ZIP) complexes, nous recommandons de présenter la liste des fichiers dans la description des données ou dans un document supplémentaire « List of files » (par exemple <a href="https://doi.org/10.5880/GFZ.4.1.2019.005" target="_blank" rel="noopener noreferrer">https://doi.org/10.5880/GFZ.4.1.2019.005</a>)</li>
+    </ul>
+  </div>
+  <div id="help-description-model" data-only="gem">
+    <h3>Descriptions du modèle</h3>
+    <p>Quatre textes supplémentaires peuvent décrire votre modèle de champ de gravité. Ils font partie des métadonnées que reçoit ICGEM, chacun sous son propre titre. Tous sont facultatifs :</p>
+    <ul>
+      <li><strong>Description générale du modèle :</strong> ce que le modèle représente, à quoi il sert et ce qui le distingue des modèles précédents.</li>
+      <li><strong>Données d’entrée :</strong> les observations et les modèles utilisés pour le calcul. Veuillez aussi indiquer chacun d’eux dans la section Sources de données.</li>
+      <li><strong>Procédures de traitement :</strong> comment les données d’entrée ont été préparées, pondérées et combinées.</li>
+      <li><strong>Particularités du champ de gravité obtenu :</strong> ce que les utilisateurs doivent savoir sur le résultat, par exemple sa précision dans différentes régions.</li>
+    </ul>
+  </div>
+  <div id="help-description-methods" data-description-slug="Methods">
+    <h3>Méthodes</h3>
+    <p>La méthodologie employée pour l’étude ou la recherche.</p>
+  </div>
+  <div id="help-description-technicalinfo" data-description-slug="TechnicalInfo">
+    <h3>Informations techniques</h3>
+    <p>Informations détaillées sur la conception, la mise en œuvre, le fonctionnement, l’utilisation ou la maintenance d’un processus, d’un système ou d’un instrument.</p>
+  </div>
+  <div id="help-description-seriesinformation" data-description-slug="SeriesInformation">
+    <h3>Informations de série</h3>
+    <p>Informations sur une série récurrente, telles que le volume, le numéro ou l’édition.</p>
+  </div>
+  <div id="help-description-tableofcontents" data-description-slug="TableOfContents">
+    <h3>Table des matières</h3>
+    <p>Une liste du contenu de la ressource.</p>
+  </div>
+  <div id="help-description-other" data-description-slug="Other">
+    <h3>Autre</h3>
+    <p>Autres informations de description qui n’entrent dans aucune catégorie existante.</p>
+  </div>
+</div>
+<div data-only="msl-keywords">
+  <div id="help-mslkeywords">
+    <div id="help-mslKeywords-keyword">
+      <h2>Mots-clés des EPOS Multi-Scale Laboratories</h2>
+      <p>Utilisez <strong>Ouvrir le thésaurus</strong> pour choisir des mots-clés dans l’arbre ou commencez à taper pour obtenir des suggestions. Ces termes nous aident beaucoup à trouver vos données et à les rendre visibles dans ce catalogue et sur le portail de données EPOS.</p>
+      <p>Les mots-clés proviennent des <a target="_blank" href="https://epos-msl.uu.nl/keyword-selector" rel="noopener noreferrer">vocabulaires des EPOS Multi-Scale Laboratories</a>, disponibles sur <a target="_blank" href="https://github.com/UtrechtUniversity/msl_vocabularies" rel="noopener noreferrer">GitHub</a>.</p>
+    </div>
+    <div id="help-mslKeywords-keywordviewer">
+      <h3>Mots-clés dans l’arbre</h3>
+      <p>Essayez de choisir des mots-clés aussi précis que possible. Vérifiez toujours s’il existe un mot-clé plus approprié plus bas dans la hiérarchie.</p>
+      <p>Cliquez sur un mot-clé muni d’une flèche pour voir les mots-clés plus précis en dessous. Les mots-clés sans flèche se choisissent en cliquant dessus. Pour choisir un mot-clé muni d’une flèche, cliquez sur sa case à cocher. Les noms des vocabulaires et des groupes n’ont pas de case à cocher, car ils ne décrivent pas un jeu de données.</p>
+      <p>Au clavier, les flèches parcourent l’arbre et ouvrent et ferment ses branches. La barre d’espace choisit un mot-clé.</p>
+      <p>Vous pouvez aussi utiliser la recherche en haut. Elle porte sur les mots-clés et leurs définitions.</p>
+    </div>
+  </div>
+</div>
+<div id="help-thesauriKeywords">
+  <h2>Mots-clés des thésaurus</h2>
+  <p>Les thésaurus fournissent des vocabulaires contrôlés pour décrire votre jeu de données avec des mots-clés normalisés. Ils rendent les métadonnées plus cohérentes et plus faciles à chercher et à trouver.</p>
+</div>
+<div data-thesaurus="platforms">
+  <div id="help-platformsKeywords">
+    <div id="help-gcmd-platforms-keyword">
+      <h2>GCMD Platforms Keywords</h2>
+      <p>Utilisez <strong>Ouvrir le thésaurus</strong> pour choisir des mots-clés dans l’arbre ou commencez à taper pour obtenir des suggestions.</p>
+      <p>Les GCMD Platforms indiquent avec quoi les données ont été acquises. Nous recommandons de choisir les mots-clés pertinents pour montrer comment votre jeu de données a été obtenu.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="instruments">
+  <div id="help-instrumentsKeywords">
+    <div id="help-gcmd-instruments-keyword">
+      <h2>GCMD Instruments Keywords</h2>
+      <p>Utilisez <strong>Ouvrir le thésaurus</strong> pour choisir des mots-clés dans l’arbre ou commencez à taper pour obtenir des suggestions.</p>
+      <p>Les GCMD Instruments précisent les outils utilisés pour la collecte des données. Choisissez les mots-clés appropriés pour que chacun comprenne comment vos données ont été mesurées ou observées.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="science_keywords">
+  <div id="help-scienceKeywords">
+    <div id="help-scienceKeywords-keyword">
+      <h2>GCMD Science Keywords</h2>
+      <p>Utilisez <strong>Ouvrir le thésaurus</strong> pour choisir des mots-clés dans l’arbre ou commencez à taper pour obtenir des suggestions.</p>
+      <p>Les GCMD Science Keywords sont essentiels pour les filtres du portail de métadonnées du GFZ. Nous vous recommandons donc vivement de choisir au moins un GCMD Science Keyword pour décrire votre jeu de données (vous pouvez en ajouter d’autres s’ils sont pertinents).</p>
+    </div>
+    <div id="help-keywords-keywordviewer">
+      <h3>Mots-clés dans l’arbre</h3>
+      <p>Essayez de choisir des mots-clés aussi précis que possible. Vérifiez toujours s’il existe un mot-clé plus approprié plus bas dans la hiérarchie.</p>
+      <p>Cliquez sur un mot-clé muni d’une flèche pour voir les mots-clés plus précis en dessous. Les mots-clés sans flèche se choisissent en cliquant dessus. Pour choisir un mot-clé muni d’une flèche, cliquez sur sa case à cocher. Les noms des vocabulaires et des groupes n’ont pas de case à cocher, car ils ne décrivent pas un jeu de données.</p>
+      <p>Au clavier, les flèches parcourent l’arbre et ouvrent et ferment ses branches. La barre d’espace choisit un mot-clé.</p>
+      <p>Vous pouvez aussi utiliser la recherche en haut. Elle porte sur les mots-clés et leurs définitions.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="chronostratigraphy">
+  <div id="help-chronostratigraphy">
+    <div id="help-chronostratigraphy-keyword">
+      <h2>ICS Chronostratigraphy</h2>
+      <p>Utilisez <strong>Ouvrir le thésaurus</strong> pour choisir des mots-clés dans l’arbre ou commencez à taper pour obtenir des suggestions.</p>
+      <p>La Charte chronostratigraphique internationale offre un cadre normalisé des unités de temps géologiques. Choisissez des termes chronostratigraphiques pour indiquer l’âge géologique ou la période de votre jeu de données.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="gemet">
+  <div id="help-gemet">
+    <div id="help-gemet-keyword">
+      <h2>GEMET Thesaurus</h2>
+      <p>Utilisez <strong>Ouvrir le thésaurus</strong> pour choisir des mots-clés dans l’arbre ou commencez à taper pour obtenir des suggestions.</p>
+      <p>GEMET (General European Multilingual Environmental Thesaurus) fournit une terminologie de l’environnement pour classer votre jeu de données. Choisissez des termes GEMET pour rendre les données de recherche liées à l’environnement plus faciles à trouver.</p>
+    </div>
+  </div>
+</div>
+<div id="help-freeKeywords">
+  <h2>Mots-clés libres</h2>
+  <p>Vous définissez vous-même les mots-clés libres. Ils complètent les termes des thésaurus, permettent de décrire et de classer vos contenus et les rendent plus faciles à trouver. Avant d’ajouter un mot-clé libre, vérifiez si un terme approprié existe déjà dans l’un des thésaurus ci-dessus. Pour un grand nombre de mots-clés, vous pouvez aussi utiliser <strong>Téléverser un fichier CSV</strong>. Séparez les mots-clés par des virgules, des points-virgules ou des sauts de ligne. Un mot-clé qui contient lui-même une virgule doit être placé entre guillemets droits (").</p>
+</div>
+<div id="help-dates">
+  <div id="help-dates-fg">
+    <h2>Dates</h2>
+    <p>Ces champs concernent des dates importantes dans la vie du jeu de données. Veuillez saisir ces informations aussi précisément que possible afin que le jeu de données puisse être situé dans le temps et que sa disponibilité soit claire.</p>
+  </div>
+  <div id="help-date-created">
+    <h3>Date de création</h3>
+    <p>La date à laquelle le jeu de données a été créé. Elle doit être comprise entre le 01.01.1900 et le 31.12.2100.</p>
+    <p><strong>Champ facultatif.</strong> Lorsque le jeu de données est soumis, RELMO ajoute automatiquement la date de soumission aux métadonnées DataCite sous la forme <code>dateType="Submitted"</code>.</p>
+    <p>Si le jeu de données combine des données de différentes sources, utilisez la date à laquelle elles ont été réunies. S’il s’agit d’une simulation ou d’une réanalyse, utilisez la date à laquelle elle a été achevée.</p>
+  </div>
+  <div id="help-date-embargo">
+    <h3>Embargo jusqu’au</h3>
+    <p>La date jusqu’à laquelle le jeu de données est sous embargo. Uniquement après accord préalable. Si le jeu de données n’est pas sous embargo, laissez ce champ vide.</p>
+  </div>
+</div>
+<div id="help-tsc" data-only="coverage">
+  <div id="help-stc-fg">
+    <h2>Couverture spatiale et temporelle</h2>
+    <p>Le lieu et la période couverts par le jeu de données, avec les coordonnées (latitude et longitude), les dates, les heures et les fuseaux horaires. Ces informations sont essentielles pour trouver des jeux de données sur une région ou une période et pour juger de leur pertinence. Veuillez les indiquer avec précision afin que vos données de recherche soient plus faciles à trouver et à utiliser dans notre entrepôt.</p>
+  </div>
+  <div id="help-stc-fg-map">
+    <h3>Utiliser la carte</h3>
+    <p>Vous pouvez choisir la couverture spatiale sur une carte. Ouvrez-la avec <strong>Choisir sur la carte</strong> et sélectionnez un outil de dessin :</p>
+    <ul>
+      <li><strong>Point :</strong> cliquez sur le lieu dans la carte.</li>
+      <li><strong>Rectangle :</strong> cliquez sur deux coins opposés. La touche Échap annule le dessin.</li>
+      <li><strong>Déplacer :</strong> déplacez la carte sans rien dessiner.</li>
+    </ul>
+    <p>Au clavier, ciblez la carte, déplacez-la avec les flèches et zoomez avec plus et moins. Utilisez ensuite <strong>Point au centre de la carte</strong> ou <strong>Zone visible</strong>.</p>
+    <h4>Naviguer dans la carte</h4>
+    <ul>
+      <li><strong>Zoom :</strong> utilisez les boutons plus et moins ou faites défiler en maintenant la touche <kbd>Ctrl</kbd> (Windows) ou <kbd>Cmd</kbd> (Mac). Sur un écran tactile, utilisez deux doigts.</li>
+      <li><strong>Recherche :</strong> saisissez le nom d’un lieu pour vous y rendre.</li>
+      <li><strong>Vue satellite :</strong> passez de la carte à la vue satellite dans le coin de la carte.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-geographicalcoverage">
+    <h3>Couverture géographique</h3>
+    <p>Vous pouvez saisir un point avec <code>Latitude min</code> et <code>Longitude min</code> ou un rectangle avec <code>Latitude min</code>, <code>Latitude max</code>, <code>Longitude min</code> et <code>Longitude max</code>.</p>
+    <p>Vous pouvez aussi définir les coordonnées des points et des rectangles sur la carte et y chercher des noms de lieux.</p>
+    <p>Si une zone traverse le 180e méridien, son bord ouest a le nombre le plus grand : <code>Longitude min</code> 170 et <code>Longitude max</code> -170 décrivent les 20 degrés autour de ce méridien.</p>
+    <ul>
+      <li><strong>Latitude min :</strong> latitude d’un point ou plus petite latitude d’un rectangle, sous forme de nombre décimal avec un point comme séparateur. Seuls les nombres positifs et négatifs de -90.00 à +90.00 sont autorisés.</li>
+      <li><strong>Latitude max :</strong> plus grande latitude d’un rectangle, sous forme de nombre décimal avec un point comme séparateur. Champ facultatif. Seuls les nombres positifs et négatifs de -90.00 à +90.00 sont autorisés.</li>
+      <li><strong>Longitude min :</strong> longitude d’un point ou du bord ouest d’un rectangle, sous forme de nombre décimal avec un point comme séparateur. Seuls les nombres positifs et négatifs de -180.00 à +180.00 sont autorisés.</li>
+      <li><strong>Longitude max :</strong> longitude du bord est d’un rectangle, sous forme de nombre décimal avec un point comme séparateur. Champ facultatif. Seuls les nombres positifs et négatifs de -180.00 à +180.00 sont autorisés.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-description">
+    <h3>Description</h3>
+    <p>Champ de texte libre pour expliquer le contexte géographique et temporel.</p>
+  </div>
+  <div id="help-tsc-temporalcoverage">
+    <h3>Couverture temporelle</h3>
+    <p>La date de début et la date de fin doivent être comprises entre le 01.01.1900 et le 31.12.2100.</p>
+    <ul>
+      <li><strong>Date de début :</strong> date à laquelle commence la période couverte par le jeu de données.</li>
+      <li><strong>Heure de début :</strong> facultative. Les heures vont ensemble : si vous en saisissez une, les deux dates et les deux heures sont nécessaires.</li>
+      <li><strong>Date de fin :</strong> date à laquelle se termine la période couverte par le jeu de données.</li>
+      <li><strong>Heure de fin :</strong> facultative. Les heures vont ensemble : si vous en saisissez une, les deux dates et les deux heures sont nécessaires.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-timezone">
+    <h3>Fuseau horaire</h3>
+    <p>Le fuseau horaire des heures de début et de fin. L’éditeur calcule le décalage par rapport à UTC pour chacune des deux dates, l’heure d’été est donc prise en compte.</p>
+  </div>
+</div>
+<div id="help-usedinstruments">
+  <div id="help-usedinstruments-fg">
+    <h2>Instruments utilisés</h2>
+    <p>Choisissez les instruments qui ont servi à collecter ou à produire vos données de recherche. Commencez à taper pour chercher dans le catalogue d’instruments PID4INST et choisissez parmi les suggestions.</p>
+    <p>Chaque instrument a un identifiant pérenne (PID) du registre PID4INST. Les instruments choisis sont enregistrés dans les métadonnées DataCite comme identifiants liés avec le type de relation « IsCollectedBy ».</p>
+    <p>Ce champ est facultatif.</p>
+  </div>
+  <div id="help-usedinstruments-input">
+    <h3>Recherche d’instruments</h3>
+    <p>Ouvrez la liste ou tapez pour voir les instruments correspondants du catalogue PID4INST. Les instruments s’affichent sous la forme « Nom (types d’instrument) » pour vous aider à reconnaître le bon. Vous pouvez en choisir plusieurs.</p>
+    <p>La recherche porte sur les noms et les types d’instruments. Les noms qui correspondent exactement ou qui commencent par votre saisie apparaissent en premier, puis les autres noms correspondants et enfin les types d’instruments.</p>
+    <p>Seuls les instruments du catalogue peuvent être choisis. Si votre instrument n’y figure pas, veuillez contacter l’équipe de gestion des données.</p>
+  </div>
+</div>
+<div id="help-relatedwork">
+  <div id="help-relatedwork-fg">
+    <h2>Travaux connexes</h2>
+    <p>Un type n’est sélectionné automatiquement que si son format correspond et s’il peut être déterminé sans ambiguïté. Les identifiants qui ressemblent à un DOI sont comparés aux métadonnées des registres pour distinguer DOI, IGSN et RAiD. Si la recherche échoue ou si plusieurs types conviennent, choisissez le type vous-même. Un ISBN-13 valide peut aussi être un EAN13 ; un numéro sans autre précision peut donc rester sans sélection automatique. Votre choix est conservé jusqu’à ce que vous modifiiez l’identifiant.</p>
+    <p>Veuillez saisir les ressources liées à vos données. Cela permet de relier vos données à d’autres travaux tels que des articles ou des échantillons. Les identifiants doivent être uniques au niveau mondial.</p>
+    <p>Utilisez <strong>Ajouter un travail connexe</strong> pour créer une entrée. Le crayon ouvre et referme une entrée. Vous pouvez changer l’ordre en faisant glisser une entrée ou avec ses boutons fléchés.</p>
+    <p>Les fichiers téléchargés gardent cet ordre.</p>
+    <p>Remarque : des références peuvent être ajoutées à tout moment aux métadonnées d’un jeu de données, même après l’enregistrement du DOI. Cela améliore la description des données et les rend plus faciles à trouver. N’hésitez pas à nous informer si vous souhaitez ajouter des références à des jeux de données publiés.</p>
+    <p><strong>Champ facultatif.</strong></p>
+  </div>
+  <div id="help-relatedwork-relation">
+    <h3>Relation</h3>
+    <p>Les types de relation suivants sont disponibles. Leurs noms et définitions viennent de DataCite et sont en anglais :</p>
+    <div data-list="relations"></div>
+  </div>
+  <div id="help-relatedwork-identifier">
+    <h3>Identifiant</h3>
+    <p>Identifiants de ressources liées. Ils doivent être uniques au niveau mondial.</p>
+  </div>
+  <div id="help-relatedwork-identifiertype">
+    <h3>Type d’identifiant</h3>
+    <p>Le type de l’identifiant.</p>
+    <div data-list="identifier-types"></div>
+  </div>
+</div>
+<div id="help-fundingreference">
+  <div id="help-fundingreference-fg">
+    <h2>Références de financement</h2>
+    <p>Informations sur le soutien financier (financement) de la ressource. Il est de bonne pratique d’indiquer un financement reçu.</p>
+  </div>
+  <div id="help-fundingreference-funder">
+    <h3>Organisme de financement</h3>
+    <p>Le nom de l’organisme de financement. Saisissez au moins les deux premières lettres pour obtenir des suggestions. Si possible, choisissez dans la liste. Vous pouvez aussi saisir l’organisme à la main. Veuillez utiliser son nom dans la langue du pays (par exemple « Deutsche Forschungsgemeinschaft » pour la DFG, « Vetenskapsrådet » pour le Conseil suédois de la recherche). Plusieurs numéros de subvention du même organisme se saisissent comme entrées distinctes (plusieurs lignes).</p>
+  </div>
+  <div id="help-fundingreference-grantnumber">
+    <h3>Numéro de subvention</h3>
+    <p>Champ de texte libre pour le numéro de subvention attribué par l’organisme de financement.</p>
+  </div>
+  <div id="help-fundingreference-grantname">
+    <h3>Nom de la subvention</h3>
+    <p>Champ de texte libre pour le titre ou le nom de la subvention.</p>
+  </div>
+  <div id="help-fundingreference-awarduri">
+    <h3>URI de la subvention</h3>
+    <p>Lien ou identifiant facultatif vers des informations détaillées sur la subvention. Il peut s’agir d’une adresse sur le site de l’organisme de financement ou d’un DOI.</p>
+  </div>
+</div>
+<div data-only="gem">
+  <div id="help-model-characteristics">
+    <div id="help-model-characteristics-fg">
+      <h2>Caractéristiques du modèle</h2>
+      <p>Cette section définit les caractéristiques essentielles des modèles gravitationnels globaux (Global Gravitational Models, GGM) et décrit les GGM publiés par le service ICGEM (International Center for Global Earth Models).</p>
+      <p>ICGEM offre la possibilité de publier un modèle gravitationnel global. La publication d’un modèle est un travail scientifique à part entière, c’est pourquoi ICGEM soutient à long terme les personnes qui développent des modèles.</p>
+      <p>Le modèle est publié sur le site web d’ICGEM, où il peut être téléchargé, calculé et visualisé. Le fichier de données du modèle est accompagné de métadonnées et publié avec un DOI par GFZ Data Services. Des métadonnées riches et structurées sont essentielles pour que le modèle puisse être trouvé et réutilisé.</p>
+      <p>Cet éditeur sert à fournir les métadonnées pour la publication de GGM. Il est adapté de l’éditeur de métadonnées de GFZ Data Services et relie ICGEM au processus de publication des données du GFZ.</p>
+      <p>La base de données ICGEM est une archive et un centre d’information sur les modèles de champ de gravité. Elle rassemble les propriétés qui décrivent mathématiquement et techniquement votre modèle.</p>
+      <p><strong>Informations obligatoires :</strong> pour pouvoir charger le modèle, nous avons besoin des informations suivantes : type de modèle, représentation mathématique, nom du modèle et format de fichier. Veuillez les indiquer.</p>
+    </div>
+    <div id="help-model-type">
+      <h3>Type de modèle</h3>
+      <p>Une classification générale des modèles gravitationnels globaux (GGM). Les types figurent aussi sur le site web d’ICGEM :</p>
+      <ul>
+        <li><strong lang="en">static</strong> – modèles du potentiel moyen du champ de gravité, calculés à partir de mesures gravimétriques par satellite et en surface recueillies sur des années ou des décennies. Les grandes longueurs d’onde sont en général déterminées à partir de données satellitaires à couverture mondiale, les détails spatiaux du champ (courtes longueurs d’onde ou hautes fréquences) à partir de mesures terrestres, aéroportées et en mer ainsi que de l’altimétrie radar.</li>
+        <li><strong lang="en">temporal</strong> – modèles issus de données couvrant des périodes précises, qui permettent de suivre les variations temporelles du champ de gravité.</li>
+        <li><strong lang="en">topographic</strong> – modèles du potentiel gravitationnel produit par l’attraction des masses topographiques de la Terre. La gravité est calculée à partir de modèles numériques de terrain à très haute résolution qui décrivent la forme de la Terre et les densités de masse de la topographie. Ces modèles ne reposent pas sur de véritables mesures gravimétriques.</li>
+        <li><strong lang="en">simulated</strong> – modèles fondés sur des données simulées et non sur des mesures réelles.</li>
+      </ul>
+      <p>D’après Ince et al. (2019) : <span lang="en">ICGEM – 15 years of successful collection and distribution of global gravitational models, associated services, and future plans. Earth System Science Data, 11, pp. 647–674.</span> DOI : <a href="https://doi.org/10.5194/essd-11-647-2019" target="_blank" rel="noopener noreferrer">10.5194/essd-11-647-2019</a></p>
+    </div>
+    <div id="help-math-representation">
+      <h3>Représentation mathématique</h3>
+      <p>La représentation mathématique d’un modèle de champ de gravité désigne l’ensemble des fonctions qui expriment le potentiel gravitationnel. Ce sont des solutions de l’équation de Laplace dans un système de coordonnées donné. Le système de coordonnées détermine le type d’harmoniques, sphériques (<strong lang="en">spherical</strong>) ou ellipsoïdales (<strong lang="en">ellipsoidal</strong>), et donc la forme mathématique du modèle.</p>
+      <p>D’après le STR de Barthelmes (2013) : <a href="https://doi.org/10.2312/GFZ.b103-0902-26" target="_blank" rel="noopener noreferrer">https://doi.org/10.2312/GFZ.b103-0902-26</a></p>
+      <p>Ce champ est obligatoire, car le modèle ne peut pas être utilisé sans cette information.</p>
+    </div>
+    <div id="help-celestial-body">
+      <h3>Corps céleste</h3>
+      <p>Indiquez le corps céleste pour lequel le modèle de champ de gravité a été calculé. La Terre (<strong lang="en">Earth</strong>) est sélectionnée par défaut, mais des modèles d’autres corps célestes sont aussi pris en charge.</p>
+    </div>
+    <div id="help-file-format">
+      <h3>Format de fichier</h3>
+      <p>Tous les modèles d’ICGEM sont publiés au <strong>format de fichier ICGEM</strong>. Voir la description : <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf</a></p>
+      <p>Ce champ est obligatoire. Pour prendre en charge des périodes de validité limitées des coefficients variables dans le temps, un nouveau paramètre a été introduit : <code>format=icgem2.0</code>.</p>
+      <p><strong>Remarque :</strong> vous ne pouvez pas mélanger des coefficients aux formats icgem1.0 et icgem2.0. Veillez à ce que tous les fichiers du modèle utilisent la même version du format.</p>
+    </div>
+    <div id="help-model-name">
+      <h3>Nom du modèle</h3>
+      <p>Le <strong>nom unique de votre modèle de champ de gravité</strong> qui apparaîtra sur le site web d’ICGEM. Il doit être court et parlant et suivre les conventions habituelles de la communauté du champ de gravité. Les espaces ne sont pas autorisés. Comme le titre, ce nom sera affiché sur la page du modèle.</p>
+      <p><strong>Exigences :</strong></p>
+      <ul>
+        <li>Pas d’espaces dans le nom du modèle</li>
+        <li>Si nécessaire, séparez les mots par des tirets bas ou des traits d’union</li>
+        <li>Il doit être unique et parlant</li>
+        <li>Exemples : GO_CONS_GCF_2_SPW_R5, Tongji-Grace02s, LUH-GRACE-FO-2020</li>
+      </ul>
+    </div>
+    <div id="help-product-type">
+      <h3>Type de produit</h3>
+      <p>Les modèles statiques et temporels fondés sur des observations gravimétriques directes (par exemple de missions satellitaires) ont le type de produit <code>gravity field</code>.</p>
+      <p>Si le modèle est topographique et a été produit par modélisation directe, le type de produit est <code>topographic gravity field</code>.</p>
+    </div>
+  </div>
+  <div id="help-datasources">
+    <div id="help-datasources-fg">
+      <h2>Sources de données</h2>
+      <p><strong>Vue d’ensemble</strong> Cette section permet d’indiquer une ou plusieurs sources de données utilisées pour élaborer le modèle publié. Une source de données est un objet qui contient ou produit des informations importantes pour comprendre le champ de gravité et qui a servi à élaborer le modèle. Ces informations sont indispensables pour comprendre le contexte du modèle. Vous pouvez ajouter plusieurs sources de données si nécessaire.</p>
+      <p><strong>Satellites comme sources de données</strong> Les satellites qui jouent un rôle majeur dans la modélisation globale du champ de gravité sont considérés comme des sources de données. Plusieurs satellites saisis sur une même ligne sont traités ensuite comme des sources distinctes. Les satellites regroupés partagent la même description. Pour préciser quels appareils de mesure des satellites ont servi au calcul, utilisez les GCMD Instruments plus bas dans cet éditeur.</p>
+    </div>
+    <div id="help-datasource-type">
+      <h3>Type</h3>
+      <p>Choisissez la catégorie de la source de données :</p>
+      <ul>
+        <li><strong lang="en">S = Satellite:</strong> observations satellitaires liées à la gravité, y compris la télémétrie laser (SLR).</li>
+        <li><strong lang="en">G = Ground data:</strong> données mesurées par des gravimètres ou données au sol dérivées de modèles de gravité.</li>
+        <li><strong lang="en">A = Altimetry:</strong> données de gravité issues de grilles altimétriques ou données produites par des altimètres radar.</li>
+        <li><strong lang="en">T = Elevation/Terrain:</strong> gravité modélisée à partir de données topographiques. Important pour les modèles topographiques.</li>
+        <li><strong lang="en">M = Reference Model:</strong> un autre modèle physique de la Terre qui sert de référence pour élaborer le modèle publié. Dans cette catégorie, le modèle de référence est repris tel quel. Pour les modèles temporels, il est recommandé d’indiquer les modèles gravitationnels de fond.</li>
+      </ul>
+      <p>Les lettres correspondent à la classification utilisée sur le site web d’ICGEM.</p>
+    </div>
+    <div id="help-datasource-details">
+      <h3>Détails</h3>
+      <p>Ce champ permet d’indiquer la sous-catégorie de la source de données choisie. Pour tout détail supplémentaire, utilisez le champ « Description ».</p>
+    </div>
+    <div id="help-datasources-identifier">
+      <h3>Identifiant</h3>
+      <p>L’identifiant du modèle de référence indiqué comme source de données. Pour un modèle publié par ICGEM, utilisez le DOI du modèle. D’autres modèles peuvent être identifiés par le DOI d’un article ou d’une présentation à leur sujet. À défaut, l’adresse d’une description du modèle peut être utilisée. Les identifiants doivent être uniques au niveau mondial.</p>
+    </div>
+    <div id="help-datasources-identifiertype">
+      <h3>Type d’identifiant</h3>
+      <p>Le type de l’identifiant.</p>
+      <p>La détection automatique suit les mêmes règles que pour les travaux connexes : les types d’identifiants et les formats acceptés viennent d’ERNIE, et un type n’est sélectionné que si son format correspond et s’il peut être déterminé sans ambiguïté. Les identifiants qui ressemblent à un DOI sont comparés aux métadonnées des registres pour distinguer DOI, IGSN et RAiD. Si la recherche échoue ou si l’identifiant est ambigu, choisissez le type vous-même. Votre choix est conservé jusqu’à ce que vous modifiiez l’identifiant.</p>
+      <ul>
+        <li><strong>ARK :</strong> un URI conçu pour garantir l’accès à long terme à des objets d’information.</li>
+        <li><strong>DOI :</strong> une chaîne de caractères qui identifie un objet de façon unique. Le format est 10.ORGANISATION/ID.</li>
+        <li><strong>Handle :</strong> un identifiant du système Handle, exploité par la Corporation for National Research Initiatives (CNRI).</li>
+        <li><strong>IGSN :</strong> un code qui identifie de façon unique des échantillons de notre environnement naturel et les objets d’étude associés.</li>
+        <li><strong>LSID :</strong> un identifiant unique pour des données des sciences de la vie. Format : urn:lsid:authority:namespace:identifier:revision.</li>
+        <li><strong>URL :</strong> aussi appelée adresse web, une chaîne de caractères qui renvoie à une ressource. Syntaxe : scheme://domain:port/path?query_string#fragment_id.</li>
+        <li><strong>URN :</strong> un Uniform Resource Name (URN) est un URI de la forme urn:&lt;NID&gt;:&lt;NSS&gt;. La casse n’a pas d’importance pour urn: au début, &lt;NID&gt; est l’identifiant de l’espace de noms et &lt;NSS&gt; la chaîne propre à cet espace.</li>
+      </ul>
+    </div>
+  </div>
+  <div id="help-technical">
+    <h2>Caractéristiques du modèle</h2>
+    <p>Cette section repose entièrement sur les spécifications techniques du modèle, qui figurent dans l’en-tête du fichier modèle. Selon la <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">description du format de fichier ICGEM</a>, ces variables sont obligatoires, car elles sont indispensables pour utiliser le modèle.</p>
+    <p>Pour simplifier la saisie, vous pouvez cliquer sur le bouton en haut de cette section. Il ouvre une fenêtre dans laquelle vous pouvez téléverser le fichier ou coller son en-tête dans la zone de texte. Le contenu de l’en-tête est ensuite repris automatiquement dans le formulaire.</p>
+    <div id="help-tide-system">
+      <h3>Système de marée</h3>
+      <p>Un système de marée définit comment les effets de marée permanents du Soleil et de la Lune sont traités dans un modèle de champ de gravité ou de géoïde. Les options sont :</p>
+      <ul>
+        <li><strong lang="en">Tide-free</strong> (ou nontidal) : le modèle vaut pour une Terre sans marée, tous les effets permanents directs et indirects du Soleil et de la Lune étant retirés.</li>
+        <li><strong lang="en">Mean-tide</strong> : le modèle tient compte de la présence du Soleil et de la Lune (effets permanents directs et indirects).</li>
+        <li><strong lang="en">Zero-tide</strong> : les effets permanents directs du Soleil et de la Lune sont retirés, mais la part indirecte liée à la déformation élastique de la Terre est conservée.</li>
+      </ul>
+    </div>
+    <div id="help-errors">
+      <h3>Erreurs</h3>
+      <p>Informations sur la gestion des erreurs. Elles indiquent si le fichier modèle contient des informations sur les erreurs. Les options sont :</p>
+      <ul>
+        <li><strong>calibré</strong> : les incertitudes des coefficients harmoniques sphériques figurent dans le fichier modèle. Un facteur ou un procédé de calibration issu de données externes a été appliqué. Avec cette option, l’approche de gestion des erreurs est indiquée.</li>
+        <li><strong>formel</strong> : les incertitudes estimées des coefficients harmoniques sphériques, qui représentent la précision interne, figurent dans le fichier modèle.</li>
+        <li><strong>aucun</strong> : le fichier ne contient pas d’incertitudes ou seulement des valeurs nulles.</li>
+      </ul>
+    </div>
+    <div id="help-degree">
+      <h3>Degré</h3>
+      <p>Le degré maximal du développement indique la résolution spatiale maximale que le modèle peut atteindre. (Ince, E.S., Abrykosov, O., Förste, C. et al. <span lang="en">Forward Gravity Modelling to Augment High-Resolution Combined Gravity Field Models.</span> Surv Geophys 41, 767–804 (2020). <a href="https://doi.org/10.1007/s10712-020-09590-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10712-020-09590-9</a>, page 2)</p>
+    </div>
+    <div id="help-radius">
+      <h3>Rayon</h3>
+      <p>Le rayon de référence du modèle en mètres, tel qu’il figure dans l’en-tête du fichier modèle (<code>radius</code>). Il se saisit au format utilisé dans le fichier modèle :</p>
+      <ul>
+        <li>Un point décimal est possible. Il doit être suivi d’au moins un chiffre.</li>
+        <li>La notation scientifique est possible, l’exposant en base 10 suit e ou E.</li>
+        <li>Les valeurs négatives ne sont pas autorisées.</li>
+        <li>Exemples : 6.3781363000e+06, 0.6378136000E+07</li>
+      </ul>
+    </div>
+    <div id="help-reference-ellipsoid">
+      <h3>Valeurs de l’ellipsoïde de référence</h3>
+      <p>L’ellipsoïde de référence est défini par son demi-grand axe <em>a</em> en mètres et par l’une des grandeurs suivantes : demi-petit axe <em>b</em>, aplatissement <em>f</em> ou aplatissement réciproque <em>f<sup>-1</sup></em>.</p>
+    </div>
+    <div id="help-second-variable">
+      <h3>Deuxième variable</h3>
+      <p>Indique le deuxième paramètre qui définit l’ellipsoïde de référence. Choisissez entre le demi-petit axe <em>b</em> en mètres, l’aplatissement et l’aplatissement réciproque.</p>
+    </div>
+    <div id="help-gravity-constant">
+      <h3>Constante gravitationnelle terrestre</h3>
+      <p>La constante de gravitation multipliée par la masse de la Terre (<em>GM</em>) en m<sup>3</sup>/s<sup>2</sup>, telle qu’elle figure dans l’en-tête du fichier modèle (<code>earth_gravity_constant</code>). Les mêmes formats que pour le rayon sont possibles. Exemple : 3.986004415e14</p>
+    </div>
+  </div>
+  <div id="help-no-model-type">
+    <h2>Informations propres au type de modèle</h2>
+    <p>Cette section contient des informations propres à chaque type de modèle. Veuillez d’abord choisir un type de modèle ci-dessus.</p>
+  </div>
+  <div id="help-static">
+    <h2>Aide sur les modèles statiques</h2>
+    <p>Voici les explications des informations importantes pour les modèles statiques :</p>
+    <h3>Coefficients variables dans le temps</h3>
+    <p>Si certains coefficients de votre modèle statique ont des valeurs différentes selon les périodes, veuillez le décrire ici en texte libre.</p>
+  </div>
+  <div id="help-temporal">
+    <h2>Aide sur les modèles temporels</h2>
+    <p>Voici les explications des informations importantes pour les modèles temporels :</p>
+    <h3>Unité de publication</h3>
+    <p>Pour les modèles temporels, l’unité de publication est une édition (release). Chaque édition du modèle reçoit son propre DOI.</p>
+    <div id="help-temporal-time-coverage">
+      <h3>Date de début et date de fin</h3>
+      <p>La période couverte par le modèle publié : du début de l’édition aux données disponibles les plus récentes.</p>
+    </div>
+    <div id="help-temporal-release-frequency">
+      <h3>Résolution temporelle</h3>
+      <p>La période entre deux produits de données du modèle. Elle indique les plus petites variations temporelles que le modèle permet d’observer (uniquement pour les modèles temporels). Si les valeurs de la liste ne conviennent pas à votre modèle, choisissez « Autre » et indiquez la résolution en jours dans le champ supplémentaire. Si, par exemple, une nouvelle édition paraît toutes les 3 semaines, indiquez 21 jours.</p>
+    </div>
+  </div>
+  <div id="help-topographic">
+    <h2>Aide sur les modèles topographiques</h2>
+    <p>Voici les explications des informations sur les modèles topographiques.</p>
+    <h3>Approximation</h3>
+    <p>La surface approchée dans l’inversion de la gravité. À ne pas confondre avec le champ « Représentation mathématique ». La représentation mathématique résulte de l’inversion.</p>
+    <h3>Densité</h3>
+    <p>Les informations sur la densité proviennent de modèles de densité, valent pour des couches données ou sont constantes. La description permet de préciser votre choix, par exemple en citant le modèle de densité utilisé. Si la densité dépend des couches, vous pouvez indiquer ici les valeurs par couche. La densité peut aussi être indiquée séparément pour la croûte et le manteau.</p>
+  </div>
+</div>

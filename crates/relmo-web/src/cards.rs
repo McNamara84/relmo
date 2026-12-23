@@ -95,7 +95,8 @@ pub struct Cards {
     ids: Callback<(), Vec<u32>>,
     name: Callback<u32, String>,
     reorder: Callback<(u32, usize), Option<usize>>,
-    delete: Callback<u32>,
+    /// Gets the text that says so.
+    delete: Callback<(u32, String)>,
     drag: Signal<Option<Drag>>,
     form: Form,
     assistant: Assistant,
@@ -113,6 +114,8 @@ pub fn use_cards<T: 'static>(
 ) -> Cards {
     let mut rows = rows;
     let i18n = use_context::<I18n>();
+    let form = use_context::<Form>();
+    let assistant = use_context::<Assistant>();
     Cards {
         prefix,
         texts,
@@ -124,12 +127,13 @@ pub fn use_cards<T: 'static>(
             name.unwrap_or_else(|| i18n.t("relmo.entry.unnamed"))
         }),
         reorder: use_callback(move |(id, index)| rows.write().move_to(id, index)),
-        delete: use_callback(move |id| {
-            rows.write().remove(id);
+        delete: use_callback(move |(id, text)| {
+            let toggle = format!("{prefix}-{id}-toggle");
+            assistant.remove_entry(form, rows, id, text, toggle);
         }),
         drag: use_signal(|| None),
-        form: use_context(),
-        assistant: use_context(),
+        form,
+        assistant,
         i18n,
     }
 }
@@ -174,11 +178,8 @@ impl Cards {
     fn remove(mut self, id: u32) {
         let name = self.name.call(id);
         let position = self.position(id).unwrap_or_default();
-        self.delete.call(id);
-        let card = self.part(id, "");
-        self.form.opened.write().remove(&card);
-        self.assistant
-            .announce(self.i18n.fill("relmo.entry.removed", &[("name", &name)]));
+        let text = self.i18n.fill("relmo.entry.removed", &[("name", &name)]);
+        self.delete.call((id, text));
         // The focus would otherwise fall back to the top of the page.
         let ids = self.ids.call(());
         let next = ids.get(position).or(ids.last());

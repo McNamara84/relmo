@@ -43,7 +43,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e                              # in the browser, after "npm run build"
 ```
 
-Some of the tests in `crates/relmo-core/tests/elmo` compare RELMO with files that the real ELMO has written. [tools/elmo-reference](tools/elmo-reference/README.md) describes how to add a case. They also check the DataCite files against the official schema if `xmllint` is installed (package `libxml2-utils`). The schema of ICGEM belongs to [another repository](https://github.com/Daetha/ICGEMxsd) that has no license. `scripts/icgem-schema.sh` fetches it and describes how to check the files about gravity field models with it.
+Some of the tests in `crates/relmo-core/tests/elmo` compare RELMO with files that the real ELMO has written. [tools/elmo-reference](tools/elmo-reference/README.md) describes how to add a case. They also check the DataCite files against the official schema if `xmllint` is installed (package `libxml2-utils`). The schema of ICGEM belongs to [another repository](https://github.com/Daetha/ICGEMxsd) that has no license. `scripts/icgem-schema.sh` fetches it and describes how to check the files about gravity field models with it. `scripts/iso-schema.sh` does the same for the schema of ISO 19139.
 
 `crates/relmo-server/tests/contract.rs` does the same for the API: it sends more than 300 requests and compares the answers with those that ELMO gave. [tools/elmo-contract](tools/elmo-contract/README.md) describes how to record them. The tests need no access to other services and send no mail.
 

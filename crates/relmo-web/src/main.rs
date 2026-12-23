@@ -32,6 +32,7 @@ mod icons;
 mod instruments;
 mod keywords;
 mod laboratories;
+mod left_out;
 mod lists;
 mod map_dialog;
 mod model_file;

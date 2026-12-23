@@ -126,14 +126,21 @@ test.describe("MSL", () => {
     // The keyboard does not stop between them.
     await page.getByRole("tree").focus();
     for (let step = 0; step < 5; step += 1) await page.keyboard.press("ArrowDown");
+    // The name of a vocabulary is no keyword, but what it contains is.
+    const vocabulary = specific.getByRole("treeitem").first();
     await page.keyboard.press("Space");
-    await expect(specific.getByRole("treeitem").first()).toHaveAttribute("aria-checked", "true");
+    await expect(vocabulary).toHaveAttribute("aria-expanded", "true");
+    await expect(vocabulary).not.toHaveAttribute("aria-checked");
+    await expect(vocabulary.locator(".tree-box")).toHaveCount(0);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+    await expect(specific.getByRole("treeitem").nth(1)).toHaveAttribute("aria-checked", "true");
     await page.getByLabel("Search the vocabulary").fill("breccia");
     await general.getByRole("treeitem", { name: "breccia", exact: true }).first().click();
     await page.getByRole("button", { name: "Done" }).click();
     const tags = section(page, VOCABULARIES).locator(".tag");
     await expect(tags).toHaveText([
-      "Analogue modelling of geological processes",
+      "Analogue modelling of geological processes › Modeled structure",
       "Material › sedimentary rock › breccia",
     ]);
 

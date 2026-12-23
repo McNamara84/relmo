@@ -51,8 +51,9 @@ pub fn Coverages(config: ClientConfig) -> Element {
                         position: index + 1,
                         entry: entry.value,
                         onmap: move |()| on_map.set(Some(entry.id)),
-                        onremove: move |()| {
-                            entries.write().remove(entry.id);
+                        onremove: move |text| {
+                            let map = format!("coverage-{}-map", entry.id);
+                            assistant.remove_entry(form, entries, entry.id, text, map);
                             assistant.focus("coverage-add");
                         },
                     }
@@ -86,7 +87,8 @@ fn CoverageCard(
     position: usize,
     entry: Coverage,
     onmap: EventHandler<()>,
-    onremove: EventHandler<()>,
+    /// Gets the text that says so.
+    onremove: EventHandler<String>,
 ) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
@@ -94,6 +96,7 @@ fn CoverageCard(
     let number = position.to_string();
     let title = i18n.fill("relmo.map.entry", &[("position", &number)]);
     let remove = i18n.fill("relmo.map.remove", &[("position", &number)]);
+    let removed = i18n.fill("relmo.entry.removed", &[("name", &title)]);
     let mistakes = entry.mistakes();
     let error = |of_field: &[Mistake]| message(i18n, &mistakes, of_field);
 
@@ -122,7 +125,7 @@ fn CoverageCard(
                     class: "{ICON_BUTTON} icon-button-danger",
                     "aria-label": "{remove}",
                     title: "{remove}",
-                    onclick: move |_| onremove.call(()),
+                    onclick: move |_| onremove.call(removed.clone()),
                     Glyph { icon: Icon::Trash }
                 }
             }
@@ -153,7 +156,7 @@ fn CoverageCard(
                     kind: Input::Degrees,
                     label: i18n.t("relmo.map.latMax"),
                     help: "help-tsc-geographicalcoverage",
-                    error: error(&[Mistake::LatitudeMax]),
+                    error: error(&[Mistake::LatitudeMax, Mistake::LatitudeOrder]),
                     value: entry.lat_max.clone(),
                     oninput: move |value| edit(|entry, value| entry.lat_max = value, value),
                 }

@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
   <link rel="icon" href="icons/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <script>
+  <script nonce="{{nonce}}">
     // Runs before the first paint, so that dark mode does not flash white.
     (function () {
       var theme = null;
@@ -22,7 +22,7 @@
     })();
   </script>
   <link rel="stylesheet" href="{{assets}}/relmo.css">
-  <link rel="modulepreload" href="{{assets}}/relmo-web.js">
+  <link rel="modulepreload" nonce="{{nonce}}" href="{{assets}}/relmo-web.js">
   <script type="application/json" id="relmo-config">{{config}}</script>
 </head>
 <body>
@@ -33,7 +33,7 @@
       <noscript>RELMO needs JavaScript. / RELMO benötigt JavaScript. / RELMO nécessite JavaScript.</noscript>
     </div>
   </div>
-  <script type="module">
+  <script type="module" nonce="{{nonce}}">
     import init from "./{{assets}}/relmo-web.js";
     init().catch((error) => {
       console.error(error);

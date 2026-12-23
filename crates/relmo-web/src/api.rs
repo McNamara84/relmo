@@ -7,7 +7,10 @@ use relmo_core::submission::{Accepted, Event, Feedback, Reason, Refused, Start, 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{JsCast, JsValue};
+use wasm_bindgen_futures::JsFuture;
+
+use crate::browser;
 
 /// Why there is no answer.
 #[derive(Clone, Debug, PartialEq)]
@@ -33,7 +36,7 @@ impl std::fmt::Display for Failure {
     }
 }
 
-type Answer<T> = Result<T, Failure>;
+pub type Answer<T> = Result<T, Failure>;
 
 fn accepted(response: Response) -> Answer<Response> {
     if response.ok() {
@@ -189,8 +192,9 @@ pub struct Found {
     pub draft: Option<Draft>,
 }
 
-/// Saves a new draft, or a new state of the draft with this number.
-pub async fn save_draft(id: Option<&str>, draft: Draft) -> Answer<Saved> {
+/// Saves a new draft, or a new state of the draft with this number. The request is on its way
+/// before this returns, so the page may close directly afterwards.
+pub fn save_draft(id: Option<&str>, draft: Draft) -> impl Future<Output = Answer<Saved>> + use<> {
     #[derive(Serialize)]
     struct Body {
         payload: Payload,
@@ -199,12 +203,20 @@ pub async fn save_draft(id: Option<&str>, draft: Draft) -> Answer<Saved> {
     let body = Body {
         payload: Payload { values: draft },
     };
-    let request = match id {
-        Some(id) => Request::put(&format!("api/v2/drafts/{}", part(id))),
-        None => Request::post("api/v2/drafts"),
+    let text = serde_json::to_string(&body).expect("a draft only consists of simple values");
+    let answer = match id {
+        Some(id) => browser::send("PUT", &format!("api/v2/drafts/{}", part(id)), &text),
+        None => browser::send("POST", "api/v2/drafts", &text),
     };
-    let response = request.json(&body)?.send().await?;
-    Ok(accepted(response)?.json().await?)
+    let answer = JsFuture::from(answer);
+    async {
+        let response = answer.await.map_err(|error| {
+            let text = js_sys::Object::from(error).to_string();
+            Failure::Network(text.into())
+        })?;
+        let response = Response::from(web_sys::Response::unchecked_from_js(response));
+        Ok(accepted(response)?.json().await?)
+    }
 }
 
 /// The draft with this number, or the latest one of this browser.

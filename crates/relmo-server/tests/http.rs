@@ -135,6 +135,21 @@ async fn files_carry_cache_and_security_headers() {
     );
 }
 
+#[tokio::test]
+async fn the_page_only_runs_its_own_scripts() {
+    let app = build("policy", Some("/relmo"));
+    let mut nonces = Vec::new();
+    for _ in 0..2 {
+        let (_, body, headers) = fetch(&app, "/relmo/", None).await;
+        let policy = headers[header::CONTENT_SECURITY_POLICY].to_str().unwrap();
+        let (_, rest) = policy.split_once("script-src 'nonce-").unwrap();
+        let nonce = rest.split('\'').next().unwrap().to_owned();
+        assert!(body.contains(&format!(r#"<script nonce="{nonce}">"#)));
+        nonces.push(nonce);
+    }
+    assert_ne!(nonces[0], nonces[1]);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn the_health_check_notices_a_dead_server() {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

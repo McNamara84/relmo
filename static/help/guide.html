@@ -1,8 +1,9 @@
 <!-- The guide in English. The form shows its parts as help for single fields and finds them by their ids.
+     guide.de.html and guide.fr.html are its translations. They need the same elements in the same order, a test compares them.
      data-only names the section of the form or the edition that a part belongs to. data-list marks places for lists from ERNIE. -->
 <div id="help-introduction">
   <h2>Introduction</h2>
-  <p>You can use the metadata editor in English, German and French. Choose the language in the menu at the top right. However, the form must be filled out in English.</p>
+  <p>You can use the metadata editor in English, German and French. Choose the language in the menu at the top right. This guide and the help follow your choice. However, the form must be filled out in English.</p>
   <p>Use the <strong>Mode</strong> menu to choose <strong>Light</strong>, <strong>Dark</strong> or <strong>Automatic</strong>. Automatic follows the colour preference of your system and changes with it. Your choice is saved in this browser and also applies to this guide.</p>
   <p>Use the <strong>Help</strong> menu to switch the help buttons next to fields and headings off and on. Your choice is saved in this browser. The <strong>Help</strong> menu and the links to this guide always remain available.</p>
   <p>Select the version number at the bottom of the page to open the changelog. Information about the metadata editor is available under <strong>Help → About</strong>.</p>
@@ -11,9 +12,11 @@
   <h2>Save, Load and Submit</h2>
   <p>Use <strong>Save as XML</strong> to download the current state of the form as an XML file. This is the recommended format, because it contains everything that you have entered. The form does not have to be complete.</p>
   <p>Use <strong>Save as JSON-LD</strong> to download the DataCite metadata as JSON-LD. This format only contains what the DataCite linked-data model can represent. Other details are left out and stay empty when you load the file again.</p>
-  <p>The <strong>Load</strong> dialog accepts both kinds of files. The file replaces everything in the form.</p>
+  <p>The <strong>Load</strong> dialog accepts both kinds of files. The file replaces everything in the form. If a file contains details for which the form has no field, a list shows what was left out.</p>
   <h3>Autosave</h3>
-  <p>The editor saves a draft on the server 15 seconds after your last change. The bottom of the page shows when that happened. If you come back later with the same browser, you can restore the draft or discard it. Drafts are deleted after 30 days, after a successful submission and when you clear the form.</p>
+  <p>The editor saves a draft on the server as soon as you pause for three seconds, and at least every ten seconds while you keep typing. The bottom of the page shows when that happened. If your last changes could not be saved, the browser warns you before you leave the page. If you come back with the same browser, you can restore the draft or discard it. This works until you quit the browser completely, so save an XML file before a longer break. Drafts are deleted after 30 days, after a successful submission and when you clear the form.</p>
+  <h3>Removing entries</h3>
+  <p>If you remove an entry by mistake, use <strong>Undo</strong> in the message that appears. It stays for 30 seconds.</p>
   <h3>Submit</h3>
   <p>Use <strong>Submit</strong> to send the metadata to the data curation team of GFZ Data Services. If something is missing, a list leads you to the fields. Afterwards you can say how urgent the publication is, name the address of your data and attach a data description.</p>
 </div>
@@ -140,7 +143,7 @@
   </div>
   <div id="help-contactperson-website">
     <h4>Website</h4>
-    <p>Professional or specialized website, excluding any private websites. The specification of a website, such as that of your institution, offers further contact options in case of questions.</p>
+    <p>Professional or specialized website, excluding any private websites. The specification of a website, such as that of your institution, offers further contact options in case of questions. If you leave out <code>https://</code>, the editor adds it to the files.</p>
     <p><strong>Optional field.</strong></p>
   </div>
 </div>
@@ -305,7 +308,7 @@
     <div id="help-mslKeywords-keywordviewer">
       <h3>Keyword Viewer</h3>
       <p>Please try to choose your keywords as specific as possible. Always check if there is a more fitting keyword further down the hierarchy.</p>
-      <p>Click a keyword that has an arrow to see the more specific keywords below it. Keywords without an arrow are chosen by clicking them. To choose a keyword with an arrow, click its checkbox.</p>
+      <p>Click a keyword that has an arrow to see the more specific keywords below it. Keywords without an arrow are chosen by clicking them. To choose a keyword with an arrow, click its checkbox. The names of vocabularies and groups have no checkbox, because they do not describe a dataset.</p>
       <p>With the keyboard, the arrow keys move through the tree and open and close its branches. The space bar chooses a keyword.</p>
       <p>You can also use the search at the top. It searches the keywords and their definitions.</p>
     </div>
@@ -343,7 +346,7 @@
     <div id="help-keywords-keywordviewer">
       <h3>Keyword Viewer</h3>
       <p>Please try to choose your keywords as specific as possible. Always check if there is a more fitting keyword further down the hierarchy.</p>
-      <p>Click a keyword that has an arrow to see the more specific keywords below it. Keywords without an arrow are chosen by clicking them. To choose a keyword with an arrow, click its checkbox.</p>
+      <p>Click a keyword that has an arrow to see the more specific keywords below it. Keywords without an arrow are chosen by clicking them. To choose a keyword with an arrow, click its checkbox. The names of vocabularies and groups have no checkbox, because they do not describe a dataset.</p>
       <p>With the keyboard, the arrow keys move through the tree and open and close its branches. The space bar chooses a keyword.</p>
       <p>You can also use the search at the top. It searches the keywords and their definitions.</p>
     </div>
@@ -369,7 +372,7 @@
 </div>
 <div id="help-freeKeywords">
   <h2>Free Keywords</h2>
-  <p>Free keywords are user-defined tags that complement predefined thesaurus terms. They allow for individual description and categorization of your content and improve its discoverability. Before adding a free keyword, please check if a suitable term already exists in one of the thesauri above. For larger sets of keywords, you can also import free keywords with <strong>Upload CSV File</strong>.</p>
+  <p>Free keywords are user-defined tags that complement predefined thesaurus terms. They allow for individual description and categorization of your content and improve its discoverability. Before adding a free keyword, please check if a suitable term already exists in one of the thesauri above. For larger sets of keywords, you can also import free keywords with <strong>Upload CSV File</strong>. Separate the keywords by commas, semicolons or line breaks. A keyword that contains a comma itself belongs in quotation marks.</p>
 </div>
 <div id="help-dates">
   <div id="help-dates-fg">
@@ -412,11 +415,12 @@
     <h3>Geographic Coverage</h3>
     <p>You can enter a single point with <code>Latitude Min</code> and <code>Longitude Min</code> or a bounding box with <code>Latitude Min</code>, <code>Latitude Max</code>, <code>Longitude Min</code> and <code>Longitude Max</code>.</p>
     <p>You can also use the map to set the coordinates for points and rectangles, and search for the names of places there.</p>
+    <p>If an area crosses the 180° meridian, its western edge has the larger number: <code>Longitude Min</code> 170 and <code>Longitude Max</code> -170 describe the 20 degrees around that meridian.</p>
     <ul>
       <li><strong>Latitude Min:</strong> Geographic latitude of a single coordinate or the smaller geographic latitude of a rectangle as a floating point number with a dot as the separator. Only positive and negative numbers in the range from -90.00 to +90.00 are allowed.</li>
       <li><strong>Latitude Max:</strong> Geographic latitude of a rectangle as a floating point number with a dot as the separator. Optional field. Only positive and negative numbers in the range from -90.00 to +90.00 are allowed.</li>
-      <li><strong>Longitude Min:</strong> Geographic longitude of a single coordinate or the smaller geographic longitude of a rectangle as a floating point number with a dot as the separator. Only positive and negative numbers in the range from -180.00 to +180.00 are allowed.</li>
-      <li><strong>Longitude Max:</strong> Geographic longitude of a rectangle as a floating point number with a dot as the separator. Optional field. Only positive and negative numbers in the range from -180.00 to +180.00 are allowed.</li>
+      <li><strong>Longitude Min:</strong> Geographic longitude of a single coordinate or of the western edge of a rectangle as a floating point number with a dot as the separator. Only positive and negative numbers in the range from -180.00 to +180.00 are allowed.</li>
+      <li><strong>Longitude Max:</strong> Geographic longitude of the eastern edge of a rectangle as a floating point number with a dot as the separator. Optional field. Only positive and negative numbers in the range from -180.00 to +180.00 are allowed.</li>
     </ul>
   </div>
   <div id="help-tsc-description">

@@ -34,6 +34,8 @@ function loadApi(key, language) {
     const script = document.createElement("script");
     script.src = `https://maps.googleapis.com/maps/api/js?${parameters}`;
     script.async = true;
+    // Google gives the same one to everything that it adds.
+    script.nonce = document.querySelector("script[nonce]")?.nonce ?? "";
     script.onerror = () => {
       // The next attempt starts from the beginning.
       loading = undefined;
@@ -45,13 +47,27 @@ function loadApi(key, language) {
   return loading;
 }
 
-function rectangleFrom(a, b) {
+/** The shorter way from one meridian to another, positive to the east. */
+const turn = (from, to) => ((to - from + 540) % 360) - 180;
+
+/** The same meridian between -180 and 180. */
+const wrapped = (lng) => (Math.abs(lng) > 180 ? turn(0, lng) : lng);
+
+/** Degrees from west to east. Where the west has the larger number, the 180th meridian
+ * lies in between. */
+const widthOf = ({ west, east }) => (west > east ? east - west + 360 : east - west);
+
+/** A rectangle between two corners. `way` says how many degrees lie between them, positive
+ * to the east, because the numbers alone fit to both ways around the earth. */
+function rectangleFrom(a, b, way) {
+  const isFull = Math.abs(way) >= 360;
+  const [west, east] = isFull ? [-180, 180] : way < 0 ? [b.lng, a.lng] : [a.lng, b.lng];
   return {
     kind: "rectangle",
     south: Math.min(a.lat, b.lat),
-    west: Math.min(a.lng, b.lng),
+    west,
     north: Math.max(a.lat, b.lat),
-    east: Math.max(a.lng, b.lng),
+    east,
   };
 }
 
@@ -90,7 +106,7 @@ export async function openMap(host, searchHost, optionsJson, emit) {
     draggableCursor: null,
   });
   const relmoMap = new RelmoMap(map, core, maps, markers, options, emit);
-  relmoMap.addPlaceSearch(searchHost).catch((error) => {
+  relmoMap.addPlaceSearch(searchHost, options.searchText).catch((error) => {
     // The key may not cover the Places API. The map is still useful without it.
     console.warn("Place search is not available:", error);
   });
@@ -107,6 +123,9 @@ class RelmoMap {
   #tool = "move";
   #drawn = [];
   #corner = null;
+  /** The last position of the pointer since the corner, and how far it moved sideways. */
+  #last = null;
+  #way = 0;
   #preview = null;
   #click = null;
 
@@ -178,9 +197,10 @@ class RelmoMap {
     window.gm_authFailure = undefined;
   }
 
-  async addPlaceSearch(host) {
+  async addPlaceSearch(host, text) {
     const { PlaceAutocompleteElement } = await google.maps.importLibrary("places");
     const search = new PlaceAutocompleteElement({});
+    search.placeholder = text;
     let marker = null;
     this.#map.addListener("bounds_changed", () => {
       search.locationBias = this.#map.getBounds();
@@ -224,19 +244,32 @@ class RelmoMap {
       this.#finish({ kind: "point", ...position });
     } else if (this.#corner === null) {
       this.#corner = position;
+      this.#last = position;
+      this.#way = 0;
       this.#preview = new this.#maps.Rectangle({
         ...RECTANGLE,
         map: this.#map,
-        bounds: boundsOf(rectangleFrom(position, position)),
+        bounds: boundsOf(rectangleFrom(position, position, 0)),
       });
       this.#emit("corner", "true");
     } else {
-      this.#finish(rectangleFrom(this.#corner, position));
+      this.#follow(position);
+      this.#finish(rectangleFrom(this.#corner, position, this.#way));
     }
   }
 
   #onMove(position) {
-    this.#preview?.setBounds(boundsOf(rectangleFrom(this.#corner, position)));
+    if (this.#corner === null) {
+      return;
+    }
+    this.#follow(position);
+    this.#preview.setBounds(boundsOf(rectangleFrom(this.#corner, position, this.#way)));
+  }
+
+  /** Follows the pointer, also over the 180th meridian. */
+  #follow(position) {
+    this.#way += turn(this.#last.lng, position.lng);
+    this.#last = position;
   }
 
   #finish(shape) {
@@ -263,7 +296,7 @@ class RelmoMap {
     const { south, west, north, east } = boundsOf(shape);
     const marker = new this.#markers.AdvancedMarkerElement({
       map: this.#map,
-      position: { lat: (south + north) / 2, lng: (west + east) / 2 },
+      position: { lat: (south + north) / 2, lng: wrapped(west + widthOf({ west, east }) / 2) },
       title: String(number),
     });
     marker.append(label);
@@ -282,12 +315,14 @@ class RelmoMap {
   #show(shape) {
     const { south, west, north, east } = boundsOf(shape);
     const vertical = (north - south) / 2 || 2;
-    const horizontal = (east - west) / 2 || 2;
+    const width = widthOf({ west, east });
+    const horizontal = width / 2 || 2;
+    const isFull = width + 2 * horizontal >= 360;
     this.#map.fitBounds({
       south: Math.max(south - vertical, -90),
-      west: Math.max(west - horizontal, -180),
+      west: isFull ? -180 : wrapped(west - horizontal),
       north: Math.min(north + vertical, 90),
-      east: Math.min(east + horizontal, 180),
+      east: isFull ? 180 : wrapped(east + horizontal),
     });
   }
 }

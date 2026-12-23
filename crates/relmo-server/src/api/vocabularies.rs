@@ -110,11 +110,11 @@ async fn resource_types(State(server): State<Arc<Server>>) -> impl IntoResponse 
             .iter()
             .map(|entry| {
                 let id = seeds::number(seeds, &entry.name, entry.id);
-                row(
-                    id,
-                    &entry.name,
-                    Some(entry.description.as_deref().unwrap_or_default()),
-                )
+                // The help shows the descriptions, and ERNIE does not need to have them.
+                let description = (entry.description.as_deref())
+                    .filter(|description| !description.trim().is_empty())
+                    .or_else(|| seeds::description(seeds, &entry.name));
+                row(id, &entry.name, Some(description.unwrap_or_default()))
             })
             .collect(),
         None => seeds::sorted(seeds)

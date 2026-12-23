@@ -1,4 +1,4 @@
-import { expect, field, fillRequired, load, open, reference, save, section, test } from "./helpers.mjs";
+import { expect, expectAccessible, field, fillRequired, load, open, reference, save, section, test } from "./helpers.mjs";
 
 test.beforeEach(async ({ page }) => open(page));
 
@@ -66,11 +66,27 @@ test("files that do not fit are refused", async ({ page }) => {
     await choose(name, text);
     await expect(dialog.getByRole("alert")).toBeVisible();
   }
+  await choose("broken.xml", '<?xml version="1.0"?>\n<a><b></a>');
+  await expect(dialog.getByRole("alert")).toContainText("line 2, column");
   // Only the edition for gravity field models has the fields for this one.
   await choose("model.xml", reference("gravity-static.xml"));
   await expect(dialog).toContainText("ELMOGEM");
   await page.keyboard.press("Escape");
   await expect(title(page)).toHaveValue("Stays");
+});
+
+test("whatever the form cannot take over is listed", async ({ page }) => {
+  await page.locator("#action-load").click();
+  const text = `<?xml version="1.0"?><resource xmlns="http://datacite.org/schema/kernel-4">
+    <titles><title>From elsewhere</title></titles><publisher>Another Publisher</publisher>
+    <sizes><size>15 pages</size><size>6 MB</size></sizes></resource>`;
+  await page.locator("#load-file").setInputFiles({ name: "data.xml", mimeType: "text/xml", buffer: Buffer.from(text) });
+  const dialog = page.getByRole("dialog", { name: "Some details were not taken over" });
+  await expect(dialog.getByRole("listitem")).toHaveText([/Another Publisher/, "Sizes: 15 pages; 6 MB"]);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(title(page)).toHaveValue("From elsewhere");
 });
 
 test("400 related works load quickly and without a request for each", async ({ page }) => {
@@ -137,6 +153,46 @@ test.describe("drafts", () => {
     await expect(page.locator("#authors")).toBeVisible();
     await expect(status(page)).toContainText("Autosave ready");
     await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
+  test("typing without a pause is saved as well", async ({ page }) => {
+    const saved = page.waitForRequest((request) => request.method() === "PUT");
+    for (let step = 0; step < 6; step += 1) {
+      await title(page).fill(`A draft ${step}`);
+      await page.clock.runFor(2_000);
+    }
+    expect((await saved).postData()).toMatch(/A draft [34]/);
+  });
+
+  test("leaving the page saves the last change", async ({ page }) => {
+    await title(page).fill("Just typed");
+    await Promise.all([
+      page.waitForRequest((request) => request.method() !== "GET" && request.url().includes("/api/v2/drafts/")),
+      page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide"))),
+    ]);
+    await expect(status(page)).toContainText("Draft saved at");
+    await page.reload();
+    await page.getByRole("button", { name: "Restore draft" }).click();
+    await expect(title(page)).toHaveValue("Just typed");
+  });
+
+  test("the browser warns about changes that are not saved", async ({ page }) => {
+    const warns = () =>
+      page.evaluate(() => {
+        const event = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+    expect(await warns()).toBe(false);
+    page.allowProblems();
+    await page.route("**/api/v2/drafts/**", (route) => route.abort());
+    await title(page).fill("Not saved yet");
+    expect(await warns()).toBe(true);
+    await page.unroute("**/api/v2/drafts/**");
+    // Without another change, the editor tries again on its own.
+    await page.clock.runFor(60_000);
+    await expect(status(page)).toContainText("Draft saved at");
+    expect(await warns()).toBe(false);
   });
 
   test("a failure is shown and the next change tries again", async ({ page }) => {

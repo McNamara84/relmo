@@ -1,2 +1,5 @@
 XML
 -/envelope/MD_Metadata/language/LanguageCode @codeList="http://www.loc.gov/standards/iso639-1/"
++/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/citation/CI_Citation/date @nilReason="missing"
++/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/abstract @nilReason="missing"
++/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/language @nilReason="missing"

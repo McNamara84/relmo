@@ -59,6 +59,11 @@ pub fn number(seeds: &[Seed], name: &str, ernie_id: i64) -> i64 {
         .map_or(FIRST_OWN_NUMBER + ernie_id, |seed| seed.id)
 }
 
+pub fn description<'a>(seeds: &'a [Seed], name: &str) -> Option<&'a str> {
+    let seed = (seeds.iter()).find(|seed| seed.name.eq_ignore_ascii_case(name))?;
+    seed.description.as_deref()
+}
+
 /// The other direction: the name of an entry with this number.
 pub fn name_of<'a>(
     seeds: &'a [Seed],

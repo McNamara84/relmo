@@ -1,7 +1,7 @@
 //! Keywords in the authors' own words, typed one by one or read from a CSV file.
 
 use dioxus::prelude::*;
-use relmo_core::search::{self, add_keyword};
+use relmo_core::search::{self, Found, add_keyword};
 
 use crate::browser;
 use crate::combobox::{Combobox, Suggestion, Tag, Tags};
@@ -31,16 +31,16 @@ pub fn FreeKeywords() -> Element {
     let curated = entries(lists.curated_keywords);
     let query = typed.read().trim().to_lowercase();
     let found = if query.chars().count() < SHORTEST_SEARCH {
-        Vec::new()
+        Found::default()
     } else {
         let folded: Vec<_> = curated.iter().map(|it| it.to_lowercase()).collect();
         let entries = folded.iter().map(|keyword| (keyword.as_str(), ""));
-        let found = search::best(entries, &query, MOST_SUGGESTIONS);
-        found
-            .into_iter()
-            .map(|index| curated[index].clone())
-            .collect()
+        search::best(entries, &query, MOST_SUGGESTIONS)
     };
+    let total = found.total;
+    let found: Vec<_> = (found.places.into_iter())
+        .map(|index| curated[index].clone())
+        .collect();
     let suggestions = found.iter().map(|text| Suggestion {
         text: text.clone(),
         ..Suggestion::default()
@@ -67,6 +67,7 @@ pub fn FreeKeywords() -> Element {
                         label: title,
                         value: "{typed}",
                         suggestions: suggestions.collect::<Vec<_>>(),
+                        total,
                         placeholder: i18n.t("keywords.free.placeholder"),
                         oninput: move |text: String| {
                             // A comma completes everything in front of it.
@@ -169,7 +170,7 @@ fn CsvDialog(onclose: EventHandler<()>) -> Element {
                         return;
                     }
                     let text = browser::text_of(&file).await.unwrap_or_default();
-                    let keywords = search::keywords(&text, &['\n', '\r', ',', ';']);
+                    let keywords = search::csv_keywords(&text);
                     error.set(keywords.is_empty().then_some("relmo.csv.empty"));
                     found.set(keywords);
                 },

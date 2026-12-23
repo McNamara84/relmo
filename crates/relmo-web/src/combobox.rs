@@ -29,6 +29,9 @@ pub fn Combobox(
     #[props(default)] has_label: bool,
     value: String,
     suggestions: Vec<Suggestion>,
+    /// How many entries fit, if that may be more than the list shows.
+    #[props(default)]
+    total: usize,
     /// What to tell instead of or below the suggestions.
     #[props(default)]
     status: Option<String>,
@@ -51,6 +54,11 @@ pub fn Combobox(
     let mut open = use_signal(|| false);
     let mut active = use_signal(|| None::<usize>);
     let count = suggestions.len();
+    let numbers = [("shown", count.to_string()), ("total", total.to_string())];
+    let numbers = numbers
+        .each_ref()
+        .map(|(name, number)| (*name, number.as_str()));
+    let more = (count > 0 && total > count).then(|| i18n.fill("relmo.list.more", &numbers));
     // Several of them can be chosen, where they show whether they are.
     let has_choices = suggestions.iter().any(|it| it.is_chosen.is_some());
     let active_line = active().filter(|index| *index < count);
@@ -166,7 +174,13 @@ pub fn Combobox(
                 hidden: !is_open,
                 // Otherwise the input would lose the focus and close the list.
                 onmousedown: move |event| event.prevent_default(),
-                div { id: "{id}-list", role: "listbox", "aria-label": "{label}",
+                div {
+                    id: "{id}-list",
+                    role: "listbox",
+                    // The arrow keys scroll the list from the input. Without this, some browsers
+                    // also stop here with Tab, which closes the list below the focus.
+                    tabindex: "-1",
+                    "aria-label": "{label}",
                     "aria-multiselectable": if has_choices { "true" },
                     for lines in groups {
                         LineGroup { key: "{lines[0].1.group}", name: lines[0].1.group.clone(),
@@ -197,14 +211,15 @@ pub fn Combobox(
                         }
                     }
                 }
-                if let Some(status) = &status {
-                    p { class: "px-3 py-2 text-sm text-muted", "{status}" }
+                for text in status.iter().chain(&more) {
+                    p { class: "px-3 py-2 text-sm text-muted", "{text}" }
                 }
             }
             p { class: "sr-only", role: "status",
                 if is_open {
                     match (&status, count) {
                         (Some(status), 0) => status.clone(),
+                        _ if more.is_some() => more.unwrap_or_default(),
                         (_, 1) => i18n.t("relmo.tree.resultOne"),
                         (_, count) => i18n.fill("relmo.tree.results", &[("count", &count.to_string())]),
                     }

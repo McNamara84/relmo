@@ -115,6 +115,7 @@ fn FundingCard(id: u32, position: usize, entry: Funding, from_ror: bool) -> Elem
     let number = position.to_string();
     let title = i18n.fill("relmo.funding.entry", &[("position", &number)]);
     let remove = i18n.fill("relmo.funding.remove", &[("position", &number)]);
+    let removed = i18n.fill("relmo.entry.removed", &[("name", &title)]);
     let mut edit = move |change: fn(&mut Funding, String), value: String| {
         if let Some(entry) = funding.write().get_mut(id) {
             change(entry, value);
@@ -135,7 +136,8 @@ fn FundingCard(id: u32, position: usize, entry: Funding, from_ror: bool) -> Elem
                     "aria-label": "{remove}",
                     title: "{remove}",
                     onclick: move |_| {
-                        funding.write().remove(id);
+                        let funder = format!("funding-{id}-funder");
+                        assistant.remove_entry(form, funding, id, removed.clone(), funder);
                         assistant.focus("funding-add");
                     },
                     Glyph { icon: Icon::Trash }
@@ -182,6 +184,7 @@ fn CrossrefFunder(id: u32, entry: Funding, is_required: bool, error: Option<Stri
     let mut is_wanted = registry.is_wanted;
     let name = entry.funder.trim().to_lowercase();
     let is_searching = name.chars().count() >= SHORTEST_SEARCH && entry.funder_id.is_empty();
+    let mut total = 0;
     let (funders, status) = match &*registry.rows.read() {
         _ if !is_searching => (Vec::new(), None),
         None | Some(None) => (Vec::new(), Some(i18n.t("affiliations.loading"))),
@@ -195,7 +198,8 @@ fn CrossrefFunder(id: u32, entry: Funding, is_required: bool, error: Option<Stri
                 id_type: FunderIdType::CrossrefFunderId,
             };
             let status = found.is_empty().then(|| i18n.t("relmo.funding.none"));
-            (found.into_iter().map(funder).collect(), status)
+            total = found.total;
+            (found.places.into_iter().map(funder).collect(), status)
         }
     };
     rsx! {
@@ -205,6 +209,7 @@ fn CrossrefFunder(id: u32, entry: Funding, is_required: bool, error: Option<Stri
             is_required,
             error,
             funders,
+            total,
             status,
             onfocus: move |()| is_wanted.set(true),
         }
@@ -248,6 +253,9 @@ fn FunderField(
     is_required: bool,
     error: Option<String>,
     funders: Vec<Funder>,
+    /// How many there are in all, if the list is long.
+    #[props(default)]
+    total: usize,
     status: Option<String>,
     #[props(default)] onfocus: Option<EventHandler<()>>,
 ) -> Element {
@@ -284,6 +292,7 @@ fn FunderField(
                 has_label: true,
                 value: entry.funder,
                 suggestions: suggestions.collect::<Vec<_>>(),
+                total,
                 status,
                 described_by: described_by(&field, error.is_some(), hint.is_some()),
                 is_invalid: error.is_some(),

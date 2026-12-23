@@ -11,10 +11,14 @@ mod schema;
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
-use relmo_core::dataset::Dataset;
+use relmo_core::coverage::Coverage;
+use relmo_core::dataset::{
+    Affiliation, Author, Contributor, Dataset, Funding, Party, Person, Reachability, RelatedWork,
+    Title,
+};
 use relmo_core::export::{self, Context};
 use relmo_core::import;
-use relmo_core::vocabulary::KeywordThesaurus;
+use relmo_core::vocabulary::{KeywordThesaurus, RelationType, Role, TitleType};
 
 struct Case {
     name: String,
@@ -130,7 +134,7 @@ fn exports_only_differ_where_documented() {
 fn own_files_survive_loading_and_saving() {
     for case in cases() {
         let xml = case.xml(&case.dataset);
-        let loaded = import::read(&xml).unwrap();
+        let loaded = import::read(&xml).unwrap().dataset;
         assert_eq!(case.xml(&loaded), xml, "{}", case.name);
 
         let Case {
@@ -149,10 +153,105 @@ fn own_files_survive_loading_and_saving() {
             continue;
         }
         let jsonld = export::jsonld(&dataset, &context);
-        let loaded = import::read(&jsonld).unwrap();
+        let loaded = import::read(&jsonld).unwrap().dataset;
         let differences = compare::json_differences(&jsonld, &export::jsonld(&loaded, &context));
         assert_eq!(differences, "", "{name}");
     }
+}
+
+/// Whoever saves a file in the middle of the work gets everything back.
+#[test]
+fn unfinished_entries_survive() {
+    let institution = || Party::Institution {
+        name: String::new(),
+    };
+    let affiliations = vec![Affiliation {
+        name: "GFZ".into(),
+        ror: "04z8jg394".into(),
+    }];
+    let reachability = Reachability {
+        email: "erika@gfz.de".into(),
+        website: String::new(),
+    };
+    let coverage = |change: fn(&mut Coverage)| {
+        let mut coverage = Coverage::default();
+        change(&mut coverage);
+        coverage
+    };
+    let dataset = Dataset {
+        authors: vec![
+            Author {
+                affiliations: affiliations.clone(),
+                is_contact: true,
+                reachability: reachability.clone(),
+                ..Author::new(Party::Person(Person::default()))
+            },
+            Author {
+                affiliations: affiliations.clone(),
+                ..Author::new(institution())
+            },
+        ],
+        contributors: vec![Contributor {
+            party: institution(),
+            affiliations: Vec::new(),
+            roles: vec![Role::Sponsor, Role::ContactPerson],
+            reachability,
+        }],
+        related_works: vec![
+            RelatedWork {
+                identifier: "10.5880/x".into(),
+                ..RelatedWork::default()
+            },
+            RelatedWork {
+                relation: Some(RelationType::Cites),
+                ..RelatedWork::default()
+            },
+        ],
+        funding: vec![Funding {
+            award_number: "1".into(),
+            ..Funding::default()
+        }],
+        coverages: vec![
+            coverage(|it| {
+                it.date_start = "2026-01-01".into();
+                it.time_start = "08:00".into();
+                it.timezone = "-05:00".into();
+                it.zone = "America/New_York".into();
+            }),
+            coverage(|it| {
+                it.time_end = "08:00".into();
+                it.timezone = "+01:00".into();
+            }),
+            coverage(|it| it.lat_max = "52.4".into()),
+            coverage(|it| it.lng_min = "13.1".into()),
+        ],
+        ..Dataset::default()
+    };
+    assert_eq!(dataset.normalized(), dataset);
+    let loaded = import::read(&export::envelope(&dataset, &Context::new("2026-12-22"))).unwrap();
+    assert_eq!(loaded.dataset, dataset);
+    assert_eq!(loaded.left_out, []);
+}
+
+#[test]
+fn iso_keeps_all_main_titles() {
+    let title = |text: &str, kind| Title {
+        text: text.into(),
+        kind,
+    };
+    let dataset = Dataset {
+        titles: vec![
+            title("First", TitleType::MainTitle),
+            title("Second", TitleType::MainTitle),
+            title("Third", TitleType::Subtitle),
+        ],
+        ..Dataset::default()
+    };
+    let iso = export::iso(&dataset, &Context::new("2026-12-22"));
+    let position = |text: &str| iso.find(text).expect(text);
+    assert_eq!(iso.matches("<alternateTitle>").count(), 2, "{iso}");
+    assert!(position("First") < position("<alternateTitle>"));
+    assert!(position("Second") < position("Third"));
 }
 
 /// Saving a model of a gravity field adds entries that help others to find it. They come
@@ -162,7 +261,9 @@ fn with_public_entries(dataset: Dataset) -> Dataset {
         return dataset;
     }
     let context = Context::new("");
-    let public = import::read(&export::datacite(&dataset, &context)).unwrap();
+    let public = import::read(&export::datacite(&dataset, &context))
+        .unwrap()
+        .dataset;
     Dataset {
         titles: public.titles,
         keywords: public.keywords,
@@ -185,7 +286,7 @@ fn files_of_elmo_contain_the_same_dataset() {
             // ELMO already lost or changed values while saving.
             continue;
         }
-        let loaded = import::read(&elmo_xml).unwrap();
+        let loaded = import::read(&elmo_xml).unwrap().dataset;
         let mut expected = with_public_entries(dataset.normalized());
         if let (Some(loaded), Some(expected)) = (&loaded.gravity, &mut expected.gravity)
             && loaded.gravity_constant.contains('E')
@@ -202,7 +303,7 @@ fn files_of_elmo_contain_the_same_dataset() {
         if is_incomplete || dataset.gravity.is_some() {
             continue;
         }
-        let loaded = import::read(&elmo_jsonld).unwrap();
+        let loaded = import::read(&elmo_jsonld).unwrap().dataset;
         let differences = compare::json_differences(
             &export::jsonld(&dataset, &context),
             &export::jsonld(&loaded, &context),
@@ -215,9 +316,13 @@ fn files_of_elmo_contain_the_same_dataset() {
 #[test]
 fn published_files_can_be_loaded() {
     let load = |name: &str| {
-        let loaded = import::read(&read(directory("published").join(name))).unwrap();
+        let loaded = import::read(&read(directory("published").join(name)))
+            .unwrap()
+            .dataset;
         // Nothing gets lost when the dataset is saved again.
-        let again = import::read(&export::envelope(&loaded, &Context::new("2026-12-22"))).unwrap();
+        let again = import::read(&export::envelope(&loaded, &Context::new("2026-12-22")))
+            .unwrap()
+            .dataset;
         assert_eq!(again, loaded, "{name}");
         loaded
     };

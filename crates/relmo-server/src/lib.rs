@@ -189,11 +189,15 @@ async fn index(State(page): State<Arc<Page>>, headers: HeaderMap) -> impl IntoRe
             .and_then(|value| value.to_str().ok())
             .and_then(|value| value.parse().ok())
     });
-    let html = page::render(&base_path.unwrap_or_default(), &page.assets, &page.config);
+    let nonce = storage::random_id();
+    let base_path = base_path.unwrap_or_default();
+    let html = page::render(&base_path, &page.assets, &page.config, &nonce);
+    let policy = page::policy(&nonce, page.config.maps_api_key.is_some());
     (
         [
-            (header::CACHE_CONTROL, "no-cache"),
-            (header::VARY, "x-forwarded-prefix"),
+            (header::CACHE_CONTROL, "no-cache".to_owned()),
+            (header::VARY, "x-forwarded-prefix".to_owned()),
+            (header::CONTENT_SECURITY_POLICY, policy),
         ],
         Html(html),
     )

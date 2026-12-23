@@ -33,7 +33,7 @@
         "orcidChecksumInvalid": "Die ORCID-Prüfziffer ist ungültig. Bitte prüfen Sie die ORCID auf <a href='https://orcid.org' target='_blank'>orcid.org</a>.",
         "lastName": "Nachname",
         "lastNameInvalid": "Bitte geben Sie einen Nachnamen ein. Nur Buchstaben. Keine Ziffern oder Sonderzeichen (z.B. $, %, _).",
-        "firstNameInvalid": "Bitte geben Sie einen Vornamen ein.  Nur Buchstaben. Keine Ziffern oder Sonderzeichen (z.B. $, %, _).",
+        "firstNameInvalid": "Bitte geben Sie einen Vornamen ein. Nur Buchstaben. Keine Ziffern oder Sonderzeichen (z.B. $, %, _).",
         "firstName": "Vorname",
         "affiliation": "Affiliation",
         "roleLabel": "Rolle(n)",
@@ -98,9 +98,9 @@
             },
             "foundWithTimestamp": "Wir haben einen automatisch gespeicherten Entwurf vom {timestamp} gefunden. Möchten Sie ihn wiederherstellen?",
             "foundWithoutTimestamp": "Wir haben einen automatisch gespeicherten Entwurf aus einer früheren Sitzung gefunden. Möchten Sie ihn wiederherstellen?",
-            "invalidPeople": "Die gespeicherten Autoren- oder Contributor-Daten sind ungültig. Der ursprüngliche Entwurf wurde erhalten.",
-            "unsupportedPeople": "Dieser Entwurf enthält hier nicht verfügbare Autoren- oder Contributor-Typen. Der ursprüngliche Entwurf wurde erhalten.",
-            "contactReview": "Bitte prüfe die wiederhergestellte Kontaktauswahl. Der ursprüngliche Entwurf bleibt bis zu deiner Bestätigung erhalten.",
+            "invalidPeople": "Die gespeicherten Daten der Autoren oder Beitragenden sind ungültig. Der ursprüngliche Entwurf wurde erhalten.",
+            "unsupportedPeople": "Dieser Entwurf enthält Arten von Autoren oder Beitragenden, die hier nicht verfügbar sind. Der ursprüngliche Entwurf wurde erhalten.",
+            "contactReview": "Bitte prüfen Sie die wiederhergestellte Kontaktauswahl. Der ursprüngliche Entwurf bleibt bis zu Ihrer Bestätigung erhalten.",
             "confirmContacts": "Ich habe die Kontakte geprüft"
         }
     },
@@ -141,9 +141,9 @@
     },
     "rights": {
         "availability": {
-            "chooseType": "Bitte zuerst einen Resource Type auswählen.",
+            "chooseType": "Bitte zuerst einen Ressourcentyp auswählen.",
             "loading": "Lizenzen werden geladen...",
-            "empty": "Für diesen Resource Type sind derzeit keine Lizenzen freigegeben.",
+            "empty": "Für diesen Ressourcentyp sind derzeit keine Lizenzen freigegeben.",
             "unavailable": "Lizenzen sind derzeit nicht verfügbar. Bitte später erneut versuchen.",
             "retained": "Diese Lizenz ist derzeit nicht zulässig. Sie bleibt für Entwurf und Export erhalten. Vor dem Einreichen bitte eine zulässige Lizenz auswählen.",
             "choose": "Lizenz auswählen..."
@@ -188,13 +188,13 @@
         "affiliationMoveDown": "Affiliation nach unten verschieben",
         "affiliationRorId": "ROR-ID",
         "affiliationRemove": "Affiliation entfernen",
-        "affiliationInvalid": "Bitte geben Sie eine Zugehörigkeit an.",
+        "affiliationInvalid": "Bitte geben Sie eine Affiliation an.",
         "InstitutionsNameInvalid": "Bitte geben Sie den Namen der Institution an.",
-        "validationError": "Bitte füge mindestens einen Autor hinzu und fülle alle Pflichtfelder aus."
+        "validationError": "Bitte fügen Sie mindestens einen Autor hinzu und füllen Sie alle Pflichtfelder aus."
     },
     "authorsInstitutions": {
         "title": "Autor: Institutionen",
-        "name": "Name der Autor Institution"
+        "name": "Name der Institution"
     },
     "contactPersons": {
         "contactPersonError": "Bitte fügen Sie bei Autoren oder Beitragenden einen Kontakt mit Namen und gültiger E-Mail-Adresse hinzu.",
@@ -255,11 +255,11 @@
         "tableOfContentsPlaceholder": "Bitte ein Inhaltsverzeichnis der Ressource eingeben."
     },
     "keywords": {
-        "mslKeywords": "EPOS Multi-Scale Laboratories Keywords",
+        "mslKeywords": "Schlagwörter der EPOS Multi-Scale Laboratories",
         "thesaurus": {
             "title": "Thesauri",
-            "name": "Thesauri Keywords",
-            "label": "Öffnen Sie den Thesaurus zur Auswahl von Schlagworten oder beginnen Sie mit der Eingabe...",
+            "name": "Schlagwörter aus Thesauri",
+            "label": "Öffnen Sie den Thesaurus zur Auswahl von Schlagwörtern oder beginnen Sie mit der Eingabe...",
             "unavailable": "Thesaurus-Daten sind derzeit nicht verfügbar.",
             "button": "Thesaurus öffnen"
         },
@@ -276,7 +276,7 @@
             "cancel": "Abbrechen",
             "import": "Schlagwörter importieren"
         },
-        "searchPlaceholder": "Nach Schlagworte suchen..."
+        "searchPlaceholder": "Nach Schlagwörtern suchen..."
     },
     "dates": {
         "title": "Daten",
@@ -300,9 +300,9 @@
         "endDateError": "Das Enddatum darf nicht vor dem Startdatum liegen.",
         "endTimeError": "Bei gleichem Datum darf die Endzeit nicht vor der Startzeit liegen.",
         "timezone": "Zeitzone",
-        "timezoneInvalid": "Bitte wählen Sie die Zeitzone",
+        "timezoneInvalid": "Bitte wählen Sie die Zeitzone aus",
         "mapInfo": "(Bitte wählen Sie Koordinaten per Rechteck oder Markierung)",
-        "mapSearch": "Bitte geben Sie einen Ort ein..."
+        "mapSearch": "Nach Ortsnamen suchen"
     },
     "usedInstruments": {
         "title": "Verwendete Instrumente",
@@ -317,8 +317,8 @@
         "identifierType": "Identifikatortyp",
         "identifier": "Identifikator",
         "identifierInvalid": "Bitte geben Sie einen gültigen Identifikator ein.",
-        "identifierChecking": "Identifier-Typ wird geprüft…",
-        "identifierUncertain": "Bitte wähle den Identifier-Typ manuell.",
+        "identifierChecking": "Identifikatortyp wird geprüft…",
+        "identifierUncertain": "Bitte wählen Sie den Identifikatortyp selbst aus.",
         "addEntry": "Verwandtes Werk hinzufügen",
         "dragHandle": "Per Drag & Drop oder mit den Pfeiltasten neu anordnen",
         "removeEntry": "Eintrag für verwandtes Werk entfernen",
@@ -404,7 +404,7 @@
         "feedback": {
             "sending": "Wird gesendet...",
             "send": "Senden",
-            "success": "Danke für dein Feedback!",
+            "success": "Danke für Ihr Feedback!",
             "error": "Fehler beim Senden des Feedbacks: ",
             "errorRateLimit": "Sie haben zu viele Anfragen gesendet. Bitte versuchen Sie es in einer Stunde erneut.",
             "errorInvalid": "Ungültige Anfrage. Bitte laden Sie die Seite neu.",
@@ -475,7 +475,7 @@
             "url": "URL zu den Daten",
             "dataDescription": "Datenbeschreibung (bitte <a href='https://gfzpublic.gfz.de/pubman/faces/ViewItemOverviewPage.jsp?itemId=item_5007103' target='_blank' class='link-primary'>Vorlage zur Datenbeschreibung</a> benutzen)",
             "privacypolice": "Ich habe die <a href='doc/privacy-policy.html' target='_blank' class='link-primary'>Datenschutzbestimmungen</a> gelesen und bin mit der Verarbeitung meiner Daten einverstanden.",
-            "urgencyNotice": "Bitte wähle die Dringlichkeit aus",
+            "urgencyNotice": "Bitte wählen Sie die Dringlichkeit aus",
             "high": "hoch",
             "normal": "normal",
             "low": "niedrig"
@@ -486,7 +486,7 @@
             "body": "es scheint, als möchten Sie Daten übermitteln. Leider haben Sie nicht alle Pflichtfelder ausgefüllt.",
             "saveHint": "Falls Sie bereits mit dem Datenkuratierungsteam vereinbart haben, dass Ihre Einreichung noch nicht vollständig ist, können Sie auf <strong>Als XML speichern</strong> klicken und die erzeugte XML-Datei per E-Mail an <a href='mailto:{email}'>{email}</a> senden.",
             "fixHint": "Andernfalls füllen Sie bitte die rot markierten Felder aus und versuchen Sie es erneut.",
-            "guideHint": "Wenn Sie weitere Hilfe beim Ausfüllen des Formulars benötigen, finden Sie den <a href='doc/help.php' target='_blank'>RELMO Guide</a> hier.",
+            "guideHint": "Weitere Hilfe beim Ausfüllen des Formulars finden Sie in der <a href='doc/help.php' target='_blank'>Anleitung</a>.",
             "close": "Schließen"
         }
     },
@@ -508,7 +508,7 @@
         "inputRequired": "Bitte geben Sie mindestens einen Vor- oder Nachnamen ein."
     },
     "affiliationEdit": {
-        "title": "Zugehörigkeit bearbeiten",
+        "title": "Affiliation bearbeiten",
         "save": "Speichern",
         "cancel": "Abbrechen"
     },
@@ -516,12 +516,12 @@
         "title": "Willkommen bei RELMO 😊",
         "paragraph1": "Willkommen bei RELMO – dem neuen Online-Metadateneditor der GFZ Data Services.",
         "paragraph2": "Bitte geben Sie Ihre Informationen ein und klicken Sie auf „Absenden“, um Ihre Metadaten an die Kuratorinnen und Kuratoren der GFZ Data Services zu übermitteln. Wir empfehlen außerdem, eine Kopie der Metadaten für Ihre Unterlagen auf Ihrem Computer zu speichern.",
-        "paragraph3": "Weitere Hinweise finden Sie in unseren <a href='https://dataservices.gfz.de/web/publish-data/publication-instructions' target='_blank' rel='noopener noreferrer'>Veröffentlichungshinweise</a>.",
+        "paragraph3": "Weitere Hinweise finden Sie in unseren <a href='https://dataservices.gfz.de/web/publish-data/publication-instructions' target='_blank' rel='noopener noreferrer'>Veröffentlichungshinweisen</a>.",
         "button": "Weiter"
     },
     "doiPrefill": {
-        "modalTitle": "Vorausfüllung aus DOI",
-        "modalMessage": "Folgende Metadaten wurden für diesen DOI gefunden. Möchten Sie das Formular vorausfüllen? Vorhandene Einträge werden überschrieben.",
+        "modalTitle": "Formular aus einer DOI ausfüllen",
+        "modalMessage": "Folgende Metadaten wurden für diese DOI gefunden. Möchten Sie das Formular damit ausfüllen? Vorhandene Einträge werden überschrieben.",
         "confirm": "Übernehmen",
         "cancel": "Abbrechen",
         "loading": "DOI wird abgefragt…",
@@ -556,8 +556,8 @@
         "empty": {
             "authors": "Noch keine Autorinnen und Autoren. Fügen Sie die erste Person oder Institution hinzu.",
             "coverage": "Noch keine Abdeckung eingetragen.",
-            "contributors": "Noch keine Mitwirkenden.",
-            "relatedWork": "Noch keine verwandten Arbeiten.",
+            "contributors": "Noch keine Beitragenden.",
+            "relatedWork": "Noch keine verwandten Werke.",
             "funding": "Noch keine Förderung eingetragen.",
             "dataSources": "Noch keine Datenquellen."
         },
@@ -567,7 +567,8 @@
             "timeStart": "Startzeit",
             "dateEnd": "Enddatum",
             "timeEnd": "Endzeit",
-            "zoneEnd": "UTC{offset} am Ende des Zeitraums"
+            "zoneEnd": "UTC{offset} am Ende des Zeitraums",
+            "latitudeOrder": "Der größte Breitengrad darf nicht kleiner sein als der kleinste."
         },
         "tree": {
             "search": "Vokabular durchsuchen",
@@ -617,7 +618,8 @@
         },
         "filled": "ausgefüllt",
         "list": {
-            "none": "Nichts passt zu Ihrer Suche."
+            "none": "Nichts passt zu Ihrer Suche.",
+            "more": "{shown} von {total} Treffern. Weitertippen, um die übrigen zu finden."
         },
         "file": {
             "hint": "Datei hier ablegen oder zum Auswählen klicken."
@@ -678,7 +680,8 @@
             "next": "Nächster Treffer",
             "nothing": "Nichts gefunden.",
             "found": "{count} Treffer",
-            "position": "Treffer {position} von {count}"
+            "position": "Treffer {position} von {count}",
+            "translation": "Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Fassung."
         },
         "laboratories": {
             "placeholder": "Liste öffnen oder tippen …",
@@ -740,6 +743,32 @@
                 "nothing": "In diesem Text steht nichts, was in das Formular gehört. Bitte eine .gfc-Datei auswählen oder ihren Kopf einfügen."
             },
             "removeSource": "Datenquelle {position} entfernen"
+        },
+        "leftOut": {
+            "title": "Einige Angaben wurden nicht übernommen",
+            "intro": "Für die folgenden Angaben hat das Formular keine Felder. Sie fehlen, wenn Sie den Datensatz speichern oder absenden.",
+            "more": "und {count} weitere",
+            "publisher": "Herausgeber (hier immer GFZ Data Services)",
+            "alternateIdentifiers": "Alternative Identifikatoren",
+            "resourceType": "Ressourcentyp in eigenen Worten",
+            "titleTypes": "Titeltypen",
+            "dates": "Weitere Datumsangaben",
+            "sizes": "Größen",
+            "formats": "Dateiformate",
+            "licenses": "Weitere Lizenzen",
+            "descriptions": "Beschreibungen eines anderen Typs",
+            "nameIdentifiers": "Kennungen von Personen außer ORCID und Kennungen von Institutionen",
+            "affiliationIdentifiers": "Kennungen von Affiliationen, die nicht von ROR stammen",
+            "keywordSchemes": "Vokabulare von Schlagwörtern (die Schlagwörter sind jetzt freie Schlagwörter)",
+            "shapes": "Polygone und weitere Formen eines Ortes",
+            "relatedItems": "Verwandte Werke mit eigener Beschreibung (relatedItem)",
+            "relatedWorkTypes": "Ressourcentypen verwandter Werke",
+            "close": "OK"
+        },
+        "undo": "Rückgängig",
+        "load": {
+            "damaged": "Diese Datei ist beschädigt. Sie ist ab Zeile {line}, Spalte {column} nicht lesbar.",
+            "noMetadata": "Diese Datei enthält keine DataCite-Metadaten."
         }
     }
 }

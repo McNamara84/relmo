@@ -31,12 +31,17 @@ jobs:
       - run: cargo clippy --locked --package relmo-web --target wasm32-unknown-unknown -- -D warnings
       - name: Install xmllint for the check against the DataCite schema
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libxml2-utils
-      # Another repository contains the schema of ICGEM. The other tests do not depend on it.
+      # These two are not a part of this repository. The other tests do not depend on them.
       - name: Fetch the schema of ICGEM
         continue-on-error: true
         run: |
           scripts/icgem-schema.sh "$RUNNER_TEMP/icgem-schema"
           echo "ICGEM_SCHEMA=$RUNNER_TEMP/icgem-schema" >> "$GITHUB_ENV"
+      - name: Fetch the schema of ISO 19139
+        continue-on-error: true
+        run: |
+          scripts/iso-schema.sh "$RUNNER_TEMP/iso-schema"
+          echo "ISO_SCHEMA=$RUNNER_TEMP/iso-schema" >> "$GITHUB_ENV"
       - run: cargo test --locked --workspace --exclude relmo-web
 
   browser:
@@ -152,7 +157,12 @@ jobs:
           echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker load --input "$RUNNER_TEMP/relmo.tar"
           docker tag relmo "$IMAGE:sha-$GITHUB_SHA"
-          docker push "$IMAGE:sha-$GITHUB_SHA"
+          # The registry sometimes loses a layer ("unknown blob"), the next attempt succeeds.
+          for pause in 10 30 60 0; do
+            if docker push "$IMAGE:sha-$GITHUB_SHA"; then break; fi
+            if [ "$pause" = 0 ]; then exit 1; fi
+            sleep "$pause"
+          done
           docker image inspect "$IMAGE:sha-$GITHUB_SHA" --format '{{ json .RepoDigests }}' \
             | jq --raw-output --arg image "$IMAGE@" '"reference=" + (map(select(startswith($image))) | first)' \
             >> "$GITHUB_OUTPUT"

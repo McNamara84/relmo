@@ -16,9 +16,20 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Time zone | a list of zones with a fixed offset from UTC | the zones that the browser knows, with the offset on the entered date | In summer, `Europe/Berlin` is UTC+02:00 (ELMO issue 1362). |
 | Email address | ending of 2 to 4 letters | longer endings as well | Addresses such as `name@institute.science` are valid. |
 | Order of authors, contributors and related works | dragging, for some also buttons | dragging, buttons and arrow keys on the handle, the new position is announced | WCAG 2.2, criterion 2.5.7 |
-| Affiliations from ORCID | replace the entered ones, even if ORCID has none | only replace them if ORCID has some | Nothing should get lost. |
+| Map, 180° meridian | a rectangle across it becomes the rest of the earth | the western edge may be larger than the eastern one, as in DataCite, and the map shows this side of the earth | Otherwise a dataset about Fiji is in the Atlantic. |
+| Latitude, smallest and largest | may be the wrong way round | are checked | Such a place does not exist. |
+| Coordinates with a decimal comma | are refused | the comma becomes a point | |
+| Affiliations from ORCID | replace the entered ones, even if ORCID has none. Those without a ROR ID are left out. | only replace them if ORCID has some, those without a ROR ID come with their name | Nothing should get lost. |
+| First name of a contributor | required | optional, as for authors | Some people have only one name. |
+| Website of a contact person, URI of an award | `example.org` is accepted and written like that, addresses with umlauts are refused | `https://` is added, umlauts are possible, and the URI of an award can be a DOI | Without a scheme, it is no address that a program can open. |
+| ISSN | any eight digits | the check digit is checked, as for an ISBN | |
 | Thesaurus, search | searches for the input as a whole | from 2 characters, the words may be in a different order | "rock igneous" finds "igneous rock". |
+| Thesaurus, name of a vocabulary such as "Science Keywords" | can be chosen | cannot be chosen, unless a file contains it already | It says nothing about the data. |
+| Free keywords from a CSV file | are split at every comma, umlauts of files that are not in UTF-8 get lost | quotes work as in every CSV file, and UTF-8, UTF-16 and Windows-1252 are recognised | |
+| Lists with more matches than they show | end without a message | say how many matches there are | |
+| Removing an entry | is final | can be undone for 30 seconds | |
 | Related work, type | is checked against ERNIE's patterns | same, but types from a file that ERNIE does not offer are kept and not checked | Loading and saving a file should not change it. |
+| Related work, recognising the type | no type if several of ERNIE's patterns fit | same, but an identifier that names its type, such as `PMID:…`, `swh:…` or `urn:…`, gets this type | ERNIE's pattern for RRID accepts any two words with a colon between them. |
 | MSL, laboratories | one row with a list for each laboratory | one list that can be searched by name, affiliation and domain, for any number of laboratories | |
 | MSL, vocabularies | two trees below each other | one tree with two headings | The arrow keys reach all of them. |
 | Messages below fields | appear at different moments | appear when somebody has left the field or tried to submit | It is irritating to read about a mistake while still typing. |
@@ -48,7 +59,9 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
-| Something is missing | a dialog says so, the fields are red | the dialog also lists the fields, and choosing one leads there | WCAG 2.2, criteria 3.3.1 and 3.3.3 |
+| Something is missing | a dialog says so, the fields are red | the dialog also lists the fields, and choosing one leads there. A DOI or version that cannot be submitted is in the same list. | WCAG 2.2, criteria 3.3.1 and 3.3.3 |
+| Autosave | after 15 seconds without a change | after 3 seconds without a change, at the latest after 10 seconds, and when the page is left. The browser warns if there are changes that are not saved. | Whoever types without a pause should not lose everything. |
+| Loading a file or the metadata of a DOI | says nothing about details that the form has no field for | lists them | They would be missing in the next file without anybody noticing. |
 | Files | are written by the server | are written in the browser | It also works while the server is away. |
 | Clearing the form | leaves the draft on the server until the next change | deletes the draft | Otherwise the cleared data would come back on the next visit. |
 | Restoring a draft | Escape closes the question without a decision | needs a decision | The next change would overwrite the draft. |
@@ -59,6 +72,10 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
 | Guide | a page of its own with a design of its own | has the design and the menus of the form | |
+| Help, guide and privacy policy | only in English | in English, German and French. For the privacy policy, the English version is authoritative. | |
+| Privacy policy | mentions videos from YouTube | does not, because there are none. It also describes the drafts, the submitted files and the requests to ORCID. | It has to describe what RELMO does. |
+| Help for the resource type | without definitions if ERNIE has none | with the definitions of DataCite | |
+| Content Security Policy | does not exist | allows only scripts and connections that the form needs | It limits the damage if somebody gets foreign code into a page. |
 | Changelog | contains ELMO's history | starts with RELMO's first version | ELMO's changelog stays available in its repository. |
 | Links to ELMO's pages | `doc/help.php`, `doc/privacy-policy.html` | `guide`, `privacy` | |
 | Browser storage | keys such as `userLanguage` | keys start with `relmo.` | ELMO and RELMO run on the same host during the beta test. |
@@ -85,6 +102,13 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Affiliation identifiers that are not from ROR, loading | become a ROR address, for example `https://ror.org/grid.23731.34`. An ISNI is too long for the database, so the dataset cannot be saved. | are left out, the name stays |
 | Related work without a type | writes an empty `relatedIdentifierType` | leaves the attribute out. Neither can be submitted. |
 | ISO `schemaLocation` | points to `file:///C:/xampp/…` | points to the official address |
+| ISO, structure | does not match the schema of ISO 19139: several `MD_Keywords` in one `descriptiveKeywords`, a citation without a date if "date created" is empty, periods without an end | matches it. What is missing has a `nilReason` or an `indeterminatePosition`. |
+| ISO keywords from the chronostratigraphic chart and GEMET | are left out | are written |
+| Entries that are not complete, such as a related work without a relation | are partly left out by "Save as XML" | are written, so the same form comes back when the file is loaded. They cannot be submitted. |
+| Time zone with a name, loading | `America/New_York` becomes any other zone with the same offset | stays |
+| Licenses, loading | are only recognised if their address is spelled exactly as in ERNIE's list | are recognised by their identifier, address or name, for example `CC BY 4.0` or `http://creativecommons.org/licenses/by/4.0` |
+| Descriptions that contain HTML, loading | show tags such as `<br>` | become plain text with line breaks |
+| Several main titles, ISO | only the first one is written | the others become an `alternateTitle` |
 
 ### Mistakes in the files for ICGEM that RELMO does not repeat
 
@@ -110,9 +134,8 @@ The [schema of ICGEM](https://github.com/Daetha/ICGEMxsd) refuses the first four
 
 ### The same as ELMO, although one might expect otherwise
 
-- ISO contains neither chronostratigraphic keywords nor GEMET keywords.
 - JSON-LD contains no email addresses, because it is made from DataCite, which has no field for them.
-- Drafts can be saved without required fields. Their DataCite part is then incomplete and does not match the schema.
+- "Save as XML" works without required fields. The DataCite part is then incomplete and does not match the schema.
 
 ## Submitting
 

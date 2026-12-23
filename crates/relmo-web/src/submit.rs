@@ -34,10 +34,20 @@ enum Step {
     Editing,
     /// The registry looks for the DOI.
     Checking,
-    Incomplete(Vec<Issue>),
+    Incomplete(Vec<Issue>, Option<DoiProblem>),
     /// The questions that belong to the submission and not to the dataset.
     Asking,
     Done(Accepted),
+}
+
+/// What the registry has against the DOI or the version.
+#[derive(Clone, Debug, PartialEq)]
+struct DoiProblem {
+    /// The id of the field.
+    field: &'static str,
+    /// Key of the field's name.
+    name: &'static str,
+    text: String,
 }
 
 #[component]
@@ -59,6 +69,8 @@ pub fn SubmitButton(config: ClientConfig) -> Element {
         if form.has_open_input(i18n, assistant) {
             return;
         }
+        step.set(Step::Checking);
+        let problem = check_doi(form, i18n).await;
         let mut issues = form.issues(institutions_as_contact);
         issues.extend(format_issues(form, lists));
         let missing_license = Issue {
@@ -68,18 +80,11 @@ pub fn SubmitButton(config: ClientConfig) -> Element {
         if !rights.is_allowed() && !issues.contains(&missing_license) {
             issues.push(missing_license);
         }
-        if !issues.is_empty() {
-            form.point_out(&issues);
-            step.set(Step::Incomplete(issues));
-            return;
-        }
-        step.set(Step::Checking);
-        let problem = check_doi(form, i18n).await;
-        if let Some((field, text)) = problem {
-            assistant.notify(true, text);
-            close(field);
-        } else {
+        if issues.is_empty() && problem.is_none() {
             step.set(Step::Asking);
+        } else {
+            form.point_out(&issues);
+            step.set(Step::Incomplete(issues, problem));
         }
     };
 
@@ -106,9 +111,10 @@ pub fn SubmitButton(config: ClientConfig) -> Element {
         }
         match step() {
             Step::Editing | Step::Checking => rsx! {},
-            Step::Incomplete(issues) => rsx! {
+            Step::Incomplete(issues, problem) => rsx! {
                 IncompleteDialog {
                     issues,
+                    problem,
                     address: config.submission_address.clone(),
                     onclose: move |field: String| close(&field),
                 }
@@ -125,7 +131,7 @@ pub fn SubmitButton(config: ClientConfig) -> Element {
                     onrefuse: move |refused: Refused| match refused.reason {
                         Reason::Dataset => {
                             form.point_out(&refused.issues);
-                            step.set(Step::Incomplete(refused.issues));
+                            step.set(Step::Incomplete(refused.issues, None));
                         }
                         reason => {
                             if reason == Reason::LicenseNotAllowed {
@@ -144,17 +150,25 @@ pub fn SubmitButton(config: ClientConfig) -> Element {
     }
 }
 
-/// Makes sure that a DOI can be used. Otherwise returns the field and what is wrong.
-async fn check_doi(mut form: Form, i18n: I18n) -> Option<(&'static str, String)> {
+/// Makes sure that a DOI can be used.
+async fn check_doi(mut form: Form, i18n: I18n) -> Option<DoiProblem> {
     match doi::check(form).await {
-        DoiState::Blocked(key) => Some(("doi", i18n.t(key))),
+        DoiState::Blocked(key) => Some(DoiProblem {
+            field: "doi",
+            name: "resourceInfo.doi",
+            text: i18n.t(key),
+        }),
         DoiState::Published { next } => {
             let version = form.general.peek().version.trim().to_owned();
             if version.is_empty() {
                 form.general.write().version = next;
             } else if version != next {
                 let text = i18n.fill("resourceInfo.doiVersionMismatch", &[("version", &next)]);
-                return Some(("version", text));
+                return Some(DoiProblem {
+                    field: "version",
+                    name: "resourceInfo.version",
+                    text,
+                });
             }
             None
         }
@@ -207,20 +221,26 @@ fn explain(i18n: I18n, reason: &Reason, message: &str) -> String {
 #[component]
 fn IncompleteDialog(
     issues: Vec<Issue>,
+    problem: Option<DoiProblem>,
     address: Option<String>,
     onclose: EventHandler<String>,
 ) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
-    let first = issues.first().map(|issue| form.field(issue));
-    let close = move || onclose.call(first.clone().unwrap_or_default());
     let name = |issue: &Issue| match form::names(issue) {
         (Some((list, index)), field) => {
             format!("{} {}: {}", i18n.t(list), index + 1, i18n.t(field))
         }
         (None, field) => i18n.t(field),
     };
-    let mut lines: Vec<(String, String)> = Vec::new();
+    // These fields come before all others.
+    let line = |it: DoiProblem| {
+        (
+            it.field.to_owned(),
+            format!("{}: {}", i18n.t(it.name), it.text),
+        )
+    };
+    let mut lines: Vec<(String, String)> = problem.map(line).into_iter().collect();
     for issue in &issues {
         let line = (form.field(issue), name(issue));
         // Several mistakes can belong to the same field.
@@ -228,6 +248,8 @@ fn IncompleteDialog(
             lines.push(line);
         }
     }
+    let first = lines.first().map(|(field, _)| field.clone());
+    let close = move || onclose.call(first.clone().unwrap_or_default());
     rsx! {
         Dialog {
             id: "incomplete",
@@ -244,7 +266,7 @@ fn IncompleteDialog(
                 p { {i18n.t("modals.validationFailed.body")} }
                 ul { class: "list-disc pl-6",
                     for (field , name) in lines {
-                        li { key: "{field}",
+                        li { key: "{field} {name}",
                             button {
                                 r#type: "button",
                                 class: "link min-h-7 text-left",

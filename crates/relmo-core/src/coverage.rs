@@ -1,5 +1,7 @@
 //! Spatial and temporal coverage: a point or a rectangle in decimal degrees, and a period.
 
+use std::borrow::Cow;
+
 use serde::{Deserialize, Serialize};
 
 use crate::text;
@@ -38,8 +40,8 @@ pub struct Coverage {
     pub timezone: String,
     /// The offset at the end, if it is a different one because of daylight saving time.
     pub timezone_end: String,
-    /// The place that the offsets come from, such as `Europe/Berlin`. Files do not
-    /// contain it.
+    /// The place that the offsets come from, such as `Europe/Berlin`. Only the ISO part of
+    /// a file contains it.
     pub zone: String,
 }
 
@@ -51,7 +53,7 @@ impl Coverage {
             &mut self.lng_min,
             &mut self.lng_max,
         ] {
-            *coordinate = shorten_decimal(coordinate.trim());
+            *coordinate = shorten_decimal(&with_point(coordinate.trim()));
         }
         self.description = text::unix_lines(self.description.trim());
         for field in [
@@ -61,6 +63,7 @@ impl Coverage {
             &mut self.time_end,
             &mut self.timezone,
             &mut self.timezone_end,
+            &mut self.zone,
         ] {
             *field = field.trim().to_owned();
         }
@@ -72,11 +75,11 @@ impl Coverage {
         // The form always has a time zone selected, so it says nothing on its own.
         if !self.has_time() {
             self.timezone.clear();
+            self.zone.clear();
         }
         if !self.has_time() || self.timezone_end == self.timezone {
             self.timezone_end.clear();
         }
-        self.zone.clear();
     }
 
     pub(crate) fn is_empty(&self) -> bool {
@@ -99,8 +102,7 @@ impl Coverage {
 
     /// The period as DataCite writes it, `start/end`. One side stays empty if it is not known.
     pub(crate) fn period(&self) -> Option<String> {
-        self.has_date()
-            .then(|| format!("{}/{}", self.start(), self.end()))
+        (self.has_date() || self.has_time()).then(|| format!("{}/{}", self.start(), self.end()))
     }
 
     pub(crate) fn start(&self) -> String {
@@ -116,15 +118,25 @@ impl Coverage {
         moment(&self.date_end, &self.time_end, timezone)
     }
 
+    /// The coordinates in the order south, west, north, east.
+    fn coordinates(&self) -> [&String; 4] {
+        [&self.lat_min, &self.lng_min, &self.lat_max, &self.lng_max]
+    }
+
     pub fn has_coordinates(&self) -> bool {
-        !self.lat_min.is_empty() || !self.lng_min.is_empty()
+        (self.coordinates().iter()).any(|value| !value.trim().is_empty())
+    }
+
+    /// Whether there are two minimum values at most.
+    pub(crate) fn is_point(&self) -> bool {
+        self.lat_max.trim().is_empty() && self.lng_max.trim().is_empty()
     }
 
     /// The shape to draw. As in ELMO, the two minimum values alone make a point.
     pub fn shape(&self) -> Option<Shape> {
         let lat = parse_latitude(&self.lat_min)?;
         let lng = parse_longitude(&self.lng_min)?;
-        if self.lat_max.trim().is_empty() && self.lng_max.trim().is_empty() {
+        if self.is_point() {
             return Some(Shape::Point { lat, lng });
         }
         Some(Shape::Rectangle {
@@ -171,9 +183,17 @@ pub fn parse_longitude(value: &str) -> Option<f64> {
     parse_degrees(value, 180.0)
 }
 
-/// Accepts plain decimals such as `-13.5`, no exponents and no leading plus sign.
+/// Many languages write decimals with a comma.
+fn with_point(value: &str) -> Cow<'_, str> {
+    if value.contains('.') || value.matches(',').count() != 1 {
+        return value.into();
+    }
+    value.replace(',', ".").into()
+}
+
+/// Accepts plain decimals such as `-13.5` or `-13,5`, no exponents and no leading plus sign.
 fn parse_degrees(value: &str, limit: f64) -> Option<f64> {
-    let value = value.trim();
+    let value = &*with_point(value.trim());
     let unsigned = value.strip_prefix('-').unwrap_or(value);
     let (whole, fraction) = unsigned.split_once('.').unwrap_or((unsigned, "0"));
     let digits = |part: &str| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit());
@@ -186,9 +206,10 @@ fn parse_degrees(value: &str, limit: f64) -> Option<f64> {
         .filter(|degrees| degrees.abs() <= limit)
 }
 
-/// `2026-01-31T08:00:00+01:00`, or only the date if there is no time.
+/// `2026-01-31T08:00:00+01:00`, or only the date if there is no time. A time without a date
+/// is not finished, but should not get lost either.
 fn moment(date: &str, time: &str, timezone: &str) -> String {
-    if date.is_empty() || time.is_empty() {
+    if time.is_empty() {
         return date.to_owned();
     }
     let seconds = if time.len() == "HH:MM".len() {
@@ -237,7 +258,7 @@ mod tests {
             time_end: " 18:30:15 ".into(),
             timezone: "+01:00".into(),
             description: "Depth 1.50".into(),
-            ..coverage(["52.100", "-0.0", "10", "5."])
+            ..coverage(["52,100", "-0.0", "10", "5."])
         };
         entry.normalize();
         assert_eq!(
@@ -297,7 +318,10 @@ mod tests {
         assert_eq!(parse_latitude("-90"), Some(-90.0));
         assert_eq!(parse_latitude("90.1"), None);
         assert_eq!(parse_longitude("179.999"), Some(179.999));
-        for value in ["", "-", "52,3", "1e1", "+5", ".5", "5.", "NaN", "inf"] {
+        assert_eq!(parse_latitude("-52,3"), Some(-52.3));
+        for value in [
+            "", "-", "1,234.5", "1,2,3", "1e1", "+5", ".5", "5.", "NaN", "inf",
+        ] {
             assert_eq!(parse_longitude(value), None, "{value}");
         }
     }

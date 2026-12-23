@@ -43,13 +43,15 @@ pub fn Instruments() -> Element {
         search::best(pairs, &browser::folded(&query.read()), MOST_SUGGESTIONS)
     };
     let is_chosen = |row: &InstrumentRow| instruments.read().iter().any(|it| it.pid == row.pid);
+    let status = found.is_empty().then(|| i18n.t("relmo.list.none"));
+    let total = found.total;
+    let found = found.places;
     let suggestions = found.iter().map(|index| Suggestion {
         text: rows[*index].name.clone(),
         detail: types(&rows[*index]),
         is_chosen: Some(is_chosen(&rows[*index])),
         ..Suggestion::default()
     });
-    let status = found.is_empty().then(|| i18n.t("relmo.list.none"));
     let tags = instruments.read();
     let tags = tags.iter().map(|instrument| {
         let row = rows.iter().find(|row| row.pid == instrument.pid);
@@ -70,6 +72,7 @@ pub fn Instruments() -> Element {
                 label: title,
                 value: "{query}",
                 suggestions: suggestions.collect::<Vec<_>>(),
+                total,
                 status,
                 is_menu: true,
                 placeholder: i18n.t("usedInstruments.placeholder"),

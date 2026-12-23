@@ -65,7 +65,7 @@ pub fn Laboratories() -> Element {
     let mut found = {
         let folded = folded.read();
         let pairs = (folded.iter()).map(|[name, details]| (name.as_str(), details.as_str()));
-        search::best(pairs, &browser::folded(&query.read()), usize::MAX)
+        search::best(pairs, &browser::folded(&query.read()), usize::MAX).places
     };
     // Each domain is there once, so the order of the list counts more than how well it fits.
     found.sort_unstable();

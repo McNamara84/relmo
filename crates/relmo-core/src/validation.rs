@@ -9,6 +9,7 @@ use crate::dataset::{
 use crate::gravity::{
     DataSource, Errors, GravityModel, ModelType, SourceDetail, SourceType, is_number,
 };
+use crate::identifier::bare_doi;
 use crate::orcid::{self, OrcidError};
 use crate::text;
 use crate::vocabulary::{DescriptionType, Role, TitleType};
@@ -135,6 +136,9 @@ mistakes! {
     LatitudeMax => "coverage.latitudeInvalid",
     LongitudeMin => "coverage.longitudeInvalid",
     LongitudeMax => "coverage.longitudeInvalid",
+    /// The southern edge lies north of the northern one. West may be greater than east, if
+    /// the rectangle crosses the date line.
+    LatitudeOrder => "relmo.coverage.latitudeOrder",
     DateStart => "coverage.dateTimeInvalid",
     DateEnd => "coverage.dateTimeInvalid",
     TimeStart => "relmo.coverage.timeInvalid",
@@ -261,22 +265,11 @@ impl Author {
 impl Contributor {
     /// An entry without any content does no harm, because it is not saved.
     pub fn mistakes(&self) -> Vec<Mistake> {
-        if self.party.is_empty()
-            && self.affiliations.is_empty()
-            && self.roles.is_empty()
-            && self.reachability == Reachability::default()
-        {
+        if self.is_empty() {
             return Vec::new();
         }
         let mut mistakes = match &self.party {
-            Party::Person(person) => {
-                let mut mistakes = person_mistakes(person);
-                // Unlike authors, contributors need both names.
-                if person.first_name.trim().is_empty() {
-                    mistakes.push(Mistake::FirstName);
-                }
-                mistakes
-            }
+            Party::Person(person) => person_mistakes(person),
             Party::Institution { name } => {
                 found([(name.trim().is_empty(), Mistake::InstitutionName)])
             }
@@ -358,6 +351,12 @@ impl Coverage {
             (
                 is_wrong(&self.lng_max, has_max, longitude),
                 Mistake::LongitudeMax,
+            ),
+            (
+                latitude(&self.lat_min) > latitude(&self.lat_max)
+                    && has_max
+                    && is_filled(&self.lat_max),
+                Mistake::LatitudeOrder,
             ),
         ])
     }
@@ -535,7 +534,9 @@ impl Funding {
         found([
             (has_award && self.funder.trim().is_empty(), Mistake::Funder),
             (
-                !award_uri.is_empty() && !text::is_website(award_uri),
+                !(award_uri.is_empty()
+                    || text::is_website(award_uri)
+                    || bare_doi(award_uri).is_some()),
                 Mistake::AwardUri,
             ),
         ])
@@ -952,7 +953,7 @@ mod tests {
     #[test]
     fn contributors_need_names_and_a_role() {
         let entry = contributor(person("Doe", ""), &[]);
-        assert_eq!(entry.mistakes(), [Mistake::FirstName, Mistake::Roles]);
+        assert_eq!(entry.mistakes(), [Mistake::Roles]);
         let entry = contributor(person("Doe", "Jane"), &[Role::Editor]);
         assert_eq!(entry.mistakes(), []);
         let institution = |name: &str| Party::Institution { name: name.into() };
@@ -998,6 +999,10 @@ mod tests {
         assert_eq!(check(["", "", "", ""]), []);
         assert_eq!(check(["52", "13", "", ""]), []);
         assert_eq!(check(["52", "13", "53", "14"]), []);
+        assert_eq!(check(["52,5", "13,5", "", ""]), []);
+        assert_eq!(check(["50", "13", "40", "14"]), [Mistake::LatitudeOrder]);
+        // Across the date line
+        assert_eq!(check(["-10", "170", "10", "-170"]), []);
         assert_eq!(check(["52", "", "", ""]), [Mistake::LongitudeMin]);
         assert_eq!(check(["52", "13", "53", ""]), [Mistake::LongitudeMax]);
         assert_eq!(
@@ -1070,8 +1075,15 @@ mod tests {
         funding.award_uri = "nowhere".into();
         assert_eq!(funding.mistakes(), [Mistake::Funder, Mistake::AwardUri]);
         funding.funder = "DFG".into();
-        funding.award_uri = "https://gepris.dfg.de/1".into();
-        assert_eq!(funding.mistakes(), []);
+        for uri in [
+            "https://gepris.dfg.de/1",
+            "gepris.dfg.de/1",
+            "10.5880/x",
+            "doi:10.5880/x",
+        ] {
+            funding.award_uri = uri.into();
+            assert_eq!(funding.mistakes(), [], "{uri}");
+        }
     }
 
     #[test]

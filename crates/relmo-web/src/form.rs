@@ -152,6 +152,13 @@ impl Form {
         for coverage in &mut dataset.coverages {
             if coverage.timezone.is_empty() {
                 set_zone(coverage, browser::local_time_zone());
+            } else if !coverage.zone.is_empty() {
+                // The offsets count, because they belong to the times in the file.
+                let mut known = coverage.clone();
+                set_zone(&mut known, coverage.zone.clone());
+                if known != *coverage {
+                    coverage.zone.clear();
+                }
             }
         }
         // As in ELMO, the first entries of these two are there without a click.
@@ -299,6 +306,13 @@ impl Form {
             Place::Dataset if issue.mistake == Mistake::MainTitle => {
                 in_card("title", self.titles.peek().id_at(0))
             }
+            // Without a type, nobody can choose a license.
+            Place::Dataset
+                if issue.mistake == Mistake::License
+                    && self.general.peek().resource_type.is_none() =>
+            {
+                "resource-type".to_owned()
+            }
             Place::Dataset => part.to_owned(),
             Place::Author(index) => in_card("author", self.authors.peek().id_at(index)),
             Place::DataSource(index) => in_card("source", self.sources.peek().id_at(index)),
@@ -418,7 +432,7 @@ fn part(mistake: Mistake) -> &'static str {
         Mistake::DateCreated => "date-created",
         Mistake::EmbargoUntil | Mistake::EmbargoBeforeCreated => "embargo-until",
         Mistake::LatitudeMin => "lat-min",
-        Mistake::LatitudeMax => "lat-max",
+        Mistake::LatitudeMax | Mistake::LatitudeOrder => "lat-max",
         Mistake::LongitudeMin => "lng-min",
         Mistake::LongitudeMax => "lng-max",
         Mistake::DateStart => "date-start",
@@ -492,7 +506,7 @@ pub fn names(issue: &Issue) -> (Option<(&'static str, usize)>, &'static str) {
         Mistake::DateCreated => "dates.created",
         Mistake::EmbargoUntil | Mistake::EmbargoBeforeCreated => "dates.embargoUntil",
         Mistake::LatitudeMin => "relmo.map.latMin",
-        Mistake::LatitudeMax => "relmo.map.latMax",
+        Mistake::LatitudeMax | Mistake::LatitudeOrder => "relmo.map.latMax",
         Mistake::LongitudeMin => "relmo.map.lngMin",
         Mistake::LongitudeMax => "relmo.map.lngMax",
         Mistake::DateStart => "relmo.coverage.dateStart",

@@ -88,6 +88,16 @@ impl Rights {
                 general.write().license = default.cloned();
             }
         });
+        // Files write the same license in many ways. The dataset gets ERNIE's.
+        use_effect(move || {
+            let own = general.read().license.clone();
+            if let (Offer::Allowed(allowed), Some(own)) = (&*offer.read(), own)
+                && let Some(index) = place(&own, allowed)
+                && allowed[index] != own
+            {
+                general.write().license = Some(allowed[index].clone());
+            }
+        });
         use_context_provider(|| Self {
             offer,
             answer,
@@ -102,11 +112,7 @@ impl Rights {
         let Offer::Allowed(allowed) = &*self.offer.read() else {
             return None;
         };
-        let mut same = (allowed.iter().enumerate()).filter(|(_, it)| license.is_same(it));
-        match (same.next(), same.next()) {
-            (Some((index, _)), None) => Some(index),
-            _ => None,
-        }
+        place(license, allowed)
     }
 
     pub fn is_allowed(self) -> bool {
@@ -116,6 +122,18 @@ impl Rights {
     /// Asks again, after ERNIE has changed its mind.
     pub fn reload(mut self) {
         self.answer.restart();
+    }
+}
+
+/// Which of the allowed licenses this one is. If several fit, nobody can tell.
+fn place(license: &License, allowed: &[License]) -> Option<usize> {
+    if let Some(exact) = allowed.iter().position(|it| it == license) {
+        return Some(exact);
+    }
+    let mut same = (allowed.iter().enumerate()).filter(|(_, it)| license.is_same(it));
+    match (same.next(), same.next()) {
+        (Some((index, _)), None) => Some(index),
+        _ => None,
     }
 }
 

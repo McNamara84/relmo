@@ -91,6 +91,18 @@ impl<T> Rows<T> {
             .map(|index| self.entries.remove(index).value)
     }
 
+    /// Removes an entry in a way that [`Self::put_back`] can undo.
+    pub fn take(&mut self, id: u32) -> Option<(usize, Keyed<T>)> {
+        let index = self.position(id)?;
+        Some((index, self.entries.remove(index)))
+    }
+
+    /// Returns an entry to its old place, or to the end of a list that is shorter now.
+    pub fn put_back(&mut self, index: usize, entry: Keyed<T>) {
+        let index = index.min(self.entries.len());
+        self.entries.insert(index, entry);
+    }
+
     /// Moves an entry so that it ends up at `index`, and returns its new index.
     pub fn move_to(&mut self, id: u32, index: usize) -> Option<usize> {
         let from = self.position(id)?;
@@ -126,6 +138,23 @@ mod tests {
 
     fn rows(values: &[&'static str]) -> Rows<&'static str> {
         values.iter().copied().collect()
+    }
+
+    #[test]
+    fn a_removed_entry_can_come_back() {
+        let mut rows = rows(&["A", "B", "C"]);
+        let (index, entry) = rows.take(1).unwrap();
+        assert_eq!(rows.values(), ["A", "C"]);
+        assert_eq!(rows.take(1), None);
+        rows.put_back(index, entry);
+        assert_eq!(rows.values(), ["A", "B", "C"]);
+        assert_eq!(rows.get(1), Some(&"B"));
+
+        let (index, entry) = rows.take(2).unwrap();
+        rows.remove(0);
+        rows.remove(1);
+        rows.put_back(index, entry);
+        assert_eq!(rows.values(), ["C"]);
     }
 
     #[test]

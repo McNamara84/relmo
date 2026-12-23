@@ -220,9 +220,24 @@ fn Tree(
         }
     };
 
+    // Whatever a file brought along can still be removed.
+    let can_choose = {
+        let source = source.0.clone();
+        move |node: usize| !source.is_heading(node) || chosen.read().contains(&node)
+    };
     let onkeydown = {
         let rows = rows.clone();
         let source = source.0.clone();
+        let mut select = {
+            let can_choose = can_choose.clone();
+            move |row: Row| {
+                if can_choose(row.node) {
+                    onselect.call(row.node);
+                } else {
+                    toggle(row.node);
+                }
+            }
+        };
         move |event: KeyboardEvent| {
             let Some(row) = rows.get(active_row).copied() else {
                 return;
@@ -243,8 +258,8 @@ fn Tree(
                         activate(parent);
                     }
                 }
-                Key::Enter => onselect.call(row.node),
-                Key::Character(text) if text == " " => onselect.call(row.node),
+                Key::Enter => select(row),
+                Key::Character(text) if text == " " => select(row),
                 _ => return,
             }
             event.prevent_default();
@@ -286,6 +301,7 @@ fn Tree(
                                 active: start + index == active_row,
                                 hit: matches.read().as_ref().is_some_and(|matches| matches.contains(row.node)),
                                 checked: chosen.read().contains(&row.node),
+                                can_choose: can_choose(row.node),
                                 ontoggle: move |()| {
                                     active.set(row.node);
                                     toggle(row.node);
@@ -308,7 +324,7 @@ fn row_id(node: usize) -> String {
 }
 
 /// As in ELMO, a click on a concept with children opens it. The box selects it,
-/// and so does a click with Ctrl or Cmd.
+/// and so does a click with Ctrl or Cmd. The names of vocabularies have no box.
 #[component]
 fn TreeRow(
     row: Row,
@@ -317,6 +333,8 @@ fn TreeRow(
     active: bool,
     hit: bool,
     checked: bool,
+    /// Whether it is a concept and not just the name of a vocabulary.
+    can_choose: bool,
     ontoggle: EventHandler<()>,
     onselect: EventHandler<()>,
 ) -> Element {
@@ -338,11 +356,11 @@ fn TreeRow(
             "aria-posinset": "{row.position}",
             "aria-setsize": "{row.siblings}",
             "aria-expanded": row.has_children.then(|| row.expanded.to_string()),
-            "aria-checked": "{checked}",
+            "aria-checked": can_choose.then(|| checked.to_string()),
             onclick: move |event| {
                 let modifiers = event.modifiers();
-                let wants_selection = modifiers.ctrl() || modifiers.meta();
-                if row.has_children && !wants_selection {
+                let wants_selection = can_choose && (modifiers.ctrl() || modifiers.meta());
+                if !can_choose || (row.has_children && !wants_selection) {
                     ontoggle.call(());
                 } else {
                     onselect.call(());
@@ -353,15 +371,17 @@ fn TreeRow(
                     Glyph { icon: Icon::ChevronRight, class: arrow }
                 }
             }
-            span {
-                class: "tree-box",
-                "data-checked": "{checked}",
-                onclick: move |event| {
-                    event.stop_propagation();
-                    onselect.call(());
-                },
-                if checked {
-                    Glyph { icon: Icon::Check, class: "size-4" }
+            if can_choose {
+                span {
+                    class: "tree-box",
+                    "data-checked": "{checked}",
+                    onclick: move |event| {
+                        event.stop_propagation();
+                        onselect.call(());
+                    },
+                    if checked {
+                        Glyph { icon: Icon::Check, class: "size-4" }
+                    }
                 }
             }
             span { class: "tree-text", "{text}" }

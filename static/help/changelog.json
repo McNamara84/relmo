@@ -20,7 +20,10 @@
           "entries": [
             { "text": "Spatial and temporal coverages have a named time zone. The offset from UTC follows from the date, so daylight saving time is right.", "editions": ["all"] },
             { "text": "If something is missing, a list leads to the fields.", "editions": ["all"] },
-            { "text": "A file from another edition shows all its sections, so that nothing in it gets lost.", "editions": ["all"] }
+            { "text": "A file from another edition shows all its sections, so that nothing in it gets lost.", "editions": ["all"] },
+            { "text": "After loading a file or the metadata of a DOI, a list names the details that the form has no field for.", "editions": ["all"] },
+            { "text": "The draft is saved every few seconds and when the page is left, and a removed entry can be brought back.", "editions": ["all"] },
+            { "text": "Help, guide and privacy policy are available in English, German and French.", "editions": ["all"] }
           ]
         }
       ]

@@ -11,7 +11,7 @@ use crate::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
     Role, TitleType,
 };
-use crate::{orcid, text};
+use crate::{identifier, orcid, text};
 
 /// Text stays as it was typed, even if it is wrong or not finished. `None` in a
 /// list of choices means that nothing is selected yet.
@@ -261,6 +261,11 @@ impl Party {
     pub(crate) fn is_empty(&self) -> bool {
         self.display_name().is_empty() && self.person().is_none_or(|person| person.orcid.is_empty())
     }
+
+    /// Whether both stand for a person, or both for an institution, that has no name yet.
+    pub(crate) fn is_equally_empty(&self, other: &Self) -> bool {
+        self.is_person() == other.is_person() && self.is_empty() && other.is_empty()
+    }
 }
 
 impl Author {
@@ -272,37 +277,100 @@ impl Author {
             reachability: Reachability::default(),
         }
     }
+
+    /// Whether nobody has filled in anything.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.party.is_empty()
+            && self.affiliations.is_empty()
+            && self.reachability == Reachability::default()
+    }
 }
 
 impl Contributor {
     pub fn is_contact(&self) -> bool {
         self.roles.contains(&Role::ContactPerson)
     }
+
+    /// Whether nobody has filled in anything.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.party.is_empty()
+            && self.affiliations.is_empty()
+            && self.roles.is_empty()
+            && self.reachability == Reachability::default()
+    }
 }
 
 impl License {
-    /// Whether this is the allowed license, although a file may only contain a part of it.
+    /// Whether this is the allowed license. Files only contain a part of it, or spell it in
+    /// another way: `CC BY 4.0`, `cc-by-4.0` or the address of the legal code.
     pub fn is_same(&self, allowed: &Self) -> bool {
-        let uri = self.uri.trim();
         let identifier = self.identifier.trim();
-        if identifier.is_empty() {
-            return !uri.is_empty() && uri == allowed.uri;
-        }
-        // Upper and lower case only make a difference outside of the SPDX list.
-        let is_same_identifier = match (self.is_spdx(), allowed.is_spdx()) {
-            (true, true) => identifier.eq_ignore_ascii_case(&allowed.identifier),
-            (false, false) => {
-                identifier == allowed.identifier && self.scheme_uri.trim() == allowed.scheme_uri
+        let uri = self.uri.trim();
+        let is_same_uri = same_address(uri, &allowed.uri);
+        if !identifier.is_empty() {
+            if self.has_own_list() || !allowed.is_spdx() {
+                // Upper and lower case only make no difference in the list of SPDX.
+                return identifier == allowed.identifier
+                    && self.scheme_uri.trim() == allowed.scheme_uri
+                    && (uri.is_empty() || is_same_uri);
             }
-            _ => false,
-        };
-        is_same_identifier && (uri.is_empty() || uri == allowed.uri)
+            if fold(identifier) == fold(&allowed.identifier) {
+                return true;
+            }
+            if self.is_spdx() {
+                return false;
+            }
+        }
+        if !uri.is_empty() {
+            return is_same_uri;
+        }
+        let name = fold(&self.name);
+        !name.is_empty()
+            && [&allowed.name, &allowed.identifier]
+                .map(|text| fold(text))
+                .contains(&name)
+    }
+
+    /// Whether the identifier comes from a list other than that of SPDX.
+    fn has_own_list(&self) -> bool {
+        !self.scheme_uri.trim().is_empty() && !self.is_spdx()
     }
 
     /// Whether the identifier comes from the list of SPDX.
     pub fn is_spdx(&self) -> bool {
         self.scheme_uri.trim().trim_end_matches('/') == "https://spdx.org/licenses"
     }
+}
+
+/// Only letters, digits and `+`, which makes a difference between two versions of the GPL.
+fn fold(text: &str) -> String {
+    text.chars()
+        .filter(|character| character.is_alphanumeric() || *character == '+')
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// Whether two addresses lead to the same license, although one may use `http` or point to
+/// the legal code.
+fn same_address(one: &str, two: &str) -> bool {
+    let bare = |address: &str| {
+        let address = address.trim().to_lowercase();
+        let address = address
+            .split_once("://")
+            .map_or(&*address, |(_, rest)| rest);
+        let address = address.trim_start_matches("www.").trim_end_matches('/');
+        let page = address.rsplit_once('/');
+        // For example `legalcode.en`
+        let is_text = |page: &str| {
+            let name = page.split('.').next().unwrap_or_default();
+            ["legalcode", "deed"].contains(&name)
+        };
+        match page {
+            Some((license, page)) if is_text(page) => license.to_owned(),
+            _ => address.to_owned(),
+        }
+    };
+    !one.trim().is_empty() && bare(one) == bare(two)
 }
 
 impl Affiliation {
@@ -336,8 +404,10 @@ impl Keyword {
 impl RelatedWork {
     pub(crate) fn normalize(&mut self) {
         trim(&mut self.identifier);
-        if self.identifier_type == Some(IdentifierType::Doi) {
-            self.identifier = strip_doi_prefix(&self.identifier);
+        match self.identifier_type {
+            Some(IdentifierType::Doi) => self.identifier = strip_doi_prefix(&self.identifier),
+            Some(kind) => self.identifier = identifier::bare(&self.identifier, kind).to_owned(),
+            None => {}
         }
     }
 }
@@ -353,6 +423,10 @@ impl Funding {
         ] {
             trim(field);
         }
+        self.award_uri = match identifier::bare_doi(&self.award_uri) {
+            Some(doi) if !self.award_uri.contains("://") => format!("https://doi.org/{doi}"),
+            _ => text::with_scheme(&self.award_uri),
+        };
         let crossref_id = strip_doi_prefix(&self.funder_id);
         let crossref_id = crossref_id
             .strip_prefix("10.13039/")
@@ -492,20 +566,22 @@ impl Dataset {
             author.is_contact &= author.party.is_person();
             author.reachability.normalize(author.is_contact);
         }
-        self.authors.retain(|author| !author.party.is_empty());
+        self.authors.retain(|author| !author.is_empty());
 
         for contributor in &mut self.contributors {
             contributor.party.normalize();
             normalize_affiliations(&mut contributor.affiliations);
             remove_repeated(&mut contributor.roles, Role::clone);
-            if contributor.roles.is_empty() {
-                contributor.roles.push(Role::Other);
-            }
             let is_contact = contributor.is_contact();
             contributor.reachability.normalize(is_contact);
         }
         self.contributors
-            .retain(|contributor| !contributor.party.is_empty());
+            .retain(|contributor| !contributor.is_empty());
+        for contributor in &mut self.contributors {
+            if contributor.roles.is_empty() {
+                contributor.roles.push(Role::Other);
+            }
+        }
         self.merge_contacts();
     }
 
@@ -529,7 +605,9 @@ impl Dataset {
             let known = authors.iter_mut().find(|author| {
                 let known = &author.reachability;
                 author.party.is_person()
-                    && author.party.is_same(&contributor.party)
+                    && (author.party.is_same(&contributor.party)
+                        || (author.party.is_equally_empty(&contributor.party)
+                            && author.affiliations == contributor.affiliations))
                     && !adds_orcid(&author.party, &contributor.party)
                     && (contributor.affiliations.iter())
                         .all(|affiliation| author.affiliations.contains(affiliation))
@@ -568,9 +646,8 @@ impl Dataset {
         self.related_works
             .iter_mut()
             .for_each(RelatedWork::normalize);
-        // Without an identifier and a relation there is nothing that a file could state.
         self.related_works
-            .retain(|work| !work.identifier.is_empty() && work.relation.is_some());
+            .retain(|work| *work != RelatedWork::default());
         remove_repeated(&mut self.related_works, RelatedWork::clone);
 
         let is_instrument = |work: &RelatedWork| work.relation == Some(RelationType::IsCollectedBy);
@@ -596,7 +673,7 @@ impl Reachability {
     fn normalize(&mut self, is_contact: bool) {
         if is_contact {
             trim(&mut self.email);
-            trim(&mut self.website);
+            self.website = text::with_scheme(self.website.trim());
         } else {
             *self = Self::default();
         }
@@ -692,17 +769,50 @@ mod tests {
             ..License::default()
         };
         let by = "https://creativecommons.org/licenses/by/4.0/";
+        let legal_code = "https://creativecommons.org/licenses/by/4.0/legalcode";
         let spdx = "https://spdx.org/licenses/";
         let allowed = license("CC-BY-4.0", by, spdx);
         for (is_same, identifier, uri, scheme) in [
             (true, "cc-by-4.0", "", "https://spdx.org/licenses"),
             (true, "", by, ""),
-            (false, "CC-BY-4.0", by, ""),
-            (false, "CC-BY-4.0", "https://other.example/", spdx),
+            (true, "CC-BY-4.0", by, ""),
+            (true, "CC BY 4.0", "", ""),
+            // As in the record of 10.5880/GFZ.1.4.2020.001
+            (true, "cc-by-4.0", legal_code, spdx),
+            (true, "", legal_code, ""),
+            (
+                true,
+                "",
+                "http://www.creativecommons.org/licenses/by/4.0/deed.de",
+                "",
+            ),
+            (false, "CC-BY-SA-4.0", by, spdx),
+            (false, "CC-BY-4.0", by, "https://example.org/licenses"),
+            (
+                false,
+                "",
+                "https://creativecommons.org/licenses/by-sa/4.0/",
+                "",
+            ),
             (false, "", "", ""),
         ] {
             let chosen = license(identifier, uri, scheme);
             assert_eq!(chosen.is_same(&allowed), is_same, "{chosen:?}");
+        }
+        for (is_same, name) in [
+            (true, "CC BY 4.0"),
+            (true, "Creative Commons Attribution 4.0 International"),
+            (false, "Creative Commons Attribution 3.0"),
+        ] {
+            let chosen = License {
+                name: name.to_owned(),
+                ..License::default()
+            };
+            let allowed = License {
+                name: "Creative Commons Attribution 4.0 International".to_owned(),
+                ..allowed.clone()
+            };
+            assert_eq!(chosen.is_same(&allowed), is_same, "{name}");
         }
         let own = license("Own-1", "", "https://example.org/licenses");
         assert!(own.is_same(&own));

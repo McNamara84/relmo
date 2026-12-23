@@ -1,0 +1,681 @@
+<!-- The guide in German, a translation of guide.html. It needs the same elements in the same order, a test compares them. -->
+<div id="help-introduction">
+  <h2>Einführung</h2>
+  <p>Sie können den Metadateneditor auf Deutsch, Englisch und Französisch verwenden. Die Sprache wählen Sie oben rechts im Menü. Diese Anleitung und die Hilfe folgen Ihrer Wahl. Das Formular muss jedoch auf Englisch ausgefüllt werden.</p>
+  <p>Im Menü <strong>Modus</strong> wählen Sie <strong>Hell</strong>, <strong>Dunkel</strong> oder <strong>Automatisch</strong>. Automatisch folgt der Farbeinstellung Ihres Systems und wechselt mit ihr. Ihre Wahl wird in diesem Browser gespeichert und gilt auch für diese Anleitung.</p>
+  <p>Im Menü <strong>Hilfe</strong> schalten Sie die Hilfeknöpfe neben Feldern und Überschriften aus und wieder an. Ihre Wahl wird in diesem Browser gespeichert. Das Menü <strong>Hilfe</strong> und die Links zu dieser Anleitung bleiben immer verfügbar.</p>
+  <p>Ein Klick auf die Versionsnummer am Ende der Seite öffnet das Änderungsprotokoll. Informationen über den Metadateneditor finden Sie unter <strong>Hilfe → Über</strong>.</p>
+</div>
+<div id="help-file-exchange">
+  <h2>Speichern, Laden und Absenden</h2>
+  <p>Mit <strong>Als XML speichern</strong> laden Sie den aktuellen Stand des Formulars als XML-Datei herunter. Dieses Format empfehlen wir, denn es enthält alles, was Sie eingegeben haben. Das Formular muss dafür nicht vollständig sein.</p>
+  <p>Mit <strong>Als JSON-LD speichern</strong> laden Sie die DataCite-Metadaten als JSON-LD herunter. Dieses Format enthält nur, was das Linked-Data-Modell von DataCite darstellen kann. Andere Angaben fehlen darin und bleiben leer, wenn Sie die Datei wieder laden.</p>
+  <p>Der Dialog <strong>Laden</strong> nimmt beide Arten von Dateien an. Die Datei ersetzt alles, was im Formular steht. Enthält eine Datei Angaben, für die das Formular kein Feld hat, zeigt eine Liste, was nicht übernommen wurde.</p>
+  <h3>Automatisches Speichern</h3>
+  <p>Der Editor speichert einen Entwurf auf dem Server, sobald Sie drei Sekunden lang nichts eingeben, und spätestens alle zehn Sekunden, während Sie weiterschreiben. Am Ende der Seite steht, wann das zuletzt geschehen ist. Konnten Ihre letzten Änderungen nicht gespeichert werden, warnt Sie der Browser, bevor Sie die Seite verlassen. Wenn Sie mit demselben Browser wiederkommen, können Sie den Entwurf wiederherstellen oder verwerfen. Das geht, bis Sie den Browser ganz beenden. Speichern Sie deshalb vor einer längeren Pause eine XML-Datei. Entwürfe werden nach 30 Tagen gelöscht, außerdem nach einer erfolgreichen Einreichung und wenn Sie das Formular zurücksetzen.</p>
+  <h3>Einträge entfernen</h3>
+  <p>Wenn Sie einen Eintrag versehentlich entfernt haben, wählen Sie <strong>Rückgängig</strong> in der Meldung, die dann erscheint. Sie bleibt 30 Sekunden stehen.</p>
+  <h3>Absenden</h3>
+  <p>Mit <strong>Absenden</strong> schicken Sie die Metadaten an das Datenkurationsteam der GFZ Data Services. Fehlt noch etwas, führt eine Liste Sie zu den betreffenden Feldern. Danach können Sie angeben, wie dringend die Veröffentlichung ist, die Adresse Ihrer Daten nennen und eine Datenbeschreibung anhängen.</p>
+</div>
+<div id="help-resourceinformation">
+  <div id="help-resourceinformation-fg">
+    <h2>Ressourceninformationen</h2>
+    <p>Geben Sie hier grundlegende Angaben wie Erscheinungsjahr, Ressourcentyp, Sprache und Titel an (Pflichtfelder). Lassen Sie die DOI leer, außer wenn Sie eine neue Version eines veröffentlichten Datensatzes einreichen; das GFZ registriert sie nach der Einreichung. Jahre haben das Format JJJJ (1901–2155). Der Titel beschreibt die Daten, nicht den Artikel.</p>
+    <h3>Metadaten einer bestehenden DOI übernehmen</h3>
+    <p>Wenn eine vorhandene Veröffentlichung ähnliche Metadaten hat, geben Sie deren DOI oder den Link von doi.org in das Suchfeld oben in diesem Abschnitt ein. RELMO sucht die öffentlichen Metadaten bei <a href="https://datacite.org/" target="_blank" rel="noopener noreferrer">DataCite</a> und füllt die unterstützten Felder aus, nachdem Sie die Vorschau bestätigt haben. Das spart Zeit, wenn sich Veröffentlichungen aus demselben Projekt oder Versionen eines Datensatzes Angaben teilen.</p>
+    <ul>
+      <li>Metadaten lassen sich nur aus Veröffentlichungen übernehmen, die einen öffentlichen Eintrag bei DataCite haben.</li>
+      <li>Die übernommenen Werte, auch die Titeltypen, entsprechen dem öffentlichen Eintrag bei DataCite. Sie können von der Landing Page der Veröffentlichung abweichen.</li>
+      <li>Affiliationen von Autorinnen und Autoren werden auch ohne ROR-ID übernommen.</li>
+      <li>Kontaktpersonen aus dem Eintrag werden automatisch markiert. Lässt sich ein Kontakt eindeutig einer Autorin oder einem Autor zuordnen, wird dieser Eintrag markiert; andernfalls erscheint der Kontakt bei den Beitragenden.</li>
+      <li>E-Mail-Adresse und Webseite bleiben nach dem Übernehmen leer. Geben Sie die Kontaktdaten für diese Einreichung selbst ein. Eine E-Mail-Adresse ist für Kontakte Pflicht, die Webseite ist freiwillig.</li>
+      <li>Prüfen Sie die übernommenen Felder; manche Angaben müssen Sie eventuell ändern oder von Hand ergänzen.</li>
+      <li>Die Quell-DOI bleibt nach dem Übernehmen im Suchfeld sichtbar. Das DOI-Feld der Einreichung bleibt leer.</li>
+    </ul>
+    <h3>Herausgeber</h3>
+    <p>Bitte beachten Sie, dass der Herausgeber in der Zitation des Datensatzes genannt wird, wie es die Zitierempfehlungen von DataCite verlangen. In der Regel ist das GFZ Data Services. Sollte das bei Ihnen nicht zutreffen (z. B. bei manchen Kooperationsprojekten), wenden Sie sich bitte an uns.</p>
+  </div>
+  <div id="help-resourceinformation-doi">
+    <h3>DOI</h3>
+    <p>Die DOI ist ein eindeutiger Identifikator im Format 10.ORGANISATION/ID. Die eigene DOI-Suche oben in diesem Abschnitt übernimmt Metadaten, ohne diese DOI in das Feld der Einreichung zu kopieren.</p>
+    <p><strong>Lassen Sie die DOI der Einreichung leer, um eine neue DOI von GFZ Data Services anzufordern.</strong> Verwenden Sie <strong>DOI der Einreichung bearbeiten</strong> nur, wenn Sie eine neue Hauptversion einer bestehenden GFZ-DOI einreichen, die mit 10.5880 beginnt. RELMO vergleicht sie mit den öffentlichen Metadaten bei DataCite und gibt sie zur Prüfung an die manuelle Kuration weiter. DataCite empfiehlt für eine neue Hauptversion einen neuen Identifikator; das Kurationsteam entscheidet, wie die neue Version registriert wird. RELMO ändert den veröffentlichten Eintrag bei DataCite nicht selbst. Wird die DOI nicht gefunden, wenden Sie sich an das Datenkurationsteam. DOIs anderer Herausgeber können in diesem Feld nicht verwendet werden.</p>
+    <div data-only="gem">
+      <p>Lassen Sie dieses Feld leer, wenn Ihr Modell noch keine DOI hat: Dann erhält GFZ Data Services die übliche Mail zur Einreichung und reserviert eine DOI; das ICGEM-Team wartet auf diese DOI, bevor es das Modell in die Datenbank von ICGEM lädt. Wenn Sie eine bestehende DOI eingeben, wird nur das ICGEM-Team benachrichtigt, und der Upload kann sofort beginnen.</p>
+    </div>
+  </div>
+  <div id="help-resourceinformation-publicationyear">
+    <h3>Erscheinungsjahr</h3>
+    <p>Das Jahr, in dem die Daten öffentlich zugänglich gemacht wurden oder werden. Bei Datensätzen bedeutet „veröffentlichen“, die Daten zu einem bestimmten Zeitpunkt der Forschungsgemeinschaft zur Verfügung zu stellen. Erlaubt sind Werte zwischen 1901 und 2155 im Format JJJJ.</p>
+    <ul>
+      <li>Lässt sich dieses Datum nicht bestimmen, verwenden Sie das Datum der Registrierung.</li>
+      <li>Gilt ein Embargo, verwenden Sie das Datum, an dem das Embargo endet.</li>
+      <li>Gibt es kein übliches Erscheinungsjahr, verwenden Sie das Datum, das für eine Zitation am besten geeignet ist.</li>
+    </ul>
+  </div>
+  <div id="help-resourceinformation-resourcetype">
+    <h3>Ressourcentyp</h3>
+    <p>Bitte geben Sie hier an, um welche Art von Datensatz es sich handelt.</p>
+    <p>Diese Ressourcentypen stehen zur Auswahl:</p>
+    <div data-list="resource-types"></div>
+    <p>Soweit möglich, beruhen die Definitionen auf den <a href="https://datacite-metadata-schema.readthedocs.io/en/4.7/appendices/appendix-1/resourceTypeGeneral/" target="_blank" rel="noopener noreferrer">Definitionen der Ressourcentypen von DataCite</a>, damit sie dazu passen.</p>
+  </div>
+  <div id="help-resourceinformation-version">
+    <h3>Version</h3>
+    <p>Die Versionsnummer der Ressource. RELMO akzeptiert die Form <em>Hauptversion.Nebenversion</em> mit einer oder mehreren Ziffern auf jeder Seite des Punktes, zum Beispiel <strong>1.4</strong> oder <strong>12.3</strong>. Ein Wert wie 1.2.3 wird nicht akzeptiert. Das ist eine Regel dieses Editors, die der Empfehlung in der <a href="https://datacite-metadata-schema.readthedocs.io/en/4.7/properties/version/" target="_blank" rel="noopener noreferrer">Dokumentation von DataCite 4.7</a> folgt; das Schema von DataCite selbst verlangt diese Schreibweise nicht.</p>
+    <p><strong>Freiwillige Angabe. Lassen Sie das Feld leer, wenn Sie unsicher sind.</strong> Wenn Sie eine bestehende GFZ-DOI einreichen, schlägt RELMO die nächste Hauptversion vor und verlangt sie: Aus 2.4 wird 3.0; eine DOI ohne veröffentlichte Version beginnt mit 1.0. Diese Einreichung geht an die manuelle Kuration, die die Registrierung der neuen Version prüft. Dass Sie die bestehende DOI angeben, garantiert nicht, dass die neue Hauptversion diese DOI behält.</p>
+    <p>DataCite empfiehlt, für eine neue Hauptversion einen neuen Identifikator zu registrieren. Wer die Ressource betreut, entscheidet, welche Änderungen groß oder klein sind. AlternateIdentifier, RelatedIdentifier und Description können zusätzliche Angaben zu Versionen und Änderungen aufnehmen.</p>
+  </div>
+  <div id="help-resourceinformation-language">
+    <h3>Sprache des Datensatzes</h3>
+    <p>Die Hauptsprache des Datensatzes. Wählen Sie sie aus der Liste der unterstützten Sprachen. Vorausgewählt ist Englisch.</p>
+  </div>
+  <div id="help-resourceinformation-title">
+    <h3>Titel</h3>
+    <p>Der Titel des Datensatzes. Bitte beachten Sie, dass der Titel die Daten beschreiben und nicht den Titel des zugehörigen Artikels wiederholen soll! Das erste Feld ist für den Haupttitel vorgesehen. Sie können einen weiteren Titel angeben, wenn Ihr Datensatz unter einem anderen Namen oder in einer anderen Sprache bekannt ist.</p>
+  </div>
+  <div id="help-resourceinformation-titletype">
+    <h4>Titeltyp</h4>
+    <p>Gibt an, um welche Art von Titel es sich handelt. Der Typ ist für jeden Titel außer dem Haupttitel Pflicht.</p>
+    <ul>
+      <li><strong lang="en">Alternative Title:</strong> Ein anderer Titel, unter dem der Datensatz bekannt ist.</li>
+      <li><strong lang="en">Subtitle:</strong> Ein ergänzender Titel mit zusätzlichen Informationen zum Haupttitel.</li>
+      <li><strong lang="en">Translated Title:</strong> Eine Fassung des Titels in einer anderen Sprache.</li>
+      <li><strong lang="en">Other:</strong> Ein Titeltyp, der in keine der anderen Kategorien passt.</li>
+    </ul>
+  </div>
+</div>
+<div id="help-rights">
+  <h2>Lizenzen und Rechte</h2>
+  <p>Angaben zu den Rechten am Datensatz. Gemäß den Richtlinien des GFZ zum Umgang mit Forschungsdaten empfehlen wir im Sinne offener Wissenschaft nach Möglichkeit eine Lizenz des Typs Creative Commons Attribution 4.0 (CC-BY).</p>
+  <p>Wählen Sie zuerst einen Ressourcentyp. Die Liste zeigt dann die Lizenzen, die ERNIE derzeit für diesen Ressourcentyp und diesen Editor erlaubt. CC-BY-4.0 wird nur dann automatisch ausgewählt, wenn sie erlaubt ist und noch keine Lizenz gewählt wurde.</p>
+  <p>Eine übernommene oder früher gewählte Lizenz, die nicht mehr erlaubt ist, bleibt für Entwürfe und Exporte erhalten. Wählen Sie vor dem Absenden eine erlaubte Lizenz. Können keine Lizenzen geladen werden, versuchen Sie es später noch einmal; es wird keine Ersatzlizenz eingetragen.</p>
+  <p>Die folgenden Beispiele erklären häufige Lizenzen. Welche davon verfügbar sind, bestimmt die aktuelle Liste:</p>
+  <ul>
+    <li><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>: Erlaubt die freie Nutzung, Verbreitung und Bearbeitung des Werks, solange die Urheberin oder der Urheber genannt wird.</li>
+    <li><a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial 4.0 International</a>: Erlaubt Nutzung, Verbreitung und Bearbeitung des Werks nur für nicht kommerzielle Zwecke. <strong>Diese Lizenz erfordert vorherige Absprache. Bitte klären Sie die Verwendung vorab mit uns.</strong></li>
+    <li><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Creative Commons Zero v1.0 Universal</a>: Verzichtet auf alle Rechte am Werk, sodass es ohne Einschränkungen genutzt werden kann.</li>
+    <li><a href="https://joinup.ec.europa.eu/sites/default/files/custom-page/attachment/2020-03/EUPL-1.2%20EN.txt" target="_blank" rel="noopener noreferrer">European Union Public License 1.2</a>: Eine Open-Source-Lizenz mit Copyleft, die von der Europäischen Union entwickelt wurde, um die Verbreitung und Nutzung von Software innerhalb der EU zu fördern.</li>
+    <li><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache License 2.0</a> (für Software): Erlaubt die freie Nutzung und Verbreitung des Quellcodes, solange die Lizenzbedingungen eingehalten werden.</li>
+    <li><a href="https://opensource.org/licenses/BSD-3-Clause" target="_blank" rel="noopener noreferrer">BSD 3-Clause License</a> (für Software): Eine freizügige Lizenz, die Weitergabe und Nutzung als Quellcode oder in ausführbarer Form erlaubt, mit oder ohne Änderungen, solange bestimmte Bedingungen erfüllt sind.</li>
+    <li><a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">MIT License</a> (für Software): Erlaubt die freie Nutzung, Verbreitung und Bearbeitung des Quellcodes, solange die Urheberrechtsangaben erhalten bleiben.</li>
+    <li><a href="https://www.gnu.org/licenses/gpl-3.0-standalone.html" target="_blank" rel="noopener noreferrer">GNU General Public License v3.0 or later</a> (für Software): Eine Open-Source-Lizenz mit Copyleft. Sie stellt sicher, dass der Quellcode frei verfügbar bleibt und Änderungen unter derselben Lizenz veröffentlicht werden müssen.</li>
+  </ul>
+</div>
+<div id="help-authors">
+  <div id="help-authors-fg">
+    <h2>Autorinnen und Autoren</h2>
+    <p>Bitte geben Sie in dieser Liste alle Autorinnen und Autoren des Datensatzes an. Personen brauchen einen Nachnamen; Vorname und ORCID sind freiwillig. Wenn Sie eine ORCID eingeben, werden Name und Affiliationen aus dem ORCID-Profil übernommen, sofern sie dort stehen. Institutionen brauchen einen Namen.</p>
+    <p>Mit <strong>Person hinzufügen</strong> und <strong>Institution hinzufügen</strong> legen Sie Einträge an. Der Stift öffnet und schließt einen Eintrag. Solange ein Eintrag nur Affiliationen enthält, können Sie zwischen Person und Institution wechseln. Name, ORCID und Kontaktdaten sperren den Typ, um diese Felder zu schützen.</p>
+    <p>Die Reihenfolge ändern Sie durch Ziehen eines Eintrags oder mit seinen Pfeilknöpfen. In dieser Reihenfolge erscheinen die Namen in der Zitation.</p>
+    <p><strong>Bitte geben Sie bei den Autorinnen und Autoren oder bei den Beitragenden mindestens einen Kontakt an.</strong> Eine Person bei den Autorinnen und Autoren wird mit der Option <strong>Kontaktperson</strong> zum Kontakt, Beitragende mit der Rolle <span lang="en">Contact Person</span>.</p>
+  </div>
+  <div id="help-author-orcid">
+    <h3>ORCID</h3>
+    <p>Identifiziert eine Person eindeutig. Bitte geben Sie eine gültige ORCID im Format XXXX-XXXX-XXXX-XXXX ein (z. B. 0000-0001-5727-2427). Wenn Sie noch keine ORCID iD haben, können Sie sich <a href="https://orcid.org/register" target="_blank" rel="noopener noreferrer">hier</a> informieren und registrieren. Nach der Eingabe einer gültigen ORCID versucht der Editor, die übrigen Pflichtfelder automatisch auszufüllen. Das Ergebnis hängt davon ab, was im ORCID-Profil steht.</p>
+    <p>Sie können eine ORCID auch über den Namen suchen. Der Suchknopf öffnet einen Dialog, der bis zu zehn Personen aus dem ORCID-Verzeichnis auflistet. Sie können nach dem Vornamen, dem Nachnamen oder beidem suchen.</p>
+    <p><strong>Freiwillige Angabe.</strong></p>
+  </div>
+  <div id="help-author-affiliation">
+    <h3>Affiliation</h3>
+    <p>Die Organisation oder Einrichtung, zu der eine Person oder Institution gehört.</p>
+    <p>Vorschläge aus ROR erscheinen automatisch ab drei Zeichen. Wählen Sie einen Treffer aus, um ihn mit seiner ROR-ID hinzuzufügen. Mit den Pfeiltasten markieren Sie einen Vorschlag, mit der Eingabetaste wählen Sie ihn aus. Ist kein Vorschlag markiert, fügt die Eingabetaste Ihren Text ohne ROR-ID hinzu, genau wie „Ohne ROR hinzufügen“. Escape schließt die Vorschläge, ohne Ihren Text zu ändern.</p>
+    <p>Mit den Knöpfen neben einer Affiliation können Sie sie bearbeiten, verschieben oder entfernen. Bestätigen oder verwerfen Sie angefangenen Text, bevor Sie speichern oder absenden. Den Eintrag können Sie jederzeit schließen; angefangener Text bleibt erhalten, wenn Sie ihn wieder öffnen, und auch in Entwürfen.</p>
+    <p>Wenn Sie den Text einer Affiliation bearbeiten, behält sie ihre ROR-ID. Eine andere Organisation geben Sie als neue Affiliation ein.</p>
+    <h3>ROR-ID</h3>
+    <p>Die Daten der Affiliationen beruhen auf der <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. Die ROR-ID identifiziert Organisationen weltweit eindeutig und sorgt für eine klare und einheitliche Zuordnung. Den angezeigten Namen eines ROR-Treffers können Sie bearbeiten, die gespeicherte ROR-ID bleibt dabei mit der Affiliation verbunden. Mehr über ROR erfahren Sie unter <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+  <div id="help-author-institution-fg">
+    <h3>Institutionen als Autoren</h3>
+    <p>Das sind Organisationen, Projekte oder Gruppen, die als Autoren des Datensatzes erscheinen sollen. Fügen Sie sie mit <strong>Institution hinzufügen</strong> hinzu. Der Name der Institution bezeichnet den Autor; Affiliationen beschreiben zugehörige Abteilungen, Institute oder Untereinheiten.</p>
+    <p><strong>Hinweis zum Unterschied zwischen Name der Institution und Affiliation:</strong><br> Der <strong>Name der Institution</strong> bezeichnet die Institution oder Organisation, die als Autor aufgeführt wird. Eine <strong>Affiliation</strong> beschreibt dagegen eine bestimmte Verbindung innerhalb von oder zwischen Organisationen. Mehrere Organisationen können dieselbe Affiliation haben, und eine Organisation kann mehrere Affiliationen haben.</p>
+  </div>
+  <div id="help-contactperson-email">
+    <h3>Kontaktperson(en)</h3>
+    <p>Eine Person, die weiß, wie man auf die Ressource zugreift, bei Problemen hilft oder andere Fragen dazu beantwortet. Das kann auch die Kontaktstelle einer Organisation sein, die den Zugang zur Ressource regelt. Bitte wählen Sie bei den Autorinnen und Autoren oder bei den Beitragenden mindestens einen Kontakt.</p>
+    <p>Markieren Sie eine Person bei den Autorinnen und Autoren mit <strong>Kontaktperson</strong> oder wählen Sie bei Beitragenden die Rolle <span lang="en">Contact Person</span>. Ein Kontakt braucht vor dem Absenden einen Namen und eine gültige E-Mail-Adresse. Die Webseite ist freiwillig.</p>
+    <p>Wenn Sie Metadaten aus einer DOI übernehmen, übernimmt RELMO auch die veröffentlichten Kontaktrollen. E-Mail-Adresse und Webseite bleiben leer. Geben Sie die passende E-Mail-Adresse für diese Einreichung ein und auf Wunsch eine Webseite.</p>
+    <h4>E-Mail-Adresse</h4>
+    <p>Bitte geben Sie eine gültige E-Mail-Adresse an (z. B. name@institution.org). Über diese Adresse können andere die zuständige Person bei Fragen zum Datensatz erreichen.</p>
+    <p><strong>Pflichtfeld.</strong></p>
+  </div>
+  <div id="help-contactperson-website">
+    <h4>Webseite</h4>
+    <p>Eine berufliche oder fachliche Webseite, keine private. Eine Webseite, etwa die Ihrer Institution, bietet bei Fragen einen weiteren Weg zur Kontaktaufnahme. Wenn Sie <code>https://</code> weglassen, ergänzt der Editor es in den Dateien.</p>
+    <p><strong>Freiwillige Angabe.</strong></p>
+  </div>
+</div>
+<div data-only="laboratories">
+  <div id="help-originatinglaboratory">
+    <div id="help-originatinglaboratory-fg">
+      <h2>Herkunftslabor</h2>
+      <p>Bitte geben Sie das Labor an, aus dem die Daten stammen. Das ist wichtig, um Datenveröffentlichungen eines Labors abzurufen, und macht Ihre Daten leichter auffindbar.<br> Sie können aus einer Liste der EPOS Multi-Scale Laboratories wählen. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">Diese Liste</a> wird von der Universität Utrecht bereitgestellt und gepflegt.</p>
+    </div>
+    <div id="help-originatinglaboratory-name">
+      <h3>Name des Herkunftslabors</h3>
+      <p>Klicken Sie in das Eingabefeld, um die Liste der Multi-Scale Laboratories zu öffnen, oder tippen Sie, um sie zu filtern.</p>
+    </div>
+  </div>
+</div>
+<div id="help-contributors">
+  <div id="help-contributors-fg">
+    <h2>Beitragende</h2>
+    <p>Mit <strong>Person hinzufügen</strong> oder <strong>Institution hinzufügen</strong> legen Sie Beitragende in der Reihenfolge an, in der sie in den Metadaten erscheinen sollen. Sie können jeden Eintrag verschieben, bearbeiten oder entfernen. Dieser Abschnitt ist freiwillig.</p>
+    <p>Solange ein Eintrag nur Affiliationen enthält, können Sie zwischen Person und Institution wechseln. Name, ORCID, Kontaktdaten und Rollen sperren den Typ.</p>
+    <p>Wählen Sie für eine beitragende Person die Rolle <span lang="en">Contact Person</span>, um sie zum Kontakt zu machen. Ein Kontakt braucht vor dem Absenden einen Namen und eine gültige E-Mail-Adresse. Es genügt ein Kontakt bei den Autorinnen und Autoren oder bei den Beitragenden.</p>
+    <div data-only="institution-contact">
+      <p>Auch beitragende Institutionen können die Rolle <span lang="en">Contact Person</span> haben.</p>
+    </div>
+  </div>
+</div>
+<div id="help-contributorpersons">
+  <div id="help-contributorpersons-fg">
+    <h2>Felder für beitragende Personen</h2>
+    <p>Eine beitragende Person hat Daten der Ressource gesammelt, verwaltet oder verbreitet oder auf andere Weise zu ihrer Entstehung beigetragen. Legen Sie sie im Abschnitt Beitragende mit <strong>Person hinzufügen</strong> an.</p>
+    <p>Als Beitragende können Sie weitere Personen oder Institutionen würdigen, die mit dem Datensatz zu tun haben, die Sie aber normalerweise nicht als Autoren nennen würden. Sie erscheinen nicht in der Zitation, sind aber immer mit dem Datensatz verbunden und auffindbar wie alle anderen Metadatenfelder.</p>
+    <p><strong>Freiwillige Angabe.</strong></p>
+  </div>
+  <div id="help-contributorpersons-orcid">
+    <h3>ORCID</h3>
+    <p>Identifiziert eine Person eindeutig. Bitte geben Sie eine gültige ORCID im Format XXXX-XXXX-XXXX-XXXX ein (z. B. 0000-0001-5727-2427). Die ORCID Ihrer Kolleginnen und Kollegen finden Sie über die <a href="https://orcid.org/orcid-search/search" target="_blank" rel="noopener noreferrer">Suche von ORCID</a>. Nach der Eingabe einer gültigen ORCID versucht der Editor, die übrigen Pflichtfelder automatisch auszufüllen. Das Ergebnis hängt davon ab, was im ORCID-Profil steht.</p>
+    <p>Sie können eine ORCID auch über den Namen suchen. Der Suchknopf öffnet einen Dialog, der bis zu zehn Personen aus dem ORCID-Verzeichnis auflistet. Sie können nach dem Vornamen, dem Nachnamen oder beidem suchen.</p>
+    <p><strong>Freiwillige Angabe.</strong></p>
+  </div>
+  <div id="help-contributorpersons-role">
+    <h3>Rollen</h3>
+    <p>Die Rolle der beitragenden Person(en) bei der Entstehung der Ressource. Bitte wählen Sie eine oder mehrere Rollen aus der festen Liste von DataCite. Die Rollen tragen dort englische Namen.</p>
+    <ul>
+      <li><strong lang="en">Data Collector:</strong> Person, die nach den Vorgaben der Autorinnen und Autoren oder der Projektleitung (Principal Investigator, PI) Daten gesucht, gesammelt oder erhoben hat.</li>
+      <li><strong lang="en">Data Curator:</strong> Person, die Metadaten und die zugehörigen Daten, die zur Speicherung, Nutzung und Pflege in einem Datenzentrum oder Repositorium eingereicht werden, prüft, ergänzt, bereinigt oder vereinheitlicht. Während sich der „Data Manager“ um die digitale Pflege kümmert, geht es beim „Data Curator“ um die Qualität von Inhalt und Metadaten. Dazu gehört zu prüfen, ob der eingereichte Datensatz mit allen beschriebenen Dateien und Bestandteilen vollständig ist, ob die Metadaten den passenden Systemen und Schemata entsprechen und ob spezielle Metadaten nötig sind, um den Nutzen zu erhöhen und den Zugang über Fachgrenzen hinweg zu sichern, sowie festzulegen, wie sich die Metadaten auf Suchmaschinen, Datenbankprodukte und automatische Feeds abbilden lassen.</li>
+      <li><strong lang="en">Data Manager:</strong> Person, die für die Pflege der fertigen Ressource zuständig ist. Ihre Arbeit sorgt dafür, dass die Ressource regelmäßig an neue Software und Hardware angepasst wird, verfügbar bleibt oder vor unbefugtem Zugriff geschützt ist, nach den Standards der Branche gespeichert wird und gemäß den geltenden Anforderungen an die Aktenführung behandelt wird.</li>
+      <li><strong lang="en">Editor:</strong> Person, die sich um die Einzelheiten des Publikationsformats der Ressource kümmert. Hinweis: Soll die Person anstelle mehrerer Autorinnen und Autoren genannt werden, kann ihr Name mit dem Zusatz „(Ed.)“ als Autor angegeben werden.</li>
+      <li><strong lang="en">Producer:</strong> In der Regel eine Person oder Organisation, die für die künstlerische Gestaltung und Form eines Medienprodukts verantwortlich ist. Im Bereich der Daten kann das ein Unternehmen sein.</li>
+      <li><strong lang="en">Project Leader:</strong> Person, die offiziell das Projektteam oder ein Teilprojekt leitet, das für die Entstehung der Ressource maßgeblich war.</li>
+      <li><strong lang="en">Project Manager:</strong> Person, die offiziell mit dem Management eines Projekts betraut ist. Ein Projekt kann aus einem oder mehreren Teams und Teilteams bestehen. Das Projektmanagement trägt in der Regel mehr Verantwortung für die Verwaltung als für die eigentliche Arbeit.</li>
+      <li><strong lang="en">Member:</strong> Person auf der Mitgliederliste eines bestimmten Projekts oder Projektteams. Dieser Begriff sagt nicht unbedingt etwas über Qualität, Umfang oder Inhalt der Mitarbeit aus.</li>
+      <li><strong lang="en">Related Person:</strong> Eine Person ohne genau festgelegte Rolle bei der Entstehung der Ressource, die aber gewürdigt werden soll. Das kann zum Beispiel jemand sein, der die Autorin oder den Autor fachlich gefördert hat oder im Fachgebiet geistig führend ist.</li>
+      <li><strong lang="en">Researcher:</strong> Person, die an der Auswertung von Daten oder der Ergebnisse eines Experiments oder einer Studie beteiligt war. Das kann jemand im Praktikum oder in der Assistenz der Autorinnen und Autoren sein, der bei der Forschung geholfen hat, aber nicht so wesentlich, dass eine Nennung als Autor angebracht wäre.</li>
+      <li><strong lang="en">Rights Holder:</strong> Person, die Eigentumsrechte an der Ressource besitzt oder verwaltet, einschließlich der Rechte am geistigen Eigentum.</li>
+      <li><strong lang="en">Sponsor:</strong> Person, die einen Auftrag erteilt hat oder unter deren Schirmherrschaft ein Werk geschrieben, gedruckt, veröffentlicht oder entwickelt wurde. Dazu gehören auch Organisationen, die Sachleistungen erbringen, etwa durch Spenden oder indem sie Personal, Räume oder Geräte für die Entstehung der Ressource bereitstellen.</li>
+      <li><strong lang="en">Supervisor:</strong> Person, die für eine oder mehrere Gruppen oder Teams, die an der Ressource arbeiten, oder für einen oder mehrere Schritte der Entwicklung verantwortlich ist.</li>
+      <li><strong lang="en">WorkPackage Leader:</strong> Ein Arbeitspaket ist ein anerkanntes Datenprodukt, das nicht vollständig in der Veröffentlichung enthalten ist. Es kann stattdessen Notizen, verworfene Dokumente und Ähnliches enthalten. Diese Person ist dafür verantwortlich, dass Inhalt, Versionen und Verfügbarkeit des Arbeitspakets während der Entstehung der Ressource umfassend gesichert sind.</li>
+      <li><strong lang="en">Other:</strong> Jede Person, die wesentlich zur Entstehung oder Pflege der Ressource beigetragen hat, deren Beitrag aber zu keiner der anderen Rollen passt.</li>
+    </ul>
+  </div>
+  <div id="help-contributorpersons-affiliation">
+    <h3>Affiliation</h3>
+    <p>Die Organisation oder Einrichtung, zu der die Person gehört.</p>
+    <p>Vorschläge aus ROR erscheinen automatisch ab drei Zeichen. Wählen Sie einen Treffer aus, um ihn mit seiner ROR-ID hinzuzufügen. Mit den Pfeiltasten markieren Sie einen Vorschlag, mit der Eingabetaste wählen Sie ihn aus. Ist kein Vorschlag markiert, fügt die Eingabetaste Ihren Text ohne ROR-ID hinzu, genau wie „Ohne ROR hinzufügen“. Escape schließt die Vorschläge, ohne Ihren Text zu ändern.</p>
+    <p>Mit den Knöpfen neben einer Affiliation können Sie sie bearbeiten, verschieben oder entfernen. Wenn Sie den Text bearbeiten, behält sie ihre ROR-ID.</p>
+    <p>Bestätigen oder verwerfen Sie angefangenen Text, bevor Sie speichern oder absenden. Den Eintrag können Sie jederzeit schließen; angefangener Text bleibt erhalten, wenn Sie ihn wieder öffnen, und auch in Entwürfen.</p>
+    <h3>ROR-ID</h3>
+    <p>Die Daten der Affiliationen beruhen auf der <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. Die ROR-ID identifiziert Organisationen weltweit eindeutig und sorgt für eine klare und einheitliche Zuordnung. Mehr über ROR erfahren Sie unter <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+</div>
+<div id="help-contributorinstitutions">
+  <div id="help-contributorinstitutions-fg">
+    <h2>Felder für beitragende Institutionen</h2>
+    <p>Eine beitragende Institution hat Daten der Ressource gesammelt, verwaltet oder verbreitet oder auf andere Weise zu ihrer Entstehung beigetragen. Legen Sie sie im Abschnitt Beitragende mit <strong>Institution hinzufügen</strong> an.</p>
+    <p>Als Beitragende können Sie weitere Personen oder Institutionen würdigen, die mit dem Datensatz zu tun haben, die Sie aber normalerweise nicht als Autoren nennen würden. Sie erscheinen nicht in der Zitation, sind aber immer mit dem Datensatz verbunden und auffindbar wie alle anderen Metadatenfelder.</p>
+    <p><strong>Freiwillige Angabe.</strong></p>
+  </div>
+  <div id="help-contributorinstitutions-organisationname">
+    <h3>Name der Institution</h3>
+    <p>Der Name der Institution.</p>
+  </div>
+  <div id="help-contributorinstitutions-organisationrole">
+    <h3>Rollen</h3>
+    <p>Die Rolle der beitragenden Organisation(en) bei der Entstehung der Ressource. Bitte wählen Sie eine oder mehrere Rollen aus der festen Liste von DataCite. Die Rollen tragen dort englische Namen:</p>
+    <ul>
+      <li><strong lang="en">Data Collector:</strong> Institution, die nach den Vorgaben der Autorinnen und Autoren oder der Projektleitung (Principal Investigator, PI) Daten gesucht, gesammelt oder erhoben hat.</li>
+      <li><strong lang="en">Data Manager:</strong> Institution, die für die Pflege der fertigen Ressource zuständig ist. Ihre Arbeit sorgt dafür, dass die Ressource regelmäßig an neue Software und Hardware angepasst wird, verfügbar bleibt oder vor unbefugtem Zugriff geschützt ist, nach den Standards der Branche gespeichert wird und gemäß den geltenden Anforderungen an die Aktenführung behandelt wird.</li>
+      <li><strong lang="en">Distributor:</strong> Institution, die Kopien der Ressource in elektronischer oder gedruckter Form herstellt oder verbreitet. Wird ein Werk in mehreren Archiven oder Repositorien aufbewahrt, kann jedes davon als Distributor genannt werden.</li>
+      <li><strong lang="en">Hosting Institution:</strong> In der Regel die Organisation, die mit ihrer Hardware, Software und ihrem Betrieb dafür sorgt, dass die Ressource im Internet verfügbar ist. Die Rolle passt auch für eine Organisation, die die Daten offline aufbewahrt. Stammen Ihre Daten aus einem Labor, geben Sie bitte den Namen des Labors (mit Affiliation) als Beitragende mit der Rolle „HostingInstitution“ an. Es können zwei solche Institutionen genannt werden, wenn die Daten oder das Werk an beiden Orten liegen. Häufig ist es ein Datenzentrum.</li>
+      <li><strong lang="en">Producer:</strong> In der Regel eine Organisation, die für die künstlerische Gestaltung und Form eines Medienprodukts verantwortlich ist. Im Bereich der Daten kann das ein Unternehmen sein.</li>
+      <li><strong lang="en">Registration Agency:</strong> Institution oder Organisation, die von einer Registration Authority offiziell für bestimmte Aufgaben in einem festgelegten Bereich bestimmt wurde. DataCite ist eine Registration Agency der International DOI Foundation (IDF). Zu den Aufgaben von DataCite gehört es, DOI-Präfixe an die Vergabestellen zu geben, die dann ihren Kunden die vollständige Zeichenfolge zuweisen, Metadaten an das Verzeichnis von DataCite zurückmelden und so weiter.</li>
+      <li><strong lang="en">Registration Authority:</strong> Eine Stelle, die Standards festlegt und von der Registration Agencies offiziell anerkannt und angeleitet werden. Die IDF ist die Registration Authority der Internationalen Organisation für Normung (ISO) für Digital Object Identifiers.</li>
+      <li><strong lang="en">Research Group:</strong> Bezeichnet in der Regel eine Gruppe von Personen innerhalb eines Labors, einer Abteilung oder eines Bereichs mit einem bestimmten Schwerpunkt. Sie kann enger ausgerichtet sein als ein Projektteam und weniger Verwaltungsverantwortung tragen, muss es aber nicht.</li>
+      <li><strong lang="en">Rights Holder:</strong> Institution, die Eigentumsrechte an der Ressource besitzt oder verwaltet, einschließlich der Rechte am geistigen Eigentum.</li>
+      <li><strong lang="en">Sponsor:</strong> Organisation, die einen Auftrag erteilt hat oder unter deren Schirmherrschaft ein Werk geschrieben, gedruckt, veröffentlicht oder entwickelt wurde. Dazu gehören auch Organisationen, die Sachleistungen erbringen, etwa durch Spenden oder indem sie Personal, Räume oder Geräte für die Entstehung der Ressource bereitstellen.</li>
+      <li><strong lang="en">Other:</strong> Jede Institution, die wesentlich zur Entstehung oder Pflege der Ressource beigetragen hat, deren Beitrag aber zu keiner der anderen Rollen passt.</li>
+    </ul>
+  </div>
+  <div id="help-contributorinstitutions-affiliation">
+    <h3>Affiliation</h3>
+    <p>Die Organisation oder Einrichtung, zu der die Institution gehört.</p>
+    <p>Vorschläge aus ROR erscheinen automatisch ab drei Zeichen. Wählen Sie einen Treffer aus, um ihn mit seiner ROR-ID hinzuzufügen. Mit den Pfeiltasten markieren Sie einen Vorschlag, mit der Eingabetaste wählen Sie ihn aus. Ist kein Vorschlag markiert, fügt die Eingabetaste Ihren Text ohne ROR-ID hinzu, genau wie „Ohne ROR hinzufügen“. Escape schließt die Vorschläge, ohne Ihren Text zu ändern.</p>
+    <p>Mit den Knöpfen neben einer Affiliation können Sie sie bearbeiten, verschieben oder entfernen. Wenn Sie den Text bearbeiten, behält sie ihre ROR-ID.</p>
+    <p>Bestätigen oder verwerfen Sie angefangenen Text, bevor Sie speichern oder absenden. Den Eintrag können Sie jederzeit schließen; angefangener Text bleibt erhalten, wenn Sie ihn wieder öffnen, und auch in Entwürfen.</p>
+    <h3>ROR-ID</h3>
+    <p>Die Daten der Affiliationen beruhen auf der <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. Die ROR-ID identifiziert Organisationen weltweit eindeutig und sorgt für eine klare und einheitliche Zuordnung. Mehr über ROR erfahren Sie unter <a href="https://ror.org" target="_blank" rel="noopener noreferrer">https://ror.org</a>.</p>
+  </div>
+</div>
+<div id="help-descriptions">
+  <div id="help-descriptions-fg">
+    <h2>Beschreibungen</h2>
+    <p>Ausgefüllte Beschreibungsfelder machen Ihre Datenveröffentlichung deutlich leichter auffindbar.<br> Das Abstract ist ein Pflichtfeld. Es hilft anderen Forschenden (genau wie das Abstract eines Artikels), Ihre Daten zu finden und dann zu entscheiden, ob es sich lohnt, die Ressource genauer anzusehen, nachzunutzen oder zu überprüfen.<br> <strong>Bitte denken Sie daran, dass die Beschreibungen die Ressource selbst beschreiben sollen und nicht den zugehörigen Artikel.</strong></p>
+  </div>
+  <div id="help-description-abstract">
+    <h3>Abstract</h3>
+    <p>Eine kurze Beschreibung der Ressource und des Zusammenhangs, in dem sie entstanden ist. <strong>Bitte denken Sie daran, dass dieses Abstract die Ressource selbst beschreibt und nicht einfach das Abstract eines zugehörigen Artikels sein soll.</strong><br> Bitte beachten Sie beim Schreiben:</p>
+    <ul>
+      <li>Es richtet sich an die gesamte wissenschaftliche Gemeinschaft, nicht nur an Ihr eigenes Fachgebiet.</li>
+      <li>Auch wenn die Daten im Mittelpunkt stehen müssen, empfehlen wir, mit dem ursprünglichen Zweck der Datenerhebung und einer kurzen Einführung in das Projekt oder die Methode zu beginnen. Bitte geben Sie hier nicht das Abstract des Artikels an.</li>
+      <li>Bitte beschreiben Sie technisch, wie die Daten entstanden sind (z. B. Probenahme, Ort, Analysemethode, Nachweisgrenzen, Schritte der Datenverarbeitung, Umrechnungen), nennen Sie beteiligte Personen und Institutionen und fassen Sie zusammen, welche Datensätze diese Veröffentlichung enthält (z. B. <span lang="en">“7 boreholes reaching depths from 2-14 m”</span> oder <span lang="en">“This dataset encompasses broadband seismic data from c. 20 stations in Northern Chile, recorded since 2006”</span> oder <span lang="en">“… paleomagnetic and rock magnetic dataset from two Calypso giant piston cores collected at the crest of the Bellsund (GS191-01PC) and Isfjorden (GS191-02PC) sediment drifts during the Eurofleets-2 PREPARED cruise, on board the R/V G.O. Sars (Lucchi et al., 2014).”</span>).</li>
+      <li>Bitte geben Sie Format und Form der Daten an (z. B. einzelne Datensätze oder zusammengefasste Dateien, etwa als ZIP-Ordner). Bei umfangreichen (ZIP-)Ordnerstrukturen empfehlen wir, die Übersicht der Dateien in die Datenbeschreibung aufzunehmen oder als zusätzliches Dokument „List of files“ beizulegen (z. B. <a href="https://doi.org/10.5880/GFZ.4.1.2019.005" target="_blank" rel="noopener noreferrer">https://doi.org/10.5880/GFZ.4.1.2019.005</a>)</li>
+    </ul>
+  </div>
+  <div id="help-description-model" data-only="gem">
+    <h3>Beschreibungen des Modells</h3>
+    <p>Vier weitere Texte können Ihr Schwerefeldmodell beschreiben. Sie werden Teil der Metadaten, die ICGEM erhält, jeder unter seiner eigenen Überschrift. Alle sind freiwillig:</p>
+    <ul>
+      <li><strong>Allgemeine Modellbeschreibung:</strong> was das Modell darstellt, wofür es erstellt wurde und was es von früheren Modellen unterscheidet.</li>
+      <li><strong>Eingangsdaten:</strong> welche Beobachtungen und Modelle in die Berechnung eingegangen sind. Bitte führen Sie jede davon auch im Abschnitt Datenquellen auf.</li>
+      <li><strong>Verarbeitungsschritte:</strong> wie die Eingangsdaten vorbereitet, gewichtet und zusammengeführt wurden.</li>
+      <li><strong>Besonderheiten des resultierenden Schwerefelds:</strong> was Nutzende über das Ergebnis wissen sollten, zum Beispiel seine Genauigkeit in verschiedenen Regionen.</li>
+    </ul>
+  </div>
+  <div id="help-description-methods" data-description-slug="Methods">
+    <h3>Methoden</h3>
+    <p>Die Methodik der Studie oder Forschung.</p>
+  </div>
+  <div id="help-description-technicalinfo" data-description-slug="TechnicalInfo">
+    <h3>Technische Informationen</h3>
+    <p>Ausführliche Informationen zu Entwurf, Umsetzung, Betrieb, Nutzung oder Wartung eines Prozesses, Systems oder Instruments.</p>
+  </div>
+  <div id="help-description-seriesinformation" data-description-slug="SeriesInformation">
+    <h3>Serieninformation</h3>
+    <p>Informationen zu einer wiederkehrenden Reihe, etwa Band, Ausgabe oder Nummer.</p>
+  </div>
+  <div id="help-description-tableofcontents" data-description-slug="TableOfContents">
+    <h3>Inhaltsverzeichnis</h3>
+    <p>Eine Auflistung der Inhalte der Ressource.</p>
+  </div>
+  <div id="help-description-other" data-description-slug="Other">
+    <h3>Sonstiges</h3>
+    <p>Weitere beschreibende Informationen, die in keine der vorhandenen Kategorien passen.</p>
+  </div>
+</div>
+<div data-only="msl-keywords">
+  <div id="help-mslkeywords">
+    <div id="help-mslKeywords-keyword">
+      <h2>Schlagwörter der EPOS Multi-Scale Laboratories</h2>
+      <p>Mit <strong>Thesaurus öffnen</strong> wählen Sie Schlagwörter aus dem Baum, oder Sie tippen und erhalten Vorschläge. Solche Begriffe machen es uns viel leichter, Ihre Daten zu finden und sie in diesem Katalog und im Datenportal von EPOS auffindbar zu machen.</p>
+      <p>Die Schlagwörter stammen aus den <a target="_blank" href="https://epos-msl.uu.nl/keyword-selector" rel="noopener noreferrer">Vokabularen der EPOS Multi-Scale Laboratories</a>, die auf <a target="_blank" href="https://github.com/UtrechtUniversity/msl_vocabularies" rel="noopener noreferrer">GitHub</a> verfügbar sind.</p>
+    </div>
+    <div id="help-mslKeywords-keywordviewer">
+      <h3>Schlagwörter im Baum</h3>
+      <p>Bitte wählen Sie Ihre Schlagwörter so genau wie möglich. Prüfen Sie immer, ob es weiter unten im Baum ein passenderes Schlagwort gibt.</p>
+      <p>Klicken Sie auf ein Schlagwort mit einem Pfeil, um die genaueren Schlagwörter darunter zu sehen. Schlagwörter ohne Pfeil wählen Sie durch Anklicken aus. Um ein Schlagwort mit Pfeil auszuwählen, klicken Sie auf sein Kästchen. Namen von Vokabularen und Gruppen haben kein Kästchen, weil sie keinen Datensatz beschreiben.</p>
+      <p>Mit der Tastatur bewegen Sie sich mit den Pfeiltasten durch den Baum und öffnen und schließen seine Äste. Die Leertaste wählt ein Schlagwort aus.</p>
+      <p>Sie können auch die Suche oben verwenden. Sie durchsucht die Schlagwörter und ihre Definitionen.</p>
+    </div>
+  </div>
+</div>
+<div id="help-thesauriKeywords">
+  <h2>Schlagwörter aus Thesauri</h2>
+  <p>Thesauri stellen kontrollierte Vokabulare bereit, mit denen Sie Ihren Datensatz durch einheitliche Schlagwörter beschreiben. Dadurch werden Metadaten einheitlicher, besser durchsuchbar und leichter auffindbar.</p>
+</div>
+<div data-thesaurus="platforms">
+  <div id="help-platformsKeywords">
+    <div id="help-gcmd-platforms-keyword">
+      <h2>GCMD Platforms Keywords</h2>
+      <p>Mit <strong>Thesaurus öffnen</strong> wählen Sie Schlagwörter aus dem Baum, oder Sie tippen und erhalten Vorschläge.</p>
+      <p>GCMD Platforms zeigen, womit die Daten aufgenommen wurden. Wir empfehlen passende Schlagwörter, damit klar wird, wie Ihr Datensatz entstanden ist.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="instruments">
+  <div id="help-instrumentsKeywords">
+    <div id="help-gcmd-instruments-keyword">
+      <h2>GCMD Instruments Keywords</h2>
+      <p>Mit <strong>Thesaurus öffnen</strong> wählen Sie Schlagwörter aus dem Baum, oder Sie tippen und erhalten Vorschläge.</p>
+      <p>GCMD Instruments nennen die Werkzeuge der Datenerhebung. Bitte wählen Sie passende Schlagwörter, damit andere verstehen, wie Ihre Daten gemessen oder beobachtet wurden.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="science_keywords">
+  <div id="help-scienceKeywords">
+    <div id="help-scienceKeywords-keyword">
+      <h2>GCMD Science Keywords</h2>
+      <p>Mit <strong>Thesaurus öffnen</strong> wählen Sie Schlagwörter aus dem Baum, oder Sie tippen und erhalten Vorschläge.</p>
+      <p>GCMD Science Keywords sind für die Filter im Metadatenportal des GFZ unverzichtbar. Wir empfehlen daher dringend, mindestens ein GCMD Science Keyword für Ihren Datensatz auszuwählen (gern auch mehrere, wenn sie passen).</p>
+    </div>
+    <div id="help-keywords-keywordviewer">
+      <h3>Schlagwörter im Baum</h3>
+      <p>Bitte wählen Sie Ihre Schlagwörter so genau wie möglich. Prüfen Sie immer, ob es weiter unten im Baum ein passenderes Schlagwort gibt.</p>
+      <p>Klicken Sie auf ein Schlagwort mit einem Pfeil, um die genaueren Schlagwörter darunter zu sehen. Schlagwörter ohne Pfeil wählen Sie durch Anklicken aus. Um ein Schlagwort mit Pfeil auszuwählen, klicken Sie auf sein Kästchen. Namen von Vokabularen und Gruppen haben kein Kästchen, weil sie keinen Datensatz beschreiben.</p>
+      <p>Mit der Tastatur bewegen Sie sich mit den Pfeiltasten durch den Baum und öffnen und schließen seine Äste. Die Leertaste wählt ein Schlagwort aus.</p>
+      <p>Sie können auch die Suche oben verwenden. Sie durchsucht die Schlagwörter und ihre Definitionen.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="chronostratigraphy">
+  <div id="help-chronostratigraphy">
+    <div id="help-chronostratigraphy-keyword">
+      <h2>ICS Chronostratigraphy</h2>
+      <p>Mit <strong>Thesaurus öffnen</strong> wählen Sie Schlagwörter aus dem Baum, oder Sie tippen und erhalten Vorschläge.</p>
+      <p>Die Internationale Chronostratigraphische Tabelle bietet ein einheitliches Gerüst geologischer Zeiteinheiten. Wählen Sie Begriffe daraus, um das geologische Alter oder den Zeitraum Ihres Datensatzes anzugeben.</p>
+    </div>
+  </div>
+</div>
+<div data-thesaurus="gemet">
+  <div id="help-gemet">
+    <div id="help-gemet-keyword">
+      <h2>GEMET Thesaurus</h2>
+      <p>Mit <strong>Thesaurus öffnen</strong> wählen Sie Schlagwörter aus dem Baum, oder Sie tippen und erhalten Vorschläge.</p>
+      <p>GEMET (General European Multilingual Environmental Thesaurus) enthält Umweltbegriffe zum Einordnen Ihres Datensatzes. Wählen Sie Begriffe aus GEMET, um umweltbezogene Forschungsdaten leichter auffindbar zu machen.</p>
+    </div>
+  </div>
+</div>
+<div id="help-freeKeywords">
+  <h2>Freie Schlagwörter</h2>
+  <p>Freie Schlagwörter legen Sie selbst fest. Sie ergänzen die vorgegebenen Begriffe der Thesauri, beschreiben Ihre Inhalte genauer und machen sie leichter auffindbar. Prüfen Sie vorher bitte, ob es in einem der Thesauri darüber schon einen passenden Begriff gibt. Viele Schlagwörter auf einmal können Sie mit <strong>CSV-Datei hochladen</strong> übernehmen. Trennen Sie die Schlagwörter durch Kommas, Semikolons oder Zeilenumbrüche. Ein Schlagwort, das selbst ein Komma enthält, gehört in Anführungszeichen.</p>
+</div>
+<div id="help-dates">
+  <div id="help-dates-fg">
+    <h2>Daten</h2>
+    <p>Diese Felder beziehen sich auf wichtige Zeitpunkte im Leben des Datensatzes. Bitte machen Sie die Angaben so genau wie möglich, damit der Datensatz zeitlich eingeordnet werden kann und klar ist, ab wann er verfügbar ist.</p>
+  </div>
+  <div id="help-date-created">
+    <h3>Erstellungsdatum</h3>
+    <p>Das Datum, an dem der Datensatz erstellt wurde. Es muss zwischen dem 01.01.1900 und dem 31.12.2100 liegen.</p>
+    <p><strong>Freiwillige Angabe.</strong> Wenn der Datensatz eingereicht wird, ergänzt RELMO in den DataCite-Metadaten automatisch das Datum der Einreichung als <code>dateType="Submitted"</code>.</p>
+    <p>Führt der Datensatz Daten aus verschiedenen Quellen zusammen, verwenden Sie das Datum der Zusammenstellung. Ist er eine Simulation oder Reanalyse, verwenden Sie das Datum, an dem sie abgeschlossen wurde.</p>
+  </div>
+  <div id="help-date-embargo">
+    <h3>Embargo bis</h3>
+    <p>Das Datum, bis zu dem für den Datensatz ein Embargo gilt. Nur nach Absprache. Gilt für den Datensatz kein Embargo, lassen Sie das Feld leer.</p>
+  </div>
+</div>
+<div id="help-tsc" data-only="coverage">
+  <div id="help-stc-fg">
+    <h2>Räumliche und zeitliche Abdeckung</h2>
+    <p>Der Ort und der Zeitraum, die der Datensatz abdeckt, mit Koordinaten (Breiten- und Längengrad), Daten, Uhrzeiten und Zeitzonen. Diese Angaben helfen anderen, Datensätze für bestimmte Regionen oder Zeiträume zu finden und zu beurteilen, ob sie passen. Bitte machen Sie genaue Angaben, damit Ihre Forschungsdaten in unserem Repositorium leichter gefunden und genutzt werden können.</p>
+  </div>
+  <div id="help-stc-fg-map">
+    <h3>Die Karte verwenden</h3>
+    <p>Sie können die räumliche Abdeckung auf einer Karte wählen. Öffnen Sie sie mit <strong>Auf der Karte wählen</strong> und wählen Sie ein Zeichenwerkzeug:</p>
+    <ul>
+      <li><strong>Punkt:</strong> Klicken Sie auf den Ort in der Karte.</li>
+      <li><strong>Rechteck:</strong> Klicken Sie auf zwei gegenüberliegende Ecken. Die Escape-Taste bricht das Zeichnen ab.</li>
+      <li><strong>Bewegen:</strong> Bewegen Sie die Karte, ohne etwas zu zeichnen.</li>
+    </ul>
+    <p>Mit der Tastatur steuern Sie die Karte an, bewegen sie mit den Pfeiltasten und zoomen mit Plus und Minus. Verwenden Sie danach <strong>Punkt in Kartenmitte</strong> oder <strong>Ausschnitt übernehmen</strong>.</p>
+    <h4>In der Karte navigieren</h4>
+    <ul>
+      <li><strong>Zoomen:</strong> Verwenden Sie die Knöpfe mit Plus und Minus, oder scrollen Sie mit gedrückter Taste <kbd>Strg</kbd> (Windows) oder <kbd>Cmd</kbd> (Mac). Auf einem Touchscreen verwenden Sie zwei Finger.</li>
+      <li><strong>Suchen:</strong> Geben Sie den Namen eines Ortes ein, um dorthin zu springen.</li>
+      <li><strong>Satellitenansicht:</strong> In der Ecke der Karte wechseln Sie zwischen Karte und Satellit.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-geographicalcoverage">
+    <h3>Geografische Abdeckung</h3>
+    <p>Sie können einen einzelnen Punkt mit <code>Breitengrad min</code> und <code>Längengrad min</code> eingeben oder ein Rechteck mit <code>Breitengrad min</code>, <code>Breitengrad max</code>, <code>Längengrad min</code> und <code>Längengrad max</code>.</p>
+    <p>Sie können die Koordinaten von Punkten und Rechtecken auch mit der Karte festlegen und dort nach Ortsnamen suchen.</p>
+    <p>Reicht ein Gebiet über den 180. Längengrad, hat sein westlicher Rand die größere Zahl: <code>Längengrad min</code> 170 und <code>Längengrad max</code> -170 beschreiben die 20 Grad um diesen Meridian.</p>
+    <ul>
+      <li><strong>Breitengrad min:</strong> Geografische Breite eines einzelnen Punktes oder die kleinere geografische Breite eines Rechtecks als Dezimalzahl mit einem Punkt als Trennzeichen. Erlaubt sind nur positive und negative Zahlen von -90.00 bis +90.00.</li>
+      <li><strong>Breitengrad max:</strong> Größere geografische Breite eines Rechtecks als Dezimalzahl mit einem Punkt als Trennzeichen. Freiwillige Angabe. Erlaubt sind nur positive und negative Zahlen von -90.00 bis +90.00.</li>
+      <li><strong>Längengrad min:</strong> Geografische Länge eines einzelnen Punktes oder des westlichen Rands eines Rechtecks als Dezimalzahl mit einem Punkt als Trennzeichen. Erlaubt sind nur positive und negative Zahlen von -180.00 bis +180.00.</li>
+      <li><strong>Längengrad max:</strong> Geografische Länge des östlichen Rands eines Rechtecks als Dezimalzahl mit einem Punkt als Trennzeichen. Freiwillige Angabe. Erlaubt sind nur positive und negative Zahlen von -180.00 bis +180.00.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-description">
+    <h3>Beschreibung</h3>
+    <p>Freies Textfeld, um den geografischen und zeitlichen Zusammenhang zu erläutern.</p>
+  </div>
+  <div id="help-tsc-temporalcoverage">
+    <h3>Zeitliche Abdeckung</h3>
+    <p>Start- und Enddatum müssen zwischen dem 01.01.1900 und dem 31.12.2100 liegen.</p>
+    <ul>
+      <li><strong>Startdatum:</strong> Das Datum, an dem der abgedeckte Zeitraum des Datensatzes beginnt.</li>
+      <li><strong>Startzeit:</strong> Freiwillige Angabe. Uhrzeiten funktionieren nur zusammen: Geben Sie eine davon ein, brauchen Sie beide Daten und beide Uhrzeiten.</li>
+      <li><strong>Enddatum:</strong> Das Datum, an dem der abgedeckte Zeitraum des Datensatzes endet.</li>
+      <li><strong>Endzeit:</strong> Freiwillige Angabe. Uhrzeiten funktionieren nur zusammen: Geben Sie eine davon ein, brauchen Sie beide Daten und beide Uhrzeiten.</li>
+    </ul>
+  </div>
+  <div id="help-tsc-timezone">
+    <h3>Zeitzone</h3>
+    <p>Die Zeitzone für Start- und Endzeit. Der Editor berechnet den Abstand zu UTC für jedes der beiden Daten, sodass die Sommerzeit berücksichtigt wird.</p>
+  </div>
+</div>
+<div id="help-usedinstruments">
+  <div id="help-usedinstruments-fg">
+    <h2>Verwendete Instrumente</h2>
+    <p>Wählen Sie die Instrumente aus, mit denen Ihre Forschungsdaten erhoben oder erzeugt wurden. Tippen Sie, um den Instrumentenkatalog von PID4INST zu durchsuchen, und wählen Sie aus den Vorschlägen.</p>
+    <p>Jedes Instrument hat einen dauerhaften Identifikator (PID) aus dem Verzeichnis von PID4INST. Die ausgewählten Instrumente werden in den DataCite-Metadaten als verwandte Identifikatoren mit der Beziehung „IsCollectedBy“ gespeichert.</p>
+    <p>Diese Angabe ist freiwillig.</p>
+  </div>
+  <div id="help-usedinstruments-input">
+    <h3>Instrumentensuche</h3>
+    <p>Öffnen Sie die Liste oder tippen Sie, um passende Instrumente aus dem Katalog von PID4INST zu sehen. Instrumente erscheinen als „Name (Instrumenttypen)“, damit Sie das richtige leichter erkennen. Sie können mehrere Instrumente auswählen.</p>
+    <p>Die Suche umfasst Namen und Typen der Instrumente. Zuerst erscheinen Namen, die genau passen oder mit Ihrer Eingabe beginnen, dann andere Treffer im Namen und danach Treffer im Typ.</p>
+    <p>Es können nur Instrumente aus dem Katalog ausgewählt werden. Fehlt Ihr Instrument, wenden Sie sich bitte an das Datenmanagement-Team.</p>
+  </div>
+</div>
+<div id="help-relatedwork">
+  <div id="help-relatedwork-fg">
+    <h2>Verwandte Werke</h2>
+    <p>Ein Typ wird nur dann automatisch ausgewählt, wenn das Format passt und er sich eindeutig bestimmen lässt. Identifikatoren, die wie eine DOI aussehen, werden mit den Metadaten der Verzeichnisse abgeglichen, um DOI, IGSN und RAiD zu unterscheiden. Schlägt die Abfrage fehl oder passen mehrere Typen, wählen Sie den Typ selbst. Eine gültige ISBN-13 kann auch eine EAN13 sein, deshalb bleibt eine Nummer ohne weitere Angabe manchmal ohne automatische Auswahl. Ihre eigene Wahl bleibt bestehen, bis Sie den Identifikator ändern.</p>
+    <p>Bitte geben Sie Ressourcen an, die mit Ihren Daten zusammenhängen. So werden Ihre Daten mit anderen Arbeiten wie Artikeln oder Proben verknüpft. Identifikatoren müssen weltweit eindeutig sein.</p>
+    <p>Mit <strong>Verwandtes Werk hinzufügen</strong> legen Sie einen Eintrag an. Der Stift öffnet und schließt einen Eintrag. Die Reihenfolge ändern Sie durch Ziehen eines Eintrags oder mit seinen Pfeilknöpfen.</p>
+    <p>Heruntergeladene Dateien behalten diese Reihenfolge.</p>
+    <p>Hinweis: Verwandte Werke können den Metadaten eines Datensatzes jederzeit hinzugefügt werden, auch nach der Registrierung der DOI. Das verbessert die Beschreibung und Auffindbarkeit der Daten. Bitte geben Sie uns Bescheid, wenn Sie bei veröffentlichten Datensätzen neue Werke ergänzen möchten.</p>
+    <p><strong>Freiwillige Angabe.</strong></p>
+  </div>
+  <div id="help-relatedwork-relation">
+    <h3>Beziehung</h3>
+    <p>Diese Beziehungen stehen zur Auswahl. Ihre Namen und Definitionen stammen von DataCite und sind englisch:</p>
+    <div data-list="relations"></div>
+  </div>
+  <div id="help-relatedwork-identifier">
+    <h3>Identifikator</h3>
+    <p>Identifikatoren verwandter Ressourcen. Sie müssen weltweit eindeutig sein.</p>
+  </div>
+  <div id="help-relatedwork-identifiertype">
+    <h3>Identifikatortyp</h3>
+    <p>Der Typ des Identifikators.</p>
+    <div data-list="identifier-types"></div>
+  </div>
+</div>
+<div id="help-fundingreference">
+  <div id="help-fundingreference-fg">
+    <h2>Förderungen</h2>
+    <p>Angaben zur finanziellen Unterstützung (Förderung) der Ressource. Es ist gute Praxis, eine erhaltene Förderung anzugeben.</p>
+  </div>
+  <div id="help-fundingreference-funder">
+    <h3>Förderer</h3>
+    <p>Der Name des Förderers. Geben Sie mindestens die ersten zwei Buchstaben ein, um Vorschläge zu erhalten. Wählen Sie nach Möglichkeit einen Eintrag aus der Liste. Sie können den Förderer auch von Hand eingeben. Bitte verwenden Sie den Namen in der jeweiligen Landessprache (z. B. „Deutsche Forschungsgemeinschaft“ für die DFG, „Vetenskapsrådet“ für den schwedischen Forschungsrat). Mehrere Fördernummern desselben Förderers geben Sie als einzelne Einträge ein (mehrere Zeilen).</p>
+  </div>
+  <div id="help-fundingreference-grantnumber">
+    <h3>Fördernummer</h3>
+    <p>Freies Textfeld für die Fördernummer, die der Förderer vergeben hat.</p>
+  </div>
+  <div id="help-fundingreference-grantname">
+    <h3>Förderbezeichnung</h3>
+    <p>Freies Textfeld für den Titel oder Namen der Förderung.</p>
+  </div>
+  <div id="help-fundingreference-awarduri">
+    <h3>Förder-URI</h3>
+    <p>Freiwilliger Link oder Identifikator zu ausführlichen Informationen über die Förderung. Das kann eine Adresse auf der Webseite des Förderers oder eine DOI sein.</p>
+  </div>
+</div>
+<div data-only="gem">
+  <div id="help-model-characteristics">
+    <div id="help-model-characteristics-fg">
+      <h2>Eigenschaften des Modells</h2>
+      <p>Dieser Abschnitt legt die wesentlichen Eigenschaften globaler Schwerefeldmodelle (Global Gravitational Models, GGMs) fest und beschreibt GGMs, die über den Dienst ICGEM (International Center for Global Earth Models) veröffentlicht werden.</p>
+      <p>ICGEM bietet die Möglichkeit, ein globales Schwerefeldmodell zu veröffentlichen. Die Veröffentlichung eines Modells ist eine eigene wissenschaftliche Leistung, deshalb unterstützt ICGEM die Entwicklerinnen und Entwickler der Modelle langfristig.</p>
+      <p>Das Modell wird auf der Webseite von ICGEM veröffentlicht und steht dort zum Herunterladen, Berechnen und Darstellen bereit. Die Datei des Modells wird mit Metadaten versehen und über GFZ Data Services mit einer DOI veröffentlicht. Reichhaltige und strukturierte Metadaten sind entscheidend dafür, dass das Modell gefunden und nachgenutzt werden kann.</p>
+      <p>Dieser Editor nimmt die Metadaten für Veröffentlichungen von GGMs auf. Er ist eine Anpassung des Metadateneditors von GFZ Data Services und verbindet ICGEM mit dem Ablauf der Datenveröffentlichung am GFZ.</p>
+      <p>Die Datenbank von ICGEM ist Archiv und Informationsstelle rund um Schwerefeldmodelle. Sie sammelt Eigenschaften, die Ihr Schwerefeldmodell mathematisch und technisch beschreiben.</p>
+      <p><strong>Pflichtangaben:</strong> Damit das Modell hochgeladen werden kann, brauchen wir folgende Angaben: Modelltyp, mathematische Darstellung, Modellname und Dateiformat. Bitte füllen Sie sie aus.</p>
+    </div>
+    <div id="help-model-type">
+      <h3>Modelltyp</h3>
+      <p>Eine übergeordnete Einteilung der globalen Schwerefeldmodelle (GGMs). Die Typen werden auch auf der Webseite von ICGEM verwendet:</p>
+      <ul>
+        <li><strong lang="en">static</strong> – Modelle des mittleren Schwerefeldpotentials, berechnet aus Schweremessungen von Satelliten und an der Oberfläche, die über Jahre oder Jahrzehnte gesammelt wurden. Die langen Wellenlängen werden meist aus Satellitendaten mit weltweiter Abdeckung bestimmt, die räumlichen Einzelheiten des Schwerefelds (kurze Wellenlängen oder hohe Frequenzen) aus Schweremessungen an Land, in der Luft und auf See sowie aus Radaraltimetrie.</li>
+        <li><strong lang="en">temporal</strong> – Modelle aus Eingangsdaten für bestimmte Zeiträume, mit denen sich zeitliche Änderungen des Schwerefelds beobachten lassen.</li>
+        <li><strong lang="en">topographic</strong> – Modelle des Schwerepotentials, das durch die Anziehung der topographischen Massen der Erde entsteht. Die Schwere wird aus sehr hoch aufgelösten digitalen Höhenmodellen berechnet, die Form und Massendichten der Topographie der Erde beschreiben. Diese Modelle beruhen nicht auf tatsächlichen Schweremessungen.</li>
+        <li><strong lang="en">simulated</strong> – Modelle, die auf simulierten Daten und nicht auf echten Messungen beruhen.</li>
+      </ul>
+      <p>Nach Ince et al. (2019): <span lang="en">ICGEM – 15 years of successful collection and distribution of global gravitational models, associated services, and future plans. Earth System Science Data, 11, pp. 647–674.</span> DOI: <a href="https://doi.org/10.5194/essd-11-647-2019" target="_blank" rel="noopener noreferrer">10.5194/essd-11-647-2019</a></p>
+    </div>
+    <div id="help-math-representation">
+      <h3>Mathematische Darstellung</h3>
+      <p>Die mathematische Darstellung eines Schwerefeldmodells bezeichnet die Funktionen, mit denen das Schwerepotential ausgedrückt wird. Sie sind Lösungen der Laplace-Gleichung in einem gegebenen Koordinatensystem. Das Koordinatensystem bestimmt die Art der Funktionen, sphärisch (<strong lang="en">spherical</strong>) oder ellipsoidisch (<strong lang="en">ellipsoidal</strong>), und damit die mathematische Form des Modells.</p>
+      <p>Nach dem STR von Barthelmes (2013): <a href="https://doi.org/10.2312/GFZ.b103-0902-26" target="_blank" rel="noopener noreferrer">https://doi.org/10.2312/GFZ.b103-0902-26</a></p>
+      <p>Dieses Feld ist Pflicht, weil sich das Modell ohne diese Angabe nicht verwenden lässt.</p>
+    </div>
+    <div id="help-celestial-body">
+      <h3>Himmelskörper</h3>
+      <p>Geben Sie den Himmelskörper an, für den das Schwerefeldmodell berechnet wurde. Vorausgewählt ist die Erde (<strong lang="en">Earth</strong>), Modelle für andere Himmelskörper werden aber auch unterstützt.</p>
+    </div>
+    <div id="help-file-format">
+      <h3>Dateiformat</h3>
+      <p>Alle Modelle bei ICGEM werden im <strong>ICGEM-Dateiformat</strong> veröffentlicht. Die Beschreibung finden Sie unter <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf</a></p>
+      <p>Dieses Feld ist Pflicht. Für zeitvariable Koeffizienten, die nur für begrenzte Zeiträume gelten, wurde ein neuer Parameter eingeführt: <code>format=icgem2.0</code>.</p>
+      <p><strong>Hinweis:</strong> Koeffizienten im Format icgem1.0 und icgem2.0 lassen sich nicht mischen. Bitte achten Sie darauf, dass alle Dateien des Modells dieselbe Version des Formats verwenden.</p>
+    </div>
+    <div id="help-model-name">
+      <h3>Modellname</h3>
+      <p>Der eindeutige <strong>Name Ihres Schwerefeldmodells</strong>, der auf der Webseite von ICGEM erscheint. Er sollte kurz und aussagekräftig sein und den üblichen Konventionen der Schwerefeldforschung folgen. Leerzeichen sind nicht erlaubt. Neben dem Titel erscheint dieser Name auch auf der Landing Page.</p>
+      <p><strong>Anforderungen:</strong></p>
+      <ul>
+        <li>Der Modellname enthält keine Leerzeichen</li>
+        <li>Wörter werden bei Bedarf durch Unterstriche oder Bindestriche getrennt</li>
+        <li>Er sollte eindeutig und aussagekräftig sein</li>
+        <li>Beispiele: GO_CONS_GCF_2_SPW_R5, Tongji-Grace02s, LUH-GRACE-FO-2020</li>
+      </ul>
+    </div>
+    <div id="help-product-type">
+      <h3>Produkttyp</h3>
+      <p>Statische und zeitvariable Modelle, die auf direkten Schweremessungen beruhen (zum Beispiel von Satellitenmissionen), haben den Produkttyp <code>gravity field</code>.</p>
+      <p>Ist das Modell topographisch und durch Vorwärtsmodellierung entstanden, lautet der Produkttyp <code>topographic gravity field</code>.</p>
+    </div>
+  </div>
+  <div id="help-datasources">
+    <div id="help-datasources-fg">
+      <h2>Datenquellen</h2>
+      <p><strong>Überblick</strong> In diesem Abschnitt geben Sie eine oder mehrere Datenquellen an, die für das veröffentlichte Modell verwendet wurden. Als Datenquelle gilt alles, was für das Verständnis des Schwerefelds wichtige Informationen enthält oder erzeugt und in das Modell eingegangen ist. Diese Angaben sind entscheidend, um den Zusammenhang des Modells zu verstehen. Bei Bedarf können Sie mehrere Datenquellen hinzufügen.</p>
+      <p><strong>Satelliten als Datenquelle</strong> Satelliten, die für die globale Schwerefeldmodellierung eine wichtige Rolle spielen, gelten als Datenquellen. Mehrere Satelliten in einer Zeile werden später als einzelne Datenquellen behandelt. Zusammen eingegebene Satelliten teilen sich die Beschreibung. Welche Messgeräte der Satelliten für die Berechnung verwendet wurden, können Sie weiter unten bei den GCMD Instruments angeben.</p>
+    </div>
+    <div id="help-datasource-type">
+      <h3>Typ</h3>
+      <p>Wählen Sie die Kategorie der Datenquelle:</p>
+      <ul>
+        <li><strong lang="en">S = Satellite:</strong> Schwerebezogene Beobachtungen von Satelliten, einschließlich SLR.</li>
+        <li><strong lang="en">G = Ground data:</strong> Mit Gravimetern gemessene Daten oder aus Schweremodellen abgeleitete Bodendaten.</li>
+        <li><strong lang="en">A = Altimetry:</strong> Schweredaten aus Rasterdaten der Altimetrie oder Daten von Radaraltimetern.</li>
+        <li><strong lang="en">T = Elevation/Terrain:</strong> Aus Daten der Topographie modellierte Schwere. Wichtig für topographische Schwerefeldmodelle.</li>
+        <li><strong lang="en">M = Reference Model:</strong> Ein anderes physikalisches Erdmodell, das bei der Entwicklung des veröffentlichten Modells als Referenz dient. In dieser Kategorie wird das Referenzmodell unverändert übernommen. Bei zeitvariablen Modellen empfiehlt es sich, Hintergrundmodelle der Schwere aufzuführen.</li>
+      </ul>
+      <p>Die Buchstaben entsprechen der Einteilung auf der Webseite von ICGEM.</p>
+    </div>
+    <div id="help-datasource-details">
+      <h3>Details</h3>
+      <p>In diesem Feld geben Sie die Unterkategorie der gewählten Datenquelle an. Weitere Einzelheiten halten Sie bitte im Feld „Beschreibung“ fest.</p>
+    </div>
+    <div id="help-datasources-identifier">
+      <h3>Identifikator</h3>
+      <p>Der Identifikator des Referenzmodells, das als Datenquelle dient. Bei Modellen, die bei ICGEM veröffentlicht sind, verwenden Sie bitte die DOI des Modells. Andere Modelle lassen sich über die DOI eines Artikels oder einer Präsentation zum Modell angeben. Gibt es keine, können Sie die Adresse einer Beschreibung des Modells verwenden. Identifikatoren müssen weltweit eindeutig sein.</p>
+    </div>
+    <div id="help-datasources-identifiertype">
+      <h3>Identifikatortyp</h3>
+      <p>Der Typ des Identifikators.</p>
+      <p>Für die automatische Erkennung gelten dieselben Regeln wie bei den verwandten Werken: Identifikatortypen und erlaubte Formate kommen von ERNIE, und ein Typ wird nur ausgewählt, wenn sein Format passt und er sich eindeutig bestimmen lässt. Identifikatoren, die wie eine DOI aussehen, werden mit den Metadaten der Verzeichnisse abgeglichen, um DOI, IGSN und RAiD zu unterscheiden. Schlägt die Abfrage fehl oder ist der Identifikator nicht eindeutig, wählen Sie den Typ selbst. Ihre eigene Wahl bleibt bestehen, bis Sie den Identifikator ändern.</p>
+      <ul>
+        <li><strong>ARK:</strong> Eine URI, die den langfristigen Zugang zu Informationsobjekten unterstützen soll.</li>
+        <li><strong>DOI:</strong> Eine Zeichenfolge, die ein Objekt eindeutig identifiziert. Das Format ist 10.ORGANISATION/ID.</li>
+        <li><strong>Handle:</strong> Eine Kennung im Handle-System, das von der Corporation for National Research Initiatives (CNRI) betrieben wird.</li>
+        <li><strong>IGSN:</strong> Ein Code, der Proben aus unserer natürlichen Umwelt und damit verbundene Untersuchungsobjekte eindeutig identifiziert.</li>
+        <li><strong>LSID:</strong> Eine eindeutige Kennung für Daten aus den Lebenswissenschaften. Format: urn:lsid:authority:namespace:identifier:revision.</li>
+        <li><strong>URL:</strong> Auch als Webadresse bekannt. Eine Zeichenfolge, die auf eine Ressource verweist. Aufbau: scheme://domain:port/path?query_string#fragment_id.</li>
+        <li><strong>URN:</strong> Ein Uniform Resource Name (URN) ist eine URI mit dem Aufbau urn:&lt;NID&gt;:&lt;NSS&gt;. Beim einleitenden urn: spielt Groß- und Kleinschreibung keine Rolle, &lt;NID&gt; bezeichnet den Namensraum und &lt;NSS&gt; ist die Zeichenfolge innerhalb des Namensraums.</li>
+      </ul>
+    </div>
+  </div>
+  <div id="help-technical">
+    <h2>Eigenschaften des Modells</h2>
+    <p>Dieser Abschnitt beruht vollständig auf den technischen Angaben des Modells. Sie stehen im Kopf der Modelldatei. Laut <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">Beschreibung des ICGEM-Dateiformats</a> sind diese Variablen Pflicht, weil sie für die Verwendung des Modells nötig sind.</p>
+    <p>Um sich die Eingabe zu erleichtern, können Sie auf den Knopf oben in diesem Abschnitt klicken. Er öffnet ein Fenster, in dem Sie die Datei hochladen oder ihren Kopf in das Textfeld einfügen. Der Inhalt des Dateikopfs wird dann automatisch in das Formular übernommen.</p>
+    <div id="help-tide-system">
+      <h3>Gezeitensystem</h3>
+      <p>Ein Gezeitensystem legt fest, wie dauerhafte Gezeitenwirkungen von Sonne und Mond in einem Schwerefeld- oder Geoidmodell behandelt werden. Zur Auswahl stehen:</p>
+      <ul>
+        <li><strong lang="en">Tide-free</strong> (auch nontidal): Das Modell gilt für eine Erde ohne Gezeiten. Alle direkten und indirekten dauerhaften Wirkungen von Sonne und Mond sind entfernt.</li>
+        <li><strong lang="en">Mean-tide</strong>: Das Modell berücksichtigt die Anwesenheit von Sonne und Mond (direkte und indirekte dauerhafte Wirkungen).</li>
+        <li><strong lang="en">Zero-tide</strong>: Die dauerhaften direkten Wirkungen von Sonne und Mond sind entfernt, der indirekte Anteil durch die elastische Verformung der Erde bleibt erhalten.</li>
+      </ul>
+    </div>
+    <div id="help-errors">
+      <h3>Fehler</h3>
+      <p>Angaben zur Behandlung von Fehlern. Sie zeigen, ob die Modelldatei Fehlerangaben enthält. Zur Auswahl stehen:</p>
+      <ul>
+        <li><strong>kalibriert</strong>: Die Modelldatei enthält Unsicherheiten der Kugelfunktionskoeffizienten. Ein Kalibrierungsfaktor oder ein Kalibrierungsverfahren aus externen Daten wurde angewendet. Bei dieser Option wird die Vorgehensweise zur Fehlerbehandlung angegeben.</li>
+        <li><strong>formal</strong>: Die Modelldatei enthält geschätzte Unsicherheiten der Kugelfunktionskoeffizienten, die die innere Genauigkeit wiedergeben.</li>
+        <li><strong>keine</strong>: Die Modelldatei enthält keine Unsicherheiten oder nur Nullwerte.</li>
+      </ul>
+    </div>
+    <div id="help-degree">
+      <h3>Grad</h3>
+      <p>Der maximale Entwicklungsgrad des Modells gibt an, welche räumliche Auflösung das Modell höchstens erreicht. (Ince, E.S., Abrykosov, O., Förste, C. et al. <span lang="en">Forward Gravity Modelling to Augment High-Resolution Combined Gravity Field Models.</span> Surv Geophys 41, 767–804 (2020). <a href="https://doi.org/10.1007/s10712-020-09590-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10712-020-09590-9</a>, Seite 2)</p>
+    </div>
+    <div id="help-radius">
+      <h3>Radius</h3>
+      <p>Der Referenzradius des Modells in Metern, wie er im Kopf der Modelldatei steht (<code>radius</code>). Er wird im selben Format wie in der Modelldatei eingegeben:</p>
+      <ul>
+        <li>Ein Dezimalpunkt ist möglich. Nach dem Punkt muss mindestens eine Ziffer stehen.</li>
+        <li>Die wissenschaftliche Schreibweise ist möglich, der Exponent zur Basis 10 folgt auf e oder E.</li>
+        <li>Negative Werte sind nicht erlaubt.</li>
+        <li>Beispiele: 6.3781363000e+06, 0.6378136000E+07</li>
+      </ul>
+    </div>
+    <div id="help-reference-ellipsoid">
+      <h3>Werte des Referenzellipsoids</h3>
+      <p>Das Referenzellipsoid ist durch seine große Halbachse <em>a</em> in Metern und eine der folgenden Größen festgelegt: kleine Halbachse <em>b</em>, Abplattung <em>f</em> oder reziproke Abplattung <em>f<sup>-1</sup></em>.</p>
+    </div>
+    <div id="help-second-variable">
+      <h3>Zweite Variable</h3>
+      <p>Legt den zweiten Parameter fest, der das Referenzellipsoid bestimmt. Wählen Sie zwischen der kleinen Halbachse <em>b</em> in Metern, der Abplattung und der reziproken Abplattung.</p>
+    </div>
+    <div id="help-gravity-constant">
+      <h3>Erdschwerekonstante</h3>
+      <p>Die Gravitationskonstante multipliziert mit der Masse der Erde (<em>GM</em>) in m<sup>3</sup>/s<sup>2</sup>, wie sie im Kopf der Modelldatei steht (<code>earth_gravity_constant</code>). Möglich sind dieselben Formate wie beim Radius. Beispiel: 3.986004415e14</p>
+    </div>
+  </div>
+  <div id="help-no-model-type">
+    <h2>Angaben zum Modelltyp</h2>
+    <p>Dieser Abschnitt enthält Angaben, die nur für bestimmte Modelltypen gelten. Bitte wählen Sie oben zuerst einen Modelltyp.</p>
+  </div>
+  <div id="help-static">
+    <h2>Hilfe zu statischen Modellen</h2>
+    <p>Hier werden die Angaben erklärt, die für statische Modelle wichtig sind:</p>
+    <h3>Zeitvariable Koeffizienten</h3>
+    <p>Wenn einige Koeffizienten Ihres statischen Modells für verschiedene Zeiträume unterschiedliche Werte haben, beschreiben Sie das bitte hier in freiem Text.</p>
+  </div>
+  <div id="help-temporal">
+    <h2>Hilfe zu zeitvariablen Modellen</h2>
+    <p>Hier werden die Angaben erklärt, die für zeitvariable Modelle wichtig sind:</p>
+    <h3>Einheit der Veröffentlichung</h3>
+    <p>Bei zeitvariablen Modellen wird jeweils eine Ausgabe (Release) veröffentlicht. Jede Ausgabe des Modells erhält eine eigene DOI.</p>
+    <div id="help-temporal-time-coverage">
+      <h3>Startdatum und Enddatum</h3>
+      <p>Der Zeitraum des veröffentlichten Modells: vom Beginn der Ausgabe bis zu den neuesten verfügbaren Daten.</p>
+    </div>
+    <div id="help-temporal-release-frequency">
+      <h3>Zeitliche Auflösung</h3>
+      <p>Der Zeitraum zwischen zwei Datenprodukten des Modells. Er gibt an, welche kleinsten zeitlichen Änderungen sich mit dem Modell beobachten lassen (nur bei zeitvariablen Modellen). Passen die Werte der Liste nicht zu Ihrem Modell, wählen Sie bitte „Andere“ und geben Sie die Auflösung im zusätzlichen Feld in Tagen an. Erscheint zum Beispiel alle 3 Wochen eine neue Ausgabe, geben Sie 21 Tage an.</p>
+    </div>
+  </div>
+  <div id="help-topographic">
+    <h2>Hilfe zu topographischen Modellen</h2>
+    <p>Hier werden die Angaben zu topographischen Modellen erklärt.</p>
+    <h3>Approximation</h3>
+    <p>Die angenäherte Oberfläche bei der Inversion der Schwere. Bitte nicht mit dem Feld „Mathematische Darstellung“ verwechseln. Die mathematische Darstellung ergibt sich aus der Inversion.</p>
+    <h3>Dichte</h3>
+    <p>Angaben zur Dichte stammen aus Dichtemodellen, gelten für einzelne Schichten oder sind konstant. In der Beschreibung können Sie Ihre Auswahl erläutern und zum Beispiel das verwendete Dichtemodell zitieren. Gilt die Dichte für einzelne Schichten, können Sie hier die Werte je Schicht angeben. Außerdem lässt sich die Dichte für Kruste und Mantel getrennt angeben.</p>
+  </div>
+</div>

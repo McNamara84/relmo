@@ -148,6 +148,7 @@ pub fn MapDialog(
             "language": i18n.language(),
             "dark": theme.peek().is_dark(),
             "number": entries.iter().position(|entry| entry.id == current).map(|index| index + 1),
+            "searchText": i18n.t("coverage.mapSearch"),
             "shape": *shape.peek(),
             "others": entries
                 .iter()

@@ -8,6 +8,7 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 use relmo_core::dataset::Keyword;
+use relmo_core::search::Found;
 use relmo_core::thesaurus::{SEPARATOR, Thesaurus};
 use relmo_core::vocabulary::KeywordThesaurus;
 
@@ -322,15 +323,20 @@ pub fn ThesaurusField(
     let typed = query.read().clone();
     let is_searching = typed.trim().chars().count() >= SHORTEST_SEARCH;
     let (found, status) = match &*loaded.read() {
-        _ if !is_searching => (Vec::new(), None),
-        None => (Vec::new(), Some(i18n.t("relmo.loading"))),
-        Some(Err(_)) => (Vec::new(), Some(i18n.t("keywords.thesaurus.unavailable"))),
+        _ if !is_searching => (Found::default(), None),
+        None => (Found::default(), Some(i18n.t("relmo.loading"))),
+        Some(Err(_)) => (
+            Found::default(),
+            Some(i18n.t("keywords.thesaurus.unavailable")),
+        ),
         Some(Ok(Shared(source))) => {
             let found = source.suggest(&typed, MOST_SUGGESTIONS);
             let is_empty = found.is_empty();
             (found, is_empty.then(|| i18n.t("relmo.tree.none")))
         }
     };
+    let total = found.total;
+    let found = found.places;
     let suggestions = match &*loaded.read() {
         Some(Ok(Shared(source))) => (found.iter())
             .map(|node| Suggestion {
@@ -360,6 +366,7 @@ pub fn ThesaurusField(
                         has_label: !is_alone,
                         value: typed.clone(),
                         suggestions,
+                        total,
                         status,
                         placeholder: placeholder.unwrap_or_else(|| i18n.t("keywords.thesaurus.label")),
                         onfocus: move |()| is_wanted.set(true),

@@ -48,6 +48,7 @@ features = [
     "Navigator",
     "Performance",
     "PointerEvent",
+    "Response",
     "ScrollIntoViewOptions",
     "ScrollLogicalPosition",
     "SupportedType",
