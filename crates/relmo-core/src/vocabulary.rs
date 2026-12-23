@@ -252,7 +252,11 @@ impl KeywordThesaurus {
                     == "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/sciencekeywords"
                     || scheme == "NASA/GCMD Earth Science Keywords"
             }
-            Self::Msl => scheme_uri.starts_with("https://epos-msl.uu.nl/voc/"),
+            // ERNIE gives the address of all vocabularies, which older ones have, too.
+            Self::Msl => {
+                scheme_uri.starts_with("https://epos-msl.uu.nl/voc/")
+                    || scheme == "EPOS MSL vocabulary"
+            }
             Self::Platforms => {
                 scheme_uri
                     == "https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms"
@@ -345,6 +349,14 @@ mod tests {
         assert_eq!(
             recognise("", "https://epos-msl.uu.nl/voc/materials/1.2/"),
             Some(KeywordThesaurus::Msl)
+        );
+        assert_eq!(
+            recognise("EPOS MSL vocabulary", "https://epos-msl.uu.nl/voc"),
+            Some(KeywordThesaurus::Msl)
+        );
+        assert_eq!(
+            recognise("EPOS WP16 Analogue Material", "https://epos-msl.uu.nl/voc"),
+            None
         );
         assert_eq!(
             recognise("GCMD Platforms", ""),
