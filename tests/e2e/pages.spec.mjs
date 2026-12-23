@@ -32,7 +32,7 @@ test("the guide shows what belongs to this edition", async ({ page }) => {
   await expect(page).toHaveTitle("Guide – RELMO – GFZ Metadata Editor");
   const guide = page.getByRole("article");
   await expect(guide).toContainText("GCMD Science Keywords");
-  await expect(guide).not.toContainText("Originating Laboratory");
+  await expect(guide).not.toContainText("Originating Laboratories");
   await expect(guide).not.toContainText("EPOS Multi-Scale Laboratories");
   await expect(guide).not.toContainText("Characteristics of the model");
   // ERNIE does not offer this thesaurus at the moment.

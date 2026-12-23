@@ -80,6 +80,16 @@ impl Variant {
             Self::Standard | Self::Gem => &[],
         }
     }
+
+    /// Adds these keywords to a new dataset that starts as the copy of another one.
+    pub fn add_free_keywords(self, dataset: &mut Dataset) {
+        for keyword in self.free_keywords() {
+            let keywords = &mut dataset.free_keywords;
+            if !keywords.iter().any(|it| it.eq_ignore_ascii_case(keyword)) {
+                keywords.push((*keyword).to_owned());
+            }
+        }
+    }
 }
 
 /// A section of the form that some editions leave out.
@@ -183,6 +193,21 @@ mod tests {
         assert_eq!(parts(Variant::Gem), [GravityModel]);
         for part in Part::ALL {
             assert_eq!(Part::parse(part.as_str()), Some(part));
+        }
+    }
+
+    #[test]
+    fn a_copy_gets_the_keywords_of_the_edition() {
+        let mut dataset = Dataset {
+            free_keywords: vec!["salt".to_owned(), "Epos".to_owned()],
+            ..Dataset::default()
+        };
+        Variant::Standard.add_free_keywords(&mut dataset);
+        assert_eq!(dataset.free_keywords.len(), 2);
+        for _ in 0..2 {
+            Variant::Msl.add_free_keywords(&mut dataset);
+            let expected = ["salt", "Epos", "multi-scale laboratories"];
+            assert_eq!(dataset.free_keywords, expected);
         }
     }
 

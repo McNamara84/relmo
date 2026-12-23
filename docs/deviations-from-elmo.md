@@ -20,7 +20,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Latitude, smallest and largest | may be the wrong way round | are checked | Such a place does not exist. |
 | Coordinates with a decimal comma | are refused | the comma becomes a point | |
 | Affiliations from ORCID | replace the entered ones, even if ORCID has none. Those without a ROR ID are left out. | only replace them if ORCID has some, those without a ROR ID come with their name | Nothing should get lost. |
-| Affiliations and organisations, search | the beginning of a name comes first, and the search stops after a few hits. `KIT`, `AWI` or `NASA` do not find the organisations with this abbreviation. | exact names and abbreviations come first, and the search looks at the whole list | Most people type the abbreviation. |
+| Affiliations and organisations, search | the beginning of a name comes first, and the search stops after a few hits. `KIT`, `AWI` or `NASA` do not find the organisations with this abbreviation. | exact names and abbreviations come first, and the search looks at the whole list. Among organisations with the same abbreviation, those with the most names in ROR come first. | Most people type the abbreviation, and most of them mean the well-known organisation. |
 | First name of a contributor | required | optional, as for authors | Some people have only one name. |
 | Website of a contact person, URI of an award | `example.org` is accepted and written like that, addresses with umlauts are refused | `https://` is added, umlauts are possible, and the URI of an award can be a DOI | Without a scheme, it is no address that a program can open. |
 | ISSN | any eight digits | the check digit is checked, as for an ISBN | |
@@ -31,8 +31,10 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Removing an entry | is final | can be undone for 30 seconds | |
 | Related work, type | is checked against ERNIE's patterns | same, but types from a file that ERNIE does not offer are kept and not checked | Loading and saving a file should not change it. |
 | Related work, recognising the type | no type if several of ERNIE's patterns fit | same, but an identifier that names its type, such as `PMID:…`, `swh:…` or `urn:…`, gets this type | ERNIE's pattern for RRID accepts any two words with a colon between them. |
-| MSL, laboratories | one row with a list for each laboratory | one list that can be searched by name, affiliation and domain, for any number of laboratories | |
+| MSL, laboratories | one row with a list for each laboratory | one list that can be searched by name, affiliation, country and domain, for any number of laboratories | |
 | MSL, vocabularies | two trees below each other | one tree with two headings | The arrow keys reach all of them. |
+| MSL, version of the vocabularies | 1.3, and an update asks for this version first | 1.4, and an update asks for the latest version first | Version 1.4 has 132 new concepts and lacks 112 of the old ones. |
+| Text in the search field of laboratories, thesauri, instruments or satellites that has not led to an entry | is not taken over, without a message | is marked, and the dataset cannot be saved or submitted before the field is empty | It looks like a part of the dataset. |
 | Messages below fields | appear at different moments | appear when somebody has left the field or tried to submit | It is irritating to read about a mistake while still typing. |
 
 ### Editions
@@ -42,7 +44,9 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Edition for IGSN | exists | does not exist | ELMO does not develop it any further. An IGSN as the identifier of a related work is still possible. |
 | GEM, coverage | The release 2.2.2 leaves out the spatial and temporal coverage. On `dev`, the switch for that is no longer in the compose file, but the tests still expect a form without it. | leaves this section out | Models are global, and temporal models have a period of their own. |
 | A file from another edition | everything that this edition has no field for is lost without a message | the form also shows the sections that the file needs, until it is cleared | Nothing should get lost, and nobody should submit what they cannot see. |
-| Laboratories in a file that are not in ERNIE's list | leave an empty row | stay as they are in the file | same reason |
+| Laboratories in a file that are not in ERNIE's list | leave an empty row | stay as they are in the file, and a message says that they are not in the list | same reason |
+| Laboratories in a file whose number belongs to another one in ERNIE's list | become the other laboratory without a message | stay as they are in the file. A message names the other one, and a button takes it over. | Some published datasets contain the number of a wrong laboratory. |
+| Free keywords that every new MSL dataset has | are missing after taking over the metadata of a DOI that lacks them | are added | The result is a new dataset, too, and the catalogue looks for them. |
 
 ### Gravity field models
 
@@ -94,7 +98,7 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Funder identifier, saving | keeps only the last ten digits. `501100001659` (DFG) becomes `https://doi.org/10.13039/1100001659`, which is not the DOI of the DFG. This affects every funder whose number starts with `501100`, 16,083 of the 44,529 in ELMO's list. | writes the complete number |
 | Funder identifier, loading and saving again | `100000001` becomes `9100000001` | keeps the number. Shortened numbers in existing files are repaired while loading. |
 | Funder identifiers that are not from Crossref | become a Crossref identifier, for example `grid.4242.7` becomes `10.13039/42427` | keep their value and type |
-| ISO keywords | leaves out the MSL keywords and the GCMD platforms, because the names of the lists have changed since the stylesheet was written | writes them |
+| ISO keywords | leaves out the MSL keywords and the GCMD platforms, because the names of the lists have changed since the stylesheet was written | writes them. The MSL keywords belong to the thesaurus "EPOS MSL vocabulary", with its version and address. Other versions than the current one have no date. |
 | Coverage with only one time | loses its period in the file | writes `2025-04-01T10:00:00+02:00/2025-04-02`. Such an entry can be saved, but not submitted. |
 | Coverage with only an end date | loses its period in the file, although it can be submitted | writes `/2024-01-31` |
 | Coverages with the same period | the period is written once, so the second place loses it when the file is loaded | writes it once for each place |
@@ -115,6 +119,8 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Licenses, loading | are only recognised if their address is spelled exactly as in ERNIE's list | are recognised by their identifier, address or name, for example `CC BY 4.0`, `http://creativecommons.org/licenses/by/4.0` or the old identifier `GPL-3.0+` for `GPL-3.0-or-later` |
 | Descriptions that contain HTML, loading | show tags such as `<br>` | become plain text with line breaks |
 | Several main titles, ISO | only the first one is written | the others become an `alternateTitle` |
+| Laboratories | have the affiliation in their name, too, for example `Rock Physics Laboratory - Utrecht University` | have only their name and `nameType="Organizational"`, as in published datasets. Files with the long name are recognised. |
+| MSL keywords from a published dataset | consist of the last concept, for example `cohesion`, which exists twice | get their whole path from the vocabulary |
 
 ### Mistakes in the files for ICGEM that RELMO does not repeat
 

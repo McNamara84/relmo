@@ -43,6 +43,17 @@ fn without_version(id: &str) -> Option<(&str, &str)> {
     Some((name, concept))
 }
 
+/// The address and the version of the vocabulary that a concept of the multi-scale
+/// laboratories comes from: `https://epos-msl.uu.nl/voc/materials/1.3/` and `1.3` for
+/// `https://epos-msl.uu.nl/voc/materials/1.3/basalt`.
+pub fn msl_vocabulary(id: &str) -> Option<(&str, &str)> {
+    let (_, rest) = id.split_once("epos-msl.uu.nl/voc/")?;
+    let (_name, rest) = rest.split_once('/')?;
+    let (version, concept) = rest.split_once('/')?;
+    let is_version = version.starts_with(|first: char| first.is_ascii_digit());
+    is_version.then(|| (&id[..id.len() - concept.len()], version))
+}
+
 /// The file format that ELMO uses for all thesauri.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -246,6 +257,38 @@ impl Thesaurus {
             scheme_uri: node.scheme_uri,
             language: node.language,
         }
+    }
+
+    /// The keywords as this thesaurus writes them. Files often contain nothing but the last
+    /// name of the path, and the same name can stand for several concepts. What the thesaurus
+    /// does not know stays as it is, and every concept is there only once.
+    pub fn complete(&self, keywords: &[Keyword]) -> Vec<Keyword> {
+        let mut found = HashSet::new();
+        let mut complete = Vec::new();
+        for keyword in keywords {
+            let Some(index) = self.find(keyword) else {
+                complete.push(keyword.clone());
+                continue;
+            };
+            if !found.insert(index) {
+                continue;
+            }
+            let mut known = self.keyword(index, keyword.thesaurus);
+            if !keyword.language.is_empty() {
+                known.language.clone_from(&keyword.language);
+            }
+            // As in ELMO, keywords of the multi-scale laboratories keep the version of the
+            // vocabulary that they were taken from.
+            if keyword.thesaurus == KeywordThesaurus::Msl
+                && let Some((vocabulary, _)) = msl_vocabulary(&keyword.id)
+            {
+                known.scheme = vocabulary.to_owned();
+                known.scheme_uri = vocabulary.to_owned();
+                known.id.clone_from(&keyword.id);
+            }
+            complete.push(known);
+        }
+        complete
     }
 
     /// Finds the concept that a keyword from a file stands for: by its whole path, by its
@@ -651,6 +694,76 @@ mod tests {
     }
 
     #[test]
+    fn keywords_get_their_whole_path() {
+        let vocabulary = "https://epos-msl.uu.nl/voc/analoguemodelling";
+        let concept = |id: &str, text: &str, children: &str| {
+            let id = format!("{vocabulary}/1.4/{id}");
+            let uri = format!("{vocabulary}/1.4/");
+            format!(
+                r#"{{"id": "{id}", "text": "{text}", "language": "en", "scheme": "{uri}",
+                    "schemeURI": "{uri}", "children": [{children}]}}"#
+            )
+        };
+        let one = concept("one-cohesion", "cohesion", "");
+        let two = concept("two-cohesion", "cohesion", "");
+        let branches = [concept("one", "one", &one), concept("two", "two", &two)];
+        let file = concept("", "Modelling", &branches.join(","));
+        let thesaurus = Thesaurus::parse_msl(&format!(r#"{{"data": [{file}]}}"#)).unwrap();
+
+        let from = |text: &str, id: &str, scheme_uri: &str| Keyword {
+            thesaurus: KeywordThesaurus::Msl,
+            text: text.to_owned(),
+            id: id.to_owned(),
+            scheme: "EPOS MSL vocabulary".to_owned(),
+            scheme_uri: scheme_uri.to_owned(),
+            language: "en".to_owned(),
+        };
+        let old = format!("{vocabulary}/1.2/two-cohesion");
+        let unknown = from("no longer there", &format!("{vocabulary}/1.2/x"), "");
+        let keywords = [
+            // As in published datasets and in the answers of ERNIE
+            from("cohesion", &old, "https://epos-msl.uu.nl/voc"),
+            unknown.clone(),
+            // Without an address, nobody knows which one is meant.
+            from("cohesion", "", ""),
+            from(
+                "Modelling > two > cohesion",
+                &format!("{vocabulary}/1.4/two-cohesion"),
+                "",
+            ),
+        ];
+        let complete = thesaurus.complete(&keywords);
+        let whole = Keyword {
+            scheme: format!("{vocabulary}/1.2/"),
+            ..from(
+                "Modelling > two > cohesion",
+                &old,
+                &format!("{vocabulary}/1.2/"),
+            )
+        };
+        assert_eq!(complete, [whole, unknown, keywords[2].clone()]);
+        assert_eq!(thesaurus.complete(&complete), complete);
+    }
+
+    #[test]
+    fn the_address_of_a_concept_names_the_vocabulary() {
+        let vocabulary = "https://epos-msl.uu.nl/voc/materials/1.4/";
+        for id in [
+            vocabulary,
+            "https://epos-msl.uu.nl/voc/materials/1.4/minerals-calcite",
+        ] {
+            assert_eq!(msl_vocabulary(id), Some((vocabulary, "1.4")));
+        }
+        for id in [
+            "",
+            "https://epos-msl.uu.nl/voc",
+            "https://example.org/voc/materials/1.4/",
+        ] {
+            assert_eq!(msl_vocabulary(id), None, "{id}");
+        }
+    }
+
+    #[test]
     fn reads_the_real_vocabulary() {
         let thesaurus =
             Thesaurus::parse_msl(include_str!("../../../data/thesauri/msl-vocabularies.json"))
@@ -664,5 +777,8 @@ mod tests {
         assert!(thesaurus.len() > 2_500);
         let everything: HashSet<usize> = (0..thesaurus.len()).collect();
         assert_eq!(thesaurus.rows(&everything, None).len(), thesaurus.len());
+        let ids = (0..thesaurus.len()).map(|index| msl_vocabulary(&thesaurus.node(index).id));
+        let versions: HashSet<_> = ids.map(|vocabulary| vocabulary.unwrap().1).collect();
+        assert_eq!(versions, HashSet::from(["1.4"]));
     }
 }

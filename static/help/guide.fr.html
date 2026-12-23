@@ -147,12 +147,14 @@
 <div data-only="laboratories">
   <div id="help-originatinglaboratory">
     <div id="help-originatinglaboratory-fg">
-      <h2>Laboratoire d’origine</h2>
-      <p>Veuillez indiquer le laboratoire d’où proviennent les données. C’est essentiel pour retrouver les publications de données d’un laboratoire et pour rendre vos données plus faciles à trouver.<br> Vous pouvez choisir dans une liste des EPOS Multi-Scale Laboratories. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">Cette liste</a> est fournie et tenue à jour par l’université d’Utrecht.</p>
+      <h2>Laboratoires d’origine</h2>
+      <p>Veuillez indiquer les laboratoires d’où proviennent les données. C’est essentiel pour retrouver les publications de données d’un laboratoire et pour rendre vos données plus faciles à trouver.<br> Vous pouvez en choisir un ou plusieurs dans une liste des EPOS Multi-Scale Laboratories. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">Cette liste</a> est fournie et tenue à jour par l’université d’Utrecht.</p>
     </div>
     <div id="help-originatinglaboratory-name">
       <h3>Nom du laboratoire d’origine</h3>
-      <p>Cliquez dans le champ pour parcourir la liste des Multi-Scale Laboratories ou commencez à taper pour la filtrer.</p>
+      <p>Cliquez dans le champ pour parcourir la liste des Multi-Scale Laboratories ou commencez à taper pour la filtrer. La recherche porte sur le nom, l’affiliation, le domaine et le nom anglais du pays. Vous pouvez choisir plusieurs laboratoires l’un après l’autre.</p>
+      <p>Si votre laboratoire ne figure pas dans la liste, videz le champ et ajoutez plutôt le laboratoire comme contributeur avec le rôle « Hosting Institution ». Un texte qui se trouve seulement dans le champ de recherche ne fait pas partie du jeu de données. Vous ne pouvez donc enregistrer ou soumettre le jeu de données qu’une fois le champ vide.</p>
+      <p>Un fichier ou un jeu de données publié peut contenir un laboratoire qui ne figure pas dans la liste actuelle, ou dont le numéro y correspond à un autre laboratoire. Un message sous le laboratoire vous le signale. Ses informations restent inchangées jusqu’à ce que vous repreniez l’entrée de la liste ou que vous supprimiez le laboratoire.</p>
     </div>
   </div>
 </div>
@@ -229,7 +231,7 @@
       <li><strong lang="en">Data Collector:</strong> Institution chargée de trouver ou de collecter les données selon les consignes des auteurs ou de la direction du projet (Principal Investigator, PI).</li>
       <li><strong lang="en">Data Manager:</strong> Institution responsable de la maintenance de la ressource achevée. Son travail garantit que la ressource est régulièrement adaptée aux évolutions des logiciels et du matériel, qu’elle reste disponible ou protégée contre tout accès non autorisé, qu’elle est stockée selon les normes du secteur et traitée conformément aux exigences de gestion documentaire applicables.</li>
       <li><strong lang="en">Distributor:</strong> Institution chargée de produire ou de diffuser des copies de la ressource sous forme électronique ou imprimée. Si une œuvre est conservée dans plusieurs archives ou entrepôts, chacun peut être cité comme distributeur.</li>
-      <li><strong lang="en">Hosting Institution:</strong> En général, l’organisation qui rend la ressource disponible sur Internet grâce à son matériel, à ses logiciels et à son exploitation. Ce rôle convient aussi à une organisation qui conserve les données hors ligne. Si vos données proviennent d’un laboratoire, veuillez indiquer le nom du laboratoire (avec son affiliation) comme contributeur avec le rôle « HostingInstitution ». Il peut y avoir deux institutions d’hébergement si les données ou l’œuvre sont conservées dans les deux. Il s’agit souvent d’un centre de données.</li>
+      <li><strong lang="en">Hosting Institution:</strong> En général, l’organisation qui rend la ressource disponible sur Internet grâce à son matériel, à ses logiciels et à son exploitation. Ce rôle convient aussi à une organisation qui conserve les données hors ligne. Si vos données proviennent d’un laboratoire, veuillez indiquer le nom du laboratoire (avec son affiliation) comme contributeur avec le rôle « HostingInstitution ».<span data-only="laboratories"> Cela ne vaut pas pour les EPOS Multi-Scale Laboratories : choisissez-les dans la section <strong>Laboratoires d’origine</strong>, car c’est seulement là qu’ils reçoivent le numéro grâce auquel les catalogues les trouvent.</span> Il peut y avoir deux institutions d’hébergement si les données ou l’œuvre sont conservées dans les deux. Il s’agit souvent d’un centre de données.</li>
       <li><strong lang="en">Producer:</strong> En général, une organisation responsable de la conception artistique et de la forme d’un produit médiatique. Dans le domaine des données, il peut s’agir d’une entreprise.</li>
       <li><strong lang="en">Registration Agency:</strong> Institution ou organisation officiellement chargée par une Registration Authority de tâches précises dans un domaine de compétence défini. DataCite est une Registration Agency de l’International DOI Foundation (IDF). L’une des tâches de DataCite est d’attribuer des préfixes DOI aux organismes d’attribution, qui donnent ensuite la chaîne complète à leurs clients, transmettent les métadonnées au registre DataCite, etc.</li>
       <li><strong lang="en">Registration Authority:</strong> Organisme de normalisation dont les Registration Agencies tiennent leur reconnaissance officielle et leurs directives. L’IDF est la Registration Authority de l’Organisation internationale de normalisation (ISO) pour les Digital Object Identifiers.</li>
@@ -370,6 +372,7 @@
 <div id="help-freeKeywords">
   <h2>Mots-clés libres</h2>
   <p>Vous définissez vous-même les mots-clés libres. Ils complètent les termes des thésaurus, permettent de décrire et de classer vos contenus et les rendent plus faciles à trouver. Avant d’ajouter un mot-clé libre, vérifiez si un terme approprié existe déjà dans l’un des thésaurus ci-dessus. Pour un grand nombre de mots-clés, vous pouvez aussi utiliser <strong>Téléverser un fichier CSV</strong>. Séparez les mots-clés par des virgules, des points-virgules ou des sauts de ligne. Un mot-clé qui contient lui-même une virgule doit être placé entre guillemets droits (").</p>
+  <p data-only="msl">Les nouveaux jeux de données contiennent déjà les mots-clés <strong lang="en">EPOS</strong> et <strong lang="en">multi-scale laboratories</strong>. C’est grâce à eux que le catalogue des EPOS Multi-Scale Laboratories trouve votre jeu de données : veuillez donc les conserver. RELMO les ajoute aussi lorsque vous reprenez les métadonnées d’un DOI.</p>
 </div>
 <div id="help-dates">
   <div id="help-dates-fg">

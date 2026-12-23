@@ -43,7 +43,7 @@ The form suggests the keywords in `keywords.json`. RELMO adds those of new submi
 | Organisations (ROR) | ERNIE, or the data dump of ROR at Zenodo if ERNIE does not have them | after 24 hours, or `GET /api/v2/update/ror` |
 | Funders | Crossref | `GET /api/v2/update/crossref` |
 | Time zones | TimeZoneDB, needs `TIMEZONE_API_KEY` | `GET /api/v2/update/timezones` |
-| MSL vocabularies | GitHub of Utrecht University | `GET /api/v2/update/vocabs/msl` |
+| MSL vocabularies | GitHub of Utrecht University | `GET /api/v2/update/vocabs/msl` fetches the latest version. When RELMO starts and brings a later version along, that one replaces the fetched one. |
 
 All these addresses need the header `X-API-Key` with the value of `ELMO_API_KEY`. RELMO downloads the lists of organisations, funders and time zones in the background if they are missing. This takes a few minutes. `RELMO_FETCH_LISTS=false` switches this off, together with the daily update of the organisations.
 

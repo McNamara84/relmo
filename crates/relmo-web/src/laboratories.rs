@@ -3,19 +3,79 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
+use relmo_core::config::Part;
 use relmo_core::dataset::Laboratory;
 use relmo_core::search;
 
 use crate::browser;
-use crate::combobox::{Combobox, Suggestion};
+use crate::combobox::{Combobox, PendingSearch, Suggestion, use_search_text};
 use crate::form::Form;
 use crate::help::HelpButton;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{LaboratoryRow, laboratories};
-use crate::ui::{Assistant, ICON_BUTTON, Section};
+use crate::ui::{Assistant, BUTTON, ICON_BUTTON, Section, described_by};
 
 const ID: &str = "laboratory";
+
+/// The current list. Only loaded where the form has laboratories.
+#[derive(Clone, Copy, PartialEq)]
+pub struct KnownLaboratories(Resource<Rc<Vec<LaboratoryRow>>>);
+
+/// What the current list says against a laboratory from a file.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Doubt {
+    Unknown,
+    /// The number belongs to this laboratory.
+    Other(Laboratory),
+}
+
+impl Doubt {
+    pub fn text(&self, i18n: I18n) -> String {
+        match self {
+            Self::Unknown => i18n.t("relmo.laboratories.unknown"),
+            Self::Other(known) => {
+                i18n.fill("relmo.laboratories.other", &[("name", &known.full_name())])
+            }
+        }
+    }
+}
+
+impl KnownLaboratories {
+    /// Sets up the context, after the form.
+    pub fn provide() -> Self {
+        let form = use_context::<Form>();
+        let is_wanted = use_memo(move || form.parts.read().contains(&Part::Laboratories));
+        let list = use_resource(move || async move {
+            if !is_wanted() {
+                // A change starts this again.
+                std::future::pending::<()>().await;
+            }
+            laboratories().await
+        });
+        use_context_provider(|| Self(list))
+    }
+
+    fn find(self, laboratory: &Laboratory) -> Option<Laboratory> {
+        let rows = self.0.read();
+        let mut rows = rows.iter().flat_map(|rows| rows.iter());
+        let known = rows.find(|row| row.laboratory.id == laboratory.id)?;
+        Some(known.laboratory.clone())
+    }
+
+    /// `None` if everything is fine, or as long as there is no list to compare with.
+    pub fn doubt(self, laboratory: &Laboratory) -> Option<Doubt> {
+        self.0.read().as_ref().filter(|rows| !rows.is_empty())?;
+        match self.find(laboratory) {
+            None => Some(Doubt::Unknown),
+            Some(known) => (!laboratory.is_same(&known)).then_some(Doubt::Other(known)),
+        }
+    }
+
+    pub fn has_doubts(self, laboratories: &[Laboratory]) -> bool {
+        laboratories.iter().any(|it| self.doubt(it).is_some())
+    }
+}
 
 /// The affiliation, unless the name contains it already.
 fn affiliation(laboratory: &Laboratory) -> &str {
@@ -30,21 +90,17 @@ fn affiliation(laboratory: &Laboratory) -> &str {
 pub fn Laboratories() -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
-    let mut assistant = use_context::<Assistant>();
+    let known = use_context::<KnownLaboratories>();
     let mut chosen = form.laboratories;
-    let mut query = use_signal(String::new);
-    let rows = use_resource(laboratories);
+    let query = use_search_text(ID);
 
-    // A file knows a laboratory by its number, the list has its current name.
+    // A file knows a laboratory by its number, the list has the current details. A number
+    // that belongs to another laboratory is a mistake that only a person can correct.
     use_effect(move || {
-        let Some(rows) = &*rows.read() else {
-            return;
-        };
         let mut all = chosen.read().clone();
         for laboratory in &mut all {
-            let known = rows.iter().find(|row| row.laboratory.id == laboratory.id);
-            if let Some(known) = known {
-                laboratory.update(&known.laboratory);
+            if let Some(known) = known.find(laboratory).filter(|it| laboratory.is_same(it)) {
+                laboratory.update(&known);
             }
         }
         if all != *chosen.peek() {
@@ -53,15 +109,20 @@ pub fn Laboratories() -> Element {
     });
     let folded = use_memo(move || {
         let folded = |row: &LaboratoryRow| {
-            let details = format!("{} {}", row.laboratory.affiliation, row.domain);
-            [&row.laboratory.name, &details].map(|text| browser::folded(text))
+            let LaboratoryRow {
+                laboratory,
+                domain,
+                country,
+            } = row;
+            let details = format!("{} {country} {domain}", laboratory.affiliation);
+            [&laboratory.name, &details].map(|text| browser::folded(text))
         };
-        let rows = rows.read();
+        let rows = known.0.read();
         let rows = rows.iter().flat_map(|rows| rows.iter());
         rows.map(folded).collect::<Vec<_>>()
     });
 
-    let list = rows.read().as_ref().map(Rc::clone);
+    let list = known.0.read().as_ref().map(Rc::clone);
     let mut found = {
         let folded = folded.read();
         let pairs = (folded.iter()).map(|[name, details]| (name.as_str(), details.as_str()));
@@ -75,11 +136,17 @@ pub fn Laboratories() -> Element {
     };
     let rows = list.unwrap_or_default();
     let suggestions = found.iter().map(|index| {
-        let LaboratoryRow { laboratory, domain } = &rows[*index];
+        let LaboratoryRow {
+            laboratory,
+            domain,
+            country,
+        } = &rows[*index];
+        let details = [affiliation(laboratory), country];
+        let details = details.into_iter().filter(|detail| !detail.is_empty());
         Suggestion {
             text: laboratory.name.clone(),
-            detail: affiliation(laboratory).to_owned(),
-            is_chosen: Some(chosen.read().iter().any(|it| it.id == laboratory.id)),
+            detail: details.collect::<Vec<_>>().join(", "),
+            is_chosen: Some(chosen.read().iter().any(|it| it.is_same(laboratory))),
             group: if domain.is_empty() {
                 i18n.t("relmo.laboratories.otherDomains")
             } else {
@@ -100,44 +167,91 @@ pub fn Laboratories() -> Element {
                     id: ID,
                     label,
                     has_label: true,
-                    value: "{query}",
+                    value: query.read(),
                     suggestions: suggestions.collect::<Vec<_>>(),
                     status,
                     is_menu: true,
+                    is_invalid: query.is_pending(),
+                    described_by: described_by(ID, query.is_pending(), true),
                     placeholder: i18n.t("relmo.laboratories.placeholder"),
-                    oninput: move |text| query.set(text),
+                    oninput: move |text| query.write(text),
+                    onleave: move |()| query.leave(),
                     onchoose: move |index: usize| {
                         let laboratory = &rows[found[index]].laboratory;
                         let mut chosen = chosen.write();
                         match chosen.iter().position(|it| it.id == laboratory.id) {
-                            Some(place) => {
+                            Some(place) if chosen[place].is_same(laboratory) => {
                                 chosen.remove(place);
                             }
+                            // A file has given the number to another laboratory.
+                            Some(place) => chosen[place] = laboratory.clone(),
                             None => chosen.push(laboratory.clone()),
                         }
+                        query.has_led_to_entry();
                     },
                 }
+                PendingSearch { text: query, message: "relmo.laboratories.pending" }
+                p { id: "{ID}-hint", class: "field-hint", {i18n.t("relmo.laboratories.hint")} }
             }
             if !chosen.read().is_empty() {
                 ul { class: "mt-3 flex flex-col gap-2", role: "list",
-                    for (index , laboratory) in chosen.read().iter().enumerate() {
-                        li { key: "{laboratory.id}", class: "affiliation",
-                            span { class: "min-w-0 flex-1 break-words",
-                                "{laboratory.name}"
-                                if !affiliation(laboratory).is_empty() {
-                                    span { class: "block text-sm text-muted", {affiliation(laboratory)} }
-                                }
-                            }
-                            button {
-                                r#type: "button",
-                                class: "{ICON_BUTTON} icon-button-danger",
-                                "aria-label": i18n.fill("relmo.tree.remove", &[("name", &laboratory.name)]),
-                                onclick: move |_| {
-                                    chosen.write().remove(index);
-                                    assistant.focus(ID);
-                                },
-                                Glyph { icon: Icon::Trash }
-                            }
+                    for (index , laboratory) in chosen.read().iter().cloned().enumerate() {
+                        Line { key: "{index}-{laboratory.id}", index, laboratory }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A chosen laboratory, and what is wrong with it.
+#[component]
+fn Line(index: usize, laboratory: Laboratory) -> Element {
+    let i18n = use_context::<I18n>();
+    let known = use_context::<KnownLaboratories>();
+    let mut chosen = use_context::<Form>().laboratories;
+    let mut assistant = use_context::<Assistant>();
+    let doubt = known.doubt(&laboratory);
+    let id = format!("{ID}-{index}");
+    let known = match &doubt {
+        Some(Doubt::Other(known)) => Some(known.clone()),
+        Some(Doubt::Unknown) | None => None,
+    };
+    rsx! {
+        li { class: "affiliation",
+            span { class: "min-w-0 flex-1 break-words",
+                "{laboratory.name}"
+                if !affiliation(&laboratory).is_empty() {
+                    span { class: "block text-sm text-muted", {affiliation(&laboratory)} }
+                }
+            }
+            button {
+                id: "{id}-remove",
+                r#type: "button",
+                class: "{ICON_BUTTON} icon-button-danger",
+                "aria-label": i18n.fill("relmo.tree.remove", &[("name", &laboratory.name)]),
+                "aria-describedby": described_by(&id, doubt.is_some(), false),
+                onclick: move |_| {
+                    chosen.write().remove(index);
+                    assistant.focus(ID);
+                },
+                Glyph { icon: Icon::Trash }
+            }
+            if let Some(doubt) = &doubt {
+                div { class: "basis-full pb-2",
+                    p { id: "{id}-error", class: "field-error",
+                        Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
+                        span { {doubt.text(i18n)} }
+                    }
+                    if let Some(known) = known {
+                        button {
+                            r#type: "button",
+                            class: "{BUTTON} mt-2",
+                            onclick: move |_| {
+                                chosen.write()[index] = known.clone();
+                                assistant.focus(format!("{ID}-{index}-remove"));
+                            },
+                            {i18n.fill("relmo.laboratories.takeOver", &[("name", &known.name)])}
                         }
                     }
                 }

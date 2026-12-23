@@ -4,12 +4,14 @@
 //! An administrator updates them through the API. The files keep ELMO's names and
 //! format. All but the organisations are also delivered to the browser.
 
+use std::cmp::Reverse;
 use std::fs;
 use std::io::{BufReader, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, SystemTime};
 
+use relmo_core::thesaurus::msl_vocabulary;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -33,8 +35,44 @@ const CROSSREF_RETRY_PAUSE: Duration = Duration::from_secs(5);
 /// The unpacked list of organisations has some 300 MB. More than this is not our file.
 const LARGEST_DUMP: u64 = 2_000_000_000;
 
-/// The MSL vocabulary is looked for in these versions, the known one first.
-const MSL_VERSIONS: [u8; 11] = [3, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+/// The MSL vocabulary is looked for in the versions 1.x up to this one, the latest first.
+const LATEST_MSL_VERSION: u8 = 20;
+const MSL_VOCABULARY: &str = "thesauri/msl-vocabularies.json";
+
+/// What RELMO wants to know about its copy of the MSL vocabulary.
+pub struct MslVocabulary {
+    pub last_updated: String,
+    /// For example `1.4`
+    pub version: String,
+}
+
+impl MslVocabulary {
+    fn read(directory: &Path) -> Option<Self> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase")]
+        struct File {
+            last_updated: String,
+            data: Vec<Root>,
+        }
+        #[derive(Deserialize)]
+        struct Root {
+            id: String,
+        }
+        let file = fs::read(directory.join(MSL_VOCABULARY)).ok()?;
+        let file: File = serde_json::from_slice(&file).ok()?;
+        let mut versions = file.data.iter().filter_map(|root| msl_vocabulary(&root.id));
+        Some(Self {
+            version: versions.next()?.1.to_owned(),
+            last_updated: file.last_updated,
+        })
+    }
+
+    /// The version as numbers, because 1.10 comes after 1.9.
+    fn order(&self) -> Vec<u32> {
+        let numbers = self.version.split('.');
+        numbers.map(|number| number.parse().unwrap_or(0)).collect()
+    }
+}
 
 /// A research organisation from ROR.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -84,6 +122,7 @@ impl From<Organisation> for Searchable {
 /// The best hits come first. Whoever types `KIT` means the organisations that are called
 /// this, not those with a "kit" in the name.
 fn search(organisations: &[Searchable], query: &str, limit: usize) -> Vec<Organisation> {
+    const OTHER_NAME: usize = 1;
     let query = query.trim().to_lowercase();
     if query.chars().count() < 2 {
         return Vec::new();
@@ -93,7 +132,7 @@ fn search(organisations: &[Searchable], query: &str, limit: usize) -> Vec<Organi
             return Some(0);
         }
         if entry.other.contains(&query) {
-            return Some(1);
+            return Some(OTHER_NAME);
         }
         if let Some(rest) = entry.name.strip_prefix(&query) {
             let is_whole_word = !rest.starts_with(char::is_alphanumeric);
@@ -108,11 +147,14 @@ fn search(organisations: &[Searchable], query: &str, limit: usize) -> Vec<Organi
     let mut hits: [Vec<&Organisation>; 6] = Default::default();
     for entry in organisations {
         if let Some(rank) = rank(entry)
-            && hits[rank].len() < limit
+            && (rank <= OTHER_NAME || hits[rank].len() < limit)
         {
             hits[rank].push(&entry.organisation);
         }
     }
+    // Eleven organisations are called KIT. Those with names in many languages are the ones
+    // that most people look for.
+    hits[OTHER_NAME].sort_by_key(|organisation| Reverse(organisation.other.len()));
     hits.into_iter().flatten().take(limit).cloned().collect()
 }
 
@@ -140,6 +182,32 @@ impl Catalogues {
     /// Updated lists for the browser. The organisations are too large for it.
     pub fn public_directory(&self) -> PathBuf {
         self.directory.join("data")
+    }
+
+    /// The MSL vocabulary that this server delivers. An updated one has priority over the
+    /// one that comes with RELMO.
+    pub fn msl_vocabulary(&self, data_dir: &Path) -> Option<MslVocabulary> {
+        MslVocabulary::read(&self.public_directory()).or_else(|| MslVocabulary::read(data_dir))
+    }
+
+    /// Removes an updated MSL vocabulary as soon as RELMO brings a later version along.
+    pub fn remove_outdated_vocabulary(&self, data_dir: &Path) {
+        let (Some(updated), Some(own)) = (
+            MslVocabulary::read(&self.public_directory()),
+            MslVocabulary::read(data_dir),
+        ) else {
+            return;
+        };
+        if updated.order() < own.order() {
+            match fs::remove_file(self.public_directory().join(MSL_VOCABULARY)) {
+                Ok(()) => tracing::info!(
+                    "using the MSL vocabulary {} instead of {}",
+                    own.version,
+                    updated.version
+                ),
+                Err(error) => tracing::error!("the old MSL vocabulary stays: {error}"),
+            }
+        }
     }
 
     /// Takes over the list that another instance has fetched.
@@ -416,13 +484,23 @@ impl Catalogues {
 
     /// Fetches the vocabulary of the multi-scale laboratories and returns its version.
     pub async fn update_msl_vocabulary(&self) -> Result<String, String> {
-        for version in MSL_VERSIONS {
+        for version in (1..=LATEST_MSL_VERSION).rev() {
             let address = format!(
                 "{}/1.{version}/editor_1-{version}.json",
                 self.services.msl_vocabularies
             );
-            let Some(content) = self.download(&address).await else {
-                continue;
+            let content = match self.client.get(&address, TIMEOUT).await {
+                Ok(answer) if answer.status == 200 => answer.body,
+                Ok(answer) if answer.status == 404 => continue,
+                // An older version would be no update.
+                Ok(answer) => {
+                    tracing::warn!("a download failed with status {}", answer.status);
+                    break;
+                }
+                Err(error) => {
+                    tracing::warn!("a download failed: {}", error.message);
+                    break;
+                }
             };
             let terms: Vec<Value> = serde_json::from_slice(&content)
                 .map_err(|error| format!("Failed to parse vocabulary data: {error}"))?;
@@ -431,7 +509,7 @@ impl Catalogues {
                 .strftime("%Y-%m-%d %H:%M:%S")
                 .to_string();
             self.publish(
-                "thesauri/msl-vocabularies.json",
+                MSL_VOCABULARY,
                 &json!({ "lastUpdated": now, "data": terms }),
             )?;
             return Ok(format!("1.{version}"));
@@ -615,13 +693,17 @@ mod tests {
                 other: other.iter().map(|&name| name.to_owned()).collect(),
             })
         };
-        let list: [(&str, &[&str]); 7] = [
+        let list: [(&str, &[&str]); 8] = [
             ("Test Kitchen Berlin", &[]),
             ("Kitami Institute of Technology", &["Kitami Kogyo Daigaku"]),
             ("Library of Berlin", &["Kitab"]),
             ("KIT Consulting (Slovenia)", &[]),
-            ("Karlsruhe Institute of Technology", &["KIT"]),
+            ("Kentucky imaging Technologies", &["KIT"]),
             ("Kanazawa Institute of Technology", &["KIT", "Kinko"]),
+            (
+                "Karlsruhe Institute of Technology",
+                &["KIT", "Karlsruher Institut für Technologie", "FZK"],
+            ),
             ("Kit", &[]),
         ];
         let list = list.map(organisation);
@@ -633,6 +715,7 @@ mod tests {
             "Kit",
             "Karlsruhe Institute of Technology",
             "Kanazawa Institute of Technology",
+            "Kentucky imaging Technologies",
             "KIT Consulting (Slovenia)",
             "Kitami Institute of Technology",
             "Test Kitchen Berlin",

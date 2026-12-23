@@ -21,7 +21,7 @@ use crate::help::{Help, HelpDialog};
 use crate::i18n::I18n;
 use crate::instruments::Instruments;
 use crate::keywords::{MslKeywords, ThesaurusKeywords};
-use crate::laboratories::Laboratories;
+use crate::laboratories::{KnownLaboratories, Laboratories};
 use crate::lists::Lists;
 use crate::people::People;
 use crate::related_work::RelatedWorks;
@@ -76,6 +76,7 @@ fn FormPage(config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
     let form = Form::provide(config.variant);
     Rights::provide();
+    KnownLaboratories::provide();
     let drafts = Drafts::provide();
     use_future(move || async move {
         // One after the other, because the first answer gives the browser its number.

@@ -37,6 +37,10 @@ pub struct Context {
     pub jsonld_context: String,
     /// When each thesaurus was last updated.
     pub thesaurus_updates: BTreeMap<KeywordThesaurus, String>,
+    /// The version of the vocabularies of the multi-scale laboratories that was last updated
+    /// then. Keywords from a file may come from another one.
+    #[serde(default)]
+    pub msl_version: Option<String>,
 }
 
 impl Context {
@@ -49,6 +53,7 @@ impl Context {
                 "https://schema.stage.datacite.org/linked-data/context/fullcontext.jsonld"
                     .to_owned(),
             thesaurus_updates: BTreeMap::new(),
+            msl_version: None,
         }
     }
 }

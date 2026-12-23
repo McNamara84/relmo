@@ -24,6 +24,9 @@
             { "text": "After loading a file or the metadata of a DOI, a list names the details that the form has no field for or shows in another way, such as a year instead of a day.", "editions": ["all"] },
             { "text": "The draft is saved every few seconds and when the page is left, and a removed entry can be brought back.", "editions": ["all"] },
             { "text": "The search for affiliations finds abbreviations such as KIT or AWI first.", "editions": ["all"] },
+            { "text": "Text in a search field that has not led to an entry is marked before the dataset is saved or submitted, so that it does not get lost.", "editions": ["all"] },
+            { "text": "Laboratories in a file or from a DOI keep their details. If the current list does not contain them, or gives their number to another laboratory, a message says so.", "editions": ["msl"] },
+            { "text": "The MSL vocabularies have version 1.4, and keywords from published datasets get their whole path.", "editions": ["msl"] },
             { "text": "Help, guide and privacy policy are available in English, German and French.", "editions": ["all"] }
           ]
         }

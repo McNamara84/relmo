@@ -132,6 +132,37 @@ pub struct Laboratory {
 }
 
 impl Laboratory {
+    /// The name with the affiliation. ELMO writes it into its files.
+    pub fn full_name(&self) -> String {
+        match (self.name.is_empty(), self.affiliation.is_empty()) {
+            (false, false) => format!("{} - {}", self.name, self.affiliation),
+            _ => format!("{}{}", self.name, self.affiliation),
+        }
+    }
+
+    /// Whether a file means this laboratory of the list. Some files have a wrong number, so
+    /// the name counts as well. It may come with the affiliation, also in brackets.
+    pub fn is_same(&self, known: &Self) -> bool {
+        let fold = |text: &str| -> String {
+            let characters = text.chars().filter(|character| character.is_alphanumeric());
+            characters.flat_map(char::to_lowercase).collect()
+        };
+        let without_brackets = |name: &str| match name.trim_end().strip_suffix(')') {
+            Some(text) => fold(text.rsplit_once('(').map_or(text, |(name, _)| name)),
+            None => fold(name),
+        };
+        let own = [fold(&self.name), without_brackets(&self.name)];
+        let names = [
+            fold(&known.name),
+            without_brackets(&known.name),
+            fold(&known.full_name()),
+        ];
+        self.id == known.id
+            && own
+                .iter()
+                .any(|name| name.is_empty() || names.contains(name))
+    }
+
     /// Takes over what a list knows about this laboratory. What the list leaves out stays.
     pub fn update(&mut self, known: &Self) {
         for (own, known) in [
@@ -680,6 +711,45 @@ mod tests {
                 website: String::new(),
             },
         }
+    }
+
+    #[test]
+    fn laboratories_are_compared_by_number_and_name() {
+        let laboratory = |id: &str, name: &str, affiliation: &str| Laboratory {
+            id: id.into(),
+            name: name.into(),
+            affiliation: affiliation.into(),
+            ..Laboratory::default()
+        };
+        let known = laboratory("5f7c", "Laboratory of Paleomagnetism", "University of Vigo");
+        for (is_same, id, name) in [
+            (true, "5f7c", "Laboratory of Paleomagnetism"),
+            // As ELMO writes it
+            (
+                true,
+                "5f7c",
+                "Laboratory of Paleomagnetism - University of Vigo",
+            ),
+            (true, "5f7c", "Laboratory of paleomagnetism (Vigo,  Spain)"),
+            (true, "5f7c", ""),
+            (false, "0000", "Laboratory of Paleomagnetism"),
+            // As in the record of 10.5880/fidgeo.2024.048
+            (
+                false,
+                "5f7c",
+                "Tectonics Modelling Laboratory (IGG-CNR,  Italy)",
+            ),
+            (false, "5f7c", "Laboratory"),
+        ] {
+            assert_eq!(laboratory(id, name, "").is_same(&known), is_same, "{name}");
+        }
+        let known = laboratory(
+            "65e5",
+            "Tectonic Modelling Laboratory (TOOLab) - Firenze",
+            "",
+        );
+        assert!(known.is_same(&known));
+        assert_eq!(known.full_name(), known.name);
     }
 
     #[test]

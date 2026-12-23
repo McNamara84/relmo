@@ -72,6 +72,8 @@ pub struct Form {
     pub funding: Signal<Rows<Funding>>,
     /// Text in the search fields for affiliations that nobody has confirmed yet.
     pub open_inputs: Signal<BTreeMap<(Group, u32), String>>,
+    /// Text in the search fields that only take entries of a list, by the id of the field.
+    pub searches: Signal<BTreeMap<String, String>>,
     /// The ids of the cards that show all their fields.
     pub opened: Signal<HashSet<String>>,
     /// What the registry says about the DOI of the submission.
@@ -105,6 +107,7 @@ impl Form {
             related_works: Signal::default(),
             funding: Signal::default(),
             open_inputs: Signal::default(),
+            searches: Signal::default(),
             opened: Signal::default(),
             doi_state: Signal::default(),
             is_new: Signal::default(),
@@ -190,6 +193,7 @@ impl Form {
         self.general.set(dataset);
 
         self.open_inputs.write().clear();
+        self.searches.write().clear();
         self.opened.write().clear();
         self.doi_state.set(DoiState::New);
         self.is_new.set(false);
@@ -325,8 +329,8 @@ impl Form {
         }
     }
 
-    /// Text in a search field for affiliations belongs to the dataset or it does not. As
-    /// long as nobody has said so, this shows the field and returns `true`.
+    /// Text in a search field belongs to the dataset or it does not. As long as nobody has
+    /// said so, this shows the field and returns `true`.
     pub fn has_open_input(&mut self, i18n: I18n, mut assistant: Assistant) -> bool {
         let open = self
             .open_inputs
@@ -337,7 +341,16 @@ impl Form {
                 (is_there && !text.trim().is_empty()).then_some((*group, *id))
             });
         let Some((group, id)) = open else {
-            return false;
+            let searches = self.searches.peek();
+            let Some((id, text)) = searches.iter().find(|(_, text)| !text.trim().is_empty()) else {
+                return false;
+            };
+            assistant.focus(id.clone());
+            assistant.notify(
+                true,
+                i18n.fill("relmo.list.pending", &[("text", text.trim())]),
+            );
+            return true;
         };
         self.open(group.prefix(), id);
         assistant.focus(format!("{}-{id}-affiliation", group.prefix()));
