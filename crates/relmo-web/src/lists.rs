@@ -83,6 +83,7 @@ pub struct LaboratoryRow {
     pub laboratory: Laboratory,
     /// The field of research. Empty if ERNIE does not say.
     pub domain: String,
+    pub country: String,
 }
 
 /// A row that consists of a name and maybe a description.
@@ -250,16 +251,17 @@ pub async fn laboratories() -> Rc<Vec<LaboratoryRow>> {
     #[derive(Deserialize)]
     struct Row {
         identifier: String,
-        /// The name with the affiliation, which ELMO writes into its files.
-        display_name: Option<String>,
         name: Option<String>,
+        /// The name with the affiliation.
+        display_name: Option<String>,
         affiliation_name: Option<String>,
         affiliation_ror: Option<String>,
         scientific_domain: Option<String>,
+        country: Option<String>,
     }
     let answer: Answer = load("api/v2/vocabs/msl-laboratories").await;
     let rows = answer.data.into_iter().filter_map(|row| {
-        let mut names = [row.display_name, row.name].into_iter().flatten();
+        let mut names = [row.name, row.display_name].into_iter().flatten();
         Some(LaboratoryRow {
             laboratory: Laboratory {
                 id: row.identifier,
@@ -268,11 +270,15 @@ pub async fn laboratories() -> Rc<Vec<LaboratoryRow>> {
                 ror: row.affiliation_ror.unwrap_or_default(),
             },
             domain: row.scientific_domain.unwrap_or_default(),
+            country: row.country.unwrap_or_default(),
         })
     });
     let mut rows: Vec<_> = rows.collect();
     // Those without a domain come last.
-    rows.sort_by_cached_key(|LaboratoryRow { laboratory, domain }| {
+    rows.sort_by_cached_key(|row| {
+        let LaboratoryRow {
+            laboratory, domain, ..
+        } = row;
         let names = [domain, &laboratory.name].map(|name| browser::folded(name));
         (domain.is_empty(), names)
     });

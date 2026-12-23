@@ -229,7 +229,7 @@
         "organizationInvalid": "Veuillez saisir un nom d'organisation valide."
     },
     "laboratory": {
-        "title": "Laboratoire d'origine",
+        "title": "Laboratoires d'origine",
         "name": "Nom du laboratoire d'origine"
     },
     "descriptions": {
@@ -576,7 +576,8 @@
             "resultOne": "1 résultat",
             "none": "Aucun concept ne correspond à votre recherche.",
             "selected": "Mots-clés sélectionnés",
-            "selectedCount": "{count} sélectionnés",
+            "selectedOne": "sélectionné",
+            "selectedMany": "sélectionnés",
             "remove": "Supprimer {name}",
             "clearSearch": "Effacer la recherche",
             "keys": "Les flèches parcourent l’arbre, la barre d’espace sélectionne.",
@@ -619,6 +620,7 @@
         "filled": "rempli",
         "list": {
             "none": "Rien ne correspond à votre recherche.",
+            "pending": "« {text} » ne fait pas partie du jeu de données. Choisissez une entrée dans la liste ou videz le champ.",
             "more": "{shown} résultats sur {total}. Continuez à taper pour trouver les autres."
         },
         "file": {
@@ -685,7 +687,12 @@
             "translation": "Cette page est une traduction. La version anglaise fait foi."
         },
         "laboratories": {
-            "placeholder": "Parcourir la liste ou saisir un nom …",
+            "placeholder": "Parcourir la liste ou saisir un nom ou un pays …",
+            "hint": "Vous pouvez choisir plusieurs laboratoires.",
+            "pending": "« {text} » ne fait pas partie du jeu de données. Choisissez un laboratoire dans la liste ou videz le champ. Si votre laboratoire ne figure pas dans la liste, ajoutez-le comme contributeur avec le rôle « Hosting Institution ».",
+            "unknown": "Ce laboratoire ne figure pas dans la liste actuelle.",
+            "other": "Dans la liste actuelle, le numéro de ce laboratoire correspond à « {name} ». Reprenez cette entrée, ou supprimez le laboratoire et choisissez le bon dans la liste.",
+            "takeOver": "Reprendre « {name} »",
             "otherDomains": "Autres domaines"
         },
         "gravity": {
@@ -747,6 +754,7 @@
         },
         "leftOut": {
             "title": "Certaines informations ne peuvent pas être reprises telles quelles",
+            "laboratories": "Veuillez vérifier les laboratoires suivants dans le formulaire.",
             "intro": "Le formulaire n'a pas de champs pour les informations suivantes. Elles manqueront lorsque vous enregistrerez ou enverrez le jeu de données.",
             "changed": "Le formulaire présente les informations suivantes autrement que la source.",
             "more": "et {count} autres",

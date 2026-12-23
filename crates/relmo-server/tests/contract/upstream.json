@@ -1232,5 +1232,39 @@
     ]
    }
   }
+ },
+ "withNewVocabulary": {
+  "/msl/1.4/editor_1-4.json": {
+   "body": [
+    {
+     "text": "Material",
+     "extra": {
+      "uri": "https://epos-msl.uu.nl/voc/materials/1.4/",
+      "vocab_uri": "https://epos-msl.uu.nl/voc/materials/1.4/"
+     },
+     "children": []
+    }
+   ]
+  }
+ },
+ "withDamagedVocabulary": {
+  "/msl/1.5/editor_1-5.json": {
+   "status": 500,
+   "body": {
+    "error": "Server Error"
+   }
+  },
+  "/msl/1.4/editor_1-4.json": {
+   "body": [
+    {
+     "text": "Material",
+     "extra": {
+      "uri": "https://epos-msl.uu.nl/voc/materials/1.4/",
+      "vocab_uri": "https://epos-msl.uu.nl/voc/materials/1.4/"
+     },
+     "children": []
+    }
+   ]
+  }
  }
 }

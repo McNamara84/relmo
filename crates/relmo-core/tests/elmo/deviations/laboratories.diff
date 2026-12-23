@@ -1,7 +1,14 @@
 XML
++/envelope/resource/contributors/contributor/contributorName @nameType="Organizational"
++/envelope/resource/contributors/contributor/contributorName @nameType="Organizational"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/keyword/CharacterString "Geological age > present-day"
-+/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/title/CharacterString "https://epos-msl.uu.nl/voc/geologicalage/1.3/"
++/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/title/CharacterString "EPOS MSL vocabulary"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/date/CI_Date/date/Date "2026-01-25"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/date/CI_Date/dateType/CI_DateTypeCode @codeList="http://www.isotc211.org/2005/resources/Codelist/gmxCodelists.xml#CI_DateTypeCode"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/date/CI_Date/dateType/CI_DateTypeCode @codeListValue="lastUpdate"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/date/CI_Date/dateType/CI_DateTypeCode "lastUpdate"
++/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/edition/CharacterString "1.3"
++/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/identifier/MD_Identifier/code/CharacterString "https://epos-msl.uu.nl/voc/geologicalage/1.3/"
+JSON-LD
++/contributors/contributor/contributorName/attrs/nameType "Organizational"
++/contributors/contributor/contributorName/attrs/nameType "Organizational"

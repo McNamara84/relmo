@@ -9,21 +9,22 @@ const file = new URL("../../crates/relmo-server/tests/contract/upstream.json", i
 const answers = JSON.parse(readFileSync(file, "utf8")).up;
 
 /** ERNIE names more about each laboratory than the tests of the server need. */
-const laboratory = (identifier, name, affiliation_name, affiliation_ror, scientific_domain) => ({
+const laboratory = (identifier, name, affiliation_name, affiliation_ror, scientific_domain, country) => ({
   identifier,
   name,
   display_name: `${name} - ${affiliation_name}`,
   affiliation_name,
   affiliation_ror,
   scientific_domain,
+  country,
 });
 answers["/ernie/api/v1/vocabularies/msl-laboratories"].body.data = [
-  laboratory("b2f0", "Rock Physics Laboratory", "Utrecht University", "https://ror.org/04pp8hn57", "Rock and melt physics"),
+  laboratory("b2f0", "Rock Physics Laboratory", "Utrecht University", "https://ror.org/04pp8hn57", "Rock and melt physics", "Netherlands"),
   // Only the number and one of the names are always there.
   { identifier: "77aa", name: "Laboratory without details" },
-  laboratory("9d1c", "HelTec - Helmholtz Laboratory for Tectonic Modelling", "GFZ", "https://ror.org/04z8jg394", "Analogue modelling"),
-  laboratory("0c5e", "Fort Hoofddijk Laboratory", "Utrecht University", "https://ror.org/04pp8hn57", "Paleomagnetism"),
-  laboratory("5e21", "Analogue Laboratory", "University of Bern", "https://ror.org/02k7v4d05", "Analogue modelling"),
+  laboratory("9d1c", "HelTec - Helmholtz Laboratory for Tectonic Modelling", "GFZ", "https://ror.org/04z8jg394", "Analogue modelling", "Germany"),
+  laboratory("0c5e", "Fort Hoofddijk Laboratory", "Utrecht University", "https://ror.org/04pp8hn57", "Paleomagnetism", "Netherlands"),
+  laboratory("5e21", "Analogue Laboratory", "University of Bern", "https://ror.org/02k7v4d05", "Analogue modelling", "Switzerland"),
 ];
 
 const [host, port] = process.argv[2].split(":");

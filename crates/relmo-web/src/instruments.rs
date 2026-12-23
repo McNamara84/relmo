@@ -5,12 +5,13 @@ use relmo_core::dataset::Instrument;
 use relmo_core::search;
 
 use crate::browser;
-use crate::combobox::{Combobox, Suggestion, Tag, Tags};
+use crate::combobox::{Combobox, PendingSearch, Suggestion, Tag, Tags, use_search_text};
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::lists::{InstrumentRow, Lists, entries};
 use crate::ui::{Assistant, Section};
 
+const ID: &str = "instrument";
 const MOST_SUGGESTIONS: usize = 50;
 
 fn types(row: &InstrumentRow) -> String {
@@ -25,7 +26,7 @@ pub fn Instruments() -> Element {
     let lists = use_context::<Lists>();
     let mut assistant = use_context::<Assistant>();
     let mut instruments = form.instruments;
-    let mut query = use_signal(String::new);
+    let query = use_search_text(ID);
 
     let folded = use_memo(move || {
         let rows = entries(lists.instruments);
@@ -68,15 +69,18 @@ pub fn Instruments() -> Element {
     rsx! {
         Section { id: "instruments", title: title.clone(), help: "help-usedinstruments-fg",
             Combobox {
-                id: "instrument",
+                id: ID,
                 label: title,
-                value: "{query}",
+                value: query.read(),
                 suggestions: suggestions.collect::<Vec<_>>(),
                 total,
                 status,
                 is_menu: true,
                 placeholder: i18n.t("usedInstruments.placeholder"),
-                oninput: move |text| query.set(text),
+                is_invalid: query.is_pending(),
+                described_by: query.described_by(),
+                oninput: move |text| query.write(text),
+                onleave: move |()| query.leave(),
                 onchoose: {
                     let rows = rows.clone();
                     move |index: usize| {
@@ -91,15 +95,17 @@ pub fn Instruments() -> Element {
                                 pid_type: row.pid_type,
                             }),
                         }
+                        query.has_led_to_entry();
                     }
                 },
             }
+            PendingSearch { text: query }
             div { class: "mt-3",
                 Tags {
                     tags,
                     onremove: move |index: usize| {
                         instruments.write().remove(index);
-                        assistant.focus("instrument");
+                        assistant.focus(ID);
                     },
                 }
             }

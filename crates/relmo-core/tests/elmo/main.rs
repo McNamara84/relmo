@@ -76,6 +76,7 @@ fn case(name: String) -> Case {
             .thesaurus_updates
             .insert(*thesaurus, updated.to_owned());
     }
+    context.msl_version = Some("1.3".to_owned());
     Case {
         name,
         dataset,

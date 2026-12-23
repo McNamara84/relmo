@@ -61,6 +61,9 @@ struct Page {
 /// Has to be called inside a Tokio runtime, because it starts the housekeeping.
 pub fn app(settings: Settings) -> Result<Router, String> {
     let server = Arc::new(Server::new(&settings)?);
+    server
+        .catalogues
+        .remove_outdated_vocabulary(&server.data_dir);
     if settings.housekeeping {
         tokio::spawn(housekeeping::run(server.clone()));
     }

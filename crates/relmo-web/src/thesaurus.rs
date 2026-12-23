@@ -41,7 +41,7 @@ pub fn TreeDialog(
             onclose,
             footer: rsx! {
                 span { class: "mr-auto text-sm text-muted", role: "status",
-                    {i18n.fill("relmo.tree.selectedCount", &[("count", &count.to_string())])}
+                    {i18n.count(count, "relmo.tree.selectedOne", "relmo.tree.selectedMany")}
                 }
                 button { r#type: "button", class: BUTTON_PRIMARY, onclick: move |_| onclose.call(()),
                     {i18n.t("relmo.tree.done")}

@@ -13,7 +13,7 @@ use relmo_core::thesaurus::{SEPARATOR, Thesaurus};
 use relmo_core::vocabulary::KeywordThesaurus;
 
 use crate::api;
-use crate::combobox::{Combobox, Suggestion, Tag, Tags};
+use crate::combobox::{Combobox, PendingSearch, Suggestion, Tag, Tags, use_search_text};
 use crate::form::Form;
 use crate::help::HelpButton;
 use crate::i18n::I18n;
@@ -81,6 +81,17 @@ impl Basket {
         }
     }
 
+    /// Puts other keywords in place of its own.
+    fn replace(self, form: Form, own: Vec<Keyword>) {
+        let thesaurus = self.thesaurus();
+        self.change(form, |keywords| {
+            let place = keywords.iter().position(|it| it.thesaurus == thesaurus);
+            let place = place.unwrap_or(keywords.len());
+            keywords.retain(|it| it.thesaurus != thesaurus);
+            keywords.splice(place..place, own);
+        });
+    }
+
     /// Adds the concept, or removes everything that stands for it.
     pub fn toggle(self, form: Form, source: &Thesaurus, node: usize) {
         self.change(form, |keywords| {
@@ -123,7 +134,8 @@ pub fn tag(keyword: &Keyword) -> Tag {
         None => (String::new(), keyword.text.as_str()),
     };
     Tag {
-        key: keyword.text.clone(),
+        // The same concept may come from two versions of a vocabulary.
+        key: format!("{} {}", keyword.text, keyword.id),
         path,
         text: text.to_owned(),
     }
@@ -136,7 +148,7 @@ fn Count(count: usize) -> Element {
     if count == 0 {
         return rsx! {};
     }
-    let text = i18n.fill("relmo.tree.selectedCount", &[("count", &count.to_string())]);
+    let text = i18n.count(count, "relmo.tree.selectedOne", "relmo.tree.selectedMany");
     rsx! {
         span { class: "badge badge-brand", "{text}" }
     }
@@ -249,10 +261,10 @@ pub fn ThesaurusField(
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
-    let mut query = use_signal(String::new);
     let mut is_open = use_signal(|| false);
     let thesaurus = basket.thesaurus();
     let id = basket.id();
+    let query = use_search_text(&id);
     let help = names(thesaurus).1;
 
     let own = use_memo(move || basket.read(form));
@@ -282,32 +294,15 @@ pub fn ThesaurusField(
         }
     });
     let loaded: ReadSignal<Loaded> = use_memo(move || loaded.read().clone().flatten()).into();
-    // Files may name a concept in another way than the thesaurus. As in ELMO, keywords of the
-    // multi-scale laboratories keep the version of the vocabulary that they were taken from.
+    // Files may name a concept in another way than the thesaurus. Reading the own keywords
+    // runs this again after every change.
     use_effect(move || {
-        if thesaurus == KeywordThesaurus::Msl {
-            return;
-        }
         let Some(Ok(Shared(source))) = &*loaded.read() else {
             return;
         };
-        let known = |keyword: &Keyword| {
-            let mut known = source.keyword(source.find(keyword)?, thesaurus);
-            if !keyword.language.is_empty() {
-                known.language.clone_from(&keyword.language);
-            }
-            Some(known)
-        };
-        // Reading the own keywords runs this again after every change.
-        let is_old = |keyword: &Keyword| known(keyword).is_some_and(|known| known != *keyword);
-        if own.read().iter().any(is_old) {
-            basket.change(form, |keywords| {
-                for keyword in keywords.iter_mut().filter(|it| it.thesaurus == thesaurus) {
-                    if let Some(known) = known(keyword) {
-                        *keyword = known;
-                    }
-                }
-            });
+        let complete = source.complete(&own.read());
+        if complete != *own.peek() {
+            basket.replace(form, complete);
         }
     });
 
@@ -320,7 +315,7 @@ pub fn ThesaurusField(
         _ => HashSet::new(),
     });
 
-    let typed = query.read().clone();
+    let typed = query.read();
     let is_searching = typed.trim().chars().count() >= SHORTEST_SEARCH;
     let (found, status) = match &*loaded.read() {
         _ if !is_searching => (Found::default(), None),
@@ -370,12 +365,15 @@ pub fn ThesaurusField(
                         status,
                         placeholder: placeholder.unwrap_or_else(|| i18n.t("keywords.thesaurus.label")),
                         onfocus: move |()| is_wanted.set(true),
-                        oninput: move |text| query.set(text),
+                        is_invalid: query.is_pending(),
+                        described_by: query.described_by(),
+                        oninput: move |text| query.write(text),
+                        onleave: move |()| query.leave(),
                         onchoose: move |index: usize| {
                             if let Some(Ok(Shared(source))) = &*loaded.read() {
                                 basket.toggle(form, source, found[index]);
                             }
-                            query.set(String::new());
+                            query.write(String::new());
                         },
                     }
                 }
@@ -388,11 +386,14 @@ pub fn ThesaurusField(
                     onclick: move |_| {
                         is_wanted.set(true);
                         is_open.set(true);
+                        // The dialog has a search of its own.
+                        query.write(String::new());
                     },
                     Glyph { icon: Icon::Tree }
                     "{button}"
                 }
             }
+            PendingSearch { text: query }
             div { class: "mt-2",
                 Tags {
                     tags,

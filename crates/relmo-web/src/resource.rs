@@ -13,6 +13,7 @@ use crate::doi::{self, DoiState};
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
+use crate::laboratories::KnownLaboratories;
 use crate::left_out::LeftOutList;
 use crate::lists::{Lists, entries};
 use crate::ui::{
@@ -326,6 +327,18 @@ fn SourceDoi() -> Element {
     let mut assistant = use_context::<Assistant>();
     let mut doi = use_signal(String::new);
     let mut state = use_signal(|| Source::Idle);
+    let known = use_context::<KnownLaboratories>();
+    // The generation of the form that the dataset with this DOI has filled.
+    let mut filled = use_signal(|| *form.generation.peek());
+
+    // The DOI has nothing to do with what fills the form later.
+    use_effect(move || {
+        if (form.generation)() != *filled.peek() {
+            filled.set(*form.generation.peek());
+            doi.set(String::new());
+            state.set(Source::Idle);
+        }
+    });
 
     let mut look_up = move || {
         let typed = doi.peek().trim().to_owned();
@@ -416,8 +429,10 @@ fn SourceDoi() -> Element {
                                 if dataset.language.is_empty() {
                                     dataset.language = "en".to_owned();
                                 }
+                                form.variant.add_free_keywords(&mut dataset);
                                 let has_version = !dataset.version.is_empty();
                                 form.fill(dataset);
+                                filled.set(*form.generation.peek());
                                 if has_version {
                                     assistant.notify(false, i18n.t("doiPrefill.versionHint"));
                                 }
@@ -429,10 +444,13 @@ fn SourceDoi() -> Element {
                 },
                 p { {i18n.t("doiPrefill.modalMessage")} }
                 Preview { dataset: import.dataset.clone() }
-                if !import.left_out.is_empty() {
+                if !import.left_out.is_empty() || known.has_doubts(&import.dataset.laboratories) {
                     div { class: "notice notice-warning mt-6",
                         h3 { class: "mb-2 font-semibold", {i18n.t("relmo.leftOut.title")} }
-                        LeftOutList { left_out: import.left_out.clone() }
+                        LeftOutList {
+                            left_out: import.left_out.clone(),
+                            laboratories: import.dataset.laboratories.clone(),
+                        }
                     }
                 }
             }

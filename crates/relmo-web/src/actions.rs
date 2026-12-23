@@ -2,6 +2,7 @@
 
 use dioxus::prelude::*;
 use relmo_core::config::{ClientConfig, Variant};
+use relmo_core::dataset::Laboratory;
 use relmo_core::export::{self, Context};
 use relmo_core::import::{self, Import, ImportError, LeftOut};
 use relmo_core::submission::{Event, EventKind};
@@ -12,6 +13,7 @@ use crate::files::FileField;
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
+use crate::laboratories::KnownLaboratories;
 use crate::left_out::LeftOutList;
 use crate::submit::SubmitButton;
 use crate::ui::{Assistant, BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Busy, Dialog, TextField};
@@ -287,7 +289,7 @@ enum Loading {
     Running,
     Failed(String),
     /// The form is filled, but it has no fields for some details of the file.
-    LeftOut(Vec<LeftOut>),
+    LeftOut(Vec<LeftOut>, Vec<Laboratory>),
     /// The file belongs to another edition of the form.
     GravityModel,
 }
@@ -298,6 +300,7 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
     let i18n = use_context::<I18n>();
     let mut form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
+    let known = use_context::<KnownLaboratories>();
     let mut state = use_signal(|| Loading::Waiting);
     let cancel = move || onclose.call("action-load");
 
@@ -319,13 +322,14 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
                 state.set(Loading::GravityModel);
             }
             Ok(Import { dataset, left_out }) => {
+                let laboratories = dataset.laboratories.clone();
                 form.fill(dataset);
                 let success = i18n.t("modals.upload.successToast");
                 assistant.notify(false, format!("{name} {success}"));
-                if left_out.is_empty() {
+                if left_out.is_empty() && !known.has_doubts(&laboratories) {
                     onclose.call("form");
                 } else {
-                    state.set(Loading::LeftOut(left_out));
+                    state.set(Loading::LeftOut(left_out, laboratories));
                 }
                 browser::scroll_to_top();
                 // This dialog and everything that it started are gone by then.
@@ -344,7 +348,7 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
             }
         }
     };
-    if let Loading::LeftOut(left_out) = state() {
+    if let Loading::LeftOut(left_out, laboratories) = state() {
         return rsx! {
             Dialog {
                 id: "load-left-out",
@@ -353,7 +357,7 @@ fn LoadDialog(variant: Variant, onclose: EventHandler<&'static str>) -> Element 
                 footer: rsx! {
                     button { r#type: "button", class: BUTTON_PRIMARY, onclick: move |_| onclose.call("form"), {i18n.t("relmo.leftOut.close")} }
                 },
-                LeftOutList { left_out }
+                LeftOutList { left_out, laboratories }
             }
         };
     }

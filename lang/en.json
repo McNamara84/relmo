@@ -229,7 +229,7 @@
         "organizationInvalid": "Please enter a valid organization name."
     },
     "laboratory": {
-        "title": "Originating Laboratory",
+        "title": "Originating Laboratories",
         "name": "Name of the originating laboratory"
     },
     "descriptions": {
@@ -576,7 +576,8 @@
             "resultOne": "1 match",
             "none": "No concept matches your search.",
             "selected": "Selected keywords",
-            "selectedCount": "{count} selected",
+            "selectedOne": "selected",
+            "selectedMany": "selected",
             "remove": "Remove {name}",
             "clearSearch": "Clear search",
             "keys": "Arrow keys move through the tree, the space bar selects.",
@@ -619,6 +620,7 @@
         "filled": "filled in",
         "list": {
             "none": "Nothing matches your search.",
+            "pending": "“{text}” is not part of the dataset. Choose an entry from the list or empty the field.",
             "more": "{shown} of {total} matches. Type more to find the others."
         },
         "file": {
@@ -685,7 +687,12 @@
             "translation": "This page is a translation. The English version is authoritative."
         },
         "laboratories": {
-            "placeholder": "Browse the list or start typing …",
+            "placeholder": "Browse the list or type a name or country …",
+            "hint": "You can choose several laboratories.",
+            "pending": "“{text}” is not part of the dataset. Choose a laboratory from the list or empty the field. If your laboratory is not in the list, add it as a contributor with the role “Hosting Institution”.",
+            "unknown": "This laboratory is not in the current list.",
+            "other": "In the current list, the number of this laboratory belongs to “{name}”. Take over that entry, or remove this one and choose the right laboratory from the list.",
+            "takeOver": "Take over “{name}”",
             "otherDomains": "Other domains"
         },
         "gravity": {
@@ -747,6 +754,7 @@
         },
         "leftOut": {
             "title": "Some details cannot be taken over as they are",
+            "laboratories": "Please check the following laboratories in the form.",
             "intro": "The form has no fields for the following details. They will be missing when you save or submit the dataset.",
             "changed": "The form shows the following details differently from the source.",
             "more": "and {count} more",

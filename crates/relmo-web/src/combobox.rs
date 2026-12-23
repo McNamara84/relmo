@@ -4,8 +4,10 @@ use dioxus::prelude::*;
 use web_sys::{ScrollIntoViewOptions, ScrollLogicalPosition};
 
 use crate::browser;
+use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
+use crate::ui::described_by;
 
 /// A line in the list.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -17,6 +19,100 @@ pub struct Suggestion {
     pub is_chosen: Option<bool>,
     /// The heading that this line belongs to. Lines of the same group follow one another.
     pub group: String,
+}
+
+/// The text in a search field that only takes entries of its list. Whoever leaves something
+/// else behind has to hear that the dataset does not contain it.
+#[derive(Clone, Copy, PartialEq)]
+pub struct SearchText {
+    form: Form,
+    id: CopyValue<String>,
+    was_left: Signal<bool>,
+    /// Whether this text has led to an entry already.
+    was_used: Signal<bool>,
+}
+
+pub fn use_search_text(id: &str) -> SearchText {
+    let form = use_context::<Form>();
+    let id = id.to_owned();
+    let text = SearchText {
+        form,
+        id: use_hook(|| CopyValue::new(id)),
+        was_left: use_signal(|| false),
+        was_used: use_signal(|| false),
+    };
+    // A field that is gone cannot be emptied any more.
+    use_drop(move || {
+        let id = text.id.peek().clone();
+        let mut searches = form.searches;
+        if searches.peek().contains_key(&id) {
+            searches.write().remove(&id);
+        }
+    });
+    text
+}
+
+impl SearchText {
+    pub fn read(self) -> String {
+        let searches = self.form.searches.read();
+        searches.get(&*self.id.peek()).cloned().unwrap_or_default()
+    }
+
+    pub fn write(mut self, text: String) {
+        let id = self.id.peek().clone();
+        self.was_left.set(false);
+        self.was_used.set(false);
+        if text.is_empty() {
+            self.form.searches.write().remove(&id);
+        } else {
+            self.form.searches.write().insert(id, text);
+        }
+    }
+
+    /// Call this after an entry was chosen, if the text stays for the next one.
+    pub fn has_led_to_entry(mut self) {
+        self.was_used.set(true);
+    }
+
+    pub async fn leave(mut self) {
+        browser::pointer_released().await;
+        // The field may be gone by now.
+        if self.was_used.try_peek().is_ok_and(|was_used| *was_used) {
+            self.write(String::new());
+        } else if let Ok(mut was_left) = self.was_left.try_write() {
+            *was_left = true;
+        }
+    }
+
+    /// Whether it is time to say that nothing has come of this text.
+    pub fn is_pending(self) -> bool {
+        !self.read().trim().is_empty() && ((self.was_left)() || (self.form.is_checked)())
+    }
+
+    pub fn described_by(self) -> Option<String> {
+        described_by(&self.id.peek(), self.is_pending(), false)
+    }
+}
+
+/// Says below a search field that its text is not part of the dataset.
+#[component]
+pub fn PendingSearch(
+    text: SearchText,
+    /// Key of what to say.
+    #[props(default = "relmo.list.pending")]
+    message: &'static str,
+) -> Element {
+    let i18n = use_context::<I18n>();
+    if !text.is_pending() {
+        return rsx! {};
+    }
+    let id = text.id.peek().clone();
+    rsx! {
+        p { id: "{id}-error", class: "field-error",
+            Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
+            span { {i18n.fill(message, &[("text", text.read().trim())])} }
+        }
+    }
 }
 
 /// An input with a list of suggestions, after the pattern of the WAI-ARIA Authoring

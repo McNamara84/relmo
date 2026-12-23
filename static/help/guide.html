@@ -149,12 +149,14 @@
 <div data-only="laboratories">
   <div id="help-originatinglaboratory">
     <div id="help-originatinglaboratory-fg">
-      <h2>Originating Laboratory</h2>
-      <p>Please specify the laboratory from which the data originates. This is essential for retrieval of data publications from a laboratory and improving the findability of your data.<br> You can choose from a list of the EPOS multi-scale laboratories. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">This list</a> is provided and maintained by Utrecht University.</p>
+      <h2>Originating Laboratories</h2>
+      <p>Please specify the laboratories from which the data originates. This is essential for retrieval of data publications from a laboratory and improving the findability of your data.<br> You can choose one or more from a list of the EPOS multi-scale laboratories. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">This list</a> is provided and maintained by Utrecht University.</p>
     </div>
     <div id="help-originatinglaboratory-name">
       <h3>Name of the originating laboratory</h3>
-      <p>Click on the input field to browse the list of multi-scale laboratories or start typing to filter.</p>
+      <p>Click on the input field to browse the list of multi-scale laboratories or start typing to filter. The search looks at the name, the affiliation, the domain and the English name of the country. You can choose several laboratories one after the other.</p>
+      <p>If your laboratory is not in the list, empty the field and add the laboratory as a contributor with the role “Hosting Institution” instead. Text that is only in the search field does not belong to the dataset, so you cannot save or submit the dataset until the field is empty.</p>
+      <p>A file or a published dataset can contain a laboratory that is not in the current list, or whose number belongs to another laboratory there. A message below the laboratory tells you so. Its details stay as they are until you take over the entry from the list or remove the laboratory.</p>
     </div>
   </div>
 </div>
@@ -231,7 +233,7 @@
       <li><strong>Data Collector:</strong> Institution responsible for finding or gathering/collecting data under the guidelines of the author(s) or Principal Investigator (PI).</li>
       <li><strong>Data Manager:</strong> Institution responsible for maintaining the finished resource. The work done by this person ensures that the resource is periodically "refreshed" in terms of software/hardware support, is kept available or is protected from unauthorized access, is stored in accordance with industry standards, and is handled in accordance with the records management requirements applicable to it.</li>
       <li><strong>Distributor:</strong> Institution tasked with responsibility to generate/disseminate copies of the resource in either electronic or print form. Works stored in more than one archive/repository may credit each as a distributor.</li>
-      <li><strong>Hosting Institution:</strong> Typically, the organisation allowing the resource to be available on the internet through the provision of its hardware/software/operating support. May also be used for an organisation that stores the data offline. If your data was derived from a laboratory, please include the name of the laboratory (with affiliation) as contributor with the role “HostingInstitution”. There may be two hosting institutions if the data or work is stored in both. Often a data centre.</li>
+      <li><strong>Hosting Institution:</strong> Typically, the organisation allowing the resource to be available on the internet through the provision of its hardware/software/operating support. May also be used for an organisation that stores the data offline. If your data was derived from a laboratory, please include the name of the laboratory (with affiliation) as contributor with the role “HostingInstitution”.<span data-only="laboratories"> This does not apply to the EPOS multi-scale laboratories: choose them in the section <strong>Originating Laboratories</strong>, because only there do they get the number that catalogues find them by.</span> There may be two hosting institutions if the data or work is stored in both. Often a data centre.</li>
       <li><strong>Producer:</strong> Typically an organisation responsible for the artistry and form of a media product. In the data industry, this may be a company.</li>
       <li><strong>Registration Agency:</strong> Institution/organisation officially appointed by a Registration Authority to handle specific tasks within a defined area of responsibility. DataCite is a Registration Agency for the International DOI Foundation (IDF). One of DataCite's tasks is to assign DOI prefixes to the allocating agents who then assign the full, specific character string to data clients, provide metadata back to the DataCite registry, etc.</li>
       <li><strong>Registration Authority:</strong> A standards-setting body from which Registration Agencies obtain official recognition and guidance. The IDF serves as the Registration Authority for the International Standards Organisation (ISO) in the area/domain of Digital Object Identifiers.</li>
@@ -372,6 +374,7 @@
 <div id="help-freeKeywords">
   <h2>Free Keywords</h2>
   <p>Free keywords are user-defined tags that complement predefined thesaurus terms. They allow for individual description and categorization of your content and improve its discoverability. Before adding a free keyword, please check if a suitable term already exists in one of the thesauri above. For larger sets of keywords, you can also import free keywords with <strong>Upload CSV File</strong>. Separate the keywords by commas, semicolons or line breaks. A keyword that contains a comma itself belongs in quotation marks.</p>
+  <p data-only="msl">New datasets already have the keywords <strong>EPOS</strong> and <strong>multi-scale laboratories</strong>. The catalogue of the EPOS Multi-Scale Laboratories finds your dataset by them, so please keep them. RELMO also adds them when you take over the metadata of a DOI.</p>
 </div>
 <div id="help-dates">
   <div id="help-dates-fg">

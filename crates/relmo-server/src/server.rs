@@ -1,7 +1,6 @@
 //! Everything that requests share.
 
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::PathBuf;
 
 use lettre::Address;
@@ -123,30 +122,17 @@ impl Server {
                 }
             }
         }
-        if let Some(updated) = self.msl_vocabulary_updated() {
-            thesaurus_updates.insert(KeywordThesaurus::Msl, updated);
-        }
+        let msl = self.catalogues.msl_vocabulary(&self.data_dir);
+        let msl_version = msl.map(|vocabulary| {
+            thesaurus_updates.insert(KeywordThesaurus::Msl, vocabulary.last_updated);
+            vocabulary.version
+        });
         export::Context {
             repository_email: self.repository_email.clone(),
             jsonld_context: self.jsonld_context.clone(),
             thesaurus_updates,
+            msl_version,
             ..export::Context::new(today)
         }
-    }
-
-    /// An updated vocabulary has priority over the one that comes with RELMO.
-    fn msl_vocabulary_updated(&self) -> Option<String> {
-        #[derive(serde::Deserialize)]
-        #[serde(rename_all = "camelCase")]
-        struct Vocabulary {
-            last_updated: String,
-        }
-        [&self.catalogues.public_directory(), &self.data_dir]
-            .into_iter()
-            .find_map(|directory| {
-                let file = fs::read(directory.join("thesauri/msl-vocabularies.json")).ok()?;
-                let vocabulary: Vocabulary = serde_json::from_slice(&file).ok()?;
-                Some(vocabulary.last_updated)
-            })
     }
 }

@@ -172,7 +172,10 @@ fn laboratory(laboratory: &Laboratory) -> Element {
     };
     Element::new("contributor")
         .attribute("contributorType", Role::HostingInstitution.as_str())
-        .child(Element::with_text("contributorName", &laboratory.name))
+        .child(
+            Element::with_text("contributorName", &laboratory.name)
+                .attribute("nameType", "Organizational"),
+        )
         .children(
             optional("nameIdentifier", &laboratory.id)
                 .map(|id| id.attribute("nameIdentifierScheme", "labid")),

@@ -6,6 +6,7 @@
 use super::Context;
 use crate::coverage::Coverage;
 use crate::dataset::{Affiliation, Author, Dataset, Keyword, Party, Reachability, Title};
+use crate::thesaurus::msl_vocabulary;
 use crate::vocabulary::{DescriptionType, KeywordThesaurus, RelationType, TitleType};
 use crate::xml::Element;
 
@@ -339,21 +340,29 @@ fn point_of_contact(contact: &Contact) -> Vec<Element> {
     affiliations.map(|entry| party(Some(&entry.name))).collect()
 }
 
-/// One group for each thesaurus and one for the free keywords.
+/// One group for each thesaurus and one for the free keywords. The multi-scale laboratories
+/// have several vocabularies, and each of them has several versions.
 fn keywords(dataset: &Dataset, context: &Context) -> Vec<Element> {
-    let mut groups: Vec<(&str, KeywordThesaurus, Vec<&Keyword>)> = Vec::new();
+    let mut groups: Vec<((KeywordThesaurus, &str), Vec<&Keyword>)> = Vec::new();
     for keyword in &dataset.keywords {
-        let title = thesaurus_title(keyword);
-        match groups.iter_mut().find(|(known, ..)| *known == title) {
-            Some((.., keywords)) => keywords.push(keyword),
-            None => groups.push((title, keyword.thesaurus, vec![keyword])),
+        let vocabulary = msl_vocabulary(&keyword.id).or(msl_vocabulary(&keyword.scheme_uri));
+        let address = vocabulary.map_or("", |(address, _)| address);
+        let group = (keyword.thesaurus, address);
+        match groups.iter_mut().find(|(known, _)| *known == group) {
+            Some((_, keywords)) => keywords.push(keyword),
+            None => groups.push((group, vec![keyword])),
         }
     }
-    let from_thesauri = groups.into_iter().map(|(title, thesaurus, keywords)| {
-        let updated = context.thesaurus_updates.get(&thesaurus);
+    let from_thesauri = groups.into_iter().map(|((thesaurus, address), keywords)| {
+        let version = msl_vocabulary(address).map(|(_, version)| version);
+        let updated = (context.thesaurus_updates.get(&thesaurus))
+            .filter(|_| version.is_none() || version == context.msl_version.as_deref());
+        let identifier = Element::new("MD_Identifier").children(optional_string("code", address));
         let citation = Element::new("CI_Citation")
-            .child(string("title", title))
-            .child(typed_date(updated.map(String::as_str), "lastUpdate"));
+            .child(string("title", thesaurus_title(thesaurus)))
+            .child(typed_date(updated.map(String::as_str), "lastUpdate"))
+            .children(version.map(|version| string("edition", version)))
+            .children(version.map(|_| nest(["identifier"], identifier)));
         Element::new("MD_Keywords")
             .children((keywords.iter()).map(|keyword| string("keyword", &keyword.text)))
             .child(nest(["thesaurusName"], citation))
@@ -367,13 +376,12 @@ fn keywords(dataset: &Dataset, context: &Context) -> Vec<Element> {
         .collect()
 }
 
-fn thesaurus_title(keyword: &Keyword) -> &str {
-    match keyword.thesaurus {
+fn thesaurus_title(thesaurus: KeywordThesaurus) -> &'static str {
+    match thesaurus {
         KeywordThesaurus::Science => "NASA/GCMD Earth Science Keywords",
         KeywordThesaurus::Platforms => "NASA/GCMD Earth Platforms Keywords",
         KeywordThesaurus::Instruments => "NASA/GCMD Instruments",
-        // The scheme is the same for all MSL vocabularies, the address tells them apart.
-        KeywordThesaurus::Msl => &keyword.scheme_uri,
+        KeywordThesaurus::Msl => "EPOS MSL vocabulary",
         KeywordThesaurus::Chronostratigraphy => "International Chronostratigraphic Chart",
         KeywordThesaurus::Gemet => "GEMET - GEneral Multilingual Environmental Thesaurus",
     }

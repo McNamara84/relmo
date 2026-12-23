@@ -229,7 +229,7 @@
         "organizationInvalid": "Bitte geben Sie einen gültigen Organisationsnamen ein."
     },
     "laboratory": {
-        "title": "Herkunftslabor",
+        "title": "Herkunftslabore",
         "name": "Name des Herkunftslabors"
     },
     "descriptions": {
@@ -576,7 +576,8 @@
             "resultOne": "1 Treffer",
             "none": "Kein Begriff passt zu Ihrer Suche.",
             "selected": "Ausgewählte Schlagwörter",
-            "selectedCount": "{count} ausgewählt",
+            "selectedOne": "ausgewählt",
+            "selectedMany": "ausgewählt",
             "remove": "{name} entfernen",
             "clearSearch": "Suche leeren",
             "keys": "Die Pfeiltasten bewegen durch den Baum, die Leertaste wählt aus.",
@@ -619,6 +620,7 @@
         "filled": "ausgefüllt",
         "list": {
             "none": "Nichts passt zu Ihrer Suche.",
+            "pending": "„{text}“ gehört noch nicht zum Datensatz. Wählen Sie einen Eintrag aus der Liste oder leeren Sie das Feld.",
             "more": "{shown} von {total} Treffern. Weitertippen, um die übrigen zu finden."
         },
         "file": {
@@ -685,7 +687,12 @@
             "translation": "Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Fassung."
         },
         "laboratories": {
-            "placeholder": "Liste öffnen oder tippen …",
+            "placeholder": "Liste öffnen oder Namen oder Land eintippen …",
+            "hint": "Sie können mehrere Labore auswählen.",
+            "pending": "„{text}“ gehört noch nicht zum Datensatz. Wählen Sie ein Labor aus der Liste oder leeren Sie das Feld. Steht Ihr Labor nicht in der Liste, tragen Sie es als Beitragende mit der Rolle „Hosting Institution“ ein.",
+            "unknown": "Dieses Labor steht nicht in der aktuellen Liste.",
+            "other": "In der aktuellen Liste gehört die Nummer dieses Labors zu „{name}“. Übernehmen Sie diesen Eintrag, oder entfernen Sie das Labor und wählen Sie das richtige aus der Liste.",
+            "takeOver": "„{name}“ übernehmen",
             "otherDomains": "Weitere Fachgebiete"
         },
         "gravity": {
@@ -747,6 +754,7 @@
         },
         "leftOut": {
             "title": "Einige Angaben lassen sich nicht oder nur verändert übernehmen",
+            "laboratories": "Bitte prüfen Sie die folgenden Labore im Formular.",
             "intro": "Für die folgenden Angaben hat das Formular keine Felder. Sie fehlen, wenn Sie den Datensatz speichern oder absenden.",
             "changed": "Die folgenden Angaben stehen im Formular anders als in der Quelle.",
             "more": "und {count} weitere",

@@ -54,6 +54,13 @@ test("instruments are chosen from the list", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Remove Weighing gauge" }).click();
   await expect(instruments.locator(".tag")).toHaveCount(1);
+  // What is not in the list does not disappear without a message.
+  await input.fill("my own instrument");
+  await page.keyboard.press("Tab");
+  await expect(input).toHaveAccessibleDescription(/“my own instrument” is not part of the dataset/);
+  await page.getByRole("button", { name: "Save as XML" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(input).toBeFocused();
 });
 
 test("a long list says how many entries fit", async ({ page }) => {

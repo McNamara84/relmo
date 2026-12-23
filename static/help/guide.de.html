@@ -147,12 +147,14 @@
 <div data-only="laboratories">
   <div id="help-originatinglaboratory">
     <div id="help-originatinglaboratory-fg">
-      <h2>Herkunftslabor</h2>
-      <p>Bitte geben Sie das Labor an, aus dem die Daten stammen. Das ist wichtig, um Datenveröffentlichungen eines Labors abzurufen, und macht Ihre Daten leichter auffindbar.<br> Sie können aus einer Liste der EPOS Multi-Scale Laboratories wählen. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">Diese Liste</a> wird von der Universität Utrecht bereitgestellt und gepflegt.</p>
+      <h2>Herkunftslabore</h2>
+      <p>Bitte geben Sie die Labore an, aus denen die Daten stammen. Das ist wichtig, um Datenveröffentlichungen eines Labors abzurufen, und macht Ihre Daten leichter auffindbar.<br> Sie können ein oder mehrere Labore aus einer Liste der EPOS Multi-Scale Laboratories wählen. <a href="https://epos-msl.uu.nl/labs/list" target="_blank" rel="noopener noreferrer">Diese Liste</a> wird von der Universität Utrecht bereitgestellt und gepflegt.</p>
     </div>
     <div id="help-originatinglaboratory-name">
       <h3>Name des Herkunftslabors</h3>
-      <p>Klicken Sie in das Eingabefeld, um die Liste der Multi-Scale Laboratories zu öffnen, oder tippen Sie, um sie zu filtern.</p>
+      <p>Klicken Sie in das Eingabefeld, um die Liste der Multi-Scale Laboratories zu öffnen, oder tippen Sie, um sie zu filtern. Die Suche berücksichtigt den Namen, die Affiliation, das Fachgebiet und den englischen Namen des Landes. Sie können nacheinander mehrere Labore auswählen.</p>
+      <p>Steht Ihr Labor nicht in der Liste, leeren Sie das Feld und tragen Sie das Labor stattdessen als Beitragende mit der Rolle „Hosting Institution“ ein. Text, der nur im Suchfeld steht, gehört nicht zum Datensatz. Deshalb können Sie den Datensatz erst speichern oder absenden, wenn das Feld leer ist.</p>
+      <p>Eine Datei oder ein veröffentlichter Datensatz kann ein Labor enthalten, das nicht in der aktuellen Liste steht oder dessen Nummer dort zu einem anderen Labor gehört. Darauf weist Sie eine Meldung unter dem Labor hin. Seine Angaben bleiben unverändert, bis Sie den Eintrag aus der Liste übernehmen oder das Labor entfernen.</p>
     </div>
   </div>
 </div>
@@ -229,7 +231,7 @@
       <li><strong lang="en">Data Collector:</strong> Institution, die nach den Vorgaben der Autorinnen und Autoren oder der Projektleitung (Principal Investigator, PI) Daten gesucht, gesammelt oder erhoben hat.</li>
       <li><strong lang="en">Data Manager:</strong> Institution, die für die Pflege der fertigen Ressource zuständig ist. Ihre Arbeit sorgt dafür, dass die Ressource regelmäßig an neue Software und Hardware angepasst wird, verfügbar bleibt oder vor unbefugtem Zugriff geschützt ist, nach den Standards der Branche gespeichert wird und gemäß den geltenden Anforderungen an die Aktenführung behandelt wird.</li>
       <li><strong lang="en">Distributor:</strong> Institution, die Kopien der Ressource in elektronischer oder gedruckter Form herstellt oder verbreitet. Wird ein Werk in mehreren Archiven oder Repositorien aufbewahrt, kann jedes davon als Distributor genannt werden.</li>
-      <li><strong lang="en">Hosting Institution:</strong> In der Regel die Organisation, die mit ihrer Hardware, Software und ihrem Betrieb dafür sorgt, dass die Ressource im Internet verfügbar ist. Die Rolle passt auch für eine Organisation, die die Daten offline aufbewahrt. Stammen Ihre Daten aus einem Labor, geben Sie bitte den Namen des Labors (mit Affiliation) als Beitragende mit der Rolle „HostingInstitution“ an. Es können zwei solche Institutionen genannt werden, wenn die Daten oder das Werk an beiden Orten liegen. Häufig ist es ein Datenzentrum.</li>
+      <li><strong lang="en">Hosting Institution:</strong> In der Regel die Organisation, die mit ihrer Hardware, Software und ihrem Betrieb dafür sorgt, dass die Ressource im Internet verfügbar ist. Die Rolle passt auch für eine Organisation, die die Daten offline aufbewahrt. Stammen Ihre Daten aus einem Labor, geben Sie bitte den Namen des Labors (mit Affiliation) als Beitragende mit der Rolle „HostingInstitution“ an.<span data-only="laboratories"> Das gilt nicht für die EPOS Multi-Scale Laboratories: Wählen Sie diese im Abschnitt <strong>Herkunftslabore</strong> aus, denn nur dort erhalten sie die Nummer, über die Kataloge sie finden.</span> Es können zwei solche Institutionen genannt werden, wenn die Daten oder das Werk an beiden Orten liegen. Häufig ist es ein Datenzentrum.</li>
       <li><strong lang="en">Producer:</strong> In der Regel eine Organisation, die für die künstlerische Gestaltung und Form eines Medienprodukts verantwortlich ist. Im Bereich der Daten kann das ein Unternehmen sein.</li>
       <li><strong lang="en">Registration Agency:</strong> Institution oder Organisation, die von einer Registration Authority offiziell für bestimmte Aufgaben in einem festgelegten Bereich bestimmt wurde. DataCite ist eine Registration Agency der International DOI Foundation (IDF). Zu den Aufgaben von DataCite gehört es, DOI-Präfixe an die Vergabestellen zu geben, die dann ihren Kunden die vollständige Zeichenfolge zuweisen, Metadaten an das Verzeichnis von DataCite zurückmelden und so weiter.</li>
       <li><strong lang="en">Registration Authority:</strong> Eine Stelle, die Standards festlegt und von der Registration Agencies offiziell anerkannt und angeleitet werden. Die IDF ist die Registration Authority der Internationalen Organisation für Normung (ISO) für Digital Object Identifiers.</li>
@@ -370,6 +372,7 @@
 <div id="help-freeKeywords">
   <h2>Freie Schlagwörter</h2>
   <p>Freie Schlagwörter legen Sie selbst fest. Sie ergänzen die vorgegebenen Begriffe der Thesauri, beschreiben Ihre Inhalte genauer und machen sie leichter auffindbar. Prüfen Sie vorher bitte, ob es in einem der Thesauri darüber schon einen passenden Begriff gibt. Viele Schlagwörter auf einmal können Sie mit <strong>CSV-Datei hochladen</strong> übernehmen. Trennen Sie die Schlagwörter durch Kommas, Semikolons oder Zeilenumbrüche. Ein Schlagwort, das selbst ein Komma enthält, gehört in Anführungszeichen.</p>
+  <p data-only="msl">Neue Datensätze enthalten bereits die Schlagwörter <strong lang="en">EPOS</strong> und <strong lang="en">multi-scale laboratories</strong>. Über sie findet der Katalog der EPOS Multi-Scale Laboratories Ihren Datensatz, behalten Sie sie also bitte bei. RELMO ergänzt sie auch, wenn Sie die Metadaten einer DOI übernehmen.</p>
 </div>
 <div id="help-dates">
   <div id="help-dates-fg">
