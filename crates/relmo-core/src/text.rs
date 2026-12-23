@@ -65,6 +65,7 @@ pub fn without_markup(value: &str) -> String {
         "ul",
         "hr",
     ];
+    const SPACES: [char; 2] = [' ', '\t'];
     let mut text = String::with_capacity(value.len());
     let mut rest = value;
     while let Some(start) = rest.find('<') {
@@ -84,14 +85,19 @@ pub fn without_markup(value: &str) -> String {
             continue;
         };
         rest = &tag[end + 1..];
+        if INLINE.contains(&&*name) {
+            continue;
+        }
+        // Next to a line break, HTML shows no spaces.
+        text.truncate(text.trim_end_matches(SPACES).len());
+        rest = rest.trim_start_matches(SPACES);
         if name == "br" {
             // The HTML may have a line break after it, which means nothing there.
-            rest = rest
-                .strip_prefix("\r\n")
-                .or(rest.strip_prefix('\n'))
-                .unwrap_or(rest);
+            if let Some(next) = rest.strip_prefix("\r\n").or(rest.strip_prefix('\n')) {
+                rest = next.trim_start_matches(SPACES);
+            }
             text.push('\n');
-        } else if BLOCKS.contains(&&*name) && !text.is_empty() && !text.ends_with('\n') {
+        } else if !text.is_empty() && !text.ends_with('\n') {
             text.push('\n');
         }
     }
@@ -191,6 +197,11 @@ mod tests {
         for (html, text) in [
             ("one<br>two<BR />\nthree", "one\ntwo\nthree"),
             ("<p>One</p><p>Two</p>", "One\nTwo\n"),
+            // This is how the descriptions of GFZ Data Services separate paragraphs.
+            (
+                "One. <br><br> Two <i>x</i> y. <br> \n Three",
+                "One.\n\nTwo x y.\nThree",
+            ),
             ("H<sub>2</sub>O at &gt; 5 &deg;C", "H2O at > 5 &deg;C"),
             ("a <a href=\"https://gfz.de\">link</a>", "a link"),
             (
