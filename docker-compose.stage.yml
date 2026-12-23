@@ -8,7 +8,7 @@
 # The variables have the same names and values as those of ELMO's stack.
 
 x-edition: &edition
-  image: "${RELMO_STAGE_IMAGE:-ghcr.io/mcnamara84/relmo@sha256:f14a2dc7da698d5eebe44f7a34d6efa5721d1c5a25f3e620ecfbfe178e9aed81}"
+  image: "${RELMO_STAGE_IMAGE:-ghcr.io/mcnamara84/relmo@sha256:c59080beaad156fa2fa95f4c9803643a848bd8790ba9e81a89292172949d159c}"
   restart: unless-stopped
   # Portainer refuses "cap_drop" and "security_opt" from users who are not administrators,
   # even where they only take rights away. RELMO does without: it does not run as root, and
