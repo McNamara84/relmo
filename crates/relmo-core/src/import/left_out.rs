@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 
 use super::time;
 use crate::dataset::Dataset;
-use crate::export::PUBLISHER;
+use crate::export::{self, PUBLISHER};
+use crate::gravity;
 use crate::vocabulary::{KeywordThesaurus, RelationType, ResourceType, TitleType, same_name};
 use crate::xml::Element;
 
@@ -55,9 +56,13 @@ details! {
     RelatedWorkTypes => "relmo.leftOut.relatedWorkTypes",
     /// What DataCite can say about a relation besides its type.
     RelationDetails => "relmo.leftOut.relationDetails",
+    /// Everything about a model that ICGEM's schema allows, but the form does not.
+    GravityModel => "relmo.leftOut.gravityModel",
     /// What `dateInformation` says about a date that the form has.
     DateNotes => "relmo.leftOut.dateNotes",
     Version => "relmo.leftOut.version",
+    /// Models of the gravity field are always datasets.
+    OnlyDatasets => "relmo.leftOut.onlyDatasets",
     /// Years and months that have become whole days
     ChangedDates => "relmo.leftOut.changedDates",
     /// Periods in which data were collected. They become part of the coverage.
@@ -280,7 +285,67 @@ pub(super) fn find(resource: &Element, dataset: &Dataset) -> Vec<LeftOut> {
         .collect()
 }
 
-fn changed(before: &str, after: &str) -> String {
+/// Compares the description of a model with the one that a new file would contain.
+pub(super) fn find_in_model(product: &Element, dataset: &Dataset) -> Option<LeftOut> {
+    let fold = |text: &str| match gravity::value(text) {
+        Some(number) => number.to_string(),
+        None => text
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase(),
+    };
+    let written = export::product(dataset);
+    let written = texts(&written);
+    let is_written = |name: &str, text: &str| {
+        // The name that ELMO gives it.
+        let name = match name {
+            "reciprocalFlattening" => "inverseFlattening",
+            name => name,
+        };
+        let mut same = written.iter().filter(|(known, _)| *known == name);
+        same.any(|(_, known)| fold(known) == fold(text))
+    };
+    // The part for DataCite says the same, and that is where the form takes it from.
+    let is_repeated = |part: &str, name: &str| match part {
+        "contact" | "contacts" => name != "contactInstructions",
+        _ => name == "publicationYear",
+    };
+    let mut values = Vec::new();
+    let parts = product.elements();
+    for (part, (name, text)) in
+        parts.flat_map(|part| texts(part).into_iter().map(|text| (&*part.name, text)))
+    {
+        if is_repeated(part, name) || is_written(name, &text) {
+            continue;
+        }
+        let start: String = text.chars().take(80).collect();
+        let value = with_note(start, name);
+        if !values.contains(&value) {
+            values.push(value);
+        }
+    }
+    let detail = Detail::GravityModel;
+    (!values.is_empty()).then_some(LeftOut { detail, values })
+}
+
+/// All texts in an element, each with the name of the element that it stands in.
+fn texts(element: &Element) -> Vec<(&str, String)> {
+    let mut found: Vec<_> = element.elements().flat_map(texts).collect();
+    if found.is_empty() {
+        let name = match element.get("section") {
+            "" => &element.name,
+            section => section,
+        };
+        let text = element.content();
+        if !text.is_empty() {
+            found.push((name, text));
+        }
+    }
+    found
+}
+
+pub(super) fn changed(before: &str, after: &str) -> String {
     format!("{before} → {after}")
 }
 

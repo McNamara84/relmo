@@ -13,14 +13,14 @@ use relmo_core::thesaurus::{SEPARATOR, Thesaurus};
 use relmo_core::vocabulary::KeywordThesaurus;
 
 use crate::api;
-use crate::combobox::{Combobox, PendingSearch, Suggestion, Tag, Tags, use_search_text};
+use crate::combobox::{Combobox, PendingSearch, Suggestion, Tag, Tags, too_short, use_search_text};
 use crate::form::Form;
 use crate::help::HelpButton;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{Lists, entries};
 use crate::thesaurus::{Shared, TreeDialog};
-use crate::ui::{Assistant, BUTTON, Section};
+use crate::ui::{Assistant, BUTTON, Section, described_by, use_visit};
 
 /// Shorter texts fit to too much.
 const SHORTEST_SEARCH: usize = 3;
@@ -257,6 +257,9 @@ pub fn ThesaurusField(
     #[props(default)]
     is_alone: bool,
     #[props(default)] placeholder: Option<String>,
+    /// What is wrong with the choice, for example that there is none.
+    #[props(default)]
+    error: Option<String>,
 ) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
@@ -318,7 +321,10 @@ pub fn ThesaurusField(
     let typed = query.read();
     let is_searching = typed.trim().chars().count() >= SHORTEST_SEARCH;
     let (found, status) = match &*loaded.read() {
-        _ if !is_searching => (Found::default(), None),
+        _ if !is_searching => {
+            let hint = too_short(i18n, &typed, SHORTEST_SEARCH);
+            (Found::default(), hint)
+        }
         None => (Found::default(), Some(i18n.t("relmo.loading"))),
         Some(Err(_)) => (
             Found::default(),
@@ -344,6 +350,9 @@ pub fn ThesaurusField(
     };
     let tags = own.read().iter().map(tag).collect::<Vec<_>>();
     let button = i18n.t("keywords.thesaurus.button");
+    let visit = use_visit();
+    let error = visit.show(error).filter(|_| !query.is_pending());
+    let is_invalid = query.is_pending() || error.is_some();
 
     rsx! {
         div { class: "field",
@@ -365,10 +374,13 @@ pub fn ThesaurusField(
                         status,
                         placeholder: placeholder.unwrap_or_else(|| i18n.t("keywords.thesaurus.label")),
                         onfocus: move |()| is_wanted.set(true),
-                        is_invalid: query.is_pending(),
-                        described_by: query.described_by(),
+                        is_invalid,
+                        described_by: described_by(&id, is_invalid, false),
                         oninput: move |text| query.write(text),
-                        onleave: move |()| query.leave(),
+                        onleave: move |()| async move {
+                            query.leave().await;
+                            visit.leave().await;
+                        },
                         onchoose: move |index: usize| {
                             if let Some(Ok(Shared(source))) = &*loaded.read() {
                                 basket.toggle(form, source, found[index]);
@@ -394,6 +406,12 @@ pub fn ThesaurusField(
                 }
             }
             PendingSearch { text: query }
+            if let Some(error) = error {
+                p { id: "{id}-error", class: "field-error",
+                    Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
+                    span { "{error}" }
+                }
+            }
             div { class: "mt-2",
                 Tags {
                     tags,

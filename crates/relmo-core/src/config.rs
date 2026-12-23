@@ -167,6 +167,8 @@ pub struct ClientConfig {
     pub funders_from_ror: bool,
     /// Where researchers can send a file that is not complete.
     pub submission_address: Option<String>,
+    /// The edition for models of the gravity field, for files that belong there.
+    pub gem_url: Option<String>,
 }
 
 #[cfg(test)]

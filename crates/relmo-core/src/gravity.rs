@@ -5,7 +5,7 @@
 
 mod header;
 
-pub use header::LARGEST_HEADER;
+pub use header::{Header, LARGEST_HEADER};
 
 use serde::{Deserialize, Serialize};
 
@@ -317,6 +317,17 @@ pub fn is_number(value: &str) -> bool {
         && exponent.is_none_or(|it| is_digits(it.strip_prefix(['+', '-']).unwrap_or(it)))
 }
 
+/// The value of a number that [`is_number`] accepts.
+pub(crate) fn value(number: &str) -> Option<f64> {
+    let number = Some(number.trim()).filter(|number| is_number(number))?;
+    number.replace(['d', 'D'], "E").parse().ok()
+}
+
+/// Whether this is a number that a length or a mass can have.
+pub(crate) fn is_positive(number: &str) -> bool {
+    value(number).is_some_and(|value| value > 0.0 && value.is_finite())
+}
+
 /// XML does not know the exponent of Fortran.
 fn normalize_number(value: &mut String) {
     trim(value);
@@ -341,6 +352,14 @@ impl GravityModel {
         } else {
             format!("{}: {title}", self.name)
         }
+    }
+
+    /// The opposite of [`Self::title`]: the title without the name that it adds. Otherwise
+    /// the old name would stay in the title of a file after somebody has changed it.
+    fn title_without_name<'a>(&self, title: &'a str) -> &'a str {
+        let rest = (title.strip_prefix(&self.name)).and_then(|rest| rest.strip_prefix(": "));
+        rest.filter(|rest| self.title(rest) == title)
+            .unwrap_or(title)
     }
 
     pub fn is_ellipsoidal(&self) -> bool {
@@ -558,4 +577,34 @@ pub(crate) fn for_datacite(mut dataset: Dataset) -> Dataset {
 
     dataset.gravity = Some(model);
     dataset.normalized()
+}
+
+/// The opposite of [`for_datacite`] for a dataset from a file: leaves out what the file only
+/// says because of the model. The form would otherwise keep it when the model changes.
+///
+/// Expects a normalized dataset. The abstract is not here, because the files of ICGEM have
+/// their own one.
+pub(crate) fn from_datacite(mut dataset: Dataset) -> Dataset {
+    let Some(model) = &dataset.gravity else {
+        return dataset;
+    };
+
+    let mut titles = dataset.titles.iter_mut();
+    let main_title = titles.find(|title| title.kind == TitleType::MainTitle);
+    if let Some(title) = main_title {
+        title.text = model.title_without_name(&title.text).to_owned();
+    }
+    dataset.keywords.retain(|keyword| {
+        let mut satellites = model.sources.iter().flat_map(|source| &source.satellites);
+        !satellites.any(|it| it.id == keyword.id && it.text == keyword.text)
+    });
+    dataset.related_works.retain(|work| {
+        let is_source = |source: &DataSource| {
+            source.identifier_type.is_some()
+                && work.identifier == source.identifier
+                && work.identifier_type == source.identifier_type
+        };
+        work.relation != Some(RelationType::IsDerivedFrom) || !model.sources.iter().any(is_source)
+    });
+    dataset
 }

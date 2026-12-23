@@ -215,6 +215,14 @@ fn Titles() -> Element {
         .iter()
         .next()
         .is_none_or(|main| main.text.trim().is_empty());
+    // Nobody should wonder where the name in the file comes from.
+    let title_in_file = rows.iter().next().and_then(|main| {
+        let model = form.general.read().gravity.clone()?;
+        let title = main.text.trim();
+        let full = model.title(title);
+        let is_longer = !title.is_empty() && !model.name.trim().is_empty() && full != title;
+        is_longer.then(|| i18n.fill("relmo.gravity.titleInFiles", &[("title", &full)]))
+    });
 
     let add = move |_| {
         let id = titles.write().push(Title {
@@ -244,6 +252,7 @@ fn Titles() -> Element {
                         help: "help-resourceinformation-title",
                         value: row.value.text,
                         required: true,
+                        hint: title_in_file.clone(),
                         error: is_missing.then(|| i18n.t("resourceInfo.resourceTitleInvalid")),
                         oninput: move |text| {
                             if let Some(title) = titles.write().get_mut(row.id) {
@@ -342,16 +351,23 @@ fn SourceDoi() -> Element {
 
     let mut look_up = move || {
         let typed = doi.peek().trim().to_owned();
-        let known = bare_doi(&typed).filter(|doi| validation::is_doi(doi));
-        let Some(known) = known else {
+        let found = bare_doi(&typed).filter(|doi| validation::is_doi(doi));
+        let Some(wanted) = found else {
             state.set(Source::Failed("resourceInfo.sourceDoiInvalid"));
             return;
         };
-        doi.set(known.clone());
+        doi.set(wanted.clone());
         state.set(Source::Running);
         spawn(async move {
-            let result = match api::doi_record(&known).await {
-                Ok(Some(record)) => Source::Found(Box::new(import::from_record(&record))),
+            let result = match api::doi_record(&wanted).await {
+                Ok(Some(record)) => {
+                    let import = import::from_record(&record);
+                    known.load_for(&import.dataset.laboratories).await;
+                    Source::Found(Box::new(match form.variant {
+                        Variant::Gem => import.for_gravity_models(),
+                        _ => import,
+                    }))
+                }
                 Ok(None) => Source::Failed("resourceInfo.sourceDoiNotFound"),
                 Err(_) => Source::Failed("resourceInfo.sourceDoiLookupFailed"),
             };

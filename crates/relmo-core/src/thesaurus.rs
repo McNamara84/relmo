@@ -302,22 +302,38 @@ impl Thesaurus {
         };
         // Working out all paths is slow, so only those with the same end count.
         let similar: Vec<_> = (0..self.len()).filter(ends_with).collect();
-        let (group, concept) = (gemet_number(&keyword.id), without_version(&keyword.id));
+        let (gemet, concept) = (gemet_address(&keyword.id), without_version(&keyword.id));
         let has_id = |index: &usize| {
             let id = &self.nodes[*index].id;
             *id == keyword.id
-                || (group.is_some() && gemet_number(id) == group)
+                || (gemet.is_some() && gemet_address(id) == gemet)
                 || (concept.is_some() && without_version(id) == concept)
+        };
+        // Files that were written with ERNIE's addresses call every concept a group.
+        let is_called_group = |index: &usize| {
+            let own = gemet_address(&self.nodes[*index].id);
+            matches!((gemet, own), (Some(("group", one)), Some(("concept", other))) if one == other)
+        };
+        // The address names a vocabulary, so a concept of another one is not meant.
+        let is_possible = |index: &usize| {
+            let own = without_version(&self.nodes[*index].id);
+            concept.is_none_or(|(name, _)| own.is_none_or(|(own, _)| own == name))
         };
         let by_path = similar
             .iter()
             .copied()
             .find(|index| self.path(*index) == text);
-        let by_id = || (!keyword.id.is_empty()).then(|| (0..self.len()).find(has_id))?;
+        let by_id = || {
+            let similar_group = similar.iter().copied().find(is_called_group);
+            let has_id = || (0..self.len()).find(has_id);
+            let group = || (0..self.len()).find(is_called_group);
+            similar_group.or_else(has_id).or_else(group)
+        };
+        let by_id = || (!keyword.id.is_empty()).then(by_id)?;
         let by_end = || {
             let end = format!("{SEPARATOR}{text}");
-            let mut fitting =
-                (similar.iter().copied()).filter(|index| self.path(*index).ends_with(&end));
+            let mut fitting = (similar.iter().copied())
+                .filter(|index| is_possible(index) && self.path(*index).ends_with(&end));
             fitting.next().filter(|_| fitting.next().is_none())
         };
         by_path
@@ -427,11 +443,21 @@ impl Thesaurus {
     }
 }
 
-/// Files name GEMET's concepts, but ERNIE's tree names groups with the same number.
-fn gemet_number(address: &str) -> Option<&str> {
+/// What an address of GEMET stands for: `concept` and `96` for
+/// `http://www.eionet.europa.eu/gemet/concept/96`.
+fn gemet_address(address: &str) -> Option<(&str, &str)> {
     let path = address.split_once("://www.eionet.europa.eu/gemet/")?.1;
-    let number = (path.strip_prefix("concept/")).or_else(|| path.strip_prefix("group/"))?;
-    Some(number.trim_end_matches('/')).filter(|number| !number.is_empty())
+    let (kind, number) = path.trim_end_matches('/').split_once('/')?;
+    (!number.is_empty()).then_some((kind, number))
+}
+
+/// GEMET has concepts in groups in supergroups. ERNIE gives the concepts the addresses of
+/// groups, which belong to something else or to nothing at all.
+fn correct_address(id: String, depth: usize) -> String {
+    match gemet_address(&id) {
+        Some(("group", _)) if depth >= 2 => id.replacen("/gemet/group/", "/gemet/concept/", 1),
+        _ => id,
+    }
 }
 
 fn push(nodes: &mut Vec<Node>, raw: RawNode, parent: Option<usize>, depth: usize) {
@@ -439,7 +465,7 @@ fn push(nodes: &mut Vec<Node>, raw: RawNode, parent: Option<usize>, depth: usize
     nodes.push(Node {
         folded_text: raw.text.to_lowercase(),
         folded_description: raw.description.to_lowercase(),
-        id: raw.id,
+        id: correct_address(raw.id, depth),
         text: raw.text,
         description: raw.description,
         language: raw.language,
@@ -656,14 +682,72 @@ mod tests {
     }
 
     #[test]
-    fn finds_the_groups_of_gemet() {
-        let gemet =
-            r#"{"data":[{"id":"http://www.eionet.europa.eu/gemet/group/96","text":"air"}]}"#;
-        let thesaurus = Thesaurus::parse(gemet).unwrap();
-        let concept = "https://www.eionet.europa.eu/gemet/concept/96/";
-        assert_eq!(thesaurus.find(&keyword("AIR", concept)), Some(0));
-        let other = "https://www.eionet.europa.eu/gemet/concept/9";
-        assert_eq!(thesaurus.find(&keyword("AIR", other)), None);
+    fn concepts_of_gemet_have_the_address_of_a_concept() {
+        let gemet = "http://www.eionet.europa.eu/gemet";
+        // As ERNIE delivers them. The group and the concept with the number 96 differ.
+        let tree = |kind: &str| {
+            let file = format!(
+                r#"{{"data":[{{"id":"{gemet}/supergroup/1","text":"NATURAL","children":[
+                    {{"id":"{gemet}/group/96","text":"AIR","children":[
+                        {{"id":"{gemet}/{kind}/7","text":"wind"}},
+                        {{"id":"{gemet}/{kind}/96","text":"acid"}}]}}]}}]}}"#
+            );
+            Thesaurus::parse(&file).unwrap()
+        };
+        let thesaurus = tree("group");
+        assert_eq!(thesaurus, tree("concept"));
+        let ids = (0..4).map(|index| thesaurus.node(index).id.replace(gemet, ""));
+        assert!(ids.eq(["/supergroup/1", "/group/96", "/concept/7", "/concept/96"]));
+
+        for (text, address, expected) in [
+            ("wind", "concept/7", Some(2)),
+            // From a file that contains the wrong address
+            ("wind", "group/7", Some(2)),
+            ("acid", "group/96", Some(3)),
+            ("Wind (en)", "group/7", Some(2)),
+            ("Wind (en)", "concept/7/", Some(2)),
+            ("AIR", "group/96", Some(1)),
+            ("Air (en)", "group/96", Some(1)),
+            ("Acid (en)", "concept/96", Some(3)),
+            ("Something", "concept/9", None),
+        ] {
+            let address = format!("https://www.eionet.europa.eu/gemet/{address}");
+            let keyword = keyword(text, &address);
+            assert_eq!(thesaurus.find(&keyword), expected, "{text}, {address}");
+        }
+        let right = format!("{gemet}/concept/7");
+        for address in ["group/7", "concept/7"] {
+            let file = keyword("wind", &format!("{gemet}/{address}"));
+            assert_eq!(thesaurus.complete(&[file])[0].id, right);
+        }
+    }
+
+    /// The vocabularies of the multi-scale laboratories use the same names several times.
+    #[test]
+    fn another_vocabulary_is_not_meant() {
+        let root = |name: &str, text: &str| {
+            let id = format!("https://epos-msl.uu.nl/voc/{name}/1.4/");
+            format!(
+                r#"{{"id":"{id}","text":"{text}","children":[
+                    {{"id":"{id}engineering-tunnel","text":"tunnel"}}]}}"#
+            )
+        };
+        let file = format!(
+            r#"{{"data":[{},{}]}}"#,
+            root("subsurface", "(sub)surface utilization setting"),
+            root("fieldscale", "Field-Scale Laboratories").replace("tunnel", "borehole")
+        );
+        let thesaurus = Thesaurus::parse_msl(&file).unwrap();
+        let old = "https://epos-msl.uu.nl/voc/geologicalsetting/1.3/tunnel";
+        assert_eq!(thesaurus.find(&keyword("tunnel", old)), None);
+        let kept = thesaurus.complete(&[keyword("tunnel", old)]);
+        assert_eq!((&*kept[0].text, &*kept[0].id), ("tunnel", old));
+
+        let own = "https://epos-msl.uu.nl/voc/subsurface/1.3/tunnel";
+        assert_eq!(thesaurus.find(&keyword("tunnel", own)), Some(1));
+        assert_eq!(thesaurus.find(&keyword("tunnel", "")), Some(1));
+        let path = "(sub)surface utilization setting > tunnel";
+        assert_eq!(thesaurus.find(&keyword(path, old)), Some(1));
     }
 
     #[test]

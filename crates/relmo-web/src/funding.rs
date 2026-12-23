@@ -10,9 +10,9 @@ use relmo_core::validation::Mistake;
 use relmo_core::vocabulary::FunderIdType;
 use serde::Deserialize;
 
-use crate::affiliations::use_ror;
+use crate::affiliations::{Search, use_ror};
 use crate::api::{self, Failure};
-use crate::combobox::{Combobox, Suggestion};
+use crate::combobox::{Combobox, Suggestion, too_short};
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
@@ -186,6 +186,9 @@ fn CrossrefFunder(id: u32, entry: Funding, is_required: bool, error: Option<Stri
     let is_searching = name.chars().count() >= SHORTEST_SEARCH && entry.funder_id.is_empty();
     let mut total = 0;
     let (funders, status) = match &*registry.rows.read() {
+        _ if entry.funder_id.is_empty() && !is_searching => {
+            (Vec::new(), too_short(i18n, &name, SHORTEST_SEARCH))
+        }
         _ if !is_searching => (Vec::new(), None),
         None | Some(None) => (Vec::new(), Some(i18n.t("affiliations.loading"))),
         Some(Some(Err(_))) => (Vec::new(), Some(i18n.t("relmo.funding.failed"))),
@@ -238,9 +241,10 @@ fn RorFunder(id: u32, entry: Funding, is_required: bool, error: Option<String>) 
             is_required,
             error,
             funders: search.found().iter().map(funder).collect::<Vec<_>>(),
-            status: match search.found() {
-                [] if search.status(i18n).is_some_and(|it| it != i18n.t("affiliations.loading")) => Some(i18n.t("relmo.funding.none")),
-                _ => search.status(i18n),
+            status: match &*search {
+                Search::Found(found) if found.is_empty() => Some(i18n.t("relmo.funding.none")),
+                Search::Failed(_) => Some(i18n.t("relmo.funding.none")),
+                search => search.status(i18n),
             },
         }
     }

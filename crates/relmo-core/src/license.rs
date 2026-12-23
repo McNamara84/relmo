@@ -5,6 +5,17 @@ use crate::dataset::License;
 
 const SPDX: &str = "https://spdx.org/licenses";
 
+/// How SPDX spells licenses that other addresses than its own can stand for.
+const KNOWN: [&str; 7] = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "EUPL-1.2",
+];
+
 impl License {
     /// Which of the allowed licenses this one is. If several fit, nobody can tell.
     pub fn find_in(&self, allowed: &[Self]) -> Option<usize> {
@@ -18,6 +29,33 @@ impl License {
         // The list may still contain a name that SPDX has replaced, so this comes first.
         let found = find(self).or_else(|| find(&self.with_current_identifier()?));
         found.and_then(|(index, is_only_one)| is_only_one.then_some(index))
+    }
+
+    /// Adds the identifier if there is nothing but a well-known address. Everybody can then
+    /// tell which license it is, even without a list to look it up in.
+    pub(crate) fn with_known_identifier(mut self) -> Self {
+        if !self.identifier.trim().is_empty() || self.has_own_list() {
+            return self;
+        }
+        let Some(folded) = identifier_of(&self.uri) else {
+            return self;
+        };
+        let page = self.uri.trim().split(['?', '#']).next().unwrap_or_default();
+        let page = page.trim_end_matches('/').trim_end_matches(".html");
+        let is_same = |known: &&&str| fold(known) == fold(&folded);
+        let identifier = if bare(page).starts_with("spdx.org/") {
+            page.rsplit('/').next().map(str::to_owned)
+        } else if folded.starts_with("cc") {
+            Some(folded.to_uppercase())
+        } else {
+            KNOWN.iter().find(is_same).map(|known| (*known).to_owned())
+        };
+        if let Some(identifier) = identifier {
+            self.identifier = identifier;
+            self.scheme = "SPDX".to_owned();
+            self.scheme_uri = format!("{SPDX}/");
+        }
+        self
     }
 
     /// `CC BY 4.0`, `cc-by-4.0` and the address of the legal code are all the same.
@@ -277,6 +315,44 @@ mod tests {
                 ..License::default()
             };
             assert_eq!(find(chosen), expected, "{uri}");
+        }
+        for (uri, expected) in [
+            (
+                "http://creativecommons.org/licenses/by-nc/4.0/deed.de",
+                "CC-BY-NC-4.0",
+            ),
+            (
+                "https://creativecommons.org/publicdomain/zero/1.0",
+                "CC0-1.0",
+            ),
+            (
+                "https://spdx.org/licenses/GPL-3.0-or-later.html#text",
+                "GPL-3.0-or-later",
+            ),
+            ("https://opensource.org/license/mit/", "MIT"),
+            (
+                "https://opensource.org/license/bsd-3-clause",
+                "BSD-3-Clause",
+            ),
+            (
+                "http://www.apache.org/licenses/LICENSE-2.0.html",
+                "Apache-2.0",
+            ),
+            ("https://opensource.org/license/afl-3-0-php", ""),
+            // Nobody knows whether later versions are meant.
+            ("https://www.gnu.org/licenses/gpl-3.0.html", ""),
+            ("https://example.org/licenses/by/4.0/", ""),
+            ("", ""),
+        ] {
+            let chosen = License {
+                name: "Some name".to_owned(),
+                uri: uri.to_owned(),
+                ..License::default()
+            };
+            let known = chosen.clone().with_known_identifier();
+            assert_eq!(known.identifier, expected, "{uri}");
+            assert_eq!(known.is_spdx(), !expected.is_empty(), "{uri}");
+            assert_eq!((known.name, known.uri), (chosen.name, chosen.uri));
         }
         for (identifier, expected) in [
             // As in the record of 10.5880/GFZ.2.4.2016.001

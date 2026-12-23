@@ -52,7 +52,7 @@ export default defineConfig({
   // One build, four ways to run it.
   webServer: [
     { command: `node ernie.mjs ${ERNIE}`, url: `http://${ERNIE}/ernie/api/v1/languages/elmo` },
-    server(CONFIGURED, { RELMO_BASE_PATH: "/relmo", GOOGLE_MAPS_API_KEY: "test-key" }),
+    server(CONFIGURED, { RELMO_BASE_PATH: "/relmo", GOOGLE_MAPS_API_KEY: "test-key", RELMO_GEM_URL: "/relmo-gem/" }),
     server(NO_KEY, { RELMO_BASE_PATH: "/relmo" }),
     server(GEM, { RELMO_BASE_PATH: "/relmo-gem", RELMO_VARIANT: "gem", INSTANCE_TITLE: "RELMO for ICGEM" }),
     server(PROXIED, { RELMO_VARIANT: "msl", INSTANCE_TITLE: "RELMO for MSL" }),

@@ -14,6 +14,12 @@ use crate::ui::{Section, Select};
 
 /// Chosen for new datasets, if it is allowed.
 const DEFAULT: &str = "CC-BY-4.0";
+
+/// Whether the form may have chosen this license on its own.
+pub fn is_default(license: &License) -> bool {
+    license.is_spdx() && license.identifier.eq_ignore_ascii_case(DEFAULT)
+}
+
 /// Stands for a license from a file that is not allowed.
 const RETAINED: &str = "retained";
 
@@ -81,8 +87,7 @@ impl Rights {
             let Offer::Allowed(allowed) = &*offer.read() else {
                 return;
             };
-            let default = (allowed.iter())
-                .find(|it| it.is_spdx() && it.identifier.eq_ignore_ascii_case(DEFAULT));
+            let default = allowed.iter().find(|it| is_default(it));
             // What a file says or leaves out stays as it is.
             if (form.is_new)() && general.peek().license.is_none() && default.is_some() {
                 general.write().license = default.cloned();

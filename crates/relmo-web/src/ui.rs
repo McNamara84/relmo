@@ -493,13 +493,16 @@ pub fn Select(
     onchange: EventHandler<String>,
     #[props(default)] class: &'static str,
     #[props(default)] error: Option<String>,
+    /// An error that comes from another field, so it appears at once.
+    #[props(default)]
+    finding: Option<String>,
     #[props(default)] hint: Option<String>,
     #[props(default)] help: Option<&'static str>,
     #[props(default)] required: bool,
     #[props(default)] disabled: bool,
 ) -> Element {
     let visit = use_visit();
-    let error = visit.show(error);
+    let error = visit.show(error).or(finding);
     let has_value = options.iter().any(|(option, _)| *option == value);
     rsx! {
         Field {

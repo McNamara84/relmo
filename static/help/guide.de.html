@@ -9,14 +9,14 @@
 <div id="help-file-exchange">
   <h2>Speichern, Laden und Absenden</h2>
   <p>Mit <strong>Als XML speichern</strong> laden Sie den aktuellen Stand des Formulars als XML-Datei herunter. Dieses Format empfehlen wir, denn es enthält alles, was Sie eingegeben haben. Das Formular muss dafür nicht vollständig sein.</p>
-  <p>Mit <strong>Als JSON-LD speichern</strong> laden Sie die DataCite-Metadaten als JSON-LD herunter. Dieses Format enthält nur, was das Linked-Data-Modell von DataCite darstellen kann. Andere Angaben fehlen darin und bleiben leer, wenn Sie die Datei wieder laden.</p>
-  <p>Der Dialog <strong>Laden</strong> nimmt beide Arten von Dateien an. Die Datei ersetzt alles, was im Formular steht. Enthält eine Datei Angaben, für die das Formular kein Feld hat, zeigt eine Liste, was nicht übernommen wurde.</p>
+  <p>Mit <strong>Als JSON-LD speichern</strong> laden Sie die DataCite-Metadaten als JSON-LD herunter. Dieses Format enthält nur, was das Linked-Data-Modell von DataCite darstellen kann. Andere Angaben fehlen darin und bleiben leer, wenn Sie die Datei wieder laden.<span data-only="gem"> Dazu gehören die Definition, die Eigenschaften und die Datenquellen eines Schwerefeldmodells. Verwenden Sie für Ihr Modell deshalb bitte XML.</span></p>
+  <p>Der Dialog <strong>Laden</strong> nimmt beide Arten von Dateien an. Die Datei ersetzt alles, was im Formular steht. Enthält eine Datei Angaben, für die das Formular kein Feld hat, zeigt eine Liste, was nicht übernommen wurde.<span data-only="not-gem"> Dateien, die für ICGEM geschrieben wurden, lassen sich nur in der Edition für Schwerefeldmodelle laden.</span></p>
   <h3>Automatisches Speichern</h3>
   <p>Der Editor speichert einen Entwurf auf dem Server, sobald Sie drei Sekunden lang nichts eingeben, und spätestens alle zehn Sekunden, während Sie weiterschreiben. Am Ende der Seite steht, wann das zuletzt geschehen ist. Konnten Ihre letzten Änderungen nicht gespeichert werden, warnt Sie der Browser, bevor Sie die Seite verlassen. Wenn Sie mit demselben Browser wiederkommen, können Sie den Entwurf wiederherstellen oder verwerfen. Das geht, bis Sie den Browser ganz beenden. Speichern Sie deshalb vor einer längeren Pause eine XML-Datei. Entwürfe werden nach 30 Tagen gelöscht, außerdem nach einer erfolgreichen Einreichung und wenn Sie das Formular zurücksetzen.</p>
   <h3>Einträge entfernen</h3>
   <p>Wenn Sie einen Eintrag versehentlich entfernt haben, wählen Sie <strong>Rückgängig</strong> in der Meldung, die dann erscheint. Sie bleibt 30 Sekunden stehen.</p>
   <h3>Absenden</h3>
-  <p>Mit <strong>Absenden</strong> schicken Sie die Metadaten an das Datenkurationsteam der GFZ Data Services. Fehlt noch etwas, führt eine Liste Sie zu den betreffenden Feldern. Danach können Sie angeben, wie dringend die Veröffentlichung ist, die Adresse Ihrer Daten nennen und eine Datenbeschreibung anhängen.</p>
+  <p>Mit <strong>Absenden</strong> schicken Sie die Metadaten an das Datenkurationsteam der GFZ Data Services. Fehlt noch etwas, führt eine Liste Sie zu den betreffenden Feldern. Danach können Sie angeben, wie dringend die Veröffentlichung ist, und die Adresse Ihrer Daten nennen.<span data-only="not-gem"> Außerdem können Sie eine Datenbeschreibung anhängen.</span></p>
 </div>
 <div id="help-resourceinformation">
   <div id="help-resourceinformation-fg">
@@ -73,6 +73,7 @@
   <div id="help-resourceinformation-title">
     <h3>Titel</h3>
     <p>Der Titel des Datensatzes. Bitte beachten Sie, dass der Titel die Daten beschreiben und nicht den Titel des zugehörigen Artikels wiederholen soll! Das erste Feld ist für den Haupttitel vorgesehen. Sie können einen weiteren Titel angeben, wenn Ihr Datensatz unter einem anderen Namen oder in einer anderen Sprache bekannt ist.</p>
+    <p data-only="gem">In den Dateien steht der Name des Modells vor dem Haupttitel, zum Beispiel „EIGEN-6C4: A global gravity field model“. RELMO ergänzt ihn beim Schreiben einer Datei und nimmt ihn beim Lesen wieder weg. Bitte geben Sie den Titel deshalb ohne ihn ein.</p>
   </div>
   <div id="help-resourceinformation-titletype">
     <h4>Titeltyp</h4>
@@ -442,7 +443,7 @@
     <p>Die Zeitzone für Start- und Endzeit. Der Editor berechnet den Abstand zu UTC für jedes der beiden Daten, sodass die Sommerzeit berücksichtigt wird.</p>
   </div>
 </div>
-<div id="help-usedinstruments">
+<div id="help-usedinstruments" data-only="instruments">
   <div id="help-usedinstruments-fg">
     <h2>Verwendete Instrumente</h2>
     <p>Wählen Sie die Instrumente aus, mit denen Ihre Forschungsdaten erhoben oder erzeugt wurden. Tippen Sie, um den Instrumentenkatalog von PID4INST zu durchsuchen, und wählen Sie aus den Vorschlägen.</p>
@@ -506,7 +507,7 @@
 <div data-only="gem">
   <div id="help-model-characteristics">
     <div id="help-model-characteristics-fg">
-      <h2>Eigenschaften des Modells</h2>
+      <h2>Definition des Modells</h2>
       <p>Dieser Abschnitt legt die wesentlichen Eigenschaften globaler Schwerefeldmodelle (Global Gravitational Models, GGMs) fest und beschreibt GGMs, die über den Dienst ICGEM (International Center for Global Earth Models) veröffentlicht werden.</p>
       <p>ICGEM bietet die Möglichkeit, ein globales Schwerefeldmodell zu veröffentlichen. Die Veröffentlichung eines Modells ist eine eigene wissenschaftliche Leistung, deshalb unterstützt ICGEM die Entwicklerinnen und Entwickler der Modelle langfristig.</p>
       <p>Das Modell wird auf der Webseite von ICGEM veröffentlicht und steht dort zum Herunterladen, Berechnen und Darstellen bereit. Die Datei des Modells wird mit Metadaten versehen und über GFZ Data Services mit einer DOI veröffentlicht. Reichhaltige und strukturierte Metadaten sind entscheidend dafür, dass das Modell gefunden und nachgenutzt werden kann.</p>
@@ -551,11 +552,6 @@
         <li>Er sollte eindeutig und aussagekräftig sein</li>
         <li>Beispiele: GO_CONS_GCF_2_SPW_R5, Tongji-Grace02s, LUH-GRACE-FO-2020</li>
       </ul>
-    </div>
-    <div id="help-product-type">
-      <h3>Produkttyp</h3>
-      <p>Statische und zeitvariable Modelle, die auf direkten Schweremessungen beruhen (zum Beispiel von Satellitenmissionen), haben den Produkttyp <code>gravity field</code>.</p>
-      <p>Ist das Modell topographisch und durch Vorwärtsmodellierung entstanden, lautet der Produkttyp <code>topographic gravity field</code>.</p>
     </div>
   </div>
   <div id="help-datasources">
@@ -602,7 +598,7 @@
   <div id="help-technical">
     <h2>Eigenschaften des Modells</h2>
     <p>Dieser Abschnitt beruht vollständig auf den technischen Angaben des Modells. Sie stehen im Kopf der Modelldatei. Laut <a href="https://icgem.gfz.de/docs/ICGEM-Format-2023.pdf" target="_blank" rel="noopener noreferrer">Beschreibung des ICGEM-Dateiformats</a> sind diese Variablen Pflicht, weil sie für die Verwendung des Modells nötig sind.</p>
-    <p>Um sich die Eingabe zu erleichtern, können Sie auf den Knopf oben in diesem Abschnitt klicken. Er öffnet ein Fenster, in dem Sie die Datei hochladen oder ihren Kopf in das Textfeld einfügen. Der Inhalt des Dateikopfs wird dann automatisch in das Formular übernommen.</p>
+    <p>Um sich die Eingabe zu erleichtern, können Sie auf den Knopf oben in diesem Abschnitt klicken. Er öffnet ein Fenster, in dem Sie die Datei hochladen oder ihren Kopf in das Textfeld einfügen. Der Inhalt des Dateikopfs wird dann automatisch in das Formular übernommen. Dazu gehören auch der Name des Modells und das Dateiformat aus dem Abschnitt darüber. Wenn Sie eine Datei auswählen und zusätzlich Text einfügen, hat der Text Vorrang.</p>
     <div id="help-tide-system">
       <h3>Gezeitensystem</h3>
       <p>Ein Gezeitensystem legt fest, wie dauerhafte Gezeitenwirkungen von Sonne und Mond in einem Schwerefeld- oder Geoidmodell behandelt werden. Zur Auswahl stehen:</p>
@@ -631,9 +627,10 @@
       <ul>
         <li>Ein Dezimalpunkt ist möglich. Nach dem Punkt muss mindestens eine Ziffer stehen.</li>
         <li>Die wissenschaftliche Schreibweise ist möglich, der Exponent zur Basis 10 folgt auf e oder E.</li>
-        <li>Negative Werte sind nicht erlaubt.</li>
+        <li>Null und negative Werte sind nicht erlaubt.</li>
         <li>Beispiele: 6.3781363000e+06, 0.6378136000E+07</li>
       </ul>
+      <p>Modelle mit ellipsoidalen harmonischen Funktionen haben stattdessen ein Referenzellipsoid. Das Formular fragt dann nach dessen beiden Werten, und ein Radius im Dateikopf wird nicht übernommen.</p>
     </div>
     <div id="help-reference-ellipsoid">
       <h3>Werte des Referenzellipsoids</h3>
@@ -641,7 +638,7 @@
     </div>
     <div id="help-second-variable">
       <h3>Zweite Variable</h3>
-      <p>Legt den zweiten Parameter fest, der das Referenzellipsoid bestimmt. Wählen Sie zwischen der kleinen Halbachse <em>b</em> in Metern, der Abplattung und der reziproken Abplattung.</p>
+      <p>Legt den zweiten Parameter fest, der das Referenzellipsoid bestimmt. Wählen Sie zwischen der kleinen Halbachse <em>b</em> in Metern, der Abplattung und der reziproken Abplattung. Danach lässt sich der Wert eingeben.</p>
     </div>
     <div id="help-gravity-constant">
       <h3>Erdschwerekonstante</h3>

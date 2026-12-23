@@ -19,6 +19,8 @@ x-edition: &edition
 
 x-environment: &environment
   TZ: Europe/Berlin
+  # The other editions send somebody with a file for ICGEM there.
+  RELMO_GEM_URL: /relmo-gem/
   # Without these two, nothing can be submitted.
   ERNIE_URL: ${ERNIE_URL:?}
   ERNIE_API_KEY: ${ERNIE_API_KEY:?}

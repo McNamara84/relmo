@@ -50,26 +50,34 @@ fn HeaderDialog(onclose: EventHandler<()>) -> Element {
 
     let fill = move || async move {
         let chosen = file.peek().clone();
-        let text = match chosen {
+        let in_file = match chosen {
             // The coefficients behind the header can have hundreds of megabytes.
             Some(file) => match file.slice_with_i32_and_i32(0, LARGEST_HEADER as i32) {
                 Ok(start) => browser::text_of(&start).await,
                 Err(_) => None,
             },
-            None => Some(pasted.peek().clone()),
+            None => Some(String::new()),
         };
-        let Some(text) = text else {
+        let Some(in_file) = in_file else {
             error.set(Some("modals.upload.errorReading"));
             return;
         };
-        if text.trim().is_empty() {
+        // Whoever pastes something in addition to the file wants to correct it.
+        let texts = [in_file, pasted.peek().clone()];
+        if texts.iter().all(|text| text.trim().is_empty()) {
             error.set(Some("modals.gfcUpload.errorNoInput"));
             return;
         }
-        let mut was_filled = false;
-        form.edit_model(|model| was_filled = model.fill_from_header(&text));
-        if was_filled {
-            assistant.notify(false, i18n.t("relmo.gravity.header.filled"));
+        let mut headers = Vec::new();
+        form.edit_model(|model| {
+            headers.extend(texts.iter().map(|text| model.fill_from_header(text)));
+        });
+        if headers.iter().any(|header| header.has_values) {
+            let mut news = vec![i18n.t("relmo.gravity.header.filled")];
+            if headers.iter().any(|header| header.has_unused_radius) {
+                news.push(i18n.t("relmo.gravity.header.unusedRadius"));
+            }
+            assistant.notify(false, news.join(" "));
             onclose.call(());
         } else {
             error.set(Some("relmo.gravity.header.nothing"));

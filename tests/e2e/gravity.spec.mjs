@@ -22,6 +22,7 @@ const HEADER = `Coefficients of a model
 begin_of_head ===========================
 product_type                gravity_field
 modelname                       EIGEN-6C4
+format                          icgem1.0
 earth_gravity_constant   0.3986004415E+15
 radius                   0.6378136460E+07
 max_degree                           2190
@@ -155,10 +156,52 @@ test("the header of a model file fills in the characteristics", async ({ page })
   await expect(chosen(field(page, "Errors"))).toHaveText("formal");
   await expect(field(page, "Radius (in metres)")).toHaveValue("0.6378136460E+07");
   await expect(field(page, "Earth gravity constant")).toHaveValue("0.3986004415E+15");
+  await expect(modelName(page)).toHaveValue("EIGEN-6C4");
+  await expect(chosen(field(page, "File format"))).toHaveText("icgem1.0");
   // What the text does not mention stays as it is.
   await expect(await readHeader(page, "max_degree 60")).toBeHidden();
   await expect(field(page, "Degree")).toHaveValue("60");
   await expect(chosen(field(page, "Errors"))).toHaveText("formal");
+});
+
+test("pasted text corrects the chosen file, and a radius that is not needed is named", async ({ page }) => {
+  await open(page);
+  await field(page, "Mathematical representation").selectOption("Ellipsoidal harmonics");
+  await page.locator("#model-file-open").click();
+  const dialog = page.getByRole("dialog", { name: "Upload model file" });
+  await dialog
+    .locator("#model-file-input")
+    .setInputFiles({ name: "EIGEN-6C4.gfc", mimeType: "text/plain", buffer: Buffer.from(HEADER) });
+  await dialog.getByLabel("Or paste header text").fill("max_degree 60");
+  await dialog.getByRole("button", { name: "Fill in metadata fields" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(/^The fields were filled in.*The radius was not taken over/)).toBeVisible();
+  await expect(field(page, "Degree")).toHaveValue("60");
+  await expect(chosen(field(page, "Tide system"))).toHaveText("Tide-free");
+});
+
+test("numbers that no model can have are marked", async ({ page }) => {
+  await open(page);
+  const check = async (input, value, message) => {
+    await input.fill(value);
+    await page.keyboard.press("Tab");
+    await expect(input).toHaveAccessibleDescription(message);
+  };
+  await check(field(page, "Radius (in metres)"), "0", /positive number/);
+  await check(field(page, "Earth gravity constant"), "0.0E+15", /positive number/);
+  await field(page, "Mathematical representation").selectOption("Ellipsoidal harmonics");
+  await field(page, "Reference ellipsoid: semimajor axis a").fill("6378137.0");
+  const value = field(page, "Reference ellipsoid: value of the second variable");
+  // Without knowing what it is, the file has no place for it.
+  await expect(value).not.toBeEditable();
+  const variable = field(page, "Second variable");
+  await variable.selectOption({ index: 1 });
+  await check(value, "6378138", /cannot be longer/);
+  await variable.selectOption({ index: 2 });
+  await check(value, "298.25", /from 0 to less than 1/);
+  await variable.selectOption({ index: 3 });
+  await expect(value).not.toHaveAccessibleDescription(/reciprocal flattening as a number/);
+  await check(value, "0.0033", /reciprocal flattening as a number greater than 1/);
 });
 
 test("data sources ask for what belongs to their type", async ({ page }) => {
@@ -192,6 +235,52 @@ test("data sources ask for what belongs to their type", async ({ page }) => {
   await page.getByRole("button", { name: "Remove data source 1" }).click();
   await expect(sources(page)).toHaveCount(2);
   await expect(add).toBeFocused();
+
+  // Nothing changes on its own, but the source does not fit any more.
+  await field(page, "Model type").selectOption("Static");
+  await expect(field(last, "Type")).toHaveAccessibleDescription(/^Only topographic models/);
+  await field(last, "Type").selectOption("Satellite");
+  await field(last, "Description").fill("All satellites");
+  await page.locator("#action-submit").click();
+  const list = page.getByRole("dialog", { name: "Submission not possible" });
+  await list.getByRole("button", { name: "Satellites" }).click();
+  await expect(field(last, "Satellites")).toBeFocused();
+  await expect(field(last, "Satellites")).toHaveAccessibleDescription(/at least one satellite/);
+});
+
+test("a published model becomes a new dataset", async ({ page }) => {
+  const attributes = {
+    titles: [{ title: "EIGEN-6C4: A combined gravity field model" }],
+    types: { resourceTypeGeneral: "Model" },
+    formats: ["icgem1.0"],
+  };
+  await page.route("**/api/v2/doi/lookup/**", (route) =>
+    route.fulfill({ json: { found: true, doi: "10.5880/icgem.2015.1", attributes } }),
+  );
+  await open(page);
+  await page.getByLabel(/^Re-use metadata/).fill("10.5880/icgem.2015.1");
+  await page.getByRole("button", { name: "Import metadata from an existing DOI" }).click();
+  const dialog = page.getByRole("dialog", { name: "Pre-fill from DOI" });
+  await expect(dialog.locator("#changed").getByRole("listitem")).toHaveText([/always datasets\): Model → Dataset$/]);
+  await expect(dialog.locator("#left-out")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Apply" }).click();
+  await expect(chosen(field(page, "Resource Type"))).toHaveText("Dataset");
+  await expect(chosen(field(page, "File format"))).toHaveText("icgem1.0");
+});
+
+test("the name of the model comes in front of the title, and only in files", async ({ page }) => {
+  await open(page);
+  const title = field(page, "Title");
+  await title.fill("A combined gravity field model");
+  await modelName(page).fill("EIGEN-6C4");
+  await expect(title).toHaveAccessibleDescription(/EIGEN-6C4: A combined gravity field model$/);
+  const { text } = await save(page);
+  expect(text).toContain("EIGEN-6C4: A combined gravity field model<");
+  await load(page, text);
+  await expect(title).toHaveValue("A combined gravity field model");
+
+  await page.getByRole("button", { name: "Save as JSON-LD" }).click();
+  await expect(page.getByRole("dialog")).toContainText("only in the XML file");
 });
 
 test("a complete model can be submitted, and nothing else", async ({ page }) => {
@@ -215,6 +304,23 @@ test("a complete model can be submitted, and nothing else", async ({ page }) => 
   await dialog.getByRole("checkbox").first().check();
   await dialog.getByRole("button", { name: "Submit" }).click();
   await expect(dialog).toContainText("Your metadata has been submitted");
+});
+
+test("nothing is saved before somebody has changed something", async ({ page }) => {
+  await page.clock.install();
+  await open(page);
+  await expect(chosen(field(page, "License"))).toContainText("CC-BY-4.0");
+  await page.clock.runFor(16_000);
+  const status = page.locator("#draft-status");
+  await expect(status).toContainText("Autosave ready");
+  await field(page, "Title").fill("A model");
+  await page.clock.runFor(16_000);
+  await expect(status).toContainText("Draft saved at");
+  await clear(page);
+  await page.clock.runFor(16_000);
+  await page.reload();
+  await expect(page.locator("#authors")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("clearing the form and a draft include the model", async ({ page }) => {
@@ -251,7 +357,9 @@ test("the guide and the help explain what only this edition has", async ({ page 
   await page.goto("guide");
   const guide = page.getByRole("article");
   await expect(guide.getByRole("heading", { name: "Tide system" })).toBeVisible();
-  for (const name of ["Technical Information", "GEMET Concepts", "Spatial and Temporal coverage"]) {
+  await expect(guide).not.toContainText("attach a data description");
+  const elsewhere = ["GEMET Concepts", "Spatial and Temporal coverage", "Used Instruments", "Product Type"];
+  for (const name of ["Technical Information", ...elsewhere]) {
     await expect(guide.getByRole("heading", { name })).toHaveCount(0);
   }
 });

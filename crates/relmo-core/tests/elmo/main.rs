@@ -6,6 +6,7 @@
 //! Run them with `UPDATE_DEVIATIONS=1` to accept the current differences.
 
 mod compare;
+mod models;
 mod schema;
 
 use std::path::{Path, PathBuf};
@@ -146,7 +147,7 @@ fn own_files_survive_loading_and_saving() {
         } = case;
         let normalized = dataset.normalized();
         assert_eq!(normalized.normalized(), normalized, "{name}");
-        assert_eq!(loaded, with_public_entries(normalized), "{name}");
+        assert_eq!(loaded, without_satellites(normalized), "{name}");
 
         // JSON-LD only contains DataCite, so the addresses of the contacts are missing.
         // It says nothing about a model at all.
@@ -260,22 +261,15 @@ fn iso_keeps_all_main_titles() {
     assert!(position("Second") < position("Third"));
 }
 
-/// Saving a model of a gravity field adds entries that help others to find it. They come
-/// back as if somebody had filled them in.
-fn with_public_entries(dataset: Dataset) -> Dataset {
-    if dataset.gravity.is_none() {
-        return dataset;
-    }
-    let context = Context::new("");
-    let public = import::read(&export::datacite(&dataset, &context))
-        .unwrap()
-        .dataset;
-    Dataset {
-        titles: public.titles,
-        keywords: public.keywords,
-        related_works: public.related_works,
-        ..dataset
-    }
+/// The files repeat the satellites of a model among the keywords. The form does not, not
+/// even if somebody has chosen them in both places.
+fn without_satellites(mut dataset: Dataset) -> Dataset {
+    let sources = dataset.gravity.iter().flat_map(|model| &model.sources);
+    let satellites: Vec<_> = sources
+        .flat_map(|source| source.satellites.clone())
+        .collect();
+    dataset.keywords.retain(|it| !satellites.contains(it));
+    dataset
 }
 
 #[test]
@@ -299,7 +293,7 @@ fn files_of_elmo_contain_the_same_dataset() {
             }
         }
         let loaded = import::read(&elmo_xml).unwrap().dataset;
-        let mut expected = with_public_entries(dataset.normalized());
+        let mut expected = without_satellites(dataset.normalized());
         if let (Some(loaded), Some(expected)) = (&loaded.gravity, &mut expected.gravity)
             && loaded.gravity_constant.contains('E')
         {

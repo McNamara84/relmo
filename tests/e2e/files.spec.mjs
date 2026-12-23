@@ -70,7 +70,9 @@ test("files that do not fit are refused", async ({ page }) => {
   await expect(dialog.getByRole("alert")).toContainText("line 2, column");
   // Only the edition for gravity field models has the fields for this one.
   await choose("model.xml", reference("gravity-static.xml"));
-  await expect(dialog).toContainText("ELMOGEM");
+  await expect(dialog).toContainText("Only the RELMO edition for gravity field models");
+  const edition = dialog.getByRole("link", { name: /^Open the edition for gravity field models/ });
+  await expect(edition).toHaveAttribute("href", "/relmo-gem/");
   await page.keyboard.press("Escape");
   await expect(title(page)).toHaveValue("Stays");
 });
@@ -94,6 +96,18 @@ test("whatever the form cannot take over is listed", async ({ page }) => {
   await expect(dialog).toBeHidden();
   await expect(title(page)).toHaveValue("From elsewhere");
   await expect(field(page, "Date created")).toHaveValue("");
+});
+
+test("a license is recognised by its address, even without a type of resource", async ({ page }) => {
+  const file = (address) => `<?xml version="1.0"?><resource xmlns="http://datacite.org/schema/kernel-4">
+    <rightsList><rights rightsURI="${address}">A license</rights></rightsList></resource>`;
+  for (const [address, identifier] of [
+    ["http://creativecommons.org/licenses/by/4.0/legalcode", "CC-BY-4.0"],
+    ["https://www.apache.org/licenses/LICENSE-2.0", "Apache-2.0"],
+  ]) {
+    await load(page, file(address));
+    expect((await save(page)).text).toContain(`rightsIdentifier="${identifier}"`);
+  }
 });
 
 test("400 related works load quickly and without a request for each", async ({ page }) => {

@@ -12,7 +12,7 @@ use crate::api::{self, Draft, Found};
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::ui::{Assistant, BUTTON_DANGER, BUTTON_PRIMARY, Dialog};
-use crate::{browser, doi};
+use crate::{browser, doi, rights};
 
 /// Milliseconds without a change before a draft is saved.
 const PAUSE: u32 = 3_000;
@@ -130,12 +130,30 @@ impl Drafts {
         }
     }
 
+    /// Whether the only news is the license that the form has chosen on its own. That alone
+    /// is no draft.
+    fn only_has_default(self, draft: &Draft) -> bool {
+        let license = draft.dataset.license.as_ref();
+        let saved = self.saved.peek();
+        let is_default = *self.form.is_new.peek()
+            && saved.dataset.license.is_none()
+            && license.is_some_and(rights::is_default);
+        is_default && {
+            let mut before = draft.clone();
+            before.dataset.license = None;
+            before == *saved
+        }
+    }
+
     /// Starts the time until the next save if there is something new.
     fn compare(mut self, draft: &Draft) {
         if self.offer.peek().is_some() {
             return;
         }
         self.stop_timer();
+        if self.only_has_default(draft) {
+            self.saved.set(draft.clone());
+        }
         if *draft == *self.saved.peek() {
             self.waits_since.set(None);
             return;

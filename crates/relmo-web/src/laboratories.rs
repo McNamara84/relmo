@@ -3,6 +3,7 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
+use gloo_timers::future::TimeoutFuture;
 use relmo_core::config::Part;
 use relmo_core::dataset::Laboratory;
 use relmo_core::search;
@@ -18,9 +19,16 @@ use crate::ui::{Assistant, BUTTON, ICON_BUTTON, Section, described_by};
 
 const ID: &str = "laboratory";
 
-/// The current list. Only loaded where the form has laboratories.
+/// Milliseconds between two looks at whether the list is there, and how often to look.
+const PATIENCE: u32 = 50;
+const LOOKS: u32 = 100;
+
+/// The current list. Only loaded where a dataset has laboratories.
 #[derive(Clone, Copy, PartialEq)]
-pub struct KnownLaboratories(Resource<Rc<Vec<LaboratoryRow>>>);
+pub struct KnownLaboratories {
+    list: Resource<Rc<Vec<LaboratoryRow>>>,
+    is_asked: Signal<bool>,
+}
 
 /// What the current list says against a laboratory from a file.
 #[derive(Clone, Debug, PartialEq)]
@@ -45,7 +53,9 @@ impl KnownLaboratories {
     /// Sets up the context, after the form.
     pub fn provide() -> Self {
         let form = use_context::<Form>();
-        let is_wanted = use_memo(move || form.parts.read().contains(&Part::Laboratories));
+        let is_asked = use_signal(|| false);
+        let is_wanted =
+            use_memo(move || is_asked() || form.parts.read().contains(&Part::Laboratories));
         let list = use_resource(move || async move {
             if !is_wanted() {
                 // A change starts this again.
@@ -53,11 +63,26 @@ impl KnownLaboratories {
             }
             laboratories().await
         });
-        use_context_provider(|| Self(list))
+        use_context_provider(|| Self { list, is_asked })
+    }
+
+    /// Loads the list for laboratories that are not in the form yet, so that a dialog can
+    /// say what is wrong with them. A server that does not answer holds nobody up.
+    pub async fn load_for(mut self, laboratories: &[Laboratory]) {
+        if laboratories.is_empty() {
+            return;
+        }
+        self.is_asked.set(true);
+        for _ in 0..LOOKS {
+            if self.list.peek().is_some() {
+                return;
+            }
+            TimeoutFuture::new(PATIENCE).await;
+        }
     }
 
     fn find(self, laboratory: &Laboratory) -> Option<Laboratory> {
-        let rows = self.0.read();
+        let rows = self.list.read();
         let mut rows = rows.iter().flat_map(|rows| rows.iter());
         let known = rows.find(|row| row.laboratory.id == laboratory.id)?;
         Some(known.laboratory.clone())
@@ -65,7 +90,7 @@ impl KnownLaboratories {
 
     /// `None` if everything is fine, or as long as there is no list to compare with.
     pub fn doubt(self, laboratory: &Laboratory) -> Option<Doubt> {
-        self.0.read().as_ref().filter(|rows| !rows.is_empty())?;
+        self.list.read().as_ref().filter(|rows| !rows.is_empty())?;
         match self.find(laboratory) {
             None => Some(Doubt::Unknown),
             Some(known) => (!laboratory.is_same(&known)).then_some(Doubt::Other(known)),
@@ -117,12 +142,12 @@ pub fn Laboratories() -> Element {
             let details = format!("{} {country} {domain}", laboratory.affiliation);
             [&laboratory.name, &details].map(|text| browser::folded(text))
         };
-        let rows = known.0.read();
+        let rows = known.list.read();
         let rows = rows.iter().flat_map(|rows| rows.iter());
         rows.map(folded).collect::<Vec<_>>()
     });
 
-    let list = known.0.read().as_ref().map(Rc::clone);
+    let list = known.list.read().as_ref().map(Rc::clone);
     let mut found = {
         let folded = folded.read();
         let pairs = (folded.iter()).map(|[name, details]| (name.as_str(), details.as_str()));

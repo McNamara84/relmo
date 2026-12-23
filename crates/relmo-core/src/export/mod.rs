@@ -15,6 +15,7 @@ use crate::dataset::Dataset;
 use crate::gravity;
 use crate::vocabulary::KeywordThesaurus;
 
+pub(crate) use icgem::{DOI_PLACEHOLDER, product};
 pub(crate) use iso::TIME_ZONES;
 
 /// What the files name as the publisher.
@@ -69,7 +70,7 @@ pub fn envelope(dataset: &Dataset, context: &Context) -> String {
 /// The XML download for models of a gravity field: an envelope with the DataCite and
 /// the ICGEM version.
 pub fn icgem(dataset: &Dataset, context: &Context) -> String {
-    let envelope = icgem::envelope(&public(dataset), &dataset.normalized(), context);
+    let envelope = icgem::envelope(public(dataset), &dataset.normalized(), context);
     format!("{XML_DECLARATION}{envelope}")
 }
 

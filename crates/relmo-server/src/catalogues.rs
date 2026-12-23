@@ -5,10 +5,11 @@
 //! format. All but the organisations are also delivered to the browser.
 
 use std::cmp::Reverse;
+use std::collections::HashMap;
 use std::fs;
 use std::io::{BufReader, Cursor, Read};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, LazyLock, Mutex, RwLock};
 use std::time::{Duration, SystemTime};
 
 use relmo_core::thesaurus::msl_vocabulary;
@@ -38,6 +39,10 @@ const LARGEST_DUMP: u64 = 2_000_000_000;
 /// The MSL vocabulary is looked for in the versions 1.x up to this one, the latest first.
 const LATEST_MSL_VERSION: u8 = 20;
 const MSL_VOCABULARY: &str = "thesauri/msl-vocabularies.json";
+
+/// Organisations with many institutes, subsidiaries and partners in ROR, those with the most
+/// first. tools/ror/prominent.py writes this list.
+const PROMINENT: &str = include_str!("prominent.txt");
 
 /// What RELMO wants to know about its copy of the MSL vocabulary.
 pub struct MslVocabulary {
@@ -88,6 +93,8 @@ struct Searchable {
     organisation: Organisation,
     name: String,
     other: Vec<String>,
+    /// The place in the list of prominent organisations. All others share the last one.
+    prominence: usize,
 }
 
 #[derive(Serialize)]
@@ -111,18 +118,41 @@ pub struct Catalogues {
 impl From<Organisation> for Searchable {
     fn from(organisation: Organisation) -> Self {
         let other = organisation.other.iter().map(|name| name.to_lowercase());
+        let id = organisation.id.rsplit('/').next().unwrap_or_default();
         Self {
             name: organisation.name.to_lowercase(),
             other: other.collect(),
+            prominence: prominence(id),
             organisation,
         }
     }
 }
 
+impl Searchable {
+    /// ROR writes the country behind the names of companies: `Daimler (Germany)`. Others have
+    /// their abbreviation there.
+    fn is_company(&self) -> bool {
+        let addition = self
+            .name
+            .strip_suffix(')')
+            .and_then(|name| name.rsplit_once(" ("));
+        addition.is_some_and(|(_, addition)| !self.other.iter().any(|name| name == addition))
+    }
+}
+
+fn prominence(id: &str) -> usize {
+    static PLACES: LazyLock<HashMap<&str, usize>> = LazyLock::new(|| {
+        let ids = PROMINENT.lines().filter(|line| !line.starts_with('#'));
+        ids.enumerate().map(|(place, id)| (id, place)).collect()
+    });
+    PLACES.get(id).copied().unwrap_or(usize::MAX)
+}
+
 /// The best hits come first. Whoever types `KIT` means the organisations that are called
 /// this, not those with a "kit" in the name.
 fn search(organisations: &[Searchable], query: &str, limit: usize) -> Vec<Organisation> {
-    const OTHER_NAME: usize = 1;
+    /// The last of the ranks that need an order of their own.
+    const BEGINNING: usize = 3;
     let query = query.trim().to_lowercase();
     if query.chars().count() < 2 {
         return Vec::new();
@@ -132,11 +162,11 @@ fn search(organisations: &[Searchable], query: &str, limit: usize) -> Vec<Organi
             return Some(0);
         }
         if entry.other.contains(&query) {
-            return Some(OTHER_NAME);
+            return Some(1);
         }
         if let Some(rest) = entry.name.strip_prefix(&query) {
             let is_whole_word = !rest.starts_with(char::is_alphanumeric);
-            return Some(if is_whole_word { 2 } else { 3 });
+            return Some(if is_whole_word { 2 } else { BEGINNING });
         }
         if entry.name.contains(&query) {
             return Some(4);
@@ -144,18 +174,27 @@ fn search(organisations: &[Searchable], query: &str, limit: usize) -> Vec<Organi
         let is_in_other = entry.other.iter().any(|name| name.contains(&query));
         is_in_other.then_some(5)
     };
-    let mut hits: [Vec<&Organisation>; 6] = Default::default();
+    let mut hits: [Vec<&Searchable>; 6] = Default::default();
     for entry in organisations {
         if let Some(rank) = rank(entry)
-            && (rank <= OTHER_NAME || hits[rank].len() < limit)
+            && (rank <= BEGINNING || hits[rank].len() < limit)
         {
-            hits[rank].push(&entry.organisation);
+            hits[rank].push(entry);
         }
     }
-    // Eleven organisations are called KIT. Those with names in many languages are the ones
-    // that most people look for.
-    hits[OTHER_NAME].sort_by_key(|organisation| Reverse(organisation.other.len()));
-    hits.into_iter().flatten().take(limit).cloned().collect()
+    // Eleven organisations are called KIT. Most people look for one with many institutes or
+    // with names in many languages, and hardly anybody for a company.
+    for same_name in &mut hits[..=1] {
+        same_name.sort_by_key(|entry| {
+            let names = Reverse(entry.other.len());
+            (entry.prominence, entry.is_company(), names)
+        });
+    }
+    for beginning in &mut hits[2..=BEGINNING] {
+        beginning.sort_by_key(|entry| entry.prominence);
+    }
+    let hits = hits.into_iter().flatten().take(limit);
+    hits.map(|entry| entry.organisation.clone()).collect()
 }
 
 impl Catalogues {
@@ -724,6 +763,65 @@ mod tests {
         assert_eq!(names(" kit ", 20), expected);
         assert_eq!(names("KIT", 2), expected[..2]);
         assert_eq!(names("k", 20), [""; 0]);
+    }
+
+    #[test]
+    fn well_known_organisations_come_first() {
+        let organisation = |(id, name, other): (&str, &str, &[&str])| {
+            Searchable::from(Organisation {
+                id: format!("https://ror.org/{id}"),
+                name: name.to_owned(),
+                other: other.iter().map(|&name| name.to_owned()).collect(),
+            })
+        };
+        let list: [(&str, &str, &[&str]); 9] = [
+            (
+                "1",
+                "Dongfeng Motor Group (China)",
+                &["DFG", "Dongfeng", "东风"],
+            ),
+            ("2", "Fish & Game", &["DFG"]),
+            (
+                "018mejw64",
+                "Deutsche Forschungsgemeinschaft",
+                &["DFG", "German Research Foundation"],
+            ),
+            (
+                "3",
+                "Canadian Nautical Research Society",
+                &["CNRS", "SCRN", "Nautical"],
+            ),
+            (
+                "02feahw73",
+                "Centre National de la Recherche Scientifique",
+                &["CNRS"],
+            ),
+            ("4", "ETH Bioinformatics", &[]),
+            (
+                "05a28rw58",
+                "ETH Zurich",
+                &["Swiss Federal Institute of Technology"],
+            ),
+            ("5", "Docklands Light Railway", &["DLR"]),
+            (
+                "6",
+                "Zentrum für Luft- und Raumfahrt (DLR)",
+                &["DLR", "Aerospace Center"],
+            ),
+        ];
+        let list = list.map(organisation);
+        for (query, expected) in [
+            ("DFG", vec!["018mejw64", "2", "1"]),
+            ("cnrs", vec!["02feahw73", "3"]),
+            ("ETH", vec!["05a28rw58", "4"]),
+            ("eth z", vec!["05a28rw58"]),
+            ("DLR", vec!["6", "5"]),
+        ] {
+            let found = search(&list, query, 20).into_iter();
+            let found = found.map(|it| it.id.replace("https://ror.org/", ""));
+            assert_eq!(found.collect::<Vec<_>>(), expected, "{query}");
+        }
+        assert_eq!(prominence("02feahw73"), 0);
     }
 
     #[test]

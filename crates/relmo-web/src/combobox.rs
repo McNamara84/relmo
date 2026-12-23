@@ -94,6 +94,14 @@ impl SearchText {
     }
 }
 
+/// What the list of a search field says as long as the text is too short. Nobody can know
+/// otherwise why there is no result.
+pub fn too_short(i18n: I18n, text: &str, shortest: usize) -> Option<String> {
+    let length = text.trim().chars().count();
+    let count = [("count", &*shortest.to_string())];
+    (0 < length && length < shortest).then(|| i18n.fill("relmo.list.tooShort", &count))
+}
+
 /// Says below a search field that its text is not part of the dataset.
 #[component]
 pub fn PendingSearch(

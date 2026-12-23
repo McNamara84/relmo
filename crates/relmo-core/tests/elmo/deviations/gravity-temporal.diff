@@ -1,4 +1,5 @@
 XML
++/envelope/resource/identifier "10.5072/placeholder"
 -/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "3.986004415E+14"
 +/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "398600441500000"
 JSON-LD
