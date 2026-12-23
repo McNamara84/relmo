@@ -11,6 +11,7 @@ pub mod gravity;
 pub mod i18n;
 pub mod identifier;
 pub mod import;
+mod license;
 pub mod list;
 pub mod orcid;
 pub mod people;

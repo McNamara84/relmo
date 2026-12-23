@@ -35,7 +35,9 @@ test("the list names a DOI that cannot be submitted, too", async ({ page }) => {
   const list = page.getByRole("dialog", { name: "Submission not possible" });
   await expect(list.getByRole("listitem").filter({ hasText: "Abstract" })).toHaveCount(1);
   await list.getByRole("button", { name: /^DOI: .*not in public DataCite records/ }).click();
-  await expect(field(section(page, "Resource Information"), "DOI")).toBeFocused();
+  const doi = field(section(page, "Resource Information"), "DOI");
+  await expect(doi).toBeFocused();
+  await expect(doi).toHaveAttribute("aria-invalid", "true");
 });
 
 test("without a type of resource, the license leads there", async ({ page }) => {
@@ -79,6 +81,10 @@ test("consent is needed, and the file has to fit", async ({ page }) => {
     .locator("#submit-description")
     .setInputFiles({ name: "large.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(10 * 1024 * 1024 + 1) });
   await expect(dialog(page)).toContainText("must not be larger than 10 MB");
+  await page
+    .locator("#submit-description")
+    .setInputFiles({ name: "empty.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(0) });
+  await expect(dialog(page)).toContainText("This file is empty.");
 });
 
 test("a refusal of the server is explained and nothing gets lost", async ({ page }) => {

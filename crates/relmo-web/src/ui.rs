@@ -357,6 +357,9 @@ pub fn TextField(
     #[props(default)] kind: Input,
     #[props(default)] class: &'static str,
     #[props(default)] error: Option<String>,
+    /// An error that does not come from typing, so it appears at once.
+    #[props(default)]
+    finding: Option<String>,
     #[props(default)] hint: Option<String>,
     #[props(default)] help: Option<&'static str>,
     #[props(default)] required: bool,
@@ -375,7 +378,7 @@ pub fn TextField(
     // only this makes the field show it again.
     let mut inputs = use_signal(|| 0_u32);
     let _ = inputs();
-    let error = visit.show(error);
+    let error = visit.show(error).or(finding);
     let (input_type, input_mode) = match kind {
         Input::Text | Input::Degrees => ("text", "text"),
         Input::Digits => ("text", "numeric"),

@@ -120,6 +120,8 @@ pub enum Reason {
     DataUrl,
     DescriptionType,
     DescriptionSize,
+    /// The file has no content.
+    DescriptionEmpty,
     /// The server could not keep the submission.
     NotSaved,
     /// The submission is saved, but the curators do not know about it.

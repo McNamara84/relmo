@@ -248,6 +248,7 @@ fn compare_values(
                         compare_values(request, &place, one, two, complain);
                     }
                     (Some(_), None) => complain(format!("{place} is missing")),
+                    (None, _) if is_addition(request, name) => {}
                     (None, _) => complain(format!("{place} is new")),
                 }
             }
@@ -311,6 +312,13 @@ fn allow(request: &str, place: &str, elmo: &Value, relmo: &Value) -> bool {
         "label" if elmo == "UTC-04:30 (America/St_Johns)" => {
             relmo == "UTC-03:30 (America/St_Johns)"
         }
+        // ELMO prefers the beginning of a list, RELMO the best hit.
+        "0" if ["0", "abc"].iter().any(|limit| {
+            request == format!("GET /affiliations/search?q=potsdam&limit={limit}")
+        }) =>
+        {
+            relmo["name"] == "Potsdam"
+        }
         // ELMO writes a warning of PHP in front of the JSON.
         "" => elmo
             .as_str()
@@ -318,6 +326,12 @@ fn allow(request: &str, place: &str, elmo: &Value, relmo: &Value) -> bool {
             .is_some_and(|(_, json)| relmo.to_string().strip_prefix('{') == Some(json)),
         _ => false,
     }
+}
+
+/// What RELMO says in addition. `docs/deviations-from-elmo.md` explains this, too.
+fn is_addition(request: &str, name: &str) -> bool {
+    request.starts_with("GET /doi/lookup/")
+        && ["publisher", "alternateIdentifiers", "relatedItems"].contains(&name)
 }
 
 /// Whether ELMO's installation gave an entry this number.

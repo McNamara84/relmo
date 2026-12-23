@@ -20,6 +20,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Latitude, smallest and largest | may be the wrong way round | are checked | Such a place does not exist. |
 | Coordinates with a decimal comma | are refused | the comma becomes a point | |
 | Affiliations from ORCID | replace the entered ones, even if ORCID has none. Those without a ROR ID are left out. | only replace them if ORCID has some, those without a ROR ID come with their name | Nothing should get lost. |
+| Affiliations and organisations, search | the beginning of a name comes first, and the search stops after a few hits. `KIT`, `AWI` or `NASA` do not find the organisations with this abbreviation. | exact names and abbreviations come first, and the search looks at the whole list | Most people type the abbreviation. |
 | First name of a contributor | required | optional, as for authors | Some people have only one name. |
 | Website of a contact person, URI of an award | `example.org` is accepted and written like that, addresses with umlauts are refused | `https://` is added, umlauts are possible, and the URI of an award can be a DOI | Without a scheme, it is no address that a program can open. |
 | ISSN | any eight digits | the check digit is checked, as for an ISBN | |
@@ -59,9 +60,10 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
-| Something is missing | a dialog says so, the fields are red | the dialog also lists the fields, and choosing one leads there. A DOI or version that cannot be submitted is in the same list. | WCAG 2.2, criteria 3.3.1 and 3.3.3 |
+| Something is missing | a dialog says so, the fields are red | the dialog also lists the fields, and choosing one leads there. A DOI or version that cannot be submitted is in the same list, and the field is red, too. | WCAG 2.2, criteria 3.3.1 and 3.3.3 |
 | Autosave | after 15 seconds without a change | after 3 seconds without a change, at the latest after 10 seconds, and when the page is left. The browser warns if there are changes that are not saved. | Whoever types without a pause should not lose everything. |
-| Loading a file or the metadata of a DOI | says nothing about details that the form has no field for | lists them | They would be missing in the next file without anybody noticing. |
+| Loading a file or the metadata of a DOI | says nothing about details that the form has no field for, or that it changes | lists them | They would be missing or different in the next file without anybody noticing. |
+| Loading a year or a month instead of a day | leaves the date field empty without a message | A period starts on the first day and ends on the last one, `2019/2021` becomes `2019-01-01/2021-12-31`. "Date created" and "Embargo until" stay empty. The list mentions both. | A date field can only show whole days. |
 | MSL keywords from a DOI that ERNIE has registered | become free keywords, because ERNIE gives the address `https://epos-msl.uu.nl/voc` without a slash at the end | are recognised by the name of the vocabulary | Otherwise they would lose their address. |
 | Files | are written by the server | are written in the browser | It also works while the server is away. |
 | Clearing the form | leaves the draft on the server until the next change | deletes the draft | Otherwise the cleared data would come back on the next visit. |
@@ -102,12 +104,15 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Authors with only a `creatorName`, loading | lose their name, and disappear if they have no ORCID | the name is split at the comma |
 | Affiliation identifiers that are not from ROR, loading | become a ROR address, for example `https://ror.org/grid.23731.34`. An ISNI is too long for the database, so the dataset cannot be saved. | are left out, the name stays |
 | Related work without a type | writes an empty `relatedIdentifierType` | leaves the attribute out. Neither can be submitted. |
+| Contributors without a role | get the role "Other" in the file, so the form no longer asks for it after loading | stay without a role. They cannot be submitted. |
+| ISO, dataset without a DOI | contains the identifier `doi:N/A` and a link to `http://doi.org/N/A` | leaves both out |
+| ISO, date of a thesaurus | the day on which ELMO has fetched it | the day of ERNIE's version, for example 2026-05-13 for the chronostratigraphic chart |
 | ISO `schemaLocation` | points to `file:///C:/xampp/…` | points to the official address |
 | ISO, structure | does not match the schema of ISO 19139: several `MD_Keywords` in one `descriptiveKeywords`, a citation without a date if "date created" is empty, periods without an end | matches it. What is missing has a `nilReason` or an `indeterminatePosition`. |
 | ISO keywords from the chronostratigraphic chart and GEMET | are left out | are written |
 | Entries that are not complete, such as a related work without a relation | are partly left out by "Save as XML" | are written, so the same form comes back when the file is loaded. They cannot be submitted. |
 | Time zone with a name, loading | `America/New_York` becomes any other zone with the same offset | stays |
-| Licenses, loading | are only recognised if their address is spelled exactly as in ERNIE's list | are recognised by their identifier, address or name, for example `CC BY 4.0` or `http://creativecommons.org/licenses/by/4.0` |
+| Licenses, loading | are only recognised if their address is spelled exactly as in ERNIE's list | are recognised by their identifier, address or name, for example `CC BY 4.0`, `http://creativecommons.org/licenses/by/4.0` or the old identifier `GPL-3.0+` for `GPL-3.0-or-later` |
 | Descriptions that contain HTML, loading | show tags such as `<br>` | become plain text with line breaks |
 | Several main titles, ISO | only the first one is written | the others become an `alternateTitle` |
 
@@ -162,6 +167,8 @@ The [schema of ICGEM](https://github.com/Daetha/ICGEMxsd) refuses the first four
 | --- | --- | --- | --- |
 | `/dataset/export/…`, `/dataset/icgem_export/…` | open to everybody | needs the API key and only knows submissions of the last 30 days | The files contain email addresses, and the numbers can be guessed. |
 | `/update/ror` | reads the CSV file of ROR at Zenodo. Its columns have different names since December 2025, so all organisations lose their names with the next update. | takes the list from ERNIE, or the JSON file of ROR if ERNIE does not have it | ERNIE has the list already. The JSON file is the main file of ROR and has a documented format. |
+| `/affiliations/search` | see "Affiliations and organisations, search" above | same | same reason |
+| `/doi/lookup/…` | 17 attributes of DataCite's record | additionally `publisher`, `alternateIdentifiers` and `relatedItems` | The form says that it has no fields for them. |
 | `/vocabs/thesauri/availability` | repeats what ERNIE says | a thesaurus that ERNIE offers but does not deliver is not available | The form would show a thesaurus that cannot be opened. |
 | `id` of entries that ERNIE has but ELMO's installation does not | the next free number in the database, or `null` until the entry has been stored | 1000 + the number at ERNIE | Without a database, the number has to be the same after every restart. |
 | `rights_id` of licenses | number in the database | number at ERNIE | same reason |

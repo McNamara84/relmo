@@ -551,24 +551,38 @@ enum Moment {
     Known([u32; 3]),
 }
 
+/// `YYYY-MM-DD`
+fn day(value: &str) -> Option<[u32; 3]> {
+    let mut parts = value.splitn(3, '-');
+    let year = digits(parts.next()?, 4)?;
+    let month = digits(parts.next()?, 2)?;
+    let day = digits(parts.next()?, 2)?;
+    let is_leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        2 if is_leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => return None,
+    };
+    (year > 0 && (1..=days).contains(&day)).then_some([year, month, day])
+}
+
+/// Whether a date field can show this.
+pub(crate) fn is_day(value: &str) -> bool {
+    day(value).is_some()
+}
+
+/// Whether a time field can show this.
+pub(crate) fn is_time(value: &str) -> bool {
+    matches!(Moment::time(value), Moment::Known(_))
+}
+
 impl Moment {
-    /// `YYYY-MM-DD` between 1900 and 2100.
+    /// A day between 1900 and 2100.
     fn date(value: &str) -> Self {
         Self::parse(value, |value| {
-            let mut parts = value.splitn(3, '-');
-            let year = digits(parts.next()?, 4)?;
-            let month = digits(parts.next()?, 2)?;
-            let day = digits(parts.next()?, 2)?;
-            let is_leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-            let days = match month {
-                2 if is_leap => 29,
-                2 => 28,
-                4 | 6 | 9 | 11 => 30,
-                1..=12 => 31,
-                _ => return None,
-            };
-            ((1900..=2100).contains(&year) && (1..=days).contains(&day))
-                .then_some([year, month, day])
+            day(value).filter(|[year, ..]| (1900..=2100).contains(year))
         })
     }
 

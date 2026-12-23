@@ -300,79 +300,6 @@ impl Contributor {
     }
 }
 
-impl License {
-    /// Whether this is the allowed license. Files only contain a part of it, or spell it in
-    /// another way: `CC BY 4.0`, `cc-by-4.0` or the address of the legal code.
-    pub fn is_same(&self, allowed: &Self) -> bool {
-        let identifier = self.identifier.trim();
-        let uri = self.uri.trim();
-        let is_same_uri = same_address(uri, &allowed.uri);
-        if !identifier.is_empty() {
-            if self.has_own_list() || !allowed.is_spdx() {
-                // Upper and lower case only make no difference in the list of SPDX.
-                return identifier == allowed.identifier
-                    && self.scheme_uri.trim() == allowed.scheme_uri
-                    && (uri.is_empty() || is_same_uri);
-            }
-            if fold(identifier) == fold(&allowed.identifier) {
-                return true;
-            }
-            if self.is_spdx() {
-                return false;
-            }
-        }
-        if !uri.is_empty() {
-            return is_same_uri;
-        }
-        let name = fold(&self.name);
-        !name.is_empty()
-            && [&allowed.name, &allowed.identifier]
-                .map(|text| fold(text))
-                .contains(&name)
-    }
-
-    /// Whether the identifier comes from a list other than that of SPDX.
-    fn has_own_list(&self) -> bool {
-        !self.scheme_uri.trim().is_empty() && !self.is_spdx()
-    }
-
-    /// Whether the identifier comes from the list of SPDX.
-    pub fn is_spdx(&self) -> bool {
-        self.scheme_uri.trim().trim_end_matches('/') == "https://spdx.org/licenses"
-    }
-}
-
-/// Only letters, digits and `+`, which makes a difference between two versions of the GPL.
-fn fold(text: &str) -> String {
-    text.chars()
-        .filter(|character| character.is_alphanumeric() || *character == '+')
-        .flat_map(char::to_lowercase)
-        .collect()
-}
-
-/// Whether two addresses lead to the same license, although one may use `http` or point to
-/// the legal code.
-fn same_address(one: &str, two: &str) -> bool {
-    let bare = |address: &str| {
-        let address = address.trim().to_lowercase();
-        let address = address
-            .split_once("://")
-            .map_or(&*address, |(_, rest)| rest);
-        let address = address.trim_start_matches("www.").trim_end_matches('/');
-        let page = address.rsplit_once('/');
-        // For example `legalcode.en`
-        let is_text = |page: &str| {
-            let name = page.split('.').next().unwrap_or_default();
-            ["legalcode", "deed"].contains(&name)
-        };
-        match page {
-            Some((license, page)) if is_text(page) => license.to_owned(),
-            _ => address.to_owned(),
-        }
-    };
-    !one.trim().is_empty() && bare(one) == bare(two)
-}
-
 impl Affiliation {
     fn normalize(&mut self) {
         trim(&mut self.name);
@@ -577,11 +504,6 @@ impl Dataset {
         }
         self.contributors
             .retain(|contributor| !contributor.is_empty());
-        for contributor in &mut self.contributors {
-            if contributor.roles.is_empty() {
-                contributor.roles.push(Role::Other);
-            }
-        }
         self.merge_contacts();
     }
 
@@ -758,65 +680,6 @@ mod tests {
                 website: String::new(),
             },
         }
-    }
-
-    #[test]
-    fn an_allowed_license_is_recognised() {
-        let license = |identifier: &str, uri: &str, scheme: &str| License {
-            identifier: identifier.to_owned(),
-            uri: uri.to_owned(),
-            scheme_uri: scheme.to_owned(),
-            ..License::default()
-        };
-        let by = "https://creativecommons.org/licenses/by/4.0/";
-        let legal_code = "https://creativecommons.org/licenses/by/4.0/legalcode";
-        let spdx = "https://spdx.org/licenses/";
-        let allowed = license("CC-BY-4.0", by, spdx);
-        for (is_same, identifier, uri, scheme) in [
-            (true, "cc-by-4.0", "", "https://spdx.org/licenses"),
-            (true, "", by, ""),
-            (true, "CC-BY-4.0", by, ""),
-            (true, "CC BY 4.0", "", ""),
-            // As in the record of 10.5880/GFZ.1.4.2020.001
-            (true, "cc-by-4.0", legal_code, spdx),
-            (true, "", legal_code, ""),
-            (
-                true,
-                "",
-                "http://www.creativecommons.org/licenses/by/4.0/deed.de",
-                "",
-            ),
-            (false, "CC-BY-SA-4.0", by, spdx),
-            (false, "CC-BY-4.0", by, "https://example.org/licenses"),
-            (
-                false,
-                "",
-                "https://creativecommons.org/licenses/by-sa/4.0/",
-                "",
-            ),
-            (false, "", "", ""),
-        ] {
-            let chosen = license(identifier, uri, scheme);
-            assert_eq!(chosen.is_same(&allowed), is_same, "{chosen:?}");
-        }
-        for (is_same, name) in [
-            (true, "CC BY 4.0"),
-            (true, "Creative Commons Attribution 4.0 International"),
-            (false, "Creative Commons Attribution 3.0"),
-        ] {
-            let chosen = License {
-                name: name.to_owned(),
-                ..License::default()
-            };
-            let allowed = License {
-                name: "Creative Commons Attribution 4.0 International".to_owned(),
-                ..allowed.clone()
-            };
-            assert_eq!(chosen.is_same(&allowed), is_same, "{name}");
-        }
-        let own = license("Own-1", "", "https://example.org/licenses");
-        assert!(own.is_same(&own));
-        assert!(!license("own-1", "", &own.scheme_uri).is_same(&own));
     }
 
     #[test]

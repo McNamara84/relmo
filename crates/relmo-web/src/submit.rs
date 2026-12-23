@@ -212,6 +212,7 @@ fn explain(i18n: I18n, reason: &Reason, message: &str) -> String {
         Reason::DataUrl => "relmo.submit.urlInvalid",
         Reason::DescriptionType => "relmo.submit.fileType",
         Reason::DescriptionSize => "relmo.submit.fileSize",
+        Reason::DescriptionEmpty => "relmo.submit.fileEmpty",
         Reason::NotSaved => "relmo.submit.notSaved",
     };
     i18n.t(key)
@@ -363,6 +364,8 @@ fn SubmitDialog(
             Some(Reason::DescriptionType)
         } else if file.size() > LARGEST_DESCRIPTION as f64 {
             Some(Reason::DescriptionSize)
+        } else if file.size() == 0.0 {
+            Some(Reason::DescriptionEmpty)
         } else {
             None
         };
@@ -385,7 +388,9 @@ fn SubmitDialog(
         let text = Some(explain(i18n, reason, message));
         match reason {
             Reason::DataUrl => url_error = text,
-            Reason::DescriptionType | Reason::DescriptionSize => file_error = text,
+            Reason::DescriptionType | Reason::DescriptionSize | Reason::DescriptionEmpty => {
+                file_error = text;
+            }
             _ => error = text,
         }
     }

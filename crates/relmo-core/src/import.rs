@@ -7,6 +7,7 @@
 mod icgem;
 mod left_out;
 mod record;
+mod time;
 
 use std::fmt;
 
@@ -190,7 +191,9 @@ fn dataset(resource: &Element, iso: Option<&Element>, product: Option<&Element>)
     });
     let date = |kind: &str| {
         let mut dates = entries("dates", "date").filter(|date| date.get("dateType") == kind);
-        dates.next().map(Element::content).unwrap_or_default()
+        let first = dates.next().map(Element::content);
+        // The field would look empty with anything but a whole day in it.
+        first.and_then(|text| time::day(&text)).unwrap_or_default()
     };
 
     let mut dataset = Dataset {
@@ -405,16 +408,15 @@ fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
     if party.is_empty() && affiliations.is_empty() && role.is_none() {
         return;
     }
-    let role = role.unwrap_or(Role::Other);
     let known = (contributors.iter_mut())
         // The same role twice stands for two contacts with different addresses.
         .find(|entry| {
             let is_same = entry.party.is_same(&party)
                 || (entry.party.is_equally_empty(&party) && entry.affiliations == affiliations);
-            is_same && !entry.roles.contains(&role)
+            is_same && role.is_none_or(|role| !entry.roles.contains(&role))
         });
     if let Some(known) = known {
-        known.roles.push(role);
+        known.roles.extend(role);
         for affiliation in affiliations {
             if !known.affiliations.contains(&affiliation) {
                 known.affiliations.push(affiliation);
@@ -424,7 +426,7 @@ fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
         contributors.push(Contributor {
             party,
             affiliations,
-            roles: vec![role],
+            roles: role.into_iter().collect(),
             reachability: Reachability::default(),
         });
     }
@@ -584,49 +586,18 @@ fn coverage(place: &Element, period: &str) -> Coverage {
         coverage.lng_min = point.child_content("pointLongitude");
     }
 
-    let (start, end) = period.split_once('/').unwrap_or((period, ""));
-    let (date_start, time_start, start_zone) = moment(start);
-    let (date_end, time_end, end_zone) = moment(end);
-    coverage.date_start = date_start;
-    coverage.time_start = time_start;
-    coverage.date_end = date_end;
-    coverage.time_end = time_end;
-    if start_zone.is_empty() {
-        coverage.timezone = end_zone;
+    let [start, end] = time::period(period);
+    coverage.date_start = start.date;
+    coverage.time_start = start.time;
+    coverage.date_end = end.date;
+    coverage.time_end = end.time;
+    if start.zone.is_empty() {
+        coverage.timezone = end.zone;
     } else {
-        coverage.timezone = start_zone;
-        coverage.timezone_end = end_zone;
+        coverage.timezone = start.zone;
+        coverage.timezone_end = end.zone;
     }
     coverage
-}
-
-/// Date, time and time zone of a text such as `2026-01-31T08:00:00+01:00`.
-fn moment(text: &str) -> (String, String, String) {
-    let (rest, zone) = split_time_zone(text.trim());
-    let (date, time) = rest.split_once('T').unwrap_or((rest, ""));
-    // Fractions of a second have no place in the form.
-    let time = time.split('.').next().unwrap_or_default();
-    (date.to_owned(), time.to_owned(), zone.to_owned())
-}
-
-fn split_time_zone(text: &str) -> (&str, &str) {
-    if let Some(rest) = text.strip_suffix('Z') {
-        return (rest, "+00:00");
-    }
-    let start = text.len().saturating_sub("+00:00".len());
-    let is_zone = |zone: &str| {
-        let bytes = zone.as_bytes();
-        bytes.len() == 6
-            && matches!(bytes[0], b'+' | b'-')
-            && bytes[3] == b':'
-            && [1, 2, 4, 5]
-                .iter()
-                .all(|&index| bytes[index].is_ascii_digit())
-    };
-    match text.split_at_checked(start) {
-        Some((rest, zone)) if is_zone(zone) => (rest, zone),
-        _ => (text, ""),
-    }
 }
 
 #[cfg(test)]

@@ -77,7 +77,9 @@ test("metadata of a published dataset can be used again", async ({ page }) => {
           // Not the spelling of ERNIE, and without an identifier.
           rightsList: [{ rights: "CC BY 4.0", rightsUri: "http://creativecommons.org/licenses/by/4.0" }],
           descriptions: [{ description: "What was measured.<br><br>And <i>why</i>.", descriptionType: "Abstract" }],
+          dates: [{ date: "2019/2021", dateType: "Collected" }],
           sizes: ["15 files"],
+          publisher: "Another Publisher",
         },
       },
     }),
@@ -86,7 +88,8 @@ test("metadata of a published dataset can be used again", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Pre-fill from DOI" });
   await expect(dialog).toContainText("A published dataset");
   await expect(dialog).toContainText("Müller");
-  await expect(dialog.locator("#left-out")).toHaveText("Sizes: 15 files");
+  await expect(dialog.locator("#left-out").getByRole("listitem")).toHaveText([/Another Publisher$/, "Sizes: 15 files"]);
+  await expect(dialog.locator("#changed")).toContainText("2019/2021 (Collected) → 2019-01-01/2021-12-31");
 
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(field(page, "Title")).toHaveValue("Will be replaced");
@@ -102,6 +105,8 @@ test("metadata of a published dataset can be used again", async ({ page }) => {
   await expect(page.getByText("This license is currently not allowed")).toBeHidden();
   // The new dataset gets a DOI of its own.
   await expect(field(page, "DOI")).toHaveValue("");
+  await expect(field(page, "Start date")).toHaveValue("2019-01-01");
+  await expect(field(page, "End date")).toHaveValue("2021-12-31");
 });
 
 test("an unknown DOI is explained", async ({ page }) => {
@@ -130,10 +135,18 @@ test("a new version of a published dataset", async ({ page }) => {
   await expect(doi).toHaveAttribute("aria-invalid", "true");
   await doi.fill("10.5880/unknown");
   await doi.blur();
-  await expect(resource(page)).toContainText("not in public DataCite records");
+  await expect(doi).toHaveAttribute("aria-invalid", "true");
+  await expect(doi).toHaveAccessibleDescription(/not in public DataCite records/);
   await doi.fill("10.5880/known");
+  await expect(doi).not.toHaveAttribute("aria-invalid", "true");
   await doi.blur();
-  await expect(field(page, "Version")).toHaveValue("2.0");
+  const version = field(page, "Version");
+  await expect(version).toHaveValue("2.0");
+  await version.fill("1.4");
+  await expect(version).toHaveAttribute("aria-invalid", "true");
+  await expect(version).toHaveAccessibleDescription(/requires version 2\.0/);
+  await version.fill("2.0");
+  await expect(version).not.toHaveAttribute("aria-invalid", "true");
 });
 
 test("descriptions open and close", async ({ page }) => {

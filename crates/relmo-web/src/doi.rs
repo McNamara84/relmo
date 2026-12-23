@@ -58,6 +58,15 @@ pub async fn check_and_fill(mut form: Form) {
     }
 }
 
+/// The version that a published dataset gets next, if the form has another one.
+pub fn wrong_version(form: Form) -> Option<String> {
+    let state = form.doi_state;
+    let DoiState::Published { next } = &*state.read() else {
+        return None;
+    };
+    (form.general.read().version.trim() != next).then(|| next.clone())
+}
+
 pub fn has_wrong_format(form: Form) -> bool {
     let mistakes = form.mistakes_in(&form.general.peek());
     let is_wrong = |mistake| matches!(mistake, Mistake::Doi | Mistake::DoiPrefix);

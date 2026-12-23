@@ -70,6 +70,52 @@ pub struct Catalogues {
     organisations_time: Mutex<Option<SystemTime>>,
 }
 
+impl From<Organisation> for Searchable {
+    fn from(organisation: Organisation) -> Self {
+        let other = organisation.other.iter().map(|name| name.to_lowercase());
+        Self {
+            name: organisation.name.to_lowercase(),
+            other: other.collect(),
+            organisation,
+        }
+    }
+}
+
+/// The best hits come first. Whoever types `KIT` means the organisations that are called
+/// this, not those with a "kit" in the name.
+fn search(organisations: &[Searchable], query: &str, limit: usize) -> Vec<Organisation> {
+    let query = query.trim().to_lowercase();
+    if query.chars().count() < 2 {
+        return Vec::new();
+    }
+    let rank = |entry: &Searchable| {
+        if entry.name == query {
+            return Some(0);
+        }
+        if entry.other.contains(&query) {
+            return Some(1);
+        }
+        if let Some(rest) = entry.name.strip_prefix(&query) {
+            let is_whole_word = !rest.starts_with(char::is_alphanumeric);
+            return Some(if is_whole_word { 2 } else { 3 });
+        }
+        if entry.name.contains(&query) {
+            return Some(4);
+        }
+        let is_in_other = entry.other.iter().any(|name| name.contains(&query));
+        is_in_other.then_some(5)
+    };
+    let mut hits: [Vec<&Organisation>; 6] = Default::default();
+    for entry in organisations {
+        if let Some(rank) = rank(entry)
+            && hits[rank].len() < limit
+        {
+            hits[rank].push(&entry.organisation);
+        }
+    }
+    hits.into_iter().flatten().take(limit).cloned().collect()
+}
+
 impl Catalogues {
     pub fn new(
         directory: PathBuf,
@@ -163,53 +209,19 @@ impl Catalogues {
         let searchable = organisations
             .into_iter()
             .filter(|organisation| !organisation.name.is_empty())
-            .map(|organisation| Searchable {
-                name: organisation.name.to_lowercase(),
-                other: organisation
-                    .other
-                    .iter()
-                    .map(|name| name.to_lowercase())
-                    .collect(),
-                organisation,
-            })
+            .map(Searchable::from)
             .collect();
         *self.organisations.write().expect("nothing panics here") = Arc::new(searchable);
     }
 
-    /// Finds organisations by name: exact hits, then beginnings, then parts of the name,
-    /// then other names.
+    /// Finds organisations by name or by another name such as an abbreviation.
     pub fn search(&self, query: &str, limit: usize) -> Vec<Organisation> {
-        let query = query.trim().to_lowercase();
-        if query.chars().count() < 2 {
-            return Vec::new();
-        }
         let organisations = self
             .organisations
             .read()
             .expect("nothing panics here")
             .clone();
-        let mut hits: [Vec<&Organisation>; 4] = Default::default();
-        let mut found = 0;
-        for entry in organisations.iter() {
-            let rank = if entry.name == query {
-                0
-            } else if entry.name.starts_with(&query) {
-                1
-            } else if entry.name.contains(&query) {
-                2
-            } else if entry.other.iter().any(|name| name.contains(&query)) {
-                3
-            } else {
-                continue;
-            };
-            hits[rank].push(&entry.organisation);
-            found += 1;
-            // ELMO stops here as well, so both find the same.
-            if found >= limit * 3 {
-                break;
-            }
-        }
-        hits.into_iter().flatten().take(limit).cloned().collect()
+        search(&organisations, query, limit)
     }
 
     /// Fetches all organisations from ERNIE, or from ROR if ERNIE does not have them.
@@ -593,6 +605,43 @@ mod tests {
     use std::io::Write;
 
     use super::*;
+
+    #[test]
+    fn abbreviations_come_first() {
+        let organisation = |(name, other): (&str, &[&str])| {
+            Searchable::from(Organisation {
+                id: String::new(),
+                name: name.to_owned(),
+                other: other.iter().map(|&name| name.to_owned()).collect(),
+            })
+        };
+        let list: [(&str, &[&str]); 7] = [
+            ("Test Kitchen Berlin", &[]),
+            ("Kitami Institute of Technology", &["Kitami Kogyo Daigaku"]),
+            ("Library of Berlin", &["Kitab"]),
+            ("KIT Consulting (Slovenia)", &[]),
+            ("Karlsruhe Institute of Technology", &["KIT"]),
+            ("Kanazawa Institute of Technology", &["KIT", "Kinko"]),
+            ("Kit", &[]),
+        ];
+        let list = list.map(organisation);
+        let names = |query: &str, limit: usize| {
+            let found = search(&list, query, limit).into_iter();
+            found.map(|entry| entry.name).collect::<Vec<_>>()
+        };
+        let expected = [
+            "Kit",
+            "Karlsruhe Institute of Technology",
+            "Kanazawa Institute of Technology",
+            "KIT Consulting (Slovenia)",
+            "Kitami Institute of Technology",
+            "Test Kitchen Berlin",
+            "Library of Berlin",
+        ];
+        assert_eq!(names(" kit ", 20), expected);
+        assert_eq!(names("KIT", 2), expected[..2]);
+        assert_eq!(names("k", 20), [""; 0]);
+    }
 
     #[test]
     fn organisations_come_from_ernie() {

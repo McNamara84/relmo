@@ -32,21 +32,27 @@ pub fn from_record(attributes: &Value) -> Import {
             .attribute("contributorType", content(&entry["contributorType"]))
     });
     add("titles", |entry| {
-        without_markup(part(entry, "title", "title", &["titleType"]))
+        without_markup(part(entry, "title", "title", &["titleType", "lang"]))
     });
     add("descriptions", |entry| {
         without_markup(part(
             entry,
             "description",
             "description",
-            &["descriptionType"],
+            &["descriptionType", "lang"],
         ))
     });
     add("dates", date);
     add("subjects", |entry| {
         let mut entry = entry.clone();
         entry["subject"] = text::without_entities(&content(&entry["subject"])).into();
-        let attributes = ["subjectScheme", "schemeUri", "valueUri", "lang"];
+        let attributes = [
+            "subjectScheme",
+            "schemeUri",
+            "valueUri",
+            "classificationCode",
+            "lang",
+        ];
         part(&entry, "subject", "subject", &attributes)
     });
     add("geoLocations", place);
@@ -54,6 +60,10 @@ pub fn from_record(attributes: &Value) -> Import {
         let attributes = [
             "relatedIdentifierType",
             "relationType",
+            "relationTypeInformation",
+            "relatedMetadataScheme",
+            "schemeUri",
+            "schemeType",
             "resourceTypeGeneral",
         ];
         part(entry, "relatedIdentifier", "relatedIdentifier", &attributes)
@@ -156,16 +166,7 @@ fn person(entry: &Value, name: &'static str, name_element: &'static str) -> Elem
 }
 
 fn date(entry: &Value) -> Element {
-    let date = Element::new("date")
-        .attribute("dateType", content(&entry["dateType"]))
-        .attribute("dateInformation", content(&entry["dateInformation"]));
-    let moment = content(&entry["date"]);
-    // The form has only the day for these two.
-    let is_day = ["Created", "Available"].contains(&date.get("dateType"));
-    match moment.get(.."YYYY-MM-DD".len()).filter(|_| is_day) {
-        Some(day) => date.text(day),
-        None => date.text(moment),
-    }
+    part(entry, "date", "date", &["dateType", "dateInformation"])
 }
 
 fn place(entry: &Value) -> Element {
@@ -307,7 +308,8 @@ mod tests {
         // The form only has a field for the ORCID.
         assert_eq!(left_out[0].detail, Detail::NameIdentifiers);
         assert_eq!(left_out[0].values, ["123 (ISNI)"]);
-        assert_eq!(left_out.len(), 1);
+        let others: Vec<_> = left_out[1..].iter().map(|entry| entry.detail).collect();
+        assert_eq!(others, [Detail::ChangedDates, Detail::CollectionPeriods]);
         assert_eq!(dataset.doi, "10.5880/gfz.1.2.2026.001");
         assert_eq!([&dataset.year, &dataset.version], ["2026", "1.0"]);
         assert_eq!(dataset.resource_type, Some(ResourceType::Dataset));

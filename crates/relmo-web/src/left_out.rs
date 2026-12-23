@@ -1,4 +1,5 @@
-//! Shows what a file or a published dataset says beyond the fields of the form.
+//! Shows what a file or a published dataset says beyond the fields of the form, and what the
+//! form shows in another way.
 
 use dioxus::prelude::*;
 use relmo_core::import::LeftOut;
@@ -20,15 +21,25 @@ pub fn LeftOutList(left_out: Vec<LeftOut>) -> Element {
         }
         (i18n.t(entry.detail.message_key()), values.join("; "))
     };
+    let (changed, missing): (Vec<_>, Vec<_>) =
+        (left_out.iter()).partition(|entry| entry.detail.is_changed());
+    let groups = [
+        ("left-out", "relmo.leftOut.intro", missing),
+        ("changed", "relmo.leftOut.changed", changed),
+    ];
     rsx! {
         div { class: "flex flex-col gap-3",
-            p { {i18n.t("relmo.leftOut.intro")} }
-            ul { id: "left-out", class: "list-disc pl-6 flex flex-col gap-1", role: "list",
-                for (name , values) in left_out.iter().map(line) {
-                    li { key: "{name}", class: "break-words",
-                        span { class: "font-semibold", "{name}" }
-                        if !values.is_empty() {
-                            ": {values}"
+            for (id , intro , entries) in groups {
+                if !entries.is_empty() {
+                    p { {i18n.t(intro)} }
+                    ul { id, class: "list-disc pl-6 flex flex-col gap-1", role: "list",
+                        for (name , values) in entries.into_iter().map(line) {
+                            li { key: "{name}", class: "break-words",
+                                span { class: "font-semibold", "{name}" }
+                                if !values.is_empty() {
+                                    ": {values}"
+                                }
+                            }
                         }
                     }
                 }

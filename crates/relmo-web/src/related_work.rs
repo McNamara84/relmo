@@ -159,18 +159,18 @@ pub fn RelatedWorks() -> Element {
         work.identifier.trim().to_owned()
     });
     let count = works.read().len();
-    let entry = if count == 1 {
-        "relatedWork.entrySingular"
-    } else {
-        "relatedWork.entryPlural"
-    };
+    let entries = i18n.count(
+        count,
+        "relatedWork.entrySingular",
+        "relatedWork.entryPlural",
+    );
     rsx! {
         Section {
             id: "related",
             title: i18n.t("relatedWork.title"),
             help: "help-relatedwork-fg",
             meta: rsx! {
-                span { class: "badge", {format!("{count} {}", i18n.t(entry))} }
+                span { class: "badge", "{entries}" }
             },
             if count == 0 {
                 p { class: "empty", {i18n.t("relmo.empty.relatedWork")} }

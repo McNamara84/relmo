@@ -91,6 +91,15 @@ impl I18n {
             || self.texts.read().catalog.get(key).is_some()
     }
 
+    /// A number and what it counts, for example `2 entries`.
+    pub fn count(&self, count: usize, singular: &str, plural: &str) -> String {
+        let is_singular = i18n::is_singular(&self.texts.read().language, count);
+        format!(
+            "{count} {}",
+            self.t(if is_singular { singular } else { plural })
+        )
+    }
+
     /// Like [`Self::t`], with values for `{placeholders}`.
     pub fn fill(&self, key: &str, values: &[(&str, &str)]) -> String {
         i18n::fill(&self.t(key), values)

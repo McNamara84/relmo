@@ -149,13 +149,18 @@ fn contributors(dataset: &Dataset) -> Element {
                 .children(contributor_affiliations(&author.affiliations))
         }))
         .children(dataset.contributors.iter().flat_map(|contributor| {
-            // DataCite wants one entry per role.
-            contributor.roles.iter().map(|role| {
+            let entry = |role: &str| {
                 Element::new("contributor")
-                    .attribute("contributorType", role.as_str())
+                    .optional_attribute("contributorType", role)
                     .children(name(&contributor.party, "contributorName", true))
                     .children(contributor_affiliations(&contributor.affiliations))
-            })
+            };
+            // Only a file that is not finished lacks the role. It must not get lost there,
+            // and nobody should find another one in the form later.
+            let without_role = contributor.roles.is_empty().then(|| entry(""));
+            // DataCite wants one entry per role.
+            let roles = contributor.roles.iter().map(|role| entry(role.as_str()));
+            roles.chain(without_role).collect::<Vec<_>>()
         }))
         .children(dataset.laboratories.iter().map(laboratory))
 }

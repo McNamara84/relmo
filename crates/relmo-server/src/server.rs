@@ -13,7 +13,7 @@ use crate::catalogues::Catalogues;
 use crate::doi::Registry;
 use crate::drafts::Drafts;
 use crate::ernie::licenses::{Availability, Grants, Scope};
-use crate::ernie::{Ernie, List, Profile, rfc3339};
+use crate::ernie::{Ernie, List, Profile};
 use crate::keywords::Keywords;
 use crate::mail::Mailer;
 use crate::session::Visitors;
@@ -118,8 +118,8 @@ impl Server {
         let mut thesaurus_updates = BTreeMap::new();
         if let Some(ernie) = &self.ernie {
             for (thesaurus, list) in lists {
-                if let Some(updated) = ernie.last_updated(list).await {
-                    thesaurus_updates.insert(thesaurus, rfc3339(updated));
+                if let Some(state) = ernie.state(list).await {
+                    thesaurus_updates.insert(thesaurus, state);
                 }
             }
         }

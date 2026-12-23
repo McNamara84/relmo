@@ -307,15 +307,11 @@ async fn check_license(server: &Server, dataset: &mut Dataset) -> Result<(), No>
             "Allowed licenses are currently unavailable. Please try again later.",
         ));
     }
-    let mut same = grants
-        .licenses
-        .into_iter()
+    let mut allowed: Vec<_> = (grants.licenses.into_iter())
         .map(relmo_core::dataset::License::from)
-        .filter(|allowed| chosen.is_same(allowed));
-    let (Some(allowed), None) = (same.next(), same.next()) else {
-        return Err(not_allowed());
-    };
-    dataset.license = Some(allowed);
+        .collect();
+    let index = chosen.find_in(&allowed).ok_or_else(not_allowed)?;
+    dataset.license = Some(allowed.swap_remove(index));
     Ok(())
 }
 
@@ -339,6 +335,12 @@ fn check_data_url(typed: &str) -> Result<String, No> {
 
 /// Looks at the content, because anybody can choose a name.
 fn recognise(content: Vec<u8>) -> Result<Description, No> {
+    if content.is_empty() {
+        return Err(No::unprocessable(
+            Reason::DescriptionEmpty,
+            "The file is empty.",
+        ));
+    }
     if content.len() > LARGEST_DESCRIPTION {
         return Err(No::unprocessable(
             Reason::DescriptionSize,

@@ -79,14 +79,21 @@ test("whatever the form cannot take over is listed", async ({ page }) => {
   await page.locator("#action-load").click();
   const text = `<?xml version="1.0"?><resource xmlns="http://datacite.org/schema/kernel-4">
     <titles><title>From elsewhere</title></titles><publisher>Another Publisher</publisher>
-    <sizes><size>15 pages</size><size>6 MB</size></sizes></resource>`;
+    <sizes><size>15 pages</size><size>6 MB</size></sizes><version>1</version>
+    <dates><date dateType="Created">2020-05</date></dates></resource>`;
   await page.locator("#load-file").setInputFiles({ name: "data.xml", mimeType: "text/xml", buffer: Buffer.from(text) });
-  const dialog = page.getByRole("dialog", { name: "Some details were not taken over" });
-  await expect(dialog.getByRole("listitem")).toHaveText([/Another Publisher/, "Sizes: 15 pages; 6 MB"]);
+  const dialog = page.getByRole("dialog", { name: "Some details cannot be taken over as they are" });
+  await expect(dialog.locator("#left-out").getByRole("listitem")).toHaveText([
+    /Another Publisher$/,
+    "Further or incomplete dates: 2020-05 (Created)",
+    "Sizes: 15 pages; 6 MB",
+  ]);
+  await expect(dialog.locator("#changed").getByRole("listitem")).toHaveText(["Version: 1 → 1.0"]);
   await expectAccessible(page);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(title(page)).toHaveValue("From elsewhere");
+  await expect(field(page, "Date created")).toHaveValue("");
 });
 
 test("400 related works load quickly and without a request for each", async ({ page }) => {
