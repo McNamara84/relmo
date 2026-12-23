@@ -691,9 +691,18 @@
     background: var(--danger-soft);
   }
 
-  .input:read-only:not(select) {
+  .input:read-only:not(select),
+  .input:disabled {
     background: var(--raised);
     color: var(--muted);
+  }
+
+  .input:disabled {
+    border-style: dashed;
+    cursor: not-allowed;
+    /* Safari makes the text lighter than this color. */
+    opacity: 1;
+    -webkit-text-fill-color: currentColor;
   }
 
   textarea.input {
