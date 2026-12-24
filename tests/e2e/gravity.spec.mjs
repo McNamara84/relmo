@@ -21,7 +21,7 @@ test.use({ baseURL: `http://${GEM}/relmo-gem/` });
 const HEADER = `Coefficients of a model
 begin_of_head ===========================
 product_type                gravity_field
-modelname                       EIGEN-6C4
+modelname                   EIGEN-6C4.gfc
 format                          icgem1.0
 earth_gravity_constant   0.3986004415E+15
 radius                   0.6378136460E+07

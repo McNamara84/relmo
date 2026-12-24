@@ -1,0 +1,4 @@
+XML
++/envelope/resource/contributors/contributor/contributorName @nameType="Personal"
+JSON-LD
++/contributors/contributor/contributorName/attrs/nameType "Personal"

@@ -1,4 +1,5 @@
 XML
++/envelope/resource/contributors/contributor/contributorName @nameType="Personal"
 +/envelope/resource/contributors/contributor/contributorName @nameType="Organizational"
 +/envelope/resource/contributors/contributor/contributorName @nameType="Organizational"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/keyword/CharacterString "Geological age > present-day"
@@ -10,5 +11,6 @@ XML
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/edition/CharacterString "1.3"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/descriptiveKeywords/MD_Keywords/thesaurusName/CI_Citation/identifier/MD_Identifier/code/CharacterString "https://epos-msl.uu.nl/voc/geologicalage/1.3/"
 JSON-LD
++/contributors/contributor/contributorName/attrs/nameType "Personal"
 +/contributors/contributor/contributorName/attrs/nameType "Organizational"
 +/contributors/contributor/contributorName/attrs/nameType "Organizational"

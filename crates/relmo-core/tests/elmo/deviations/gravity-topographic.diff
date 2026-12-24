@@ -1,7 +1,9 @@
 XML
++/envelope/resource/contributors/contributor/contributorName @nameType="Personal"
 -/envelope/globalGravityProduct/harmonicCoefficientsModel/ellipsoidalParameters/reciprocalFlattening "825"
 +/envelope/globalGravityProduct/harmonicCoefficientsModel/ellipsoidalParameters/inverseFlattening "825"
 -/envelope/globalGravityProduct/inputDataSource/elevationTerrainDetail "Density Model"
 +/envelope/globalGravityProduct/inputDataSource/elevationTerrainDetail "Density model"
 JSON-LD
++/contributors/contributor/contributorName/attrs/nameType "Personal"
 +/formats/format/value "icgem1.0"

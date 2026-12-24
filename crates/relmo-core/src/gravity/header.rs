@@ -23,15 +23,16 @@ impl GravityModel {
     /// mention stays as it is.
     pub fn fill_from_header(&mut self, text: &str) -> Header {
         let keyword = |line: &str| line.split_whitespace().next().unwrap_or("").to_owned();
-        let lines: Vec<&str> = (text.lines())
-            .take_while(|line| keyword(line) != "end_of_head")
-            .collect();
+        let all: Vec<&str> = text.lines().collect();
+        let end = all.iter().position(|line| keyword(line) == "end_of_head");
+        let lines = &all[..end.unwrap_or(all.len())];
         let start = lines
             .iter()
             .position(|line| keyword(line) == "begin_of_head");
 
         let mut has_values = false;
         let mut has_radius = false;
+        let mut has_format = false;
         let mut found = |has_value: bool| has_values |= has_value;
         // Sentences above the head can start with a keyword, too. The last one counts.
         for line in &lines[start.unwrap_or_default()..] {
@@ -40,11 +41,12 @@ impl GravityModel {
                 continue;
             };
             match keyword {
-                "modelname" => {
+                "modelname" | "model_name" => {
                     found(true);
-                    self.name = value.to_owned();
+                    self.name = without_ending(value).to_owned();
                 }
                 "format" => {
+                    has_format = true;
                     let format = FileFormat::parse(value);
                     found(format.is_some());
                     self.file_format = format.or(self.file_format);
@@ -79,10 +81,23 @@ impl GravityModel {
                 _ => {}
             }
         }
+        // Only files in the second version have to name it.
+        if has_values && end.is_some() && !has_format && self.file_format.is_none() {
+            self.file_format = Some(FileFormat::Icgem1);
+        }
         Header {
             has_values,
             has_unused_radius: has_radius && self.is_ellipsoidal(),
         }
+    }
+}
+
+/// Some files give their own name instead of that of the model.
+fn without_ending(name: &str) -> &str {
+    let ending = name.len().checked_sub(".gfc".len());
+    match ending.and_then(|start| name.split_at_checked(start)) {
+        Some((stem, ending)) if !stem.is_empty() && ending.eq_ignore_ascii_case(".gfc") => stem,
+        _ => name,
     }
 }
 
@@ -143,6 +158,33 @@ radius 1
             model.fill_from_header("tide_system unknown\nerrors n/a\nmax_degree\nformat x\n");
         assert!(!header.has_values);
         assert_eq!(model, before);
+    }
+
+    #[test]
+    fn a_file_may_give_its_own_name_and_no_format() {
+        // As in Tongji-GMMG2025S.
+        let head = "begin_of_head\nmodelname Tongji-GMMG2025S.gfc\nmax_degree 300\n";
+        let mut model = GravityModel::default();
+        model.fill_from_header(head);
+        assert_eq!(model.name, "Tongji-GMMG2025S");
+        // Something that has been pasted may only be a part.
+        assert_eq!(model.file_format, None);
+        model.fill_from_header(&format!("{head}end_of_head"));
+        assert_eq!(model.file_format, Some(FileFormat::Icgem1));
+
+        model.file_format = Some(FileFormat::Icgem2);
+        model.fill_from_header(&format!("{head}end_of_head"));
+        assert_eq!(model.file_format, Some(FileFormat::Icgem2));
+
+        for (value, expected) in [
+            ("GO_CONS_GCF_2_TIM_R6.GFC", "GO_CONS_GCF_2_TIM_R6"),
+            ("EIGEN-6C4", "EIGEN-6C4"),
+            ("XGM2019e_2159.v1", "XGM2019e_2159.v1"),
+            (".gfc", ".gfc"),
+            ("Ü.gf", "Ü.gf"),
+        ] {
+            assert_eq!(without_ending(value), expected);
+        }
     }
 
     #[test]

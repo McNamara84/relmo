@@ -1,6 +1,8 @@
 XML
 +/envelope/resource/identifier "10.5072/placeholder"
++/envelope/resource/contributors/contributor/contributorName @nameType="Personal"
 -/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "3.986004415E+14"
 +/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "398600441500000"
 JSON-LD
++/contributors/contributor/contributorName/attrs/nameType "Personal"
 +/formats/format/value "icgem1.0"

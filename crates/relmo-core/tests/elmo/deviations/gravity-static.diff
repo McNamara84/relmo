@@ -4,11 +4,13 @@ XML
 -/envelope/resource/subjects/subject @lang="en"
 -/envelope/resource/subjects/subject @schemeURI="https://gcmd.earthdata.nasa.gov/kms/concepts/concept_scheme/platforms"
 -/envelope/resource/subjects/subject @subjectScheme="NASA/GCMD Earth Platforms Keywords"
++/envelope/resource/contributors/contributor/contributorName @nameType="Personal"
 -/envelope/globalGravityProduct/contacts/contact/onlineResource "example.org/doe"
 +/envelope/globalGravityProduct/contacts/contact/onlineResource "https://example.org/doe"
 -/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "3.986004415E+14"
 +/envelope/globalGravityProduct/harmonicCoefficientsModel/earthGravityConstant "398600441500000"
 JSON-LD
++/contributors/contributor/contributorName/attrs/nameType "Personal"
 +/formats/format/value "icgem2.0"
 +/relatedIdentifiers/relatedIdentifier/attrs/relatedIdentifierType "URL"
 +/relatedIdentifiers/relatedIdentifier/attrs/relationType "IsDerivedFrom"

@@ -1,4 +1,5 @@
 XML
++/envelope/resource/contributors/contributor/contributorName @nameType="Personal"
 -/envelope/MD_Metadata/fileIdentifier/CharacterString "doi:N/A"
 +/envelope/MD_Metadata/identificationInfo/MD_DataIdentification/citation/CI_Citation/date @nilReason="missing"
 -/envelope/MD_Metadata/distributionInfo/MD_Distribution/transferOptions/MD_DigitalTransferOptions/onLine/CI_OnlineResource/linkage/URL "http://doi.org/N/A"
@@ -8,3 +9,5 @@ XML
 -/envelope/MD_Metadata/distributionInfo/MD_Distribution/transferOptions/MD_DigitalTransferOptions/onLine/CI_OnlineResource/function/CI_OnLineFunctionCode @codeList="http://www.isotc211.org/2005/resources/Codelist/gmxCodelists.xml#CI_OnLineFunctionCode"
 -/envelope/MD_Metadata/distributionInfo/MD_Distribution/transferOptions/MD_DigitalTransferOptions/onLine/CI_OnlineResource/function/CI_OnLineFunctionCode @codeListValue="information"
 -/envelope/MD_Metadata/distributionInfo/MD_Distribution/transferOptions/MD_DigitalTransferOptions/onLine/CI_OnlineResource/function/CI_OnLineFunctionCode "information"
+JSON-LD
++/contributors/contributor/contributorName/attrs/nameType "Personal"
