@@ -28,7 +28,7 @@
             { "text": "Laboratories in a file or from a DOI keep their details. If the current list does not contain them, or gives their number to another laboratory, a message says so.", "editions": ["msl"] },
             { "text": "The MSL vocabularies have version 1.4, and keywords from published datasets get their whole path.", "editions": ["msl"] },
             { "text": "Numbers that no model can have, such as a radius of zero or a flattening of 298, and satellite data without a satellite are marked before the model is submitted.", "editions": ["gem"] },
-            { "text": "The header of a .gfc file also fills in the name of the model and the file format.", "editions": ["gem"] },
+            { "text": "The header of a .gfc file also fills in the name of the model, without the ending .gfc, and the file format.", "editions": ["gem"] },
             { "text": "Satellites, derived models and the name in the title follow the model again after a file has been loaded.", "editions": ["gem"] },
             { "text": "Help, guide and privacy policy are available in English, German and French.", "editions": ["all"] }
           ]

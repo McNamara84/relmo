@@ -9,6 +9,11 @@ pub struct Summary<'a> {
     pub id: u64,
     pub weeks: Option<u8>,
     pub data_url: &'a str,
+    pub title: &'a str,
+    pub first_author: &'a str,
+    /// The first contact, who gets the answers.
+    pub contact: &'a str,
+    /// The addresses of all contacts.
     pub contacts: Vec<&'a str>,
     /// For example `22.12.2026 10:00:00`.
     pub submitted_at: &'a str,
@@ -19,7 +24,6 @@ pub struct Summary<'a> {
 
 /// What ICGEM has to know about a model, besides the [`Summary`].
 pub struct Model<'a> {
-    pub title: &'a str,
     /// `None` if the curators of GFZ have to reserve one.
     pub doi: Option<&'a str>,
     /// Where ICGEM puts the model into its database.
@@ -39,6 +43,13 @@ fn priority(weeks: Option<u8>) -> &'static str {
         Some(6) => "low",
         _ => "undefined",
     }
+}
+
+/// Names and titles must not start new lines, neither in the subject nor in the text.
+fn one_line(text: &str) -> String {
+    let words = text.split(|it: char| it.is_whitespace() || it.is_control());
+    let words: Vec<_> = words.filter(|word| !word.is_empty()).collect();
+    words.join(" ")
 }
 
 impl Summary<'_> {
@@ -75,8 +86,14 @@ pub fn for_curators(summary: &Summary, icgem: Option<&String>) -> Text {
         )
     };
 
-    let mut text = String::new();
-    let mut html = String::new();
+    let first_author = one_line(summary.first_author);
+    let contact = one_line(summary.contact);
+    let mut text = format!("Erstautor: {first_author}\nKontaktperson: {contact}\n\n");
+    let mut html = format!(
+        "<p><strong>Erstautor:</strong> {}<br><strong>Kontaktperson:</strong> {}</p>\n",
+        escape(&first_author),
+        escape(&contact)
+    );
     if let Some(doi) = summary.published_doi {
         let notice = format!(
             "Manuelle Kuration: bestehende GFZ-DOI {doi} und neue Hauptversion prüfen. RELMO hat den DataCite-Eintrag nicht aktualisiert."
@@ -132,7 +149,7 @@ Diese E-Mail wurde automatisch von RELMO generiert.
         ));
     }
     Text {
-        subject: format!("Neue RELMO Metadaten-Einreichung (ID: {id}, Priorität: {priority})"),
+        subject: one_line(&format!("{id} {contact} {}", summary.title)),
         text,
         html,
     }
@@ -146,7 +163,7 @@ pub fn for_icgem(summary: &Summary, model: &Model) -> Text {
     };
     let facts = [
         ("RELMO submission number", summary.id.to_string()),
-        ("Model title", or_missing(model.title)),
+        ("Model title", or_missing(summary.title)),
         ("DOI", or_missing(model.doi.unwrap_or_default())),
         ("Priority", priority(summary.weeks).to_owned()),
         ("URL to primary data", or_missing(summary.data_url)),
@@ -303,16 +320,18 @@ mod tests {
             id: 7,
             weeks: Some(2),
             data_url: "https://x.example/\"><script>",
+            title: "<b>GOCO",
+            first_author: "<i>Eva\r\nMüller",
+            contact: "Jane\nBcc: <b>",
             contacts: vec!["<b>@example.org"],
             submitted_at: "22.12.2026 10:00:00",
             has_data_description: true,
             published_doi: Some("10.5880/<i>"),
         };
         let text = for_curators(&summary, None);
-        assert_eq!(
-            text.subject,
-            "Neue RELMO Metadaten-Einreichung (ID: 7, Priorität: high)"
-        );
+        assert_eq!(text.subject, "7 Jane Bcc: <b> <b>GOCO");
+        let start = "Erstautor: <i>Eva Müller\nKontaktperson: Jane Bcc: <b>\n\nManuelle Kuration";
+        assert!(text.text.starts_with(start), "{}", text.text);
         for markup in ["<script>", "<b>", "<i>"] {
             assert!(!text.html.contains(markup), "{markup}");
         }
@@ -320,7 +339,6 @@ mod tests {
         assert!(text.text.contains("Metadaten und die Datenbeschreibung"));
 
         let model = Model {
-            title: "<b>GOCO",
             doi: Some("10.5880/<i>"),
             upload_url: "https://icgem.example/?a=1&b=2",
         };

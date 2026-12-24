@@ -384,7 +384,15 @@ fn curators(server: &Server) -> String {
 
 struct Contact {
     name: String,
+    is_person: bool,
     email: String,
+}
+
+impl Contact {
+    fn mailbox(&self) -> Option<Mailbox> {
+        let address = self.email.parse().ok()?;
+        Some(Mailbox::new(Some(self.name.clone()), address))
+    }
 }
 
 /// Everybody who is named as a contact, each address once.
@@ -405,17 +413,23 @@ fn contacts(dataset: &Dataset) -> Vec<Contact> {
         if email.is_empty() || contacts.iter().any(is_known) {
             continue;
         }
-        let name = match party {
-            Party::Person(person) => format!("{} {}", person.first_name, person.last_name),
-            // An institution cannot be addressed with "Dear".
-            Party::Institution { .. } => String::new(),
-        };
         contacts.push(Contact {
-            name: name.trim().to_owned(),
+            name: spoken_name(party),
+            is_person: party.person().is_some(),
             email: email.clone(),
         });
     }
     contacts
+}
+
+/// First name first, unlike in the files.
+fn spoken_name(party: &Party) -> String {
+    match party {
+        Party::Person(person) => format!("{} {}", person.first_name, person.last_name)
+            .trim()
+            .to_owned(),
+        Party::Institution { name } => name.clone(),
+    }
 }
 
 fn main_title(dataset: &Dataset) -> &str {
@@ -446,12 +460,17 @@ async fn mails(
     let is_gem = dataset.gravity.is_some();
     let has_doi = !dataset.doi.is_empty();
     let submitted_at = german_time(now);
-    let contacts = contacts.iter().map(|contact| contact.email.as_str());
+    let title = public_title(dataset);
+    let first_author = (dataset.authors.first()).map(|author| spoken_name(&author.party));
+    let contact = contacts.first();
     let summary = texts::Summary {
         id: *id,
         weeks: submission.weeks,
         data_url: &submission.data_url,
-        contacts: contacts.collect(),
+        title: &title,
+        first_author: first_author.as_deref().unwrap_or_default(),
+        contact: contact.map_or("", |contact| &contact.name),
+        contacts: contacts.iter().map(|it| it.email.as_str()).collect(),
         submitted_at: &submitted_at,
         has_data_description: description.is_some(),
         published_doi: is_published.then_some(dataset.doi.as_str()),
@@ -464,7 +483,7 @@ async fn mails(
     let name = file_name(*id, &dataset, now);
     let context = server.context(&submission.day).await;
     let mut description = description.map(|description| File {
-        name: format!("data_description_{id}.{}", description.extension),
+        name: format!("data-description.{}", description.extension),
         content_type: description.content_type,
         content: description.content,
     });
@@ -481,6 +500,7 @@ async fn mails(
         mails.push(Mail {
             to: server.submission_address.clone().map(Mailbox::from),
             from: "RELMO XML Submission System",
+            reply_to: contact.and_then(Contact::mailbox),
             subject: text.subject,
             text: text.text,
             html: Some(text.html),
@@ -493,7 +513,6 @@ async fn mails(
         let text = texts::for_icgem(
             &summary,
             &texts::Model {
-                title: &public_title(&dataset),
                 doi: has_doi.then_some(dataset.doi.as_str()),
                 upload_url: &server.icgem.upload_url,
             },
@@ -502,6 +521,7 @@ async fn mails(
         mails.push(Mail {
             to: Some(server.icgem.address.clone().into()),
             from: "RELMO-GEM Submission System",
+            reply_to: None,
             subject: text.subject,
             text: text.text,
             html: Some(text.html),
@@ -528,7 +548,14 @@ async fn confirm(server: &Server, dataset: &Dataset, contacts: Vec<Contact>) -> 
         return unconfirmed;
     }
     let title = public_title(dataset);
-    for Contact { name, email } in contacts {
+    for Contact {
+        name,
+        is_person,
+        email,
+    } in contacts
+    {
+        // An institution cannot be addressed with "Dear".
+        let name = if is_person { name } else { String::new() };
         let texts::Text {
             subject,
             text,
@@ -540,6 +567,7 @@ async fn confirm(server: &Server, dataset: &Dataset, contacts: Vec<Contact>) -> 
                 let mail = Mail {
                     to: Some(Mailbox::new(name, address)),
                     from: "RELMO System",
+                    reply_to: None,
                     subject,
                     text,
                     html: Some(html),
@@ -642,6 +670,7 @@ async fn feedback(
     let mail = Mail {
         to: server.feedback_address.clone().map(Mailbox::from),
         from: "RELMO Feedback System",
+        reply_to: None,
         subject,
         text: text.clone(),
         html: None,

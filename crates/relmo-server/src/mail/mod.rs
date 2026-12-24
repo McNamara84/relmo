@@ -59,6 +59,8 @@ pub struct Mail {
     pub to: Option<Mailbox>,
     /// The name next to the address of the sender.
     pub from: &'static str,
+    /// Who gets the answer. `None` if that is the sender.
+    pub reply_to: Option<Mailbox>,
     pub subject: String,
     pub text: String,
     pub html: Option<String>,
@@ -106,7 +108,7 @@ impl Mailer {
             (Delivery::Smtp(smtp), Some(transport)) => (smtp, transport),
             (Delivery::Simulated, _) => {
                 tracing::info!(
-                    subject = mail.subject,
+                    from = mail.from,
                     files = mail.files.len(),
                     "simulated a mail"
                 );
@@ -117,13 +119,14 @@ impl Mailer {
         let Some(to) = mail.to.clone() else {
             return Err("the settings do not say to whom this goes".to_owned());
         };
-        let subject = mail.subject.clone();
+        // The subject can contain a name, which does not belong into the log.
+        let from = mail.from;
         let message = message(mail, to, &smtp.sender).map_err(|error| error.to_string())?;
         transport
             .send(message)
             .await
             .map_err(|error| error.to_string())?;
-        tracing::info!(subject, "sent a mail");
+        tracing::info!(from, "sent a mail");
         Ok(())
     }
 }
@@ -150,9 +153,12 @@ fn transport(smtp: &Smtp) -> Result<AsyncSmtpTransport<Tokio1Executor>, String> 
 }
 
 fn message(mail: Mail, to: Mailbox, sender: &Address) -> Result<Message, lettre::error::Error> {
+    let reply_to = mail
+        .reply_to
+        .unwrap_or_else(|| Mailbox::new(Some("RELMO".to_owned()), sender.clone()));
     let builder = Message::builder()
         .from(Mailbox::new(Some(mail.from.to_owned()), sender.clone()))
-        .reply_to(Mailbox::new(Some("RELMO".to_owned()), sender.clone()))
+        .reply_to(reply_to)
         .to(to)
         .subject(mail.subject);
     let text = SinglePart::plain(mail.text);

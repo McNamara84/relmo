@@ -55,12 +55,12 @@ impl OptionalAttribute for Element {
 
 fn creator(author: &Author) -> Element {
     Element::new("creator")
-        .children(name(&author.party, "creatorName", true))
+        .children(name(&author.party, "creatorName"))
         .children((author.affiliations.iter()).map(|entry| affiliation(entry, "https://ror.org/")))
 }
 
 /// Name and ORCID of a person, or the name of an institution.
-fn name(party: &Party, element: &'static str, with_type: bool) -> Vec<Element> {
+fn name(party: &Party, element: &'static str) -> Vec<Element> {
     let (display_name, name_type) = match party {
         Party::Person(person) if person.display_name().is_empty() => {
             (person.orcid.clone(), "Personal")
@@ -68,12 +68,8 @@ fn name(party: &Party, element: &'static str, with_type: bool) -> Vec<Element> {
         Party::Person(person) => (person.display_name(), "Personal"),
         Party::Institution { name } => (name.clone(), "Organizational"),
     };
-    let mut display_name = Element::with_text(element, display_name);
-    // Only the type tells that a nameless entry of a draft is a person.
-    if with_type || party.is_empty() {
-        display_name = display_name.attribute("nameType", name_type);
-    }
-    let mut elements = vec![display_name];
+    let mut elements =
+        vec![Element::with_text(element, display_name).attribute("nameType", name_type)];
     if let Party::Person(person) = party {
         elements.extend(optional("givenName", &person.first_name));
         elements.extend(optional("familyName", &person.last_name));
@@ -145,14 +141,14 @@ fn contributors(dataset: &Dataset) -> Element {
         .children(contacts.map(|author| {
             Element::new("contributor")
                 .attribute("contributorType", Role::ContactPerson.as_str())
-                .children(name(&author.party, "contributorName", false))
+                .children(name(&author.party, "contributorName"))
                 .children(contributor_affiliations(&author.affiliations))
         }))
         .children(dataset.contributors.iter().flat_map(|contributor| {
             let entry = |role: &str| {
                 Element::new("contributor")
                     .optional_attribute("contributorType", role)
-                    .children(name(&contributor.party, "contributorName", true))
+                    .children(name(&contributor.party, "contributorName"))
                     .children(contributor_affiliations(&contributor.affiliations))
             };
             // Only a file that is not finished lacks the role. It must not get lost there,

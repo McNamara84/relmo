@@ -58,7 +58,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Radius | the label says "in km" | "in metres" | ICGEM's schema and all model files use metres. |
 | Other temporal resolutions | a check box shows a second field | "Other" is an entry of the list | |
 | Header of a model file | empties the fields that it does not mention | leaves them unchanged | Nothing should get lost. |
-| Header of a model file, fields | fills in the fields of the characteristics | also fills in the name of the model and the file format | Both are in the header, too. |
+| Header of a model file, fields | fills in the fields of the characteristics | also fills in the name of the model and the file format | Both are in the header, too. Some files give their own name, such as `Tongji-GMMG2025S.gfc`, so the ending is left out. A header without a format belongs to an icgem1.0 file, because only icgem2.0 has to be named. |
 | Header of a model file, radius of a model with ellipsoidal harmonics | is not used, without a message | is not used, and a message says so | These models have a reference ellipsoid instead. |
 | Numbers of the characteristics | can be zero, and any number can be a flattening, for example 298 | have to be possible: positive radius, axes, gravity constant and depth, a semiminor axis that is not longer than the semimajor one, a flattening from 0 to less than 1, a reciprocal flattening greater than 1 | Nobody could calculate with the model. |
 | Value of the reference ellipsoid | can be entered before somebody has chosen what it is, and is then missing in the file | can be entered after that | Nothing should get lost. |
@@ -116,6 +116,7 @@ RELMO writes the same DataCite, ISO and JSON-LD as ELMO. `crates/relmo-core/test
 | Coverages with the same period | the period is written once, so the second place loses it when the file is loaded | writes it once for each place |
 | Coverage, loading | combines places and periods in the order of the file. They get mixed up if an earlier place has no date, or if only some periods have times, because ELMO writes those without times last. | writes entries with a date first and all periods in the order of the places, and uses the ISO part to combine them. If a file has no ISO part, RELMO cannot know either. |
 | Coverage, description | treats the text like a coordinate and removes zeros and a full stop at its end, "Site no. 10" becomes "Site no. 1" | leaves the text as it is |
+| Contact persons who are authors, saving | have no `nameType` | are of the type "Personal", as in the published datasets of GFZ |
 | Contact persons with an ORCID, loading | appear twice among the contributors, once without the ORCID | appear once |
 | Authors with only a `creatorName`, loading | lose their name, and disappear if they have no ORCID | the name is split at the comma |
 | Affiliation identifiers that are not from ROR, loading | become a ROR address, for example `https://ror.org/grid.23731.34`. An ISNI is too long for the database, so the dataset cannot be saved. | are left out, the name stays |
@@ -169,7 +170,6 @@ The [schema of ICGEM](https://github.com/Daetha/ICGEMxsd) refuses the first four
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
 | Submitted datasets | stay in the database | are deleted after 30 days | RELMO has no database. The curators work with the files in the mail. |
-| Data description in the mail | has the ending of the uploaded file | has the ending that fits its content | The curators should not get a PDF that is named `.exe`. |
 | Confirmation | one for each combination of name and address | one for each address | |
 | Link to the data in the mail | is written into the HTML as it is | is escaped | Otherwise anybody could put their own HTML into the mail to the curators. |
 | Data description of a gravity field model that has a DOI already | reaches nobody, because only ICGEM gets a mail and the file is not in it | is in the mail to ICGEM | |

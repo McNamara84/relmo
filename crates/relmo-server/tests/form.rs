@@ -88,6 +88,23 @@ impl Mailbox {
 }
 
 impl Received {
+    /// A line of the header with everything that is written in Base64 made readable.
+    fn header(&self, name: &str) -> String {
+        let (header, _) = self.content.split_once("\r\n\r\n").unwrap();
+        let header = header.replace("\r\n ", " ");
+        let mut lines = header.lines();
+        let line = lines.find_map(|line| line.strip_prefix(name)?.strip_prefix(": "));
+        let line = line.expect(name).replace("?= =?utf-8?b?", "?==?utf-8?b?");
+        let mut parts = line.split("=?utf-8?b?");
+        let mut text = parts.next().unwrap().to_owned();
+        for part in parts {
+            let (encoded, rest) = part.split_once("?=").unwrap();
+            text += &String::from_utf8(decode_base64(encoded)).unwrap();
+            text += rest;
+        }
+        text
+    }
+
     /// Name and content of an attachment.
     fn file(&self, index: usize) -> (String, Vec<u8>) {
         let mut parts = self.content.split("Content-Disposition: attachment;");
@@ -234,6 +251,16 @@ async fn a_submission_reaches_the_curators() {
     let mails = browser.mailbox.take();
     let recipients: Vec<_> = mails.iter().map(|mail| mail.to.as_str()).collect();
     assert_eq!(recipients, [CURATORS, "eva@gfz.example"]);
+    // The curators answer the first contact, everybody else the institution.
+    let reply_to = mails.iter().map(|mail| mail.header("Reply-To"));
+    assert_eq!(
+        reply_to.collect::<Vec<_>>(),
+        ["Eva Müller <eva@gfz.example>", "RELMO <relmo@gfz.example>"]
+    );
+    assert_eq!(
+        mails[0].header("Subject"),
+        "1 Eva Müller Tides & <waves> of the North Sea in winter"
+    );
     let (name, xml) = mails[0].file(0);
     assert!(
         name.starts_with("metadata1-Mueller-Tides_waves_of_the_North_S-"),
@@ -254,7 +281,7 @@ async fn a_submission_reaches_the_curators() {
         "Creative Commons Attribution 4.0 International"
     );
     let (name, pdf) = mails[0].file(1);
-    assert_eq!(name, "data_description_1.pdf");
+    assert_eq!(name, "data-description.pdf");
     assert_eq!(pdf, b"%PDF-1.7 \n text");
 
     let stored = browser.folder.0.join("storage/submissions/1.json");
@@ -456,7 +483,7 @@ async fn a_model_with_a_doi_only_goes_to_icgem() {
     let mails = browser.mailbox.take();
     assert_eq!(mails.len(), 1);
     assert_eq!(mails[0].to, ICGEM);
-    assert_eq!(mails[0].file(1).0, "data_description_1.pdf");
+    assert_eq!(mails[0].file(1).0, "data-description.pdf");
 }
 
 #[tokio::test]
