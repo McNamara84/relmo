@@ -247,12 +247,24 @@ fn dataset(resource: &Element, iso: Option<&Element>, product: Option<&Element>)
         ..Dataset::default()
     };
 
+    // Files name the authors who are contacts first. If they are contributors as well, they
+    // must not move to the front with that.
+    let mut author_contacts: Vec<Contributor> = Vec::new();
     for entry in entries("contributors", "contributor") {
-        match laboratory(entry) {
-            Some(laboratory) => dataset.laboratories.push(laboratory),
-            None => add_contributor(&mut dataset.contributors, entry),
+        if let Some(laboratory) = laboratory(entry) {
+            dataset.laboratories.push(laboratory);
+            continue;
+        }
+        let entry = contributor(entry);
+        let is_author = (dataset.authors.iter()).any(|author| author.covers(&entry));
+        let is_known = (author_contacts.iter()).any(|known| known.party.is_same(&entry.party));
+        if entry.is_contact() && is_author && !is_known {
+            author_contacts.push(entry);
+        } else {
+            add_contributor(&mut dataset.contributors, entry);
         }
     }
+    dataset.contributors.splice(..0, author_contacts);
     let contacts = iso.map(|iso| iso.descendants("pointOfContact"));
     let contacts = contacts.unwrap_or_default().into_iter().map(iso_contact);
     let contacts = contacts.chain(product.map(icgem::contacts).unwrap_or_default());
@@ -434,23 +446,36 @@ fn laboratory(element: &Element) -> Option<Laboratory> {
     })
 }
 
-/// DataCite repeats a contributor for every role. The form shows one entry with all roles.
-fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
-    let party = party(element, "contributorName");
-    let affiliations = affiliations(element);
+fn contributor(element: &Element) -> Contributor {
     let role = Role::parse(element.get("contributorType"));
-    if party.is_empty() && affiliations.is_empty() && role.is_none() {
+    Contributor {
+        party: party(element, "contributorName"),
+        affiliations: affiliations(element),
+        roles: role.into_iter().collect(),
+        reachability: Reachability::default(),
+    }
+}
+
+/// DataCite repeats a contributor for every role. The form shows one entry with all roles.
+fn add_contributor(contributors: &mut Vec<Contributor>, contributor: Contributor) {
+    if contributor.is_empty() {
         return;
     }
+    let Contributor {
+        party,
+        affiliations,
+        roles,
+        reachability,
+    } = contributor;
     let known = (contributors.iter_mut())
         // The same role twice stands for two contacts with different addresses.
         .find(|entry| {
             let is_same = entry.party.is_same(&party)
                 || (entry.party.is_equally_empty(&party) && entry.affiliations == affiliations);
-            is_same && role.is_none_or(|role| !entry.roles.contains(&role))
+            is_same && !roles.iter().any(|role| entry.roles.contains(role))
         });
     if let Some(known) = known {
-        known.roles.extend(role);
+        known.roles.extend(roles);
         for affiliation in affiliations {
             if !known.affiliations.contains(&affiliation) {
                 known.affiliations.push(affiliation);
@@ -460,8 +485,8 @@ fn add_contributor(contributors: &mut Vec<Contributor>, element: &Element) {
         contributors.push(Contributor {
             party,
             affiliations,
-            roles: role.into_iter().collect(),
-            reachability: Reachability::default(),
+            roles,
+            reachability,
         });
     }
 }
@@ -707,6 +732,57 @@ mod tests {
         let institution = &dataset.authors[1].party;
         assert!(!institution.is_person());
         assert_eq!(institution.display_name(), "GFZ Data Services");
+    }
+
+    #[test]
+    fn an_author_who_is_a_contact_keeps_the_place_among_the_contributors() {
+        let person = |last_name: &str| {
+            Party::Person(Person {
+                last_name: last_name.to_owned(),
+                first_name: "Jo".to_owned(),
+                orcid: String::new(),
+            })
+        };
+        let contributor = |last_name: &str, roles: &[Role], email: &str| Contributor {
+            party: person(last_name),
+            affiliations: Vec::new(),
+            roles: roles.to_vec(),
+            reachability: Reachability {
+                email: email.to_owned(),
+                website: String::new(),
+            },
+        };
+        let mut author = Author::new(person("Celik"));
+        author.is_contact = true;
+        author.reachability.email = "jo@example.org".to_owned();
+        let berg = contributor("Berg", &[Role::Editor], "");
+        for contributors in [
+            vec![berg.clone(), contributor("Celik", &[Role::Editor], "")],
+            // The second address belongs to the second entry.
+            vec![
+                berg.clone(),
+                contributor(
+                    "Celik",
+                    &[Role::ContactPerson, Role::Editor],
+                    "celik@example.org",
+                ),
+                contributor("Aydin", &[Role::ContactPerson], "aydin@example.org"),
+            ],
+            vec![
+                contributor("Celik", &[Role::ContactPerson], "celik@example.org"),
+                berg,
+            ],
+        ] {
+            let dataset = Dataset {
+                authors: vec![author.clone()],
+                contributors,
+                ..Dataset::default()
+            };
+            let context = crate::export::Context::new("2026-12-24");
+            let loaded = read(&crate::export::envelope(&dataset, &context)).unwrap();
+            assert_eq!(loaded.dataset.authors, dataset.authors);
+            assert_eq!(loaded.dataset.contributors, dataset.contributors);
+        }
     }
 
     #[test]

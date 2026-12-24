@@ -2,7 +2,7 @@
     "affiliations": {
         "title": "Affiliations",
         "addFreeText": "Add without a ROR",
-        "searchPlaceholder": "Enter at least 3 characters to see suggestions",
+        "searchPlaceholder": "Enter at least 2 characters to see suggestions",
         "edit": "Edit affiliation",
         "moveUp": "Move affiliation up",
         "moveDown": "Move affiliation down",
@@ -693,7 +693,7 @@
             "hint": "You can choose several laboratories.",
             "pending": "“{text}” is not part of the dataset. Choose a laboratory from the list or empty the field. If your laboratory is not in the list, add it as a contributor with the role “Hosting Institution”.",
             "unknown": "This laboratory is not in the current list.",
-            "other": "In the current list, the number of this laboratory belongs to “{name}”. Take over that entry, or remove this one and choose the right laboratory from the list.",
+            "other": "In the current list, the number of this laboratory belongs to “{name}”. If this is the same laboratory under another name, take over that entry. Otherwise, remove this one and choose the right laboratory from the list.",
             "takeOver": "Take over “{name}”",
             "otherDomains": "Other domains"
         },

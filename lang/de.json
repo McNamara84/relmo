@@ -2,7 +2,7 @@
     "affiliations": {
         "title": "Affiliations",
         "addFreeText": "Ohne ROR hinzufügen",
-        "searchPlaceholder": "Mindestens 3 Zeichen für Vorschläge eingeben",
+        "searchPlaceholder": "Mindestens 2 Zeichen für Vorschläge eingeben",
         "edit": "Affiliation bearbeiten",
         "moveUp": "Affiliation nach oben verschieben",
         "moveDown": "Affiliation nach unten verschieben",
@@ -693,7 +693,7 @@
             "hint": "Sie können mehrere Labore auswählen.",
             "pending": "„{text}“ gehört noch nicht zum Datensatz. Wählen Sie ein Labor aus der Liste oder leeren Sie das Feld. Steht Ihr Labor nicht in der Liste, tragen Sie es als Beitragende mit der Rolle „Hosting Institution“ ein.",
             "unknown": "Dieses Labor steht nicht in der aktuellen Liste.",
-            "other": "In der aktuellen Liste gehört die Nummer dieses Labors zu „{name}“. Übernehmen Sie diesen Eintrag, oder entfernen Sie das Labor und wählen Sie das richtige aus der Liste.",
+            "other": "In der aktuellen Liste gehört die Nummer dieses Labors zu „{name}“. Ist das dasselbe Labor unter einem anderen Namen, übernehmen Sie diesen Eintrag. Andernfalls entfernen Sie das Labor und wählen das richtige aus der Liste.",
             "takeOver": "„{name}“ übernehmen",
             "otherDomains": "Weitere Fachgebiete"
         },

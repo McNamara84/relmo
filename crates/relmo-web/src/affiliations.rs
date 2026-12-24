@@ -13,7 +13,7 @@ use crate::icons::{Glyph, Icon};
 use crate::people::Entry;
 use crate::ui::{Assistant, BUTTON, ICON_BUTTON, described_by};
 
-/// As in ELMO, and long enough for `EU` or `TU`. The server does not answer to less.
+/// Long enough for `EU` or `TU`. The server does not answer to less.
 const SHORTEST_SEARCH: usize = 2;
 const MOST_RESULTS: usize = 20;
 /// Milliseconds without a key press before the server is asked.

@@ -20,6 +20,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Latitude, smallest and largest | may be the wrong way round | are checked | Such a place does not exist. |
 | Coordinates with a decimal comma | are refused | the comma becomes a point | |
 | Affiliations from ORCID | replace the entered ones, even if ORCID has none. Those without a ROR ID are left out. | only replace them if ORCID has some, those without a ROR ID come with their name | Nothing should get lost. |
+| Affiliations, shortest search | 3 characters | 2 characters | There are organisations such as TU and EU. |
 | Affiliations and organisations, search | the beginning of a name comes first, and the search stops after a few hits. `KIT`, `AWI` or `NASA` do not find the organisations with this abbreviation. | exact names and abbreviations come first, and the search looks at the whole list. Among organisations with the same abbreviation, those with many relations to others in ROR come first (`tools/ror/prominent.py` makes the list of them), then those with the most names, and companies come last. | Most people type the abbreviation, and most of them mean the well-known organisation. |
 | Searches with too little text | show nothing | say how many characters they need | Otherwise it looks like there are no matches. |
 | First name of a contributor | required | optional, as for authors | Some people have only one name. |
@@ -46,7 +47,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | GEM, coverage | The release 2.2.2 leaves out the spatial and temporal coverage. On `dev`, the switch for that is no longer in the compose file, but the tests still expect a form without it. | leaves this section out | Models are global, and temporal models have a period of their own. |
 | A file from another edition | everything that this edition has no field for is lost without a message | the form also shows the sections that the file needs, until it is cleared | Nothing should get lost, and nobody should submit what they cannot see. |
 | Laboratories in a file that are not in ERNIE's list | leave an empty row | stay as they are in the file, and a message says that they are not in the list | same reason |
-| Laboratories in a file whose number belongs to another one in ERNIE's list | become the other laboratory without a message | stay as they are in the file. A message names the other one, and a button takes it over. | Some published datasets contain the number of a wrong laboratory. |
+| Laboratories in a file whose number belongs to another name in ERNIE's list | get the name from the list without a message | stay as they are in the file. A message says which name the list has, and a button takes it over. | Some laboratories have been renamed, but some published datasets contain the number of a wrong laboratory. Only a person can tell. |
 | Free keywords that every new MSL dataset has | are missing after taking over the metadata of a DOI that lacks them | are added | The result is a new dataset, too, and the catalogue looks for them. |
 
 ### Gravity field models
@@ -61,7 +62,7 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Header of a model file, fields | fills in the fields of the characteristics | also fills in the name of the model and the file format | Both are in the header, too. Some files give their own name, such as `Tongji-GMMG2025S.gfc`, so the ending is left out. A header without a format belongs to an icgem1.0 file, because only icgem2.0 has to be named. |
 | Header of a model file, radius of a model with ellipsoidal harmonics | is not used, without a message | is not used, and a message says so | These models have a reference ellipsoid instead. |
 | Numbers of the characteristics | can be zero, and any number can be a flattening, for example 298 | have to be possible: positive radius, axes, gravity constant and depth, a semiminor axis that is not longer than the semimajor one, a flattening from 0 to less than 1, a reciprocal flattening greater than 1 | Nobody could calculate with the model. |
-| Value of the reference ellipsoid | can be entered before somebody has chosen what it is, and is then missing in the file | can be entered after that | Nothing should get lost. |
+| Value of the reference ellipsoid | can be entered before somebody has chosen what it is, and is then missing in the file | can be entered after that, and disappears if the choice is taken back | Nothing should get lost. |
 | Data source "Elevation/Terrain" after the type of the model has changed | becomes a satellite without a message | stays and is marked. The dataset cannot be submitted like that. | Only topographic models are calculated from the terrain, but whoever has entered the source should decide. |
 | Name of the model in the title | is only added in the file | same, and a hint below the title shows the result | Otherwise nobody knows where it comes from. |
 | Details of a data source | the first entry applies until somebody chooses another one | have to be chosen | Otherwise a wrong detail can go unnoticed. |

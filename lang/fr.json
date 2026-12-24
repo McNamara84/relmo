@@ -2,7 +2,7 @@
     "affiliations": {
         "title": "Affiliations",
         "addFreeText": "Ajouter sans identifiant ROR",
-        "searchPlaceholder": "Saisissez au moins 3 caractères pour voir les suggestions",
+        "searchPlaceholder": "Saisissez au moins 2 caractères pour voir les suggestions",
         "edit": "Modifier l’affiliation",
         "moveUp": "Déplacer l’affiliation vers le haut",
         "moveDown": "Déplacer l’affiliation vers le bas",
@@ -693,7 +693,7 @@
             "hint": "Vous pouvez choisir plusieurs laboratoires.",
             "pending": "« {text} » ne fait pas partie du jeu de données. Choisissez un laboratoire dans la liste ou videz le champ. Si votre laboratoire ne figure pas dans la liste, ajoutez-le comme contributeur avec le rôle « Hosting Institution ».",
             "unknown": "Ce laboratoire ne figure pas dans la liste actuelle.",
-            "other": "Dans la liste actuelle, le numéro de ce laboratoire correspond à « {name} ». Reprenez cette entrée, ou supprimez le laboratoire et choisissez le bon dans la liste.",
+            "other": "Dans la liste actuelle, le numéro de ce laboratoire correspond à « {name} ». S’il s’agit du même laboratoire sous un autre nom, reprenez cette entrée. Sinon, supprimez le laboratoire et choisissez le bon dans la liste.",
             "takeOver": "Reprendre « {name} »",
             "otherDomains": "Autres domaines"
         },
