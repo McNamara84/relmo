@@ -466,7 +466,13 @@ pub fn Characteristics() -> Element {
                         placeholder: choose,
                         required: true,
                         error: error(Mistake::EllipsoidParameter),
-                        onchange: move |name: String| form.edit_model(|model| model.ellipsoid.parameter = EllipsoidParameter::parse(&name)),
+                        onchange: move |name: String| form.edit_model(|model| {
+                            model.ellipsoid.parameter = EllipsoidParameter::parse(&name);
+                            // The value would stay in its field, but not get into the files.
+                            if model.ellipsoid.parameter.is_none() {
+                                model.ellipsoid.value.clear();
+                            }
+                        }),
                     }
                     TextField {
                         id: "model-parameter-value",

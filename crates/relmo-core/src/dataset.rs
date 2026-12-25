@@ -309,6 +309,20 @@ impl Author {
         }
     }
 
+    /// Whether the entry is about this person and says nothing new, apart from the role and
+    /// the address.
+    pub(crate) fn covers(&self, contributor: &Contributor) -> bool {
+        let has_orcid = |party: &Party| (party.person()).is_some_and(|it| !it.orcid.is_empty());
+        let is_same = self.party.is_same(&contributor.party)
+            || (self.party.is_equally_empty(&contributor.party)
+                && self.affiliations == contributor.affiliations);
+        self.party.is_person()
+            && is_same
+            && (has_orcid(&self.party) || !has_orcid(&contributor.party))
+            && (contributor.affiliations.iter())
+                .all(|affiliation| self.affiliations.contains(affiliation))
+    }
+
     /// Whether nobody has filled in anything.
     pub(crate) fn is_empty(&self) -> bool {
         self.party.is_empty()
@@ -541,14 +555,6 @@ impl Dataset {
     /// Someone who is a contact as author and as contributor is one contact, not two.
     /// The entry of the author wins, unless the contributor's entry says something else.
     fn merge_contacts(&mut self) {
-        let adds_orcid = |known: &Party, other: &Party| {
-            let has_orcid = |party: &Party| {
-                party
-                    .person()
-                    .is_some_and(|person| !person.orcid.is_empty())
-            };
-            has_orcid(other) && !has_orcid(known)
-        };
         let authors = &mut self.authors;
         self.contributors.retain_mut(|contributor| {
             if !contributor.is_contact() {
@@ -557,13 +563,7 @@ impl Dataset {
             let Reachability { email, website } = &contributor.reachability;
             let known = authors.iter_mut().find(|author| {
                 let known = &author.reachability;
-                author.party.is_person()
-                    && (author.party.is_same(&contributor.party)
-                        || (author.party.is_equally_empty(&contributor.party)
-                            && author.affiliations == contributor.affiliations))
-                    && !adds_orcid(&author.party, &contributor.party)
-                    && (contributor.affiliations.iter())
-                        .all(|affiliation| author.affiliations.contains(affiliation))
+                author.covers(contributor)
                     && (email.is_empty()
                         || known.email.is_empty()
                         || known.email.eq_ignore_ascii_case(email))

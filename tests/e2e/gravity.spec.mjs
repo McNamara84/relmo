@@ -202,6 +202,10 @@ test("numbers that no model can have are marked", async ({ page }) => {
   await variable.selectOption({ index: 3 });
   await expect(value).not.toHaveAccessibleDescription(/reciprocal flattening as a number/);
   await check(value, "0.0033", /reciprocal flattening as a number greater than 1/);
+  // What gets lost must not look as if it were still there.
+  await variable.selectOption({ index: 0 });
+  await expect(value).toHaveValue("");
+  await expect(value).not.toBeEditable();
 });
 
 test("data sources ask for what belongs to their type", async ({ page }) => {
