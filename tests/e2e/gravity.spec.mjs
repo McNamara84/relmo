@@ -6,6 +6,7 @@ import {
   expectNoSidewaysScrolling,
   field,
   fillRequired,
+  keywords,
   load,
   open,
   reference,
@@ -85,6 +86,11 @@ test("the form has the sections of ELMO in the same order", async ({ page }) => 
     "Specific features of resulting gravity field",
     "Other",
   ]);
+  // Only one of them is open.
+  const texts = section(page, "Descriptions").getByRole("textbox");
+  await expect(texts).toHaveAccessibleName("Abstract");
+  await page.getByRole("button", { name: "Input data", exact: true }).click();
+  await expect(texts).toHaveAccessibleName("Input data");
 });
 
 test("the type of the model and its representation decide what is asked", async ({ page }) => {
@@ -212,12 +218,13 @@ test("data sources ask for what belongs to their type", async ({ page }) => {
   await open(page);
   const add = page.getByRole("button", { name: "Add data source" });
   const last = sources(page).last();
+  await add.click();
   // Only topographic models are calculated from the terrain.
   const types = ["Satellite", "Ground data", "Altimetry", "Reference Model"];
   await expect(field(last, "Type").locator("option")).toHaveText(types);
   await field(last, "Satellites").fill("balloons");
   await suggestions(page).first().click();
-  await expect(last.locator(".tag")).toHaveText(["Platforms › Air-based Platforms › BALLOONS"]);
+  await expect(keywords(last, "Platforms › Air-based Platforms")).toHaveText(["BALLOONS"]);
   // The keywords of the dataset are a list of their own.
   await expect(section(page, "Thesauri Keywords").locator(".tag")).toHaveCount(0);
 
@@ -230,6 +237,8 @@ test("data sources ask for what belongs to their type", async ({ page }) => {
   await expect(chosen(field(last, "Identifier type"))).toHaveText("DOI");
   await field(page, "Model type").selectOption("Topographic");
   await add.click();
+  // The way back to the heading is long now.
+  await expect(add).toHaveCount(2);
   await field(last, "Type").selectOption("Elevation/Terrain");
   await field(last, "Details").selectOption("Isostasy");
   await field(last, "Compensation depth (in meters)").fill("30000");
@@ -342,7 +351,7 @@ test("clearing the form and a draft include the model", async ({ page }) => {
 
   await clear(page);
   await expect(modelName(page)).toHaveValue("");
-  await expect(sources(page)).toHaveCount(1);
+  await expect(sources(page)).toHaveCount(0);
   await expect(chosen(field(page, "Resource Type"))).toHaveText("Dataset");
 });
 

@@ -108,7 +108,7 @@
   <div id="help-authors-fg">
     <h2>Author(s)</h2>
     <p>Please enter all authors of the dataset in this list. Persons need a last name; a first name and an ORCID are optional. Entering an ORCID fills in name and affiliations from the ORCID profile when available. Institutions need a name.</p>
-    <p>Use <strong>Add person</strong> and <strong>Add institution</strong> to add entries. The small arrow at the end of an entry opens it and closes it again. As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID, a ROR ID and contact details lock the type to protect these fields.</p>
+    <p>Use the buttons <strong>Person</strong> and <strong>Institution</strong> at the top of the section to add entries. The small arrow at the end of an entry opens it and closes it again. As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID, a ROR ID and contact details lock the type to protect these fields.</p>
     <p>You can change the order by dragging an entry or with its arrow buttons. The dataset citation uses this order.</p>
     <p><strong>Please provide at least one contact in Authors or Contributors.</strong> A person author becomes a contact with the option <strong>Contact person</strong>. Contributors become a contact with the role Contact Person.</p>
   </div>
@@ -129,7 +129,7 @@
   </div>
   <div id="help-author-institution-fg">
     <h3>Institution author(s)</h3>
-    <p>Institution authors are organizations, projects, or groups that should appear as authors of the dataset. Add them with <strong>Add institution</strong>. The institution name identifies the author; affiliations describe related departments, institutes, or subunits.</p>
+    <p>Institution authors are organizations, projects, or groups that should appear as authors of the dataset. Add them with the button <strong>Institution</strong>. The institution name identifies the author; affiliations describe related departments, institutes, or subunits.</p>
     <p><strong>Note on the difference between Organization Name and Affiliation:</strong><br> The <strong>Organization Name</strong> refers to the institution or organization listed as the author. An <strong>Affiliation</strong>, on the other hand, describes a specific connection within or between organizations. Multiple organizations can be represented by the same affiliation, and one organization can have several affiliations.</p>
   </div>
   <div id="help-author-institution-ror">
@@ -172,7 +172,7 @@
 <div id="help-contributors">
   <div id="help-contributors-fg">
     <h2>Contributors</h2>
-    <p>Use <strong>Add Person</strong> or <strong>Add Institution</strong> to add contributors in the order in which they should appear in the metadata. You can reorder, edit or remove each entry. This section is optional.</p>
+    <p>Use the buttons <strong>Person</strong> and <strong>Institution</strong> at the top of the section to add contributors in the order in which they should appear in the metadata. You can reorder, edit or remove each entry. This section is optional.</p>
     <p>As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID, a ROR ID, contact details and roles lock the type.</p>
     <p>Choose the Contact Person role for a contributor person to make them a contact. A contact needs a name and valid email address before submission. The contact requirement is shared with Authors.</p>
     <div data-only="institution-contact">
@@ -183,7 +183,7 @@
 <div id="help-contributorpersons">
   <div id="help-contributorpersons-fg">
     <h2>Contributor person fields</h2>
-    <p>A contributor person is a person responsible for collecting, managing, distributing, or otherwise contributing to the development of the resource. Use Add Person in the Contributors section.</p>
+    <p>A contributor person is a person responsible for collecting, managing, distributing, or otherwise contributing to the development of the resource. Use the button <strong>Person</strong> in the Contributors section.</p>
     <p>Contributors let you acknowledge additional persons or institutions related to the dataset whom you would normally not mention as authors. These are not named in the citation but are always related to the dataset and findable just as all the other metadata fields.</p>
     <p><strong>Optional field.</strong></p>
   </div>
@@ -227,7 +227,7 @@
 <div id="help-contributorinstitutions">
   <div id="help-contributorinstitutions-fg">
     <h2>Contributor institution fields</h2>
-    <p>A contributor institution is an organisation responsible for collecting, managing, distributing, or otherwise contributing to the development of the resource. Use Add Institution in the Contributors section.</p>
+    <p>A contributor institution is an organisation responsible for collecting, managing, distributing, or otherwise contributing to the development of the resource. Use the button <strong>Institution</strong> in the Contributors section.</p>
     <p>Contributors let you acknowledge additional persons or institutions related to the dataset whom you would normally not mention as authors. These are not named in the citation but are always related to the dataset and findable just as all the other metadata fields.</p>
     <p><strong>Optional field.</strong></p>
   </div>
@@ -266,7 +266,7 @@
 <div id="help-descriptions">
   <div id="help-descriptions-fg">
     <h2>Descriptions</h2>
-    <p>Filling in the description fields greatly improves the discoverability of your data publication.<br> The abstract is a mandatory field, because it is (just like the abstract of a paper) highly valuable to other scholars in finding your data and then determining whether or not the resource is worth investigating further, re-using, or validating.<br> <strong>Please keep in mind that the descriptions should describe the resource itself and not the corresponding article.</strong></p>
+    <p>Filling in the description fields greatly improves the discoverability of your data publication.<br> The abstract is a mandatory field, because it is (just like the abstract of a paper) highly valuable to other scholars in finding your data and then determining whether or not the resource is worth investigating further, re-using, or validating.<br> <strong>Please keep in mind that the descriptions should describe the resource itself and not the corresponding article.</strong><br> Only one description is open at a time. A check mark shows which ones contain text.</p>
   </div>
   <div id="help-description-abstract">
     <h3>Abstract</h3>
@@ -405,7 +405,7 @@
 <div id="help-tsc" data-only="coverage">
   <div id="help-stc-fg">
     <h2>Spatial and Temporal coverage</h2>
-    <p>Geographic location and time period covered by the dataset. Includes coordinates (latitude/longitude), dates, times, and time zones. Essential for data discovery and relevance assessment. Enables users to search for datasets in specific regions or time frames. Please provide accurate information to enhance the findability and usability of your research data in our repository.</p>
+    <p>Geographic location and time period covered by the dataset. Includes coordinates (latitude/longitude), dates, times, and time zones. Essential for data discovery and relevance assessment. Enables users to search for datasets in specific regions or time frames. Please provide accurate information to enhance the findability and usability of your research data in our repository. Use the button <strong>Coverage</strong> at the top of the section to add an entry.</p>
   </div>
   <div id="help-stc-fg-map">
     <h3>Using the Map</h3>
@@ -473,7 +473,7 @@
     <h2>Related Work</h2>
     <p>A type is selected automatically only when its format matches and it can be determined uniquely. DOI-shaped identifiers are checked using registry metadata to distinguish DOI, IGSN and RAiD. If the lookup fails or several types fit, choose the type manually. A valid ISBN-13 may also be an EAN13, so an unqualified number can remain without an automatic selection. Your manual choice is kept until you edit the identifier.</p>
     <p>Please enter resources related to your data. This helps connecting your data to other work like articles, samples, etc. Identifiers must be globally unique.</p>
-    <p>Use <strong>Add related work</strong> to add an entry. The small arrow at the end of an entry opens it and closes it again. You can change the order by dragging an entry or with its arrow buttons.</p>
+    <p>Use the button <strong>Related work</strong> at the top of the section to add an entry. The small arrow at the end of an entry opens it and closes it again. You can change the order by dragging an entry or with its arrow buttons.</p>
     <p>Downloaded files keep this order.</p>
     <p>Note: related references may always be added to the metadata of a dataset (thus improving the data description and discovery), even after the registration of the DOI. We encourage you to inform us if you want to add new references to the published datasets.</p>
     <p><strong>Optional field.</strong></p>
@@ -496,7 +496,7 @@
 <div id="help-fundingreference">
   <div id="help-fundingreference-fg">
     <h2>Funding Reference</h2>
-    <p>Information about financial support (funding) for the resource being registered. It is a best practice to supply funding information when financial support has been received.</p>
+    <p>Information about financial support (funding) for the resource being registered. It is a best practice to supply funding information when financial support has been received. Use the button <strong>Funding</strong> at the top of the section to add an entry.</p>
   </div>
   <div id="help-fundingreference-funder">
     <h3>Funder</h3>
@@ -568,7 +568,7 @@
   <div id="help-datasources">
     <div id="help-datasources-fg">
       <h2>Data Sources</h2>
-      <p><strong>Overview of this form group</strong> This section allows you to specify one or many data sources that were used in the development of the model being published. A Data Source is understood as an object containing or producing information relevant for understanding of the gravity field, information from which is used in the development of the published model. Such information is crucial for understanding the context of the model. You can add multiple data sources if needed.</p>
+      <p><strong>Overview of this form group</strong> This section allows you to specify one or many data sources that were used in the development of the model being published. A Data Source is understood as an object containing or producing information relevant for understanding of the gravity field, information from which is used in the development of the published model. Such information is crucial for understanding the context of the model. Use the button <strong>Data source</strong> at the top of the section to add one. You can add multiple data sources if needed.</p>
       <p><strong>Satellite data sources</strong> Satellites playing a major role in global gravity field modelling are considered data sources. Multiple satellites entered in one row are considered separate data sources downstream. Grouping satellites will make them share the description. To specify which measuring devices from the satellites were used in calculation, you can refer to the GCMD Instruments form group further down in this editor.</p>
     </div>
     <div id="help-datasource-type">

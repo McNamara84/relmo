@@ -139,6 +139,9 @@ export const chosen = (select) => select.locator("option:checked");
 export const field = (scope, name) =>
   scope.getByRole("textbox", { name, exact: true }).or(scope.getByRole("combobox", { name, exact: true }));
 
+/** What was chosen from a vocabulary below this heading. The path is the name of its list. */
+export const keywords = (scope, path) => scope.getByRole("list", { name: path, exact: true }).getByRole("listitem");
+
 /** The suggestions below a field. The entries of ordinary lists are options, too. */
 export const suggestions = (page) => page.locator('[role="option"]:visible');
 
@@ -182,7 +185,7 @@ export async function addPersons(page, ...names) {
 }
 
 export async function addPerson(page, name, t = texts("en")) {
-  await page.locator("#authors").getByRole("button", { name: t("authors.addPerson") }).click();
+  await page.locator("#authors").getByRole("button", { name: t("authors.addPerson") }).first().click();
   await expect(page.locator('[id$="-last-name"]').last()).toBeFocused();
   await page.keyboard.type(name);
   await page.getByRole("button", { name: `${t("authors.editEntry")}: ${name}` }).click();

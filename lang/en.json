@@ -553,13 +553,11 @@
             "moveEntryUp": "Move entry up",
             "moveEntryDown": "Move entry down"
         },
-        "empty": {
-            "authors": "No authors yet. Add the first person or institution.",
-            "coverage": "No coverage yet.",
-            "contributors": "No contributors yet.",
-            "relatedWork": "No related work yet.",
-            "funding": "No funding yet.",
-            "dataSources": "No data sources yet."
+        "add": {
+            "coverage": "Coverage",
+            "funding": "Funding",
+            "relatedWork": "Related work",
+            "dataSource": "Data source"
         },
         "coverage": {
             "timeInvalid": "Please enter a valid time. A start time and an end time only work together.",

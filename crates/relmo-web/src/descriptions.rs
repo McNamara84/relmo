@@ -8,6 +8,7 @@ use relmo_core::gravity::Texts;
 use relmo_core::validation::Mistake;
 use relmo_core::vocabulary::DescriptionType;
 
+use crate::browser;
 use crate::form::Form;
 use crate::help::HelpButton;
 use crate::i18n::I18n;
@@ -103,7 +104,7 @@ pub fn Descriptions() -> Element {
 
     rsx! {
         Section { id: "descriptions", title: i18n.t("descriptions.title"), help: "help-descriptions-fg",
-            div { class: "flex flex-col gap-1.5",
+            div { class: "accordion",
                 Usual { kind: DescriptionType::Abstract, error: message(i18n, &mistakes, &[Mistake::Abstract]) }
                 for (id , name , field , text) in of_model.into_iter().filter(|_| is_gem) {
                     Text {
@@ -155,7 +156,7 @@ fn Usual(kind: DescriptionType, #[props(default)] error: Option<String>) -> Elem
     }
 }
 
-/// A text that shows its field once somebody opens it. Those that are required are open.
+/// A text that shows its field once somebody opens it. That closes the one that was open.
 #[component]
 fn Text(
     id: String,
@@ -169,25 +170,39 @@ fn Text(
 ) -> Element {
     let i18n = use_context::<I18n>();
     let form = use_context::<Form>();
-    let mut is_open = use_signal(|| is_required);
-    // Pointing out what is missing has to show the field.
-    let is_open_now = is_open() || (is_required && (form.is_checked)());
-    let arrow = if is_open_now {
+    let mut open = form.open_description;
+    let is_open = open.read().as_ref() == Some(&id);
+    let is_filled = !text.trim().is_empty();
+    let arrow = if is_open {
         "size-5 rotate-90"
     } else {
         "size-5"
     };
+    let missing = if (form.is_checked)() {
+        "badge badge-danger"
+    } else {
+        "badge badge-warning"
+    };
+    let toggle = {
+        let id = id.clone();
+        move |_| {
+            // A long text above this one may close.
+            browser::keep_in_place(&format!("{id}-toggle"));
+            open.set((!is_open).then(|| id.clone()));
+        }
+    };
 
     rsx! {
-        div { class: "card",
-            div { class: "card-header",
+        div { class: "accordion-item",
+            div { class: "accordion-header",
                 h3 { class: "flex-1 min-w-0",
                     button {
+                        id: "{id}-toggle",
                         r#type: "button",
-                        class: "flex items-center gap-2 w-full min-h-(--size) text-left font-semibold",
-                        "aria-expanded": "{is_open_now}",
+                        class: "accordion-toggle",
+                        "aria-expanded": "{is_open}",
                         "aria-controls": "{id}-area",
-                        onclick: move |_| is_open.set(!is_open_now),
+                        onclick: toggle,
                         Glyph {
                             icon: Icon::ChevronRight,
                             class: arrow,
@@ -195,21 +210,26 @@ fn Text(
                         span {
                             "{name}"
                             if is_required {
-                                span { class: "field-required", title: i18n.t("relmo.required"), "aria-hidden": "true", " *" }
+                                span { class: "field-required", title: i18n.t("relmo.required"), "aria-hidden": "true", "\u{a0}*" }
                             }
                         }
-                        if !text.trim().is_empty() {
+                        if is_filled {
                             span { class: "text-brand",
                                 Glyph { icon: Icon::Check, class: "size-4" }
                                 span { class: "sr-only", {i18n.t("relmo.filled")} }
+                            }
+                        } else if is_required && !is_open {
+                            span { class: missing,
+                                Glyph { icon: Icon::Warning, class: "size-4" }
+                                {i18n.t("relmo.entry.incomplete")}
                             }
                         }
                     }
                 }
                 HelpButton { section: help, about: name.clone() }
             }
-            div { id: "{id}-area", class: "px-3 pb-3", hidden: !is_open_now,
-                if is_open_now {
+            div { id: "{id}-area", class: "px-3 pb-3", hidden: !is_open,
+                if is_open {
                     TextArea {
                         id: "{id}",
                         label: name,

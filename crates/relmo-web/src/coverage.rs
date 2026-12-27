@@ -13,7 +13,8 @@ use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::map_dialog::MapDialog;
 use crate::ui::{
-    Assistant, BUTTON, ICON_BUTTON, Input, Section, Select, TextArea, TextField, message,
+    AddButton, Assistant, BUTTON, Entries, ICON_BUTTON, Input, LONG_LIST, Section, Select,
+    TextArea, TextField, message,
 };
 
 #[component]
@@ -24,7 +25,7 @@ pub fn Coverages(config: ClientConfig) -> Element {
     let mut entries = form.coverages;
     let mut on_map = use_signal(|| None::<u32>);
 
-    let add = move |_| {
+    let add = move |()| {
         let last = entries
             .peek()
             .iter()
@@ -38,11 +39,28 @@ pub fn Coverages(config: ClientConfig) -> Element {
         assistant.focus(format!("coverage-{id}-map"));
     };
 
-    rsx! {
-        Section { id: "coverage", title: i18n.t("coverage.title"), help: "help-stc-fg",
-            if entries.read().is_empty() {
-                p { class: "empty", {i18n.t("relmo.empty.coverage")} }
+    let count = entries.read().len();
+    let button = |id: Option<&'static str>| {
+        rsx! {
+            AddButton {
+                id,
+                text: i18n.t("relmo.add.coverage"),
+                label: i18n.t("relmo.map.add"),
+                onclick: add,
             }
+        }
+    };
+
+    rsx! {
+        Section {
+            id: "coverage",
+            title: i18n.t("coverage.title"),
+            help: "help-stc-fg",
+            meta: rsx! {
+                Entries { count }
+            },
+            actions: button(Some("coverage-add")),
+            is_empty: count == 0,
             ol { class: "flex flex-col gap-2", role: "list",
                 for (index , entry) in entries.read().iter().cloned().enumerate() {
                     CoverageCard {
@@ -59,9 +77,8 @@ pub fn Coverages(config: ClientConfig) -> Element {
                     }
                 }
             }
-            button { id: "coverage-add", r#type: "button", class: "{BUTTON} mt-2.5", onclick: add,
-                Glyph { icon: Icon::Plus }
-                {i18n.t("relmo.map.add")}
+            if count >= LONG_LIST {
+                div { class: "list-end", {button(None)} }
             }
         }
         if let Some(id) = on_map() {

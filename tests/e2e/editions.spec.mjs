@@ -5,6 +5,7 @@ import {
   expectNoSidewaysScrolling,
   field,
   fillRequired,
+  keywords,
   load,
   open,
   reference,
@@ -200,7 +201,7 @@ test.describe("MSL", () => {
     await expect(input).toBeFocused();
     await input.fill("breccia");
     await suggestions(page).first().click();
-    await expect(section(page, VOCABULARIES).locator(".tag")).toHaveText(["Material › sedimentary rock › breccia"]);
+    await expect(keywords(section(page, VOCABULARIES), "Material › sedimentary rock")).toHaveText(["breccia"]);
     await save(page);
   });
 
@@ -243,9 +244,8 @@ test.describe("MSL", () => {
     await dialog.getByRole("button", { name: "Apply" }).click();
 
     await expect(chosen(page)).toHaveText(/^Tectonics Modelling LaboratoryItaly/);
-    await expect(section(page, VOCABULARIES).locator(".tag")).toHaveText([
-      "Rock and melt physics › Measured property › friction - controlled slip rate › cohesion",
-    ]);
+    const path = "Rock and melt physics › Measured property › friction - controlled slip rate";
+    await expect(keywords(section(page, VOCABULARIES), path)).toHaveText(["cohesion"]);
     await expect(freeKeywords(page)).toHaveText(["basalt", ...DEFAULTS]);
     // The field stays filled, so everybody can see where the metadata come from.
     await expect(source).toHaveValue("10.5880/fidgeo.2024.048");
@@ -276,11 +276,9 @@ test.describe("MSL", () => {
     await page.getByLabel("Search the vocabulary").fill("breccia");
     await general.getByRole("treeitem", { name: "breccia", exact: true }).first().click();
     await page.getByRole("button", { name: "Done" }).click();
-    const tags = section(page, VOCABULARIES).locator(".tag");
-    await expect(tags).toHaveText([
-      "Analogue modelling of geological processes › Modeled structure",
-      "Material › sedimentary rock › breccia",
-    ]);
+    const vocabularies = section(page, VOCABULARIES);
+    await expect(keywords(vocabularies, "Analogue modelling of geological processes")).toHaveText(["Modeled structure"]);
+    await expect(keywords(vocabularies, "Material › sedimentary rock")).toHaveText(["breccia"]);
 
     const { text } = await save(page);
     expect(text).toContain('valueURI="https://epos-msl.uu.nl/voc/materials/1.4/sedimentary_rock-breccia"');
@@ -289,8 +287,8 @@ test.describe("MSL", () => {
   test("keywords keep the version of their vocabulary", async ({ page }) => {
     await open(page);
     await loadLaboratories(page, (file) => file.replaceAll("geologicalage/1.3/", "geologicalage/1.1/"));
-    const tags = section(page, VOCABULARIES).locator(".tag");
-    await expect(tags).toHaveText(["Geological age › present-day"]);
+    const tags = keywords(section(page, VOCABULARIES), "Geological age");
+    await expect(tags).toHaveText(["present-day"]);
     await page.getByRole("button", { name: `Open Thesaurus: ${VOCABULARIES}` }).click();
     // Nobody should choose the same concept twice.
     await page.getByLabel("Search the vocabulary").fill("present-day");
@@ -308,8 +306,8 @@ test.describe("MSL", () => {
         .replaceAll("geologicalage/1.3/", "geologicalage/1.1/")
         .replace("Geological age &gt; present-day", "present-day"),
     );
-    const tags = section(page, VOCABULARIES).locator(".tag");
-    await expect(tags).toHaveText(["Geological age › present-day"]);
+    const tags = keywords(section(page, VOCABULARIES), "Geological age");
+    await expect(tags).toHaveText(["present-day"]);
     await field(page, VOCABULARIES).fill("present-day");
     const suggestion = suggestions(page).filter({ hasText: /^Geological age › present-day$/ });
     await expect(suggestion).toHaveAttribute("aria-selected", "true");

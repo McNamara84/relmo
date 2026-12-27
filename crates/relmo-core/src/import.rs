@@ -19,7 +19,7 @@ use crate::dataset::{
     Keyword, Laboratory, License, Party, Person, Reachability, RelatedWork, Title,
 };
 use crate::export::{DOI_PLACEHOLDER, TIME_ZONES};
-use crate::gravity::{self, FileFormat, GravityModel};
+use crate::gravity::{self, FileFormat};
 use crate::ror;
 use crate::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
@@ -80,7 +80,7 @@ impl Import {
     /// Fits anything into the edition for models of the gravity field.
     pub fn for_gravity_models(mut self) -> Self {
         let dataset = &mut self.dataset;
-        let model = dataset.gravity.get_or_insert_with(GravityModel::new);
+        let model = dataset.gravity.get_or_insert_default();
         // Without a description of the model, its format is among those of DataCite.
         if let Some(formats) = (self.left_out.iter_mut()).find(|it| it.detail == Detail::Formats) {
             formats.values.retain(|value| {

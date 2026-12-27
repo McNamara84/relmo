@@ -553,13 +553,11 @@
             "moveEntryUp": "Déplacer l’entrée vers le haut",
             "moveEntryDown": "Déplacer l’entrée vers le bas"
         },
-        "empty": {
-            "authors": "Aucun auteur pour l’instant. Ajoutez la première personne ou institution.",
-            "coverage": "Aucune couverture pour l’instant.",
-            "contributors": "Aucun contributeur pour l’instant.",
-            "relatedWork": "Aucun travail associé pour l’instant.",
-            "funding": "Aucun financement pour l’instant.",
-            "dataSources": "Aucune source de données pour l’instant."
+        "add": {
+            "coverage": "Couverture",
+            "funding": "Financement",
+            "relatedWork": "Travail connexe",
+            "dataSource": "Source de données"
         },
         "coverage": {
             "timeInvalid": "Veuillez indiquer une heure valide. L'heure de début et l'heure de fin vont ensemble.",

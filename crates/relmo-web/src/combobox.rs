@@ -351,35 +351,53 @@ fn LineGroup(name: String, children: Element) -> Element {
 pub struct Tag {
     /// Tells tags with the same text apart.
     pub key: String,
-    /// Where the entry stands in its list, in front of the text.
+    /// The way to the entry in its list. Tags with the same one stand together.
     pub path: String,
     pub text: String,
 }
 
+/// Everything that was chosen, with the way to it only once for all that have the same.
 #[component]
 pub fn Tags(tags: Vec<Tag>, onremove: EventHandler<usize>) -> Element {
-    let i18n = use_context::<I18n>();
-    if tags.is_empty() {
-        return rsx! {};
+    let mut groups: Vec<(String, Vec<(usize, Tag)>)> = Vec::new();
+    for (index, tag) in tags.into_iter().enumerate() {
+        match groups.iter_mut().find(|(path, _)| *path == tag.path) {
+            Some((_, group)) => group.push((index, tag)),
+            None => groups.push((tag.path.clone(), vec![(index, tag)])),
+        }
     }
     rsx! {
-        ul { class: "tags", role: "list",
-            for (index , tag) in tags.into_iter().enumerate() {
-                li { key: "{tag.key}", class: "tag",
-                    span { class: "min-w-0 break-words",
-                        if !tag.path.is_empty() {
-                            span { class: "tag-path", "{tag.path} " }
-                        }
-                        span { "{tag.text}" }
-                    }
-                    button {
-                        r#type: "button",
-                        class: "tag-remove",
-                        "aria-label": i18n.fill("relmo.tree.remove", &[("name", &tag.text)]),
-                        onclick: move |_| onremove.call(index),
-                        Glyph { icon: Icon::Close, class: "size-4" }
+        for (path , tags) in groups {
+            div { key: "{path}", class: "tag-group",
+                if !path.is_empty() {
+                    // Names the list.
+                    span { class: "tag-path", "aria-hidden": "true", "{path}" }
+                }
+                ul { class: "tags", role: "list", "aria-label": (!path.is_empty()).then(|| path.clone()),
+                    for (index , tag) in tags {
+                        TagItem { key: "{tag.key}", tag, onremove: move |()| onremove.call(index) }
                     }
                 }
+            }
+        }
+    }
+}
+
+#[component]
+fn TagItem(tag: Tag, onremove: EventHandler<()>) -> Element {
+    let i18n = use_context::<I18n>();
+    let Tag { path, text, .. } = tag;
+    // Some words are in more than one place.
+    let title = (!path.is_empty()).then(|| format!("{path} › {text}"));
+    rsx! {
+        li { class: "tag", title,
+            span { class: "min-w-0 break-words", "{text}" }
+            button {
+                r#type: "button",
+                class: "tag-remove",
+                "aria-label": i18n.fill("relmo.tree.remove", &[("name", &text)]),
+                onclick: move |_| onremove.call(()),
+                Glyph { icon: Icon::Close, class: "size-4" }
             }
         }
     }

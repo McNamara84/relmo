@@ -553,13 +553,11 @@
             "moveEntryUp": "Eintrag nach oben",
             "moveEntryDown": "Eintrag nach unten"
         },
-        "empty": {
-            "authors": "Noch keine Autorinnen und Autoren. Fügen Sie die erste Person oder Institution hinzu.",
-            "coverage": "Noch keine Abdeckung eingetragen.",
-            "contributors": "Noch keine Beitragenden.",
-            "relatedWork": "Noch keine verwandten Werke.",
-            "funding": "Noch keine Förderung eingetragen.",
-            "dataSources": "Noch keine Datenquellen."
+        "add": {
+            "coverage": "Abdeckung",
+            "funding": "Förderung",
+            "relatedWork": "Verwandtes Werk",
+            "dataSource": "Datenquelle"
         },
         "coverage": {
             "timeInvalid": "Bitte geben Sie eine gültige Uhrzeit an. Startzeit und Endzeit gehören zusammen.",

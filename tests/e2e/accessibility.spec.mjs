@@ -22,7 +22,7 @@ async function fillForm(page, t = texts("en")) {
   await authors.getByLabel(t("contactPersons.email")).fill("wrong");
   await field(authors, t("authors.affiliations")).fill("GFZ");
   await page.locator("#contributors").getByRole("button", { name: t("contributors.addPerson") }).click();
-  await page.locator("#related-add").click();
+  for (const list of ["related", "coverage", "funding"]) await page.locator(`#${list}-add`).click();
   await page.locator("#title-add").click();
   await page.locator("#free-keyword").fill("seismology, a longer keyword that needs a lot of space,");
   await field(page, t("relmo.map.latMin")).fill("91");
@@ -71,6 +71,7 @@ for (const theme of ["light", "dark"]) {
       test.slow();
       await open(page);
       await page.locator("#authors").getByRole("button", { name: "Add person" }).click();
+      await page.locator("#coverage-add").click();
       for (const [name, click, content] of dialogs) {
         await test.step(name, async () => {
           await click(page);
@@ -147,6 +148,7 @@ for (const language of ["en", "de", "fr"]) {
 
     test("fields next to each other stay in line", async ({ page }) => {
       await open(page);
+      for (const list of ["coverage", "funding"]) await page.locator(`#${list}-add`).click();
       await page.locator("#version").fill("wrong");
       await page.locator("#year").fill("26");
       await page.locator("#year").blur();

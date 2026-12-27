@@ -1,4 +1,4 @@
-import { expect, open, section, suggestions, test } from "./helpers.mjs";
+import { expect, keywords, open, section, suggestions, test } from "./helpers.mjs";
 
 /** A real vocabulary with thousands of concepts, in the form that ERNIE uses. */
 const VOCABULARY = new URL("../../data/thesauri/msl-vocabularies.json", import.meta.url).pathname;
@@ -37,12 +37,27 @@ test("browsing with mouse or finger", async ({ page }) => {
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("button", { name: "Open Thesaurus: GCMD Science Keywords" })).toBeFocused();
-  await expect(tags(page)).toHaveText([
-    "Material › sedimentary rock › breccia",
-    "Material › sedimentary rock",
-  ]);
+  const chosen = section(page, "Thesauri Keywords");
+  await expect(keywords(chosen, "Material › sedimentary rock")).toHaveText(["breccia"]);
+  await expect(keywords(chosen, "Material")).toHaveText(["sedimentary rock"]);
   await page.getByRole("button", { name: "Remove breccia" }).click();
   await expect(tags(page)).toHaveCount(1);
+});
+
+test("keywords with the same path stand together", async ({ page }) => {
+  await item(page, "Material").click();
+  await item(page, "sedimentary rock").click();
+  await item(page, "breccia").click();
+  await item(page, "sedimentary rock").locator(".tree-box").click();
+  await item(page, "conglomerate").click();
+  await page.getByRole("button", { name: "Done" }).click();
+  const rocks = keywords(section(page, "Thesauri Keywords"), "Material › sedimentary rock");
+  await expect(rocks).toHaveText(["breccia", "conglomerate"]);
+  await expect(tags(page)).toHaveText(["breccia", "conglomerate", "sedimentary rock"]);
+  await expect(rocks.first()).toHaveAttribute("title", "Material › sedimentary rock › breccia");
+  // They were not chosen in this order, but the right one goes.
+  await page.getByRole("button", { name: "Remove conglomerate" }).click();
+  await expect(tags(page)).toHaveText(["breccia", "sedimentary rock"]);
 });
 
 test("browsing with the keyboard", async ({ page }) => {

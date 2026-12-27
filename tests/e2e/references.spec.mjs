@@ -142,6 +142,7 @@ test("related works can be sorted and removed", async ({ page }) => {
 
 test("a funder from the list has an identifier, another one does not", async ({ page }) => {
   const funding = section(page, "Funding Reference");
+  await funding.getByRole("button", { name: "Add funding" }).click();
   const funder = funding.getByRole("combobox", { name: "Funder" });
   await funder.fill("forschungs");
   await suggestions(page).filter({ hasText: /Deutsche Forschungsgemeinschaft/ }).click();
@@ -170,6 +171,8 @@ test("the list of funders is only loaded when it is needed", async ({ page }) =>
   await page.reload();
   await expect(page.locator("#funding")).toBeVisible();
   expect(requests).toBe(0);
+  // This leads to the field of the funder.
+  await page.getByRole("button", { name: "Add funding" }).click();
   const funder = section(page, "Funding Reference").getByRole("combobox", { name: "Funder" });
   await funder.fill("found");
   await expect(suggestions(page)).toHaveCount(1);
@@ -179,6 +182,7 @@ test("the list of funders is only loaded when it is needed", async ({ page }) =>
 
 test("times need a time zone, dates alone do not", async ({ page }) => {
   const coverage = section(page, "Spatial and Temporal Coverages");
+  await coverage.getByRole("button", { name: "Add coverage" }).click();
   const zone = field(coverage, "Timezone");
   await field(coverage, "Start date").fill("2025-07-01");
   await field(coverage, "End date").fill("2025-12-01");

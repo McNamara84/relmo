@@ -186,18 +186,72 @@ pub fn Section(
     title: String,
     #[props(default)] help: Option<&'static str>,
     meta: Option<Element>,
+    /// Buttons that add something to the section.
+    actions: Option<Element>,
+    /// Whether there is nothing to show yet. The section is a single line then.
+    #[props(default)]
+    is_empty: bool,
     children: Element,
 ) -> Element {
     rsx! {
         section { class: "section", "aria-labelledby": "{id}-title", id,
             header { class: "section-header",
-                h2 { id: "{id}-title", class: "section-title", "{title}" }
-                {meta}
+                div { class: "section-heading",
+                    h2 { id: "{id}-title", class: "section-title", "{title}" }
+                    {meta}
+                }
+                if let Some(actions) = actions {
+                    div { class: "section-actions", {actions} }
+                }
                 if let Some(section) = help {
                     HelpButton { section, about: title }
                 }
             }
-            div { class: "section-body", {children} }
+            if !is_empty {
+                div { class: "section-body", {children} }
+            }
+        }
+    }
+}
+
+/// How many entries a list has, next to its heading.
+#[component]
+pub fn Entries(count: usize) -> Element {
+    let i18n = use_context::<I18n>();
+    let entries = i18n.count(count, "authors.entrySingular", "authors.entryPlural");
+    rsx! {
+        span { class: "badge", "{entries}" }
+    }
+}
+
+/// From this length on, a list has its buttons at the end as well. Otherwise the way back to
+/// the heading would be long.
+pub const LONG_LIST: usize = 3;
+
+/// Adds an entry to a list. The plus sign and the name of the entry say enough next to the
+/// heading.
+#[component]
+pub fn AddButton(
+    #[props(default)] id: Option<&'static str>,
+    #[props(default = Icon::Plus)] icon: Icon,
+    /// What it adds.
+    text: String,
+    /// The same as a request, for screen readers.
+    label: String,
+    #[props(default)] described_by: Option<String>,
+    onclick: EventHandler<()>,
+) -> Element {
+    rsx! {
+        button {
+            id,
+            r#type: "button",
+            class: BUTTON,
+            "aria-label": "{label}",
+            "aria-describedby": described_by,
+            title: "{label}",
+            onclick: move |_| onclick.call(()),
+            Glyph { icon }
+            "{text}"
         }
     }
 }

@@ -12,6 +12,8 @@ test("a list leads to everything that is missing", async ({ page }) => {
   await page.getByRole("button", { name: "Edit author entry: Sample" }).click();
   await page.getByRole("button", { name: "Add related work" }).click();
   await field(page, "Identifier").fill("https://example.org/article");
+  // The list has to open the abstract again.
+  await page.getByRole("button", { name: "Methods", exact: true }).click();
   await submit(page);
   const list = page.getByRole("dialog", { name: "Submission not possible" });
   for (const name of ["Publication Year", "Resource Type", "Title", "License", "Contact person", "Abstract", "Relation"]) {

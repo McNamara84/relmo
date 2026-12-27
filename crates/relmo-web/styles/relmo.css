@@ -398,14 +398,65 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: 0.6rem 1rem 0;
+  }
+
+  .section-heading {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.25rem 0.75rem;
-    padding: 0.6rem 3.25rem 0 1rem;
+    padding-right: 2.25rem;
+  }
+
+  /* A section without entries is a single line. */
+  .section-header:last-child {
+    padding-bottom: 0.6rem;
+  }
+
+  .section-actions,
+  .list-end {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* On phones the buttons get their own row, and the help stays next to the title. */
+  .section-actions {
+    flex-basis: 100%;
+  }
+
+  .list-end {
+    margin-top: 0.6rem;
   }
 
   .section-header > .help-button {
     position: absolute;
     top: 0.65rem;
     right: 1rem;
+  }
+
+  @media (width >= 40rem) {
+    .section-header {
+      flex-wrap: nowrap;
+    }
+
+    .section-heading {
+      padding-right: 0;
+    }
+
+    .section-actions {
+      flex: none;
+    }
+
+    /* It stays the frame for the larger area that a finger can hit. */
+    .section-header > .help-button {
+      position: relative;
+      top: auto;
+      right: auto;
+    }
   }
 
   .section-title {
@@ -487,6 +538,36 @@
     .card-actions {
       flex: none;
     }
+  }
+
+  /* Texts of which only one is open. */
+  .accordion {
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--raised);
+  }
+
+  .accordion-item + .accordion-item {
+    border-top: 1px solid var(--line);
+  }
+
+  .accordion-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .accordion-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--size);
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    text-align: left;
   }
 
   .avatar {
@@ -891,6 +972,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .tag-group {
     margin-top: 0.5rem;
   }
 
@@ -905,8 +990,12 @@
   }
 
   .tag-path {
+    display: block;
+    margin-bottom: 0.2rem;
     color: var(--muted);
     font-size: 0.875rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   .tag-remove {
