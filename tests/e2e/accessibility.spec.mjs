@@ -145,6 +145,29 @@ for (const language of ["en", "de", "fr"]) {
       }
     });
 
+    test("fields next to each other stay in line", async ({ page }) => {
+      await open(page);
+      await page.locator("#version").fill("wrong");
+      await page.locator("#year").fill("26");
+      await page.locator("#year").blur();
+      for (const width of [375, 800, 1100, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const rows = await page.evaluate(() => {
+          const rows = {};
+          for (const field of document.querySelectorAll(".fields > .field")) {
+            const input = field.querySelector("input, select, textarea");
+            const list = (rows[Math.round(field.getBoundingClientRect().top)] ??= []);
+            list.push(input.getBoundingClientRect().top);
+          }
+          return Object.values(rows);
+        });
+        expect(rows.some((inputs) => inputs.length > 1)).toBe(true);
+        for (const inputs of rows) {
+          expect(Math.max(...inputs) - Math.min(...inputs), `${width} px: ${inputs}`).toBeLessThan(1);
+        }
+      }
+    });
+
     test("the guide needs no sideways scrolling", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto("guide");

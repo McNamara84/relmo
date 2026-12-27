@@ -12,7 +12,7 @@ use crate::help::HelpButton;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::people::Entry;
-use crate::ui::{Assistant, BUTTON, ICON_BUTTON, described_by};
+use crate::ui::{Assistant, BUTTON, ErrorText, ICON_BUTTON, described_by};
 
 /// Long enough for `EU` or `TU`. The server does not answer to less.
 const SHORTEST_SEARCH: usize = 2;
@@ -163,104 +163,106 @@ pub fn Affiliations(here: Entry, affiliations: Vec<Affiliation>) -> Element {
     let count = affiliations.len();
 
     rsx! {
-        div { class: "field sm:col-span-2",
+        div { class: "field",
             div { class: "field-head",
                 label { r#for: "{id}", class: "field-label", {i18n.t("affiliations.title")} }
                 HelpButton { section: "help-author-affiliation", about: i18n.t("affiliations.title") }
             }
-            if count > 0 {
-                ol { class: "mb-2 flex flex-col gap-2", role: "list",
-                    for (index , affiliation) in affiliations.into_iter().enumerate() {
-                        Line {
-                            key: "{index}-{affiliation.name}",
-                            here,
-                            index,
-                            count,
-                            affiliation: affiliation.clone(),
-                            onedit: {
-                                let id = id.clone();
-                                move |()| {
-                                    edited.set(Some(index));
-                                    write(affiliation.name.clone());
-                                    assistant.focus(id.clone());
-                                }
+            // Next to each other, if there is enough space.
+            div { class: "flex flex-wrap items-start gap-2",
+                if count > 0 {
+                    ol { class: "affiliations", role: "list",
+                        for (index , affiliation) in affiliations.into_iter().enumerate() {
+                            Line {
+                                key: "{index}-{affiliation.name}",
+                                here,
+                                index,
+                                count,
+                                affiliation: affiliation.clone(),
+                                onedit: {
+                                    let id = id.clone();
+                                    move |()| {
+                                        edited.set(Some(index));
+                                        write(affiliation.name.clone());
+                                        assistant.focus(id.clone());
+                                    }
+                                },
+                                onremove: {
+                                    let id = id.clone();
+                                    move |()| {
+                                        here.edit(|entry| {
+                                            entry.affiliations.remove(index);
+                                        });
+                                        edited.set(None);
+                                        assistant.focus(id.clone());
+                                    }
+                                },
+                            }
+                        }
+                    }
+                }
+                div { class: "flex flex-wrap gap-2 grow basis-72",
+                    div { class: "flex-1 min-w-0",
+                        Combobox {
+                            id: "{id}",
+                            label: i18n.t("affiliations.title"),
+                            has_label: true,
+                            value: value.clone(),
+                            suggestions: suggestions.collect::<Vec<_>>(),
+                            status: search.read().status(i18n),
+                            placeholder: i18n.t("affiliations.searchPlaceholder"),
+                            is_invalid: is_pending,
+                            described_by: described_by(&id, is_pending, false),
+                            oninput: move |text| {
+                                has_left.set(false);
+                                write(text);
                             },
-                            onremove: {
-                                let id = id.clone();
-                                move |()| {
-                                    here.edit(|entry| {
-                                        entry.affiliations.remove(index);
-                                    });
-                                    edited.set(None);
-                                    assistant.focus(id.clone());
+                            onchoose: {
+                                let mut add = add.clone();
+                                move |index: usize| add(found[index].clone())
+                            },
+                            onenter: {
+                                let mut add_text = add_text.clone();
+                                let value = value.clone();
+                                move |()| add_text(value.clone())
+                            },
+                            onleave: move |()| async move {
+                                crate::browser::pointer_released().await;
+                                if let Ok(mut has_left) = has_left.try_write() {
+                                    *has_left = true;
                                 }
                             },
                         }
                     }
-                }
-            }
-            div { class: "flex flex-wrap gap-2",
-                div { class: "flex-1 min-w-60",
-                    Combobox {
-                        id: "{id}",
-                        label: i18n.t("affiliations.title"),
-                        has_label: true,
-                        value: value.clone(),
-                        suggestions: suggestions.collect::<Vec<_>>(),
-                        status: search.read().status(i18n),
-                        placeholder: i18n.t("affiliations.searchPlaceholder"),
-                        is_invalid: is_pending,
-                        described_by: described_by(&id, is_pending, false),
-                        oninput: move |text| {
-                            has_left.set(false);
-                            write(text);
-                        },
-                        onchoose: {
-                            let mut add = add.clone();
-                            move |index: usize| add(found[index].clone())
-                        },
-                        onenter: {
-                            let mut add_text = add_text.clone();
-                            let value = value.clone();
-                            move |()| add_text(value.clone())
-                        },
-                        onleave: move |()| async move {
-                            crate::browser::pointer_released().await;
-                            if let Ok(mut has_left) = has_left.try_write() {
-                                *has_left = true;
-                            }
-                        },
-                    }
-                }
-                if !value.trim().is_empty() {
-                    button {
-                        r#type: "button",
-                        class: BUTTON,
-                        onclick: move |_| add_text(value.clone()),
-                        Glyph { icon: Icon::Plus }
-                        {i18n.t("affiliations.addFreeText")}
-                    }
-                    button {
-                        r#type: "button",
-                        class: ICON_BUTTON,
-                        "aria-label": i18n.t("affiliations.discard"),
-                        title: i18n.t("affiliations.discard"),
-                        onclick: {
-                            let id = id.clone();
-                            move |_| {
-                                edited.set(None);
-                                write(String::new());
-                                assistant.focus(id.clone());
-                            }
-                        },
-                        Glyph { icon: Icon::Close }
+                    if !value.trim().is_empty() {
+                        button {
+                            r#type: "button",
+                            class: BUTTON,
+                            onclick: move |_| add_text(value.clone()),
+                            Glyph { icon: Icon::Plus }
+                            {i18n.t("affiliations.addFreeText")}
+                        }
+                        button {
+                            r#type: "button",
+                            class: ICON_BUTTON,
+                            "aria-label": i18n.t("affiliations.discard"),
+                            title: i18n.t("affiliations.discard"),
+                            onclick: {
+                                let id = id.clone();
+                                move |_| {
+                                    edited.set(None);
+                                    write(String::new());
+                                    assistant.focus(id.clone());
+                                }
+                            },
+                            Glyph { icon: Icon::Close }
+                        }
                     }
                 }
             }
-            if is_pending {
-                p { id: "{id}-error", class: "field-error",
-                    Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
-                    span { {i18n.t("affiliations.pending")} }
+            div { class: "field-notes",
+                if is_pending {
+                    ErrorText { id: "{id}", text: i18n.t("affiliations.pending") }
                 }
             }
         }
@@ -293,11 +295,11 @@ fn Line(
     let label = |key: &str| format!("{}: {name}", i18n.t(key));
     rsx! {
         li { class: "affiliation",
-            span { class: "min-w-0 flex-1 break-words",
-                "{name}"
+            span { class: "min-w-0 grow basis-40 py-1 break-words",
+                span { class: "mr-2", "{name}" }
                 if !ror.is_empty() {
                     a {
-                        class: "link block text-sm",
+                        class: "link inline-block text-sm",
                         href: "https://ror.org/{ror}",
                         target: "_blank",
                         rel: "noopener noreferrer",
@@ -306,7 +308,7 @@ fn Line(
                     }
                 }
             }
-            span { class: "flex",
+            span { class: "flex ml-auto",
                 if count > 1 {
                     button {
                         id: button("up", index),

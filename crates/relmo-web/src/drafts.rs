@@ -60,6 +60,9 @@ pub struct Drafts {
     /// When the oldest change was made that is not saved yet, in milliseconds since 1970.
     waits_since: Signal<Option<f64>>,
     is_saving: Signal<bool>,
+    /// Whether the browser has its number and we know about earlier drafts. A draft that is
+    /// saved before could belong to another number.
+    has_looked: Signal<bool>,
     /// A draft from an earlier visit, as long as nobody has decided about it.
     offer: Signal<Option<Found>>,
 }
@@ -76,6 +79,7 @@ impl Drafts {
             timer: Signal::default(),
             waits_since: Signal::default(),
             is_saving: Signal::default(),
+            has_looked: Signal::default(),
             offer: Signal::default(),
         });
         use_effect(move || drafts.compare(&form.draft()));
@@ -128,6 +132,7 @@ impl Drafts {
                 None => browser::store(self.key(), None),
             },
         }
+        self.has_looked.set(true);
     }
 
     /// Whether the only news is the license that the form has chosen on its own. That alone
@@ -197,7 +202,7 @@ impl Drafts {
     }
 
     async fn wait(self) {
-        while *self.is_saving.peek() {
+        while *self.is_saving.peek() || !*self.has_looked.peek() {
             TimeoutFuture::new(PATIENCE).await;
         }
     }

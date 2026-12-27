@@ -105,14 +105,13 @@
         }
     },
     "resourceInfo": {
-        "introduction": "Veuillez indiquer ici les métadonnées générales des données",
         "sourceDoi": "Réutiliser les métadonnées d'un DOI existant pour accélérer la saisie",
         "prefillFromDoi": "Importer les métadonnées d'un DOI existant",
         "sourceDoiInvalid": "Saisissez un DOI valide pour importer les métadonnées.",
         "sourceDoiNotFound": "Aucun enregistrement DataCite public n'a été trouvé pour ce DOI.",
         "sourceDoiLookupFailed": "DataCite est inaccessible. Veuillez réessayer.",
         "editDoi": "Modifier le DOI de la soumission",
-        "newDoiNotice": "GFZ Data Services enregistrera un nouveau DOI.",
+        "newDoiNotice": "Un nouveau DOI sera enregistré.",
         "invalidSubmissionDoi": "Saisissez un DOI valide ou videz le champ pour en demander un nouveau.",
         "externalDoiBlocked": "Seul un DOI existant commençant par 10.5880 peut être réutilisé. Supprimez ce DOI pour en demander un nouveau.",
         "verifyingDoi": "Vérification de ce DOI avec DataCite…",
@@ -127,14 +126,14 @@
         "doi": "DOI",
         "doiValid": "Le format du DOI est valide.",
         "doiInvalid": "Veuillez utiliser le format 10.ORGANISATION/ID (ex.: 10.57757/IUGG23-3081) ou laisser vide.",
-        "publicationYear": "Année de publication (AAAA)",
+        "publicationYear": "Année de publication",
         "yearPlaceholder": "AAAA",
         "publicationYearInvalid": "Veuillez saisir une année valide entre 1901-2155 (4 chiffres au format AAAA).",
         "resourceType": "Type de ressource",
         "version": "Version",
-        "versionHint": "Facultatif : majeure.mineure, par exemple 1.4 ou 12.3.",
+        "versionHint": "Facultatif, p. ex. 1.4",
         "versionInvalid": "Saisissez la version au format majeure.mineure, par exemple 1.4 ou 12.3, ou laissez ce champ vide.",
-        "datasetLanguage": "Langue du jeu de données",
+        "datasetLanguage": "Langue",
         "resourceTitle": "Titre",
         "resourceTitleInvalid": "Veuillez fournir un titre descriptif (qui ne répète pas le titre de l'article, mais qui décrit les données).",
         "titleType": "Type de titre"
@@ -259,7 +258,7 @@
         "thesaurus": {
             "title": "Thésaurus",
             "name": "Mots-clés des thésaurus",
-            "label": "Ouvrez le thésaurus pour choisir des mots-clés ou commencez à taper...",
+            "label": "Tapez pour chercher...",
             "unavailable": "Les données du thésaurus ne sont actuellement pas disponibles.",
             "button": "Ouvrir le thésaurus"
         },
@@ -282,7 +281,7 @@
         "title": "Dates",
         "created": "Date de création",
         "dateInvalid": "Veuillez saisir une date valide entre 01.01.1900 et 31.12.2100 !",
-        "embargoUntil": "Embargo jusqu'au (uniquement après accord préalable)",
+        "embargoUntil": "Embargo jusqu'au",
         "embargoDateError": "La date d'embargo doit être postérieure ou égale à la date de création."
     },
     "coverage": {

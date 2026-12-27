@@ -19,6 +19,7 @@
           "title": "Different from ELMO",
           "entries": [
             { "text": "Spatial and temporal coverages have a named time zone. The offset from UTC follows from the date, so daylight saving time is right.", "editions": ["all"] },
+            { "text": "The form is shorter: fields are as wide as what goes into them, so short ones share a row. Long titles are shown completely.", "editions": ["all"] },
             { "text": "If something is missing, a list leads to the fields.", "editions": ["all"] },
             { "text": "A file from the standard or the MSL edition shows all its sections, so that nothing in it gets lost. Files for ICGEM can only be loaded in the edition for gravity field models.", "editions": ["all"] },
             { "text": "After loading a file or the metadata of a DOI, a list names the details that the form has no field for or shows in another way, such as a year instead of a day.", "editions": ["all"] },

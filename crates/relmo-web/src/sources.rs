@@ -33,7 +33,7 @@ pub fn DataSources() -> Element {
             if sources.read().is_empty() {
                 p { class: "empty", {i18n.t("relmo.empty.dataSources")} }
             }
-            ol { class: "flex flex-col gap-3", role: "list",
+            ol { class: "flex flex-col gap-2", role: "list",
                 for (index , source) in sources.read().iter().cloned().enumerate() {
                     SourceCard {
                         key: "{source.id}",
@@ -46,7 +46,7 @@ pub fn DataSources() -> Element {
             button {
                 id: "source-add",
                 r#type: "button",
-                class: "{BUTTON} mt-4",
+                class: "{BUTTON} mt-2.5",
                 onclick: move |_| {
                     let id = sources.write().push(DataSource::default());
                     assistant.focus(format!("source-{id}-type"));
@@ -84,7 +84,6 @@ fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
         .map(|it| (it.as_str().to_owned(), type_name(*it)));
 
     let is_satellite = source.kind == SourceType::Satellite;
-    let width = if is_satellite { "sm:col-span-2" } else { "" };
 
     rsx! {
         li { class: "card", role: "listitem", "aria-label": "{title}",
@@ -104,68 +103,69 @@ fn SourceCard(id: u32, position: usize, source: DataSource) -> Element {
                     Glyph { icon: Icon::Trash }
                 }
             }
-            div { class: "p-4 grid gap-4 sm:grid-cols-2",
-                Select {
-                    id: "source-{id}-type",
-                    class: width,
-                    label: i18n.t("dataSources.type"),
-                    help: "help-datasource-type",
-                    value: source.kind.as_str(),
-                    options: types.collect::<Vec<_>>(),
-                    required: true,
-                    // The type of the model has changed after this one was chosen.
-                    finding: error(Mistake::SourceTerrain),
-                    onchange: move |name: String| {
-                        let kind = SourceType::parse(&name).unwrap_or_default();
-                        edit(&|source| {
-                            source.kind = kind;
-                            source.detail = None;
-                        });
-                    },
-                }
-                if is_satellite {
-                    div { class: "sm:col-span-2",
+            div { class: "card-details",
+                div { class: "fields",
+                    Select {
+                        id: "source-{id}-type",
+                        class: "md:col-span-4 lg:col-span-3",
+                        label: i18n.t("dataSources.type"),
+                        help: "help-datasource-type",
+                        value: source.kind.as_str(),
+                        options: types.collect::<Vec<_>>(),
+                        required: true,
+                        // The type of the model has changed after this one was chosen.
+                        finding: error(Mistake::SourceTerrain),
+                        onchange: move |name: String| {
+                            let kind = SourceType::parse(&name).unwrap_or_default();
+                            edit(&|source| {
+                                source.kind = kind;
+                                source.detail = None;
+                            });
+                        },
+                    }
+                    if is_satellite {
                         ThesaurusField {
+                            class: "lg:col-span-9",
                             basket: Basket::Satellites(id),
                             name: i18n.t("relmo.gravity.satellites"),
                             address: PLATFORMS_ADDRESS,
                             placeholder: i18n.t("dataSources.satelliteNameEntry"),
                             error: error(Mistake::SourceSatellites),
                         }
+                    } else {
+                        Select {
+                            id: "source-{id}-detail",
+                            class: "md:col-span-4",
+                            label: i18n.t("dataSources.details"),
+                            help: "help-datasource-details",
+                            value: source.detail.map_or("", SourceDetail::as_str),
+                            options: choices(source.kind.details().iter().map(|it| it.as_str())),
+                            placeholder: i18n.t("general.choose"),
+                            required: true,
+                            error: error(Mistake::SourceDetail),
+                            onchange: move |name: String| edit(&|source| source.detail = SourceDetail::parse(&name)),
+                        }
                     }
-                } else {
-                    Select {
-                        id: "source-{id}-detail",
-                        label: i18n.t("dataSources.details"),
-                        help: "help-datasource-details",
-                        value: source.detail.map_or("", SourceDetail::as_str),
-                        options: choices(source.kind.details().iter().map(|it| it.as_str())),
-                        placeholder: i18n.t("general.choose"),
-                        required: true,
-                        error: error(Mistake::SourceDetail),
-                        onchange: move |name: String| edit(&|source| source.detail = SourceDetail::parse(&name)),
+                    if source.detail == Some(SourceDetail::Isostasy) {
+                        TextField {
+                            id: "source-{id}-depth",
+                            class: "lg:col-span-5",
+                            label: i18n.t("dataSources.compensationDepth"),
+                            value: source.compensation_depth.clone(),
+                            error: error(Mistake::CompensationDepth),
+                            oninput: move |depth: String| edit(&|source| source.compensation_depth.clone_from(&depth)),
+                        }
                     }
-                }
-                if source.detail == Some(SourceDetail::Isostasy) {
-                    TextField {
-                        id: "source-{id}-depth",
-                        class: "sm:col-span-2",
-                        label: i18n.t("dataSources.compensationDepth"),
-                        value: source.compensation_depth.clone(),
-                        error: error(Mistake::CompensationDepth),
-                        oninput: move |depth: String| edit(&|source| source.compensation_depth.clone_from(&depth)),
+                    if source.kind == SourceType::Model {
+                        ModelFields { id, source: source.clone() }
                     }
-                }
-                if source.kind == SourceType::Model {
-                    ModelFields { id, source: source.clone() }
-                }
-                TextArea {
-                    id: "source-{id}-description",
-                    class: "sm:col-span-2",
-                    label: i18n.t("dataSources.description"),
-                    value: source.description.clone(),
-                    rows: 2,
-                    oninput: move |text: String| edit(&|source| source.description.clone_from(&text)),
+                    TextArea {
+                        id: "source-{id}-description",
+                        label: i18n.t("dataSources.description"),
+                        value: source.description.clone(),
+                        rows: 2,
+                        oninput: move |text: String| edit(&|source| source.description.clone_from(&text)),
+                    }
                 }
             }
         }
@@ -199,7 +199,7 @@ fn ModelFields(id: u32, source: DataSource) -> Element {
     rsx! {
         TextField {
             id: "source-{id}-name",
-            class: "sm:col-span-2",
+            class: "lg:col-span-5",
             label: i18n.t("dataSources.modelName"),
             value: source.model_name,
             required: true,
@@ -208,6 +208,7 @@ fn ModelFields(id: u32, source: DataSource) -> Element {
         }
         TextField {
             id: "source-{id}-identifier",
+            class: "md:col-span-5 lg:col-span-9",
             label: i18n.t("dataSources.identifier"),
             help: "help-datasources-identifier",
             value: source.identifier,
@@ -220,22 +221,23 @@ fn ModelFields(id: u32, source: DataSource) -> Element {
                 detection.start(&identifier);
             },
         }
-        div {
-            Select {
-                id: "source-{id}-identifier-type",
-                label: i18n.t("dataSources.identifierType"),
-                help: "help-datasources-identifiertype",
-                value: source.identifier_type.map_or("", IdentifierType::as_str),
-                options: type_choices(&kinds, source.identifier_type),
-                placeholder: i18n.t("general.choose"),
-                required: has_identifier,
-                error: error(Mistake::SourceIdentifierType).filter(|_| !detection.is_running()),
-                onchange: move |name: String| {
-                    detection.stop();
-                    edit(&|source| source.identifier_type = IdentifierType::parse(&name));
-                },
-            }
-            p { class: "field-hint", role: "status", {detection.status(i18n)} }
+        Select {
+            id: "source-{id}-identifier-type",
+            class: "md:col-span-3",
+            label: i18n.t("dataSources.identifierType"),
+            help: "help-datasources-identifiertype",
+            value: source.identifier_type.map_or("", IdentifierType::as_str),
+            options: type_choices(&kinds, source.identifier_type),
+            placeholder: i18n.t("general.choose"),
+            required: has_identifier,
+            error: error(Mistake::SourceIdentifierType).filter(|_| !detection.is_running()),
+            notes: rsx! {
+                p { class: "field-hint", role: "status", {detection.status(i18n)} }
+            },
+            onchange: move |name: String| {
+                detection.stop();
+                edit(&|source| source.identifier_type = IdentifierType::parse(&name));
+            },
         }
     }
 }

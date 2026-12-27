@@ -7,7 +7,7 @@ use crate::browser;
 use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
-use crate::ui::described_by;
+use crate::ui::{ErrorText, described_by};
 
 /// A line in the list.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -116,10 +116,7 @@ pub fn PendingSearch(
     }
     let id = text.id.peek().clone();
     rsx! {
-        p { id: "{id}-error", class: "field-error",
-            Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
-            span { {i18n.fill(message, &[("text", text.read().trim())])} }
-        }
+        ErrorText { id, text: i18n.fill(message, &[("text", text.read().trim())]) }
     }
 }
 
@@ -366,7 +363,7 @@ pub fn Tags(tags: Vec<Tag>, onremove: EventHandler<usize>) -> Element {
         return rsx! {};
     }
     rsx! {
-        ul { class: "flex flex-wrap gap-2", role: "list",
+        ul { class: "tags", role: "list",
             for (index , tag) in tags.into_iter().enumerate() {
                 li { key: "{tag.key}", class: "tag",
                     span { class: "min-w-0 break-words",

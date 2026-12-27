@@ -105,14 +105,13 @@
         }
     },
     "resourceInfo": {
-        "introduction": "Please specify general metadata for the data here",
         "sourceDoi": "Re-use metadata from an existing DOI to speed up the process",
         "prefillFromDoi": "Import metadata from an existing DOI",
         "sourceDoiInvalid": "Enter a valid DOI to load metadata.",
         "sourceDoiNotFound": "No public DataCite record was found for this DOI.",
         "sourceDoiLookupFailed": "DataCite could not be reached. Please try again.",
         "editDoi": "Edit submission DOI",
-        "newDoiNotice": "GFZ Data Services will register a new DOI.",
+        "newDoiNotice": "A new DOI will be registered.",
         "invalidSubmissionDoi": "Enter a valid DOI or clear the field to request a new one.",
         "externalDoiBlocked": "Only an existing 10.5880 DOI can be reused. Remove this DOI to request a new one.",
         "verifyingDoi": "Checking this DOI with DataCite…",
@@ -127,14 +126,14 @@
         "doi": "DOI",
         "doiValid": "The DOI format is valid.",
         "doiInvalid": "Please use the format 10.ORGANISATION/ID (i.e.: 10.57757/IUGG23-3081) or leave empty.",
-        "publicationYear": "Publication Year (YYYY)",
+        "publicationYear": "Publication Year",
         "yearPlaceholder": "YYYY",
         "publicationYearInvalid": "Please provide a valid year ranging from 1901-2155 (4 digits in the format YYYY).",
         "resourceType": "Resource Type",
         "version": "Version",
-        "versionHint": "Optional: major.minor, e.g. 1.4 or 12.3.",
+        "versionHint": "Optional, e.g. 1.4",
         "versionInvalid": "Enter the version as major.minor, e.g. 1.4 or 12.3, or leave this field blank.",
-        "datasetLanguage": "Language of dataset",
+        "datasetLanguage": "Language",
         "resourceTitle": "Title",
         "resourceTitleInvalid": "Please provide a descriptive title (that does not repeat the paper title, but describes the data).",
         "titleType": "Title Type"
@@ -259,7 +258,7 @@
         "thesaurus": {
             "title": "Thesauri",
             "name": "Thesauri Keywords",
-            "label": "Open thesaurus to choose keywords or start typing...",
+            "label": "Type to search...",
             "unavailable": "Thesaurus data currently unavailable.",
             "button": "Open Thesaurus"
         },
@@ -282,7 +281,7 @@
         "title": "Dates",
         "created": "Date created",
         "dateInvalid": "Please enter a valid date between 01.01.1900 and 31.12.2100!",
-        "embargoUntil": "Embargo until (only by arrangement)",
+        "embargoUntil": "Embargo until",
         "embargoDateError": "Embargo date must be after or equal to the creation date when a creation date is provided."
     },
     "coverage": {

@@ -109,7 +109,7 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
             if count == 0 {
                 p { class: "empty", {i18n.t(&format!("relmo.empty.{texts}"))} }
             } else {
-                ol { class: "flex flex-col gap-3", role: "list",
+                ol { class: "flex flex-col gap-2", role: "list",
                     for (index , entry) in list.read().iter().cloned().enumerate() {
                         PersonCard {
                             key: "{entry.id}",
@@ -125,7 +125,7 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
                 }
             }
             if !problems.is_empty() {
-                div { id: "{add_button}-error", class: "mt-4 flex flex-col gap-1",
+                div { id: "{add_button}-error", class: "mt-2.5 flex flex-col gap-1",
                     for problem in problems.iter() {
                         p { key: "{problem}", class: "field-error",
                             Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
@@ -134,7 +134,7 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
                     }
                 }
             }
-            div { class: "mt-4 flex flex-wrap gap-2",
+            div { class: "mt-2.5 flex flex-wrap gap-2",
                 button {
                     id: add_button,
                     r#type: "button",
@@ -265,16 +265,18 @@ fn PersonCard(
             }
             match group {
                 Group::Authors if entry.party.is_person() => rsx! {
-                    label { class: "check self-end",
-                        input {
-                            r#type: "checkbox",
-                            checked: entry.is_contact(),
-                            onchange: move |event| {
-                                let is_contact = event.checked();
-                                here.edit(|entry| entry.set_role(Role::ContactPerson, is_contact));
-                            },
+                    div { class: "field lg:col-span-4",
+                        label { class: "check field-body",
+                            input {
+                                r#type: "checkbox",
+                                checked: entry.is_contact(),
+                                onchange: move |event| {
+                                    let is_contact = event.checked();
+                                    here.edit(|entry| entry.set_role(Role::ContactPerson, is_contact));
+                                },
+                            }
+                            {i18n.t("authors.contactPersonLabel")}
                         }
-                        {i18n.t("authors.contactPersonLabel")}
                     }
                 },
                 Group::Authors => rsx! {},
@@ -369,11 +371,14 @@ fn TypeSwitch(here: Entry, entry: Contributor) -> Element {
     let locked = !entry.can_switch_type();
     let texts = here.group.texts();
     let hint = here.part("type-hint");
+    let label = here.part("type-label");
 
     rsx! {
-        fieldset { class: "sm:col-span-2",
-            legend { class: "field-label", {i18n.t(&format!("{texts}.typeSwitcherLabel"))} }
-            div { class: "segments",
+        div { class: "field md:col-span-3 lg:col-span-5", role: "group", "aria-labelledby": "{label}",
+            div { class: "field-head",
+                span { id: "{label}", class: "field-label", {i18n.t(&format!("{texts}.typeSwitcherLabel"))} }
+            }
+            div { class: "segments justify-self-start",
                 for (value , icon , key) in [(true, Icon::Person, "person"), (false, Icon::Institution, "institution")] {
                     label { key: "{key}", class: "segment",
                         input {
@@ -394,8 +399,10 @@ fn TypeSwitch(here: Entry, entry: Contributor) -> Element {
                     }
                 }
             }
-            if locked {
-                p { id: "{hint}", class: "field-hint", {i18n.t("authors.typeSwitchLocked")} }
+            div { class: "field-notes",
+                if locked {
+                    p { id: "{hint}", class: "field-hint", {i18n.t("authors.typeSwitchLocked")} }
+                }
             }
         }
     }
@@ -430,7 +437,7 @@ fn PersonFields(here: Entry, person: Person, mistakes: Vec<Mistake>) -> Element 
     rsx! {
         TextField {
             id: here.part("orcid"),
-            class: "sm:col-span-2",
+            class: "md:col-span-5 lg:col-span-7",
             label: i18n.t("general.orcid"),
             help: "help-author-orcid",
             value: person.orcid,
@@ -442,8 +449,9 @@ fn PersonFields(here: Entry, person: Person, mistakes: Vec<Mistake>) -> Element 
             button {
                 id: here.part("orcid-search"),
                 r#type: "button",
-                class: BUTTON,
+                class: "{BUTTON} max-sm:px-2.5",
                 "aria-haspopup": "dialog",
+                title: i18n.t("orcidSearch.modalTitle"),
                 onclick: move |_| is_searching.set(true),
                 Glyph { icon: Icon::Search }
                 span { class: "max-sm:sr-only", {i18n.t("orcidSearch.modalTitle")} }
@@ -451,6 +459,7 @@ fn PersonFields(here: Entry, person: Person, mistakes: Vec<Mistake>) -> Element 
         }
         TextField {
             id: here.part("last-name"),
+            class: "md:col-span-4",
             label: i18n.t("general.lastName"),
             value: person.last_name.clone(),
             required: true,
@@ -459,6 +468,7 @@ fn PersonFields(here: Entry, person: Person, mistakes: Vec<Mistake>) -> Element 
         }
         TextField {
             id: here.part("first-name"),
+            class: "md:col-span-4",
             label: i18n.t("general.firstName"),
             value: person.first_name.clone(),
             error: message(i18n, &mistakes, &[Mistake::FirstName]),
@@ -506,7 +516,7 @@ fn InstitutionFields(here: Entry, institution: Institution, mistakes: Vec<Mistak
     });
     let found = search.found().to_vec();
     rsx! {
-        Field { id: "{id}", class: "sm:col-span-2", label: label.clone(), required: true, error: error.clone(),
+        Field { id: "{id}", class: "md:col-span-5 lg:col-span-7", label: label.clone(), required: true, error: error.clone(),
             Combobox {
                 id: "{id}",
                 label,
@@ -536,7 +546,7 @@ fn InstitutionFields(here: Entry, institution: Institution, mistakes: Vec<Mistak
         }
         TextField {
             id: here.part("ror"),
-            class: "sm:col-span-2",
+            class: "lg:col-span-5",
             label: i18n.t("relmo.institution.ror"),
             help: "help-author-institution-ror",
             value: institution.ror,
@@ -555,6 +565,7 @@ fn ContactFields(here: Entry, entry: Contributor, mistakes: Vec<Mistake>) -> Ele
     rsx! {
         TextField {
             id: here.part("email"),
+            class: "md:col-span-4 lg:col-span-6",
             kind: Input::Email,
             label: i18n.t("contactPersons.email"),
             value: entry.reachability.email,
@@ -564,6 +575,7 @@ fn ContactFields(here: Entry, entry: Contributor, mistakes: Vec<Mistake>) -> Ele
         }
         TextField {
             id: here.part("website"),
+            class: "md:col-span-4 lg:col-span-6",
             kind: Input::Url,
             label: i18n.t("contactPersons.website"),
             value: entry.reachability.website,
@@ -614,9 +626,20 @@ fn Roles(
         ..Tag::default()
     });
     let chosen = roles.clone();
+    // Next to the names of a person or the ROR ID of an institution.
+    let class = if is_person {
+        "lg:col-span-4"
+    } else {
+        "lg:col-span-7"
+    };
     rsx! {
-        Field { id: "{id}", class: "sm:col-span-2", label: i18n.t("general.roleLabel"), required: true, error: error.clone(),
-            div { class: "flex flex-col gap-2",
+        Field {
+            id: "{id}",
+            class,
+            label: i18n.t("general.roleLabel"),
+            required: true,
+            error: error.clone(),
+            notes: rsx! {
                 Tags {
                     tags: tags.collect::<Vec<_>>(),
                     onremove: {
@@ -624,30 +647,30 @@ fn Roles(
                         move |index: usize| here.edit(|entry| entry.set_role(roles[index], false))
                     },
                 }
-                Combobox {
-                    id: "{id}",
-                    label: i18n.t("general.roleLabel"),
-                    has_label: true,
-                    value: query(),
-                    suggestions: suggestions.collect::<Vec<_>>(),
-                    status: offered.is_empty().then(|| i18n.t("relmo.list.none")),
-                    placeholder: i18n.t("general.choose"),
-                    is_menu: true,
-                    is_required: true,
-                    is_invalid: error.is_some(),
-                    described_by: described_by(&id, error.is_some(), false),
-                    oninput: move |value| query.set(value),
-                    onchoose: move |index: usize| {
-                        let role = offered[index];
-                        let is_wanted = !chosen.contains(&role);
-                        here.edit(|entry| entry.set_role(role, is_wanted));
-                        query.set(String::new());
-                    },
-                    onleave: move |()| {
-                        query.set(String::new());
-                        spawn(visit.leave());
-                    },
-                }
+            },
+            Combobox {
+                id: "{id}",
+                label: i18n.t("general.roleLabel"),
+                has_label: true,
+                value: query(),
+                suggestions: suggestions.collect::<Vec<_>>(),
+                status: offered.is_empty().then(|| i18n.t("relmo.list.none")),
+                placeholder: i18n.t("general.choose"),
+                is_menu: true,
+                is_required: true,
+                is_invalid: error.is_some(),
+                described_by: described_by(&id, error.is_some(), false),
+                oninput: move |value| query.set(value),
+                onchoose: move |index: usize| {
+                    let role = offered[index];
+                    let is_wanted = !chosen.contains(&role);
+                    here.edit(|entry| entry.set_role(role, is_wanted));
+                    query.set(String::new());
+                },
+                onleave: move |()| {
+                    query.set(String::new());
+                    spawn(visit.leave());
+                },
             }
         }
     }

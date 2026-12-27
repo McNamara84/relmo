@@ -145,7 +145,7 @@ export const suggestions = (page) => page.locator('[role="option"]:visible');
 /** Fills in everything that a submission needs. */
 export async function fillRequired(page, title = "Seismic data") {
   const resource = section(page, "Resource Information");
-  await field(resource, "Publication Year (YYYY)").fill("2026");
+  await field(resource, "Publication Year").fill("2026");
   await field(resource, "Resource Type").selectOption("Dataset");
   await field(resource, "Title").fill(title);
   const authors = section(page, "Authors");

@@ -12,7 +12,7 @@ for (const [name, address] of [
     await page.getByRole("button", { name: "Open Thesaurus" }).first().click();
     await expect(page.getByRole("tree")).toBeVisible();
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Help: Publication Year (YYYY)" }).click();
+    await page.getByRole("button", { name: "Help: Publication Year" }).click();
     await expect(page.getByRole("dialog")).toContainText("publicly available");
     for (const view of ["guide", "privacy"]) {
       await page.goto(address + view);

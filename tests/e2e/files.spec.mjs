@@ -164,6 +164,29 @@ test("clearing asks first", async ({ page }) => {
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);
 });
 
+test("a server that starts slowly does not mix up the first draft", async ({ page }) => {
+  await page.context().clearCookies();
+  await page.clock.install();
+  let start;
+  const pause = new Promise((resolve) => (start = resolve));
+  const answer = async (route) => {
+    await pause;
+    // The request started without a cookie, so its answer brings a new one.
+    await page.context().clearCookies();
+    await route.continue();
+  };
+  await page.route("**/api/form/start", answer, { times: 1 });
+  await page.reload();
+  await title(page).fill("A draft");
+  await page.clock.runFor(16_000);
+  start();
+  await expect(status(page)).toContainText("Draft saved at");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.reload();
+  await page.getByRole("button", { name: "Restore draft" }).click();
+  await expect(title(page)).toHaveValue("A draft");
+});
+
 test.describe("drafts", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install();

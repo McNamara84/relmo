@@ -262,32 +262,57 @@ pub fn Field(
     #[props(default)] hint: Option<String>,
     #[props(default)] error: Option<String>,
     #[props(default)] help: Option<&'static str>,
+    /// More below the field than a hint, for example what changes on its own.
+    #[props(default)]
+    notes: Option<Element>,
+    /// A button at the end of the line with the label.
+    #[props(default)]
+    aside: Option<Element>,
+    /// A single element, because it shares its row with the fields next to it.
     children: Element,
 ) -> Element {
     let i18n = use_context::<I18n>();
+    let head = match &aside {
+        _ if is_label_hidden => "sr-only",
+        Some(_) => "field-head flex-wrap",
+        None => "field-head",
+    };
     rsx! {
         div { class: "field {class}",
-            div { class: if is_label_hidden { "sr-only" } else { "field-head" },
+            div { class: head,
                 label { r#for: "{id}", class: "field-label",
                     "{label}"
                     if required {
-                        span { class: "field-required", title: i18n.t("relmo.required"), "aria-hidden": "true", " *" }
+                        // Never alone in a line.
+                        span { class: "field-required", title: i18n.t("relmo.required"), "aria-hidden": "true", "\u{a0}*" }
                     }
                 }
                 if let Some(section) = help {
                     HelpButton { section, about: label }
                 }
+                {aside}
             }
             {children}
-            if let Some(error) = &error {
-                p { id: "{id}-error", class: "field-error",
-                    Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
-                    span { "{error}" }
+            div { class: "field-notes",
+                if let Some(error) = error {
+                    ErrorText { id: id.clone(), text: error }
                 }
+                if let Some(hint) = &hint {
+                    p { id: "{id}-hint", class: "field-hint", "{hint}" }
+                }
+                {notes}
             }
-            if let Some(hint) = &hint {
-                p { id: "{id}-hint", class: "field-hint", "{hint}" }
-            }
+        }
+    }
+}
+
+/// What is wrong with the field that has this id.
+#[component]
+pub fn ErrorText(id: String, text: String) -> Element {
+    rsx! {
+        p { id: "{id}-error", class: "field-error",
+            Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
+            span { "{text}" }
         }
     }
 }
@@ -370,6 +395,7 @@ pub fn TextField(
     #[props(default)]
     onleave: Option<EventHandler<()>>,
     #[props(default)] onenter: Option<EventHandler<()>>,
+    #[props(default)] notes: Option<Element>,
     /// A button at the end of the field.
     children: Element,
 ) -> Element {
@@ -397,6 +423,7 @@ pub fn TextField(
             hint: hint.clone(),
             error: error.clone(),
             help,
+            notes,
             div { class: "flex gap-2",
                 input {
                     id: "{id}",
@@ -432,6 +459,56 @@ pub fn TextField(
                     },
                 }
                 {children}
+            }
+        }
+    }
+}
+
+/// A text field for a single line that may be long. It shows all of it.
+#[component]
+pub fn LongField(
+    id: String,
+    label: String,
+    value: String,
+    oninput: EventHandler<String>,
+    #[props(default)] class: &'static str,
+    #[props(default)] error: Option<String>,
+    #[props(default)] hint: Option<String>,
+    #[props(default)] help: Option<&'static str>,
+    #[props(default)] required: bool,
+    #[props(default)] aside: Option<Element>,
+) -> Element {
+    let visit = use_visit();
+    let error = visit.show(error);
+    rsx! {
+        Field {
+            id: "{id}",
+            label,
+            class,
+            required,
+            hint: hint.clone(),
+            error: error.clone(),
+            help,
+            aside,
+            div { class: "growing", "data-text": "{value}",
+                textarea {
+                    id: "{id}",
+                    class: "input",
+                    rows: "1",
+                    value: "{value}",
+                    autocomplete: "off",
+                    "aria-required": if required { "true" },
+                    "aria-invalid": if error.is_some() { "true" },
+                    "aria-describedby": described_by(&id, error.is_some(), hint.is_some()),
+                    // Pasted text may have more than one line.
+                    oninput: move |event| oninput.call(event.value().replace(['\r', '\n'], " ")),
+                    onblur: move |_| visit.leave(),
+                    onkeydown: move |event| {
+                        if event.key() == Key::Enter {
+                            event.prevent_default();
+                        }
+                    },
+                }
             }
         }
     }
@@ -500,6 +577,9 @@ pub fn Select(
     #[props(default)] help: Option<&'static str>,
     #[props(default)] required: bool,
     #[props(default)] disabled: bool,
+    #[props(default)] notes: Option<Element>,
+    /// A button at the end of the field.
+    children: Element,
 ) -> Element {
     let visit = use_visit();
     let error = visit.show(error).or(finding);
@@ -513,21 +593,25 @@ pub fn Select(
             hint: hint.clone(),
             error: error.clone(),
             help,
-            select {
-                id: "{id}",
-                class: "input",
-                disabled,
-                "aria-required": if required { "true" },
-                "aria-invalid": if error.is_some() { "true" },
-                "aria-describedby": described_by(&id, error.is_some(), hint.is_some()),
-                onchange: move |event| onchange.call(event.value()),
-                onblur: move |_| visit.leave(),
-                if let Some(placeholder) = placeholder {
-                    option { value: "", selected: !has_value, "{placeholder}" }
+            notes,
+            div { class: "flex gap-2",
+                select {
+                    id: "{id}",
+                    class: "input flex-1",
+                    disabled,
+                    "aria-required": if required { "true" },
+                    "aria-invalid": if error.is_some() { "true" },
+                    "aria-describedby": described_by(&id, error.is_some(), hint.is_some()),
+                    onchange: move |event| onchange.call(event.value()),
+                    onblur: move |_| visit.leave(),
+                    if let Some(placeholder) = placeholder {
+                        option { value: "", selected: !has_value, "{placeholder}" }
+                    }
+                    for (option , name) in options {
+                        option { key: "{option}", value: "{option}", selected: option == value, "{name}" }
+                    }
                 }
-                for (option , name) in options {
-                    option { key: "{option}", value: "{option}", selected: option == value, "{name}" }
-                }
+                {children}
             }
         }
     }
