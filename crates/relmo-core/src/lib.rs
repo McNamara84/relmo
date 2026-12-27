@@ -14,6 +14,7 @@ pub mod import;
 mod license;
 pub mod list;
 pub mod orcid;
+pub mod overview;
 pub mod people;
 pub mod profile;
 pub mod ror;

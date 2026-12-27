@@ -37,6 +37,7 @@ mod lists;
 mod map_dialog;
 mod model_file;
 mod orcid_search;
+mod overview;
 mod people;
 mod related_work;
 mod resource;

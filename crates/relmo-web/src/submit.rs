@@ -50,6 +50,25 @@ struct DoiProblem {
     text: String,
 }
 
+/// Everything that prevents the submission, except for what the registry has against the DOI.
+pub fn issues(
+    form: Form,
+    lists: Lists,
+    rights: Rights,
+    institutions_as_contact: bool,
+) -> Vec<Issue> {
+    let mut issues = form.issues(institutions_as_contact);
+    issues.extend(format_issues(form, lists));
+    let missing_license = Issue {
+        place: Place::Dataset,
+        mistake: Mistake::License,
+    };
+    if !rights.is_allowed() && !issues.contains(&missing_license) {
+        issues.push(missing_license);
+    }
+    issues
+}
+
 #[component]
 pub fn SubmitButton(config: ClientConfig) -> Element {
     let i18n = use_context::<I18n>();
@@ -72,15 +91,7 @@ pub fn SubmitButton(config: ClientConfig) -> Element {
         }
         step.set(Step::Checking);
         let problem = check_doi(form, i18n).await;
-        let mut issues = form.issues(institutions_as_contact);
-        issues.extend(format_issues(form, lists));
-        let missing_license = Issue {
-            place: Place::Dataset,
-            mistake: Mistake::License,
-        };
-        if !rights.is_allowed() && !issues.contains(&missing_license) {
-            issues.push(missing_license);
-        }
+        let issues = issues(form, lists, rights, institutions_as_contact);
         if issues.is_empty() && problem.is_none() {
             step.set(Step::Asking);
         } else {

@@ -50,7 +50,61 @@
   --shadow: 0 1px 2px rgb(12 40 66 / 0.08), 0 4px 16px rgb(12 40 66 / 0.06);
   /* How high a field or button is. */
   --size: 2.5rem;
+  /* How high the bars are that stay on the screen: the head of the page, the menu with the
+     sections and the buttons at the bottom. */
+  --head: calc(max(2.75rem, min(0.6rem + 4vw, 3.5rem)) + 1rem);
+  --sections: 0rem;
+  --actions: 4rem;
+  /* What the bars cover, with some space. */
+  --above: calc(var(--head) + var(--sections) + 0.75rem);
+  --below: calc(var(--actions) + 0.75rem);
   color-scheme: light;
+}
+
+:root:has(.overview) {
+  --sections: 2.75rem;
+}
+
+/* Here the buttons at the bottom need two rows. */
+@media (48rem <= width < 62rem) {
+  :root {
+    --actions: 6.75rem;
+  }
+}
+
+@media (width >= 68.75rem) {
+  :root {
+    --head: 5rem;
+  }
+}
+
+@media (width >= 90rem) {
+  :root:has(.overview) {
+    --sections: 0rem;
+  }
+}
+
+/* The bars do not stay in a low window, see below. */
+@media (height <= 30rem) {
+  :root,
+  :root:has(.overview) {
+    --head: 0rem;
+    --sections: 0rem;
+    --actions: 0rem;
+  }
+}
+
+/* An open menu is in front of the bars. In a wide window, the overview is not a menu. */
+:root:has(:is(.page-header, .action-bar) .menu-backdrop) {
+  --above: 0rem;
+  --below: 0rem;
+}
+
+@media (width < 90rem) {
+  :root:has(.overview .menu-backdrop) {
+    --above: 0rem;
+    --below: 0rem;
+  }
 }
 
 /* A finger needs more space than a mouse. */
@@ -122,10 +176,21 @@
     outline-offset: 2px;
   }
 
-  /* Things that get the focus must not hide below the sticky header. */
-  :target,
-  :focus {
-    scroll-margin-block: 6rem 8.5rem;
+  /* What the page scrolls to must not hide below the bars. This also works for the parts of a
+     date field, which no style sheet can reach. */
+  html {
+    scroll-padding-block: var(--above) var(--below);
+  }
+
+  /* The bars are always in view. Without this, the page would scroll whenever something in
+     them gets the focus. */
+  .page-header *,
+  .overview-toggle {
+    scroll-margin-block: calc(-1 * var(--above)) var(--above);
+  }
+
+  .action-bar * {
+    scroll-margin-block: var(--below) calc(-1 * var(--below));
   }
 
   main:focus {
@@ -377,11 +442,206 @@
     background: var(--raised);
   }
 
+  .page-subheader-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding-block: 0.75rem;
+  }
+
   .page-main {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     padding-block: 1rem 2rem;
+  }
+
+  .page-columns > .page-main {
+    width: min(100% - 2rem, 68rem);
+    margin-inline: auto;
+  }
+
+  /* ------------------------------------------ Overview of the sections ---- */
+
+  .overview {
+    position: sticky;
+    top: var(--head);
+    z-index: 35;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgb(0 30 60 / 0.12);
+  }
+
+  .overview-menu {
+    width: min(100% - 2rem, 68rem);
+    margin-inline: auto;
+  }
+
+  .overview-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    text-align: left;
+  }
+
+  .overview-toggle:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .overview-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .overview-position {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .overview-list {
+    position: absolute;
+    top: 100%;
+    left: max(1rem, 50% - 34rem);
+    right: max(1rem, 50% - 34rem);
+    max-height: calc(100dvh - var(--head) - 3.75rem);
+    padding: 0.35rem;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow-y: auto;
+  }
+
+  .overview-title {
+    display: none;
+  }
+
+  .overview-link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: var(--size);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .overview-link:hover {
+    background: var(--tree-hover);
+  }
+
+  .overview-link[aria-current] {
+    background: var(--brand-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .overview-link:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .overview-sign {
+    flex: none;
+    width: 1rem;
+    color: var(--accent);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .overview-sign[data-progress="Complete"] {
+    color: var(--good);
+  }
+
+  .overview-sign[data-progress="Wrong"] {
+    color: var(--danger);
+  }
+
+  .overview-legend {
+    margin-top: 0.35rem;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .overview-legend li {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  @media (width < 90rem) {
+    .overview-list[data-open="false"] {
+      display: none;
+    }
+  }
+
+  /* From here on, the overview fits next to the form. */
+  @media (width >= 90rem) {
+    .page-columns {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      align-items: start;
+      column-gap: 1.5rem;
+      width: min(100% - 2rem, 84.5rem);
+      margin-inline: auto;
+    }
+
+    /* The form is as wide as together with the overview. */
+    .page-subheader-content[data-form="true"] {
+      width: min(100% - 2rem, 84.5rem);
+    }
+
+    .page-columns > .page-main,
+    .overview-menu {
+      width: auto;
+      margin-inline: 0;
+    }
+
+    .overview {
+      top: calc(var(--head) + 1rem);
+      z-index: auto;
+      margin-top: 1rem;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .overview-toggle,
+    .overview .menu-backdrop {
+      display: none;
+    }
+
+    .overview-list {
+      position: static;
+      max-height: calc(100vh - var(--head) - var(--actions) - 2rem);
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .overview-title {
+      display: block;
+      padding: 0 0.75rem 0.35rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  }
+
+  /* The whole list should fit into the window, unless a finger needs the space. */
+  @media (width >= 90rem) and (pointer: fine) {
+    .overview-link {
+      min-height: 2.25rem;
+      padding-block: 0.35rem;
+    }
   }
 
   /* ----------------------------------------------------------- Sections ---- */
@@ -1125,23 +1385,48 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
+    gap: 0.35rem 0.5rem;
     padding-block: 0.5rem;
   }
 
-  /* Phones get two rows with three buttons each. */
-  .action-buttons {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    flex: 1 1 100%;
-    gap: 0.35rem;
+  .action-bar-content > .button,
+  .action-more {
+    flex: 1 1 auto;
   }
 
-  .action-buttons .button {
-    padding-inline: 0.35rem;
-    font-size: 0.9375rem;
-    line-height: 1.2;
+  .action-bar .button {
+    padding-inline: 0.75rem;
+  }
+
+  .action-more {
+    position: relative;
+  }
+
+  .action-more-button {
+    width: 100%;
+  }
+
+  .action-more-list,
+  .action-end {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .action-more-list {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.6rem);
+    z-index: 1;
+    width: min(100vw - 2rem, 20rem);
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: 0 8px 28px rgb(0 30 60 / 0.3);
+  }
+
+  .action-more-list[data-open="false"] {
+    display: none;
   }
 
   .draft-status {
@@ -1150,6 +1435,7 @@
     gap: 0.5rem;
     color: var(--muted);
     font-size: 0.9375rem;
+    line-height: 1.2;
   }
 
   .draft-status::before {
@@ -1173,31 +1459,69 @@
     background: var(--danger);
   }
 
-  @media (max-width: 30rem) {
-    .action-buttons svg {
+  /* Everything fits into the bar. */
+  @media (width >= 48rem) {
+    .action-bar-content > .button {
+      flex: none;
+    }
+
+    .action-more,
+    .action-more-list,
+    .action-more-list[data-open="false"] {
+      display: contents;
+    }
+
+    .action-more-button,
+    .action-more .menu-backdrop {
+      display: none;
+    }
+
+    /* If the row is too short, both go into the next one. */
+    .action-end {
+      display: flex;
+      flex: 1 1 14rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  /* The names of the buttons say enough where there is little space. */
+  @media (width < 30rem) {
+    .action-bar-content > .button {
+      padding-inline: 0.35rem;
+    }
+
+    .action-bar-content > .button svg {
       display: none;
     }
   }
 
-  @media (min-width: 48rem) {
-    .action-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      flex: 0 1 auto;
-      gap: 0.5rem;
+  @media (48rem <= width < 80rem) {
+    .action-bar svg {
+      display: none;
     }
+  }
 
-    .action-buttons .button {
-      padding-inline: 0.8rem;
-      font-size: inherit;
+  @media (width >= 90rem) {
+    .action-bar-content {
+      width: min(100% - 2rem, 84.5rem);
+      padding-left: 16.5rem;
     }
   }
 
   /* On a low or strongly enlarged page the bars would leave no room for the form. */
-  @media (max-height: 30rem) {
+  @media (height <= 30rem) {
     .page-header,
     .action-bar {
       position: static;
+    }
+
+    .overview {
+      position: relative;
+    }
+
+    .overview-list {
+      max-height: none;
     }
   }
 
@@ -1308,11 +1632,6 @@
     padding: 1.25rem;
   }
 
-  /* The section that a link leads to appears below the head of the page. */
-  .guide-text [id] {
-    scroll-margin-top: 5.5rem;
-  }
-
   .guide-text > div + div {
     margin-top: 2rem;
   }
@@ -1378,7 +1697,7 @@
   .toast-area {
     position: fixed;
     right: 1rem;
-    bottom: 8.5rem;
+    bottom: calc(var(--actions) + 0.75rem);
     z-index: 50;
     width: min(100vw - 2rem, 28rem);
   }

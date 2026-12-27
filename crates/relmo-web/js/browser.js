@@ -26,6 +26,22 @@ export function pointerReleased() {
   return pressed ? new Promise((resolve) => waiting.push(resolve)) : Promise.resolve();
 }
 
+// What gets the focus has to be visible. Safari overlooks that the bars cover a part of the
+// page, and Firefox is content with a part of the element. With a mouse or a finger, nothing
+// may move before the click has arrived.
+
+let isPointing = false;
+addEventListener("pointerdown", () => (isPointing = true), true);
+for (const name of ["click", "keydown"]) {
+  addEventListener(name, () => (isPointing = false), true);
+}
+
+addEventListener("focusin", ({ target }) => {
+  if (isPointing || target.matches("main") || target.closest("dialog")) return;
+  if (target.closest("#overview-list")) revealEntry(target);
+  else target.scrollIntoView({ block: "nearest", behavior: "instant" });
+});
+
 /** Whether the whole text fits to a regular expression from ERNIE. */
 export function fits(pattern, text) {
   if (!pattern) return false;
@@ -166,6 +182,73 @@ export function formatted(moment, language, withDay) {
   const date = new Date(moment);
   const style = withDay ? { dateStyle: "medium", timeStyle: "short" } : { timeStyle: "short" };
   return Number.isNaN(date.valueOf()) ? "" : new Intl.DateTimeFormat(language, style).format(date);
+}
+
+/** The section that somebody has chosen, as long as nobody has scrolled since. */
+let shown = null;
+
+/** Scrolls to a section and moves the focus to its heading. */
+export function showSection(id) {
+  const section = document.getElementById(id);
+  section.scrollIntoView({ block: "start", behavior: "instant" });
+  section.querySelector("h2").focus({ preventScroll: true });
+  shown = { id, at: scrollY };
+  // The page may not have moved at all.
+  dispatchEvent(new Event("scroll"));
+}
+
+/** Calls `report` with the id of the section that somebody is looking at, whenever it is a
+ * different one. */
+export function watchSections(report) {
+  const form = document.getElementById("form");
+  let last;
+  const look = () => {
+    if (shown && Math.abs(scrollY - shown.at) > 1) shown = null;
+    const id = shown?.id ?? sectionInView(form);
+    if (id && id !== last) report((last = id));
+  };
+  let isWaiting = false;
+  const lookSoon = () => {
+    if (isWaiting) return;
+    isWaiting = true;
+    requestAnimationFrame(() => {
+      isWaiting = false;
+      look();
+    });
+  };
+  addEventListener("scroll", lookSoon, { passive: true });
+  addEventListener("resize", lookSoon);
+  new ResizeObserver(lookSoon).observe(form);
+}
+
+/** Scrolls the overview to the current section. */
+export function revealCurrent() {
+  const entry = document.querySelector("#overview-list [aria-current]");
+  if (entry) revealEntry(entry);
+}
+
+/** Scrolls the overview to one of its entries, but never the page. */
+function revealEntry(entry) {
+  const list = document.getElementById("overview-list");
+  const top = list.getBoundingClientRect().top + list.clientTop;
+  const bottom = top + list.clientHeight;
+  const place = entry.getBoundingClientRect();
+  if (place.top < top) list.scrollTop -= top - place.top;
+  if (place.bottom > bottom) list.scrollTop += place.bottom - bottom;
+}
+
+function sectionInView(form) {
+  const sections = [...form.querySelectorAll(":scope > section")];
+  if (!sections.length) return null;
+  // The bars at the top of the page cover this much, see the style sheet.
+  const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 1;
+  // The last sections can never get to the top. So on the last screen, the line that counts
+  // moves down to the end of the window.
+  const page = document.documentElement;
+  const rest = page.scrollHeight - innerHeight - scrollY;
+  const line = top + (innerHeight - top) * Math.max(0, 1 - Math.max(0, rest) / innerHeight);
+  const passed = sections.filter((section) => section.getBoundingClientRect().top <= line);
+  return (passed.at(-1) ?? sections[0]).id;
 }
 
 /** Keeps an element where it is on the screen while the page changes above it. Call this

@@ -20,6 +20,8 @@
           "entries": [
             { "text": "Spatial and temporal coverages have a named time zone. The offset from UTC follows from the date, so daylight saving time is right.", "editions": ["all"] },
             { "text": "The form is shorter: fields are as wide as what goes into them, so short ones share a row. Long titles are shown completely.", "editions": ["all"] },
+            { "text": "An overview of the sections shows what is still missing or wrong, and leads there. In a wide window it stands next to the form, otherwise it is a menu below the header.", "editions": ["all"] },
+            { "text": "The bar at the bottom starts with the button to submit and ends with the one that clears the form. On phones it has a single row, and the less frequent buttons are in a menu.", "editions": ["all"] },
             { "text": "Lists such as coverages, funding or data sources start empty and take up a single line until something is added.", "editions": ["all"] },
             { "text": "Keywords with the same path in a vocabulary stand together, and the path is shown only once.", "editions": ["all"] },
             { "text": "If something is missing, a list leads to the fields.", "editions": ["all"] },

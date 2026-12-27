@@ -1,4 +1,5 @@
 import {
+  action,
   addPerson,
   addPersons,
   expect,
@@ -35,10 +36,10 @@ const dialogs = [
   ["map", (page) => page.getByRole("button", { name: "Choose on the map" }).first().click(), "Nothing chosen yet"],
   ["ORCID search", (page) => page.getByRole("button", { name: "Search ORCID" }).first().click(), "First Name"],
   ["CSV upload", (page) => page.getByRole("button", { name: "Upload CSV File" }).click(), "example"],
-  ["clearing", (page) => page.getByRole("button", { name: "Clear", exact: true }).click(), "?"],
-  ["loading", (page) => page.getByRole("button", { name: "Load", exact: true }).click(), "Drop the file here"],
+  ["clearing", (page) => action(page, "clear"), "?"],
+  ["loading", (page) => action(page, "load"), "Drop the file here"],
   ["saving", (page) => page.getByRole("button", { name: "Save as XML" }).click(), "Filename"],
-  ["feedback", (page) => page.getByRole("button", { name: "Feedback" }).click(), "Which functions"],
+  ["feedback", (page) => action(page, "feedback"), "Which functions"],
   ["missing fields", (page) => page.getByRole("button", { name: "Submit" }).click(), "Abstract"],
   ["changelog", (page) => page.getByRole("button", { name: /^Changelog/ }).click(), "RELMO"],
 ];
@@ -123,22 +124,26 @@ for (const language of ["en", "de", "fr"]) {
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await fillForm(page, t);
       await expectNoSidewaysScrolling(page);
-      await page.getByRole("button", { name: t("relmo.menu") }).click();
-      await expectNoSidewaysScrolling(page);
+      for (const menu of ["#overview", "#action-more", ".menu-toggle"]) {
+        await page.locator(menu).click();
+        await expectNoSidewaysScrolling(page);
+        await page.keyboard.press("Escape");
+      }
 
       // Nothing can be saved as long as this text is neither accepted nor removed.
       await page.locator("#author-1-affiliation").fill("");
+      const click = (id) => () => page.locator(id).click();
       const steps = [
-        ["#thesaurus-science-open", "#tree"],
-        ["#coverage-0-map", "#map-canvas"],
-        ["#action-load", "#load"],
-        ["#action-save-xml", "#save"],
-        ["#action-submit", "#incomplete"],
-        ["#action-feedback", "#feedback"],
-        ["#changelog-open", "#changelog .release"],
+        [click("#thesaurus-science-open"), "#tree"],
+        [click("#coverage-0-map"), "#map-canvas"],
+        [() => action(page, "load"), "#load"],
+        [() => action(page, "save-xml"), "#save"],
+        [() => action(page, "submit"), "#incomplete"],
+        [() => action(page, "feedback"), "#feedback"],
+        [click("#changelog-open"), "#changelog .release"],
       ];
-      for (const [button, content] of steps) {
-        await page.locator(button).click();
+      for (const [show, content] of steps) {
+        await show();
         await expect(page.locator(content).first()).toBeVisible();
         await expectNoSidewaysScrolling(page);
         await page.keyboard.press("Escape");

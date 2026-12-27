@@ -1,4 +1,4 @@
-import { expect, field, fillRequired, open, section, test } from "./helpers.mjs";
+import { action, expect, field, fillRequired, open, section, test } from "./helpers.mjs";
 
 const submit = (page) => page.locator("#action-submit").click();
 const dialog = (page) => page.getByRole("dialog", { name: "Submit Dataset" });
@@ -117,8 +117,8 @@ test("programs that fill in every field are refused", async ({ page }) => {
   await expect(dialog(page).locator(".notice-danger")).toBeVisible();
 });
 
-test("feedback needs one answer", async ({ page }) => {
-  await page.getByRole("button", { name: "Feedback" }).click();
+test("feedback needs one answer", async ({ page, isMobile }) => {
+  await action(page, "feedback");
   const feedback = page.getByRole("dialog", { name: "User Feedback" });
   const button = feedback.getByRole("button", { name: "Send Feedback" });
   await expect(button).toBeDisabled();
@@ -126,5 +126,5 @@ test("feedback needs one answer", async ({ page }) => {
   await button.click();
   await expect(feedback).toContainText("Thanks for your feedback!");
   await feedback.getByRole("button", { name: "Close" }).last().click();
-  await expect(page.getByRole("button", { name: "Feedback" })).toBeFocused();
+  await expect(page.locator(isMobile ? "#action-more" : "#action-feedback")).toBeFocused();
 });

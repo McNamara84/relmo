@@ -6,6 +6,7 @@ use gloo_timers::future::TimeoutFuture;
 use relmo_core::i18n::Piece;
 use relmo_core::list::Rows;
 use relmo_core::validation::Mistake;
+use wasm_bindgen::JsCast;
 
 use crate::browser;
 use crate::form::Form;
@@ -197,7 +198,8 @@ pub fn Section(
         section { class: "section", "aria-labelledby": "{id}-title", id,
             header { class: "section-header",
                 div { class: "section-heading",
-                    h2 { id: "{id}-title", class: "section-title", "{title}" }
+                    // The overview moves the focus here.
+                    h2 { id: "{id}-title", class: "section-title", tabindex: "-1", "{title}" }
                     {meta}
                 }
                 if let Some(actions) = actions {
@@ -210,6 +212,60 @@ pub fn Section(
             if !is_empty {
                 div { class: "section-body", {children} }
             }
+        }
+    }
+}
+
+/// A button and what it opens. That closes on Escape, on a click elsewhere and when the focus
+/// leaves it. The content has the id of the button with "-list" at the end.
+#[component]
+pub fn Popup(
+    /// The id of the button.
+    id: &'static str,
+    class: &'static str,
+    button_class: &'static str,
+    open: Signal<bool>,
+    /// What is on the button.
+    button: Element,
+    children: Element,
+) -> Element {
+    let mut open = open;
+    let mut assistant = use_context::<Assistant>();
+    rsx! {
+        div {
+            id: "{id}-area",
+            class,
+            onkeydown: move |event| {
+                if event.key() == Key::Escape && open() {
+                    event.stop_propagation();
+                    open.set(false);
+                    assistant.focus(id);
+                }
+            },
+            onfocusout: move |event| {
+                let area = browser::element(&format!("{id}-area"));
+                let next = event.as_web_event().related_target().and_then(|it| it.dyn_into::<web_sys::Node>().ok());
+                // Without a new target the window lost the focus or an empty spot was clicked.
+                if let (Some(area), Some(next)) = (area, next)
+                    && open()
+                    && !area.contains(Some(&next))
+                {
+                    open.set(false);
+                }
+            },
+            button {
+                id,
+                r#type: "button",
+                class: button_class,
+                "aria-expanded": "{open}",
+                "aria-controls": "{id}-list",
+                onclick: move |_| open.toggle(),
+                {button}
+            }
+            if open() {
+                div { class: "menu-backdrop", onclick: move |_| open.set(false) }
+            }
+            {children}
         }
     }
 }
