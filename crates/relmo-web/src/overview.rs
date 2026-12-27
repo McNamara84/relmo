@@ -210,7 +210,13 @@ pub fn Overview(
                     span { class: "overview-position", "{place}" }
                     Glyph { icon: Icon::ChevronDown, class: "size-5 flex-none" }
                 },
-                div { id: "overview-list", class: "overview-list", "data-open": "{open}",
+                div {
+                    id: "overview-list",
+                    class: "overview-list",
+                    "data-open": "{open}",
+                    // Firefox would stop at the list itself before the first section, because
+                    // it scrolls.
+                    tabindex: "-1",
                     p { class: "overview-title", "aria-hidden": "true", "{heading}" }
                     ol {
                         for (id , name , progress , is_current) in entries {
