@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::coverage::{self, Coverage};
 use crate::dataset::{
-    Author, Contributor, Dataset, Funding, Party, Person, Reachability, RelatedWork,
+    Author, Contributor, Dataset, Funding, Institution, Party, Person, Reachability, RelatedWork,
 };
 use crate::gravity::{
     self, DataSource, Ellipsoid, EllipsoidParameter, Errors, GravityModel, ModelType, SourceDetail,
@@ -12,8 +12,8 @@ use crate::gravity::{
 };
 use crate::identifier::bare_doi;
 use crate::orcid::{self, OrcidError};
-use crate::text;
 use crate::vocabulary::{DescriptionType, Role, TitleType};
+use crate::{ror, text};
 
 /// The DOIs of GFZ Data Services start with this.
 const DOI_PREFIX: &str = "10.5880/";
@@ -98,6 +98,7 @@ mistakes! {
     OrcidFormat => "general.orcidInvalid",
     OrcidChecksum => "general.orcidChecksumInvalid",
     InstitutionName => "authors.InstitutionsNameInvalid",
+    InstitutionRor => "relmo.institution.rorInvalid",
     Roles => "general.pleaseChoose",
     ModelType => "general.pleaseChoose",
     Representation => "general.pleaseChoose",
@@ -258,9 +259,7 @@ impl Author {
     pub fn mistakes(&self) -> Vec<Mistake> {
         let mut mistakes = match &self.party {
             Party::Person(person) => person_mistakes(person),
-            Party::Institution { name } => {
-                found([(name.trim().is_empty(), Mistake::InstitutionName)])
-            }
+            Party::Institution(institution) => institution_mistakes(institution),
         };
         if self.party.is_person() && self.is_contact {
             mistakes.extend(self.reachability.mistakes());
@@ -277,9 +276,7 @@ impl Contributor {
         }
         let mut mistakes = match &self.party {
             Party::Person(person) => person_mistakes(person),
-            Party::Institution { name } => {
-                found([(name.trim().is_empty(), Mistake::InstitutionName)])
-            }
+            Party::Institution(institution) => institution_mistakes(institution),
         };
         if self.roles.is_empty() {
             mistakes.push(Mistake::Roles);
@@ -289,6 +286,15 @@ impl Contributor {
         }
         mistakes
     }
+}
+
+fn institution_mistakes(institution: &Institution) -> Vec<Mistake> {
+    let ror = institution.ror.trim();
+    let is_wrong = !ror.is_empty() && !ror::is_valid(ror);
+    found([
+        (institution.name.trim().is_empty(), Mistake::InstitutionName),
+        (is_wrong, Mistake::InstitutionRor),
+    ])
 }
 
 fn person_mistakes(person: &Person) -> Vec<Mistake> {
@@ -717,6 +723,13 @@ mod tests {
         })
     }
 
+    fn institution(name: &str, ror: &str) -> Party {
+        Party::Institution(Institution {
+            name: name.into(),
+            ror: ror.into(),
+        })
+    }
+
     fn contributor(party: Party, roles: &[Role]) -> Contributor {
         Contributor {
             party,
@@ -1062,7 +1075,7 @@ mod tests {
         dataset.authors.push(wrong);
         dataset
             .authors
-            .push(Author::new(Party::Institution { name: " ".into() }));
+            .push(Author::new(institution(" ", "04z8jg395")));
         let place = |index, mistake| Issue {
             place: Place::Author(index),
             mistake,
@@ -1076,6 +1089,7 @@ mod tests {
                 place(1, Mistake::FirstName),
                 place(1, Mistake::OrcidChecksum),
                 place(2, Mistake::InstitutionName),
+                place(2, Mistake::InstitutionRor),
             ]
         );
     }
@@ -1085,7 +1099,7 @@ mod tests {
         let mut dataset = complete();
         dataset.authors[0].is_contact = false;
         assert_eq!(mistakes(&dataset), [Mistake::ContactMissing]);
-        let gfz = Party::Institution { name: "GFZ".into() };
+        let gfz = institution("GFZ", "04z8jg394");
         dataset
             .contributors
             .push(contributor(gfz, &[Role::ContactPerson]));
@@ -1106,10 +1120,12 @@ mod tests {
         assert_eq!(entry.mistakes(), [Mistake::Roles]);
         let entry = contributor(person("Doe", "Jane"), &[Role::Editor]);
         assert_eq!(entry.mistakes(), []);
-        let institution = |name: &str| Party::Institution { name: name.into() };
-        let entry = contributor(institution(""), &[Role::Sponsor]);
+        let entry = contributor(institution("", ""), &[Role::Sponsor]);
         assert_eq!(entry.mistakes(), [Mistake::InstitutionName]);
-        assert_eq!(contributor(institution(""), &[]).mistakes(), []);
+        assert_eq!(contributor(institution("", ""), &[]).mistakes(), []);
+        // With an ID, the entry is no longer empty.
+        let entry = contributor(institution("", "04z8jg394"), &[]);
+        assert_eq!(entry.mistakes(), [Mistake::InstitutionName, Mistake::Roles]);
     }
 
     #[test]

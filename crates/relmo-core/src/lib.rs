@@ -16,6 +16,7 @@ pub mod list;
 pub mod orcid;
 pub mod people;
 pub mod profile;
+pub mod ror;
 pub mod search;
 pub mod submission;
 pub mod text;

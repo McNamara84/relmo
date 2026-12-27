@@ -91,6 +91,11 @@ test("the form works while ORCID and ROR are away", async ({ page }) => {
   await expect(page.getByText("Search unavailable.").first()).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Remove affiliation: Somewhere" })).toBeVisible();
+  await add(page, "institution");
+  await page.keyboard.type("Elsewhere");
+  await expect(page.getByText("The search in ROR is unavailable.").first()).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Edit author entry: Elsewhere" })).toBeVisible();
 });
 
 test("an ORCID with a wrong check digit is reported", async ({ page }) => {
@@ -105,7 +110,7 @@ test("an ORCID with a wrong check digit is reported", async ({ page }) => {
 test("the type is locked as soon as something would get lost", async ({ page }) => {
   await add(page, "person");
   await page.getByText("Institution", { exact: true }).click();
-  await expect(page.getByLabel("Author Institution Name")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Author Institution Name" })).toBeVisible();
   await page.getByText("Person", { exact: true }).last().click();
   await page.getByLabel("Last Name").fill("Sample");
   await expect(page.getByRole("radio", { name: "Institution" })).toBeDisabled();
@@ -218,6 +223,45 @@ test("closed cards show that something is missing", async ({ page }) => {
   await expect(page.locator("#author-0")).toContainText("Details missing");
 });
 
+test("an institution has a ROR ID of its own", async ({ page }) => {
+  await add(page, "institution");
+  const name = page.getByRole("combobox", { name: "Author Institution Name" });
+  const ror = field(page, "ROR ID of the institution");
+  await expect(name).toBeFocused();
+  await page.keyboard.type("GF");
+  await expect(suggestions(page)).toContainText(["GFZ Helmholtz Centre for Geosciences"]);
+  await expect(suggestions(page)).toContainText(["https://ror.org/04z8jg394"]);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(name).toHaveValue("GFZ Helmholtz Centre for Geosciences");
+  await expect(ror).toHaveValue("04z8jg394");
+  await expect(suggestions(page)).toHaveCount(0);
+
+  // The name can be corrected, and another suggestion replaces both.
+  await name.fill("GFZ Data Services");
+  await expect(ror).toHaveValue("04z8jg394");
+  await name.fill("Potsdam");
+  await suggestions(page).filter({ hasText: "University of Potsdam" }).click();
+  await expect(ror).toHaveValue("03bnmw459");
+
+  await ror.fill("https://ror.org/04z8jg395");
+  await expect(ror).toHaveValue("04z8jg395");
+  await ror.blur();
+  await expect(ror).toHaveAttribute("aria-invalid", "true");
+  await expect(ror).toHaveAccessibleDescription(/valid ROR ID/);
+  await ror.fill("https://ror.org/04z8jg394");
+  await expect(ror).not.toHaveAttribute("aria-invalid", "true");
+
+  // The ID alone keeps the type, too.
+  await name.fill("");
+  await expect(page.getByRole("radio", { name: "Person" })).toBeDisabled();
+  await name.fill("GFZ Data Services");
+  await expect(page.getByText("No institution with this name in ROR.").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Edit author entry: GFZ Data Services" }).click();
+  await expect(page.locator("#author-0")).toContainText("ROR 04z8jg394");
+});
+
 test("contributors need a role that fits to them", async ({ page }) => {
   const contributors = section(page, "Contributors");
   await contributors.getByRole("button", { name: "Add Person" }).click();
@@ -231,7 +275,7 @@ test("contributors need a role that fits to them", async ({ page }) => {
   await expect(authors(page).getByText("at least 1 contact required")).toBeHidden();
 
   await contributors.getByRole("button", { name: "Add Institution" }).click();
-  await contributors.getByLabel("Institution Name").fill("Laboratory");
+  await contributors.getByRole("combobox", { name: "Institution Name" }).fill("Laboratory");
   await contributors.getByRole("combobox", { name: "Role(s)" }).last().click();
   await expect(suggestions(page).filter({ hasText: "Contact Person" })).toBeHidden();
   await page.keyboard.press("Escape");

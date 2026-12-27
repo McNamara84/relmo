@@ -7,12 +7,15 @@ use std::process::{Command, Stdio};
 use std::{env, fs};
 
 use relmo_core::coverage::Coverage;
-use relmo_core::dataset::{Affiliation, Author, Dataset, Party, Person, RelatedWork};
+use relmo_core::dataset::{
+    Affiliation, Author, Contributor, Dataset, Institution, Party, Person, RelatedWork,
+};
 use relmo_core::export::{self, Context};
 use relmo_core::gravity::{
     Approximation, CelestialBody, DensityType, EllipsoidParameter, Errors, FileFormat,
     LayerApproach, ModelType, ModellingDomain, Representation, SourceType, Texts, TideSystem,
 };
+use relmo_core::import;
 use relmo_core::validation::{self, Rules};
 use relmo_core::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, RelationType, ResourceType, Role, TitleType,
@@ -138,6 +141,45 @@ fn files_for_icgem_are_valid() {
         assert_ne!(complaints_of(&schema, &wrong).unwrap(), "", "{}", case.name);
     }
     assert_eq!(models, 3);
+}
+
+/// ELMO cannot write this, so none of its files contains it.
+#[test]
+fn institutions_with_a_ror_id_are_valid() {
+    let mut case = crate::case("gravity-static".to_owned());
+    let dataset = &mut case.dataset;
+    dataset.doi = "10.5880/icgem.2026.001".to_owned();
+    let institution = Party::Institution(Institution {
+        name: "Example Organisation".to_owned(),
+        ror: "02feahw73".to_owned(),
+    });
+    dataset.authors.push(Author::new(institution.clone()));
+    let is_contact = |entry: &&mut Contributor| entry.is_contact() && !entry.party.is_person();
+    let contact = dataset.contributors.iter_mut().find(is_contact).unwrap();
+    assert_eq!(contact.affiliations[0].ror, "04z8jg394");
+    contact.party = institution;
+
+    let datacite = export::datacite(dataset, &case.context);
+    let identifier = "<nameIdentifier nameIdentifierScheme=\"ROR\" schemeURI=\"https://ror.org\">\
+                      https://ror.org/02feahw73</nameIdentifier>";
+    assert!(datacite.matches(identifier).count() > 1, "{datacite}");
+    if let Some(complaints) = complaints(&datacite) {
+        assert_eq!(complaints, "");
+    }
+
+    // The ID of the institution comes before the one of its affiliation.
+    let icgem = export::icgem(dataset, &case.context);
+    let (_, contact) = (icgem.split_once("<grav:name>Example Organisation</grav:name>")).unwrap();
+    let identifier = "<grav:identifier>02feahw73</grav:identifier>";
+    assert!(contact.trim_start().starts_with(identifier), "{icgem}");
+    let loaded = import::read(&icgem).unwrap().dataset;
+    assert_eq!(loaded.authors[1..], dataset.authors[1..]);
+    assert_eq!(loaded.contributors, dataset.contributors);
+    if let Some(directory) = icgem_directory()
+        && let Some(complaints) = complaints_of(&directory.join("icgemSchemaBase.xsd"), &icgem)
+    {
+        assert_eq!(complaints, "");
+    }
 }
 
 /// Drafts are valid, too, because ISO allows to say that something is missing.

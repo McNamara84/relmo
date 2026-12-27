@@ -264,7 +264,7 @@ fn cited_author(author: &Author) -> Vec<Element> {
 
 fn names(party: &Party, affiliation: Option<&str>) -> Vec<Element> {
     match party {
-        Party::Institution { name } => vec![string("organisationName", name)],
+        Party::Institution(institution) => vec![string("organisationName", &institution.name)],
         Party::Person(person) => {
             let display_name = person.display_name();
             let name = if display_name.is_empty() {

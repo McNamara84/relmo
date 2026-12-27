@@ -42,6 +42,29 @@ for (const name of ["full", "authors", "contributors", "coverages", "funding", "
   });
 }
 
+test("files keep the ROR ID of an institution", async ({ page }) => {
+  const institution = (kind, type = "") => `<${kind} ${type}>
+      <${kind}Name nameType="Organizational">GFZ Data Services</${kind}Name>
+      <nameIdentifier nameIdentifierScheme="ROR" schemeURI="https://ror.org">https://ror.org/04z8jg394</nameIdentifier>
+    </${kind}>`;
+  await load(
+    page,
+    `<resource xmlns="http://datacite.org/schema/kernel-4">
+      <creators>${institution("creator")}</creators>
+      <contributors>${institution("contributor", 'contributorType="Distributor"')}</contributors>
+    </resource>`,
+  );
+  for (const [name, kind] of [
+    ["Authors", "author"],
+    ["Contributors", "contributor"],
+  ]) {
+    await section(page, name).getByRole("button", { name: `Edit ${kind} entry: GFZ Data Services` }).click();
+    await expect(field(section(page, name), "ROR ID of the institution")).toHaveValue("04z8jg394");
+  }
+  const { text } = await save(page);
+  expect(text.match(/<nameIdentifier [^>]*nameIdentifierScheme="ROR"[^>]*>https:\/\/ror\.org\/04z8jg394</g)).toHaveLength(2);
+});
+
 test("JSON-LD can be loaded again", async ({ page }) => {
   await load(page, reference("full.xml"));
   const first = await save(page, "JSON-LD");

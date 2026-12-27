@@ -2,14 +2,14 @@
 
 use dioxus::prelude::*;
 use relmo_core::config::ClientConfig;
-use relmo_core::dataset::{Author, Contributor, Party, Person};
+use relmo_core::dataset::{Affiliation, Author, Contributor, Institution, Party, Person};
 use relmo_core::list::Rows;
-use relmo_core::orcid;
 use relmo_core::profile::{self, Profile};
 use relmo_core::validation::Mistake;
 use relmo_core::vocabulary::Role;
+use relmo_core::{orcid, ror};
 
-use crate::affiliations::Affiliations;
+use crate::affiliations::{Affiliations, Search, use_ror};
 use crate::cards::{Card, Cards, use_cards};
 use crate::combobox::{Combobox, Suggestion, Tag, Tags};
 use crate::form::{Form, Group};
@@ -181,6 +181,14 @@ impl Entry {
         });
     }
 
+    fn edit_institution(self, change: impl FnOnce(&mut Institution)) {
+        self.edit(|entry| {
+            if let Party::Institution(institution) = &mut entry.party {
+                change(institution);
+            }
+        });
+    }
+
     /// Takes over what ORCID knows. Affiliations stay if ORCID has none.
     pub fn apply(self, orcid: &str, profile: Profile) {
         self.edit_person(|person| {
@@ -251,19 +259,8 @@ fn PersonCard(
                 Party::Person(person) => rsx! {
                     PersonFields { here, person, mistakes: mistakes.clone() }
                 },
-                Party::Institution { name } => rsx! {
-                    TextField {
-                        id: here.part("name"),
-                        class: "sm:col-span-2",
-                        label: i18n.t(match group {
-                            Group::Authors => "authorsInstitutions.name",
-                            Group::Contributors => "contributorInstitutions.organization",
-                        }),
-                        value: name,
-                        required: true,
-                        error: message(i18n, &mistakes, &[Mistake::InstitutionName]),
-                        oninput: move |name| here.edit(|entry| entry.party = Party::Institution { name }),
-                    }
+                Party::Institution(institution) => rsx! {
+                    InstitutionFields { here, institution, mistakes: mistakes.clone() }
                 },
             }
             match group {
@@ -312,10 +309,10 @@ fn Summary(
     let initials = entry.party.initials();
     let is_person = entry.party.is_person();
     let texts = group.texts();
-    let person = entry.party.person();
-    let orcid = person.map_or("", |person| person.orcid.as_str());
-    let facts: Vec<_> = (!orcid.is_empty())
-        .then(|| format!("ORCID {orcid}"))
+    let identifier = entry.party.identifier();
+    let scheme = if is_person { "ORCID" } else { "ROR" };
+    let facts: Vec<_> = (!identifier.is_empty())
+        .then(|| format!("{scheme} {identifier}"))
         .into_iter()
         .chain(entry.affiliations.iter().map(|it| it.name.clone()))
         .collect();
@@ -482,6 +479,72 @@ fn PersonFields(here: Entry, person: Person, mistakes: Vec<Mistake>) -> Element 
                     assistant.focus(here.part("orcid-search"));
                 },
             }
+        }
+    }
+}
+
+/// The name can be chosen from ROR, which also gives the ID, or typed by hand.
+#[component]
+fn InstitutionFields(here: Entry, institution: Institution, mistakes: Vec<Mistake>) -> Element {
+    let i18n = use_context::<I18n>();
+    let visit = use_visit();
+    // Only a name that somebody is typing needs suggestions.
+    let mut query = use_signal(String::new);
+    let search = use_ror(move || query.read().clone());
+
+    let id = here.part("name");
+    let label = i18n.t(match here.group {
+        Group::Authors => "authorsInstitutions.name",
+        Group::Contributors => "contributorInstitutions.organization",
+    });
+    let error = visit.show(message(i18n, &mistakes, &[Mistake::InstitutionName]));
+    let search = search.read();
+    let suggestions = search.found().iter().map(|found| Suggestion {
+        text: found.name.clone(),
+        detail: ror::address(&found.ror),
+        ..Suggestion::default()
+    });
+    let found = search.found().to_vec();
+    rsx! {
+        Field { id: "{id}", class: "sm:col-span-2", label: label.clone(), required: true, error: error.clone(),
+            Combobox {
+                id: "{id}",
+                label,
+                has_label: true,
+                value: institution.name,
+                suggestions: suggestions.collect::<Vec<_>>(),
+                status: match &*search {
+                    Search::Found(found) if found.is_empty() => Some(i18n.t("relmo.institution.none")),
+                    Search::Failed(_) => Some(i18n.t("relmo.institution.failed")),
+                    search => search.status(i18n),
+                },
+                is_required: true,
+                is_invalid: error.is_some(),
+                described_by: described_by(&id, error.is_some(), false),
+                // The ID stays, as it does for affiliations, so the name can be corrected.
+                oninput: move |name: String| {
+                    query.set(name.clone());
+                    here.edit_institution(|institution| institution.name = name);
+                },
+                onchoose: move |index: usize| {
+                    let Affiliation { name, ror } = found[index].clone();
+                    query.set(String::new());
+                    here.edit_institution(|institution| *institution = Institution { name, ror });
+                },
+                onleave: move |()| visit.leave(),
+            }
+        }
+        TextField {
+            id: here.part("ror"),
+            class: "sm:col-span-2",
+            label: i18n.t("relmo.institution.ror"),
+            help: "help-author-institution-ror",
+            value: institution.ror,
+            hint: i18n.t("relmo.institution.rorHint"),
+            error: message(i18n, &mistakes, &[Mistake::InstitutionRor]),
+            oninput: move |value: String| {
+                here.edit_institution(|institution| institution.ror = ror::format(&value));
+            },
         }
     }
 }

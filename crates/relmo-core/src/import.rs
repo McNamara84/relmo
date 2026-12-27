@@ -15,11 +15,12 @@ use serde_json::Value;
 
 use crate::coverage::Coverage;
 use crate::dataset::{
-    Affiliation, Author, Contributor, Dataset, Description, Funding, Instrument, Keyword,
-    Laboratory, License, Party, Person, Reachability, RelatedWork, Title,
+    Affiliation, Author, Contributor, Dataset, Description, Funding, Institution, Instrument,
+    Keyword, Laboratory, License, Party, Person, Reachability, RelatedWork, Title,
 };
 use crate::export::{DOI_PLACEHOLDER, TIME_ZONES};
 use crate::gravity::{self, FileFormat, GravityModel};
+use crate::ror;
 use crate::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
     Role, TitleType,
@@ -383,7 +384,10 @@ fn party(element: &Element, name: &str) -> Party {
     };
     let has_parts = !person.last_name.is_empty() || !person.first_name.is_empty();
     if !has_parts && name_type != "Personal" {
-        return Party::Institution { name: display_name };
+        return Party::Institution(Institution {
+            name: display_name,
+            ror: own_ror(element).unwrap_or_default(),
+        });
     }
     // Someone without a name is shown with the ORCID.
     if !has_parts && display_name != person.orcid {
@@ -409,6 +413,16 @@ fn orcid(element: &Element) -> String {
 fn is_orcid(identifier: &Element) -> bool {
     let scheme = identifier.get("nameIdentifierScheme");
     scheme.eq_ignore_ascii_case("ORCID") || identifier.get("schemeURI").contains("orcid.org")
+}
+
+/// The ROR ID of an institution itself, not of its affiliation.
+fn own_ror(element: &Element) -> Option<String> {
+    let mut identifiers = element.all("nameIdentifier");
+    let identifier = identifiers.find(|identifier| {
+        let scheme = identifier.get("nameIdentifierScheme");
+        scheme.eq_ignore_ascii_case("ROR") || identifier.content().contains("ror.org/")
+    })?;
+    Some(ror::format(&identifier.content()))
 }
 
 fn affiliations(element: &Element) -> Vec<Affiliation> {
@@ -475,6 +489,7 @@ fn add_contributor(contributors: &mut Vec<Contributor>, contributor: Contributor
             is_same && !roles.iter().any(|role| entry.roles.contains(role))
         });
     if let Some(known) = known {
+        known.party.complete(party);
         known.roles.extend(roles);
         for affiliation in affiliations {
             if !known.affiliations.contains(&affiliation) {
@@ -500,7 +515,10 @@ fn iso_contact(element: &Element) -> (Party, Reachability) {
     let organisation = text("organisationName");
     let is_person = !element.descendants("individualName").is_empty();
     let party = if !is_person {
-        Party::Institution { name: organisation }
+        Party::Institution(Institution {
+            name: organisation,
+            ..Institution::default()
+        })
     } else if crate::orcid::validate(&individual).is_ok() {
         Party::Person(Person {
             orcid: individual,
@@ -569,7 +587,7 @@ fn add_nameless_contact(contributors: &mut Vec<Contributor>, reachability: Reach
 fn drop_repetitions(contributors: &mut Vec<Contributor>) {
     let mut kept: Vec<Contributor> = Vec::new();
     for entry in contributors.drain(..) {
-        let is_known = kept.iter().any(|known| {
+        let known = kept.iter_mut().find(|known| {
             // Without a name, nobody knows whether it is a repetition.
             known.party.is_same(&entry.party)
                 && entry.roles.iter().all(|role| known.roles.contains(role))
@@ -578,7 +596,9 @@ fn drop_repetitions(contributors: &mut Vec<Contributor>) {
                 && (entry.reachability == Reachability::default()
                     || entry.reachability == known.reachability)
         });
-        if !is_known {
+        if let Some(known) = known {
+            known.party.complete(entry.party);
+        } else {
             kept.push(entry);
         }
     }
@@ -783,6 +803,73 @@ mod tests {
             assert_eq!(loaded.dataset.authors, dataset.authors);
             assert_eq!(loaded.dataset.contributors, dataset.contributors);
         }
+    }
+
+    #[test]
+    fn an_institution_keeps_its_own_ror_id() {
+        let loaded = read(
+            r#"<resource xmlns="http://datacite.org/schema/kernel-4"><creators>
+                <creator>
+                    <creatorName nameType="Organizational">GFZ Data Services</creatorName>
+                    <nameIdentifier nameIdentifierScheme="ISNI">0000000121832885</nameIdentifier>
+                    <nameIdentifier nameIdentifierScheme="ROR"
+                        schemeURI="https://ror.org">https://ror.org/04z8jg394</nameIdentifier>
+                    <nameIdentifier nameIdentifierScheme="ROR">04z8jg394</nameIdentifier>
+                    <nameIdentifier nameIdentifierScheme="ROR">02feahw73</nameIdentifier>
+                </creator>
+                <creator>
+                    <creatorName nameType="Personal">Doe, Jane</creatorName>
+                    <nameIdentifier nameIdentifierScheme="ROR">00f7hpc57</nameIdentifier>
+                </creator>
+            </creators></resource>"#,
+        )
+        .unwrap();
+        let expected = Party::Institution(Institution {
+            name: "GFZ Data Services".to_owned(),
+            ror: "04z8jg394".to_owned(),
+        });
+        assert_eq!(loaded.dataset.authors[0].party, expected);
+        let left_out: Vec<_> = (loaded.left_out.iter())
+            .map(|entry| (entry.detail, &*entry.values))
+            .collect();
+        let expected = [
+            "0000000121832885 (ISNI)",
+            "02feahw73 (ROR)",
+            "00f7hpc57 (ROR)",
+        ];
+        let expected = expected.map(str::to_owned);
+        assert_eq!(left_out, [(Detail::NameIdentifiers, &expected[..])]);
+    }
+
+    #[test]
+    fn repeated_institutions_share_their_ror_id() {
+        let contributor = |role: &str, ror: &str| {
+            format!(
+                r#"<contributor contributorType="{role}">
+                    <contributorName nameType="Organizational">GFZ</contributorName>{ror}
+                </contributor>"#
+            )
+        };
+        let id = |id: &str| {
+            format!(r#"<nameIdentifier nameIdentifierScheme="ROR">{id}</nameIdentifier>"#)
+        };
+        let dataset = read_resource(&format!(
+            "<contributors>{}{}{}</contributors>",
+            contributor("Distributor", ""),
+            contributor("Sponsor", &id("https://ror.org/04z8jg394")),
+            // Another institution with the same name
+            contributor("DataManager", &id("02feahw73")),
+        ));
+        let found: Vec<_> = (dataset.contributors.iter())
+            .map(|entry| (entry.party.identifier(), &*entry.roles))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("04z8jg394", &[Role::Distributor, Role::Sponsor][..]),
+                ("02feahw73", &[Role::DataManager][..])
+            ]
+        );
     }
 
     #[test]

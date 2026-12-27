@@ -1,7 +1,7 @@
 //! Reads the part of a file that describes a model for ICGEM.
 
 use super::split_name;
-use crate::dataset::{Dataset, Description, Keyword, Party, Person, Reachability};
+use crate::dataset::{Dataset, Description, Institution, Keyword, Party, Person, Reachability};
 use crate::gravity::{
     Approximation, CelestialBody, DataSource, Density, DensityType, Ellipsoid, EllipsoidParameter,
     Errors, FileFormat, GravityModel, LayerApproach, ModelType, ModellingDomain, Representation,
@@ -34,7 +34,11 @@ fn reachability(contact: &Element) -> Reachability {
 fn party(contact: &Element) -> Party {
     let name = contact.child_content("name");
     if contact.child_content("nameType") != "Personal" {
-        return Party::Institution { name };
+        // The identifier may be the one of an affiliation. DataCite says whose it is.
+        return Party::Institution(Institution {
+            name,
+            ..Institution::default()
+        });
     }
     let is_orcid = (contact.child_content("identifierType")).eq_ignore_ascii_case("ORCID");
     let orcid = contact.child_content("identifier");

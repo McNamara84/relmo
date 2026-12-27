@@ -480,7 +480,7 @@ fn Preview(dataset: Dataset) -> Element {
     let names: Vec<_> = (dataset.authors.iter().take(PREVIEWED_AUTHORS))
         .map(|author| match &author.party {
             Party::Person(person) => format!("{} {}", person.first_name, person.last_name),
-            Party::Institution { name } => name.clone(),
+            Party::Institution(institution) => institution.name.clone(),
         })
         .collect();
     let others = dataset.authors.len().saturating_sub(PREVIEWED_AUTHORS);

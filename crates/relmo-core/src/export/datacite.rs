@@ -3,6 +3,7 @@
 use super::{Context, PUBLISHER};
 use crate::coverage::Coverage;
 use crate::dataset::{Affiliation, Author, Dataset, Funding, Keyword, Laboratory, License, Party};
+use crate::ror;
 use crate::vocabulary::{FunderIdType, RelationType, Role, TitleType};
 use crate::xml::Element;
 
@@ -66,18 +67,30 @@ fn name(party: &Party, element: &'static str) -> Vec<Element> {
             (person.orcid.clone(), "Personal")
         }
         Party::Person(person) => (person.display_name(), "Personal"),
-        Party::Institution { name } => (name.clone(), "Organizational"),
+        Party::Institution(institution) => (institution.name.clone(), "Organizational"),
     };
     let mut elements =
         vec![Element::with_text(element, display_name).attribute("nameType", name_type)];
-    if let Party::Person(person) = party {
-        elements.extend(optional("givenName", &person.first_name));
-        elements.extend(optional("familyName", &person.last_name));
-        elements.extend(optional("nameIdentifier", &person.orcid).map(|orcid| {
-            orcid
-                .attribute("nameIdentifierScheme", "ORCID")
-                .attribute("schemeURI", "https://orcid.org/")
-        }));
+    let identifier = |id: &str, scheme: &str, uri: &str| {
+        Element::with_text("nameIdentifier", id)
+            .attribute("nameIdentifierScheme", scheme)
+            .attribute("schemeURI", uri)
+    };
+    match party {
+        Party::Person(person) => {
+            elements.extend(optional("givenName", &person.first_name));
+            elements.extend(optional("familyName", &person.last_name));
+            if !person.orcid.is_empty() {
+                elements.push(identifier(&person.orcid, "ORCID", "https://orcid.org/"));
+            }
+        }
+        // As in DataCite's examples and in ERNIE
+        Party::Institution(institution) => {
+            if !institution.ror.is_empty() {
+                let address = ror::address(&institution.ror);
+                elements.push(identifier(&address, "ROR", "https://ror.org"));
+            }
+        }
     }
     elements
 }
@@ -97,10 +110,7 @@ fn affiliation(affiliation: &Affiliation, scheme_uri: &str) -> Element {
     element
         .attribute("affiliationIdentifierScheme", "ROR")
         .attribute("schemeURI", scheme_uri)
-        .attribute(
-            "affiliationIdentifier",
-            format!("https://ror.org/{}", affiliation.ror),
-        )
+        .attribute("affiliationIdentifier", ror::address(&affiliation.ror))
 }
 
 fn titles(dataset: &Dataset) -> Element {

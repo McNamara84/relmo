@@ -11,7 +11,7 @@ use crate::vocabulary::{
     DescriptionType, FunderIdType, IdentifierType, KeywordThesaurus, RelationType, ResourceType,
     Role, TitleType,
 };
-use crate::{identifier, orcid, text};
+use crate::{identifier, orcid, ror, text};
 
 /// Text stays as it was typed, even if it is wrong or not finished. `None` in a
 /// list of choices means that nothing is selected yet.
@@ -75,7 +75,15 @@ pub struct Person {
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Party {
     Person(Person),
-    Institution { name: String },
+    Institution(Institution),
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Institution {
+    pub name: String,
+    /// Its own identifier in the Research Organization Registry without the address.
+    pub ror: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -247,7 +255,7 @@ impl Party {
     pub fn person(&self) -> Option<&Person> {
         match self {
             Self::Person(person) => Some(person),
-            Self::Institution { .. } => None,
+            Self::Institution(_) => None,
         }
     }
 
@@ -259,7 +267,7 @@ impl Party {
     pub fn display_name(&self) -> String {
         match self {
             Self::Person(person) => person.display_name(),
-            Self::Institution { name } => name.trim().to_owned(),
+            Self::Institution(institution) => institution.name.trim().to_owned(),
         }
     }
 
@@ -270,17 +278,30 @@ impl Party {
                 trim(&mut person.first_name);
                 person.orcid = orcid::format(&person.orcid);
             }
-            Self::Institution { name } => trim(name),
+            Self::Institution(institution) => {
+                trim(&mut institution.name);
+                institution.ror = ror::format(&institution.ror);
+            }
         }
     }
 
-    /// Whether both stand for the same person or institution. The ORCID decides if both have one.
+    /// The ORCID of a person or the ROR ID of an institution.
+    pub fn identifier(&self) -> &str {
+        match self {
+            Self::Person(person) => &person.orcid,
+            Self::Institution(institution) => &institution.ror,
+        }
+    }
+
+    /// Whether both stand for the same person or institution. The ORCID decides if both have
+    /// one. Two institutions may share a ROR ID, such as the departments of a university.
     pub(crate) fn is_same(&self, other: &Self) -> bool {
-        if let (Self::Person(one), Self::Person(two)) = (self, other)
-            && !one.orcid.is_empty()
-            && !two.orcid.is_empty()
-        {
-            return one.orcid == two.orcid;
+        let identifiers = [self.identifier(), other.identifier()];
+        if identifiers.iter().all(|identifier| !identifier.is_empty()) {
+            let has_same = identifiers[0] == identifiers[1];
+            if !has_same || (self.is_person() && other.is_person()) {
+                return has_same;
+            }
         }
         let name = self.display_name().to_lowercase();
         self.is_person() == other.is_person()
@@ -290,12 +311,25 @@ impl Party {
 
     /// Nothing that would identify anyone.
     pub(crate) fn is_empty(&self) -> bool {
-        self.display_name().is_empty() && self.person().is_none_or(|person| person.orcid.is_empty())
+        self.display_name().is_empty() && self.identifier().is_empty()
     }
 
     /// Whether both stand for a person, or both for an institution, that has no name yet.
     pub(crate) fn is_equally_empty(&self, other: &Self) -> bool {
         self.is_person() == other.is_person() && self.is_empty() && other.is_empty()
+    }
+
+    /// Takes over the identifier of another entry for the same person or institution.
+    pub(crate) fn complete(&mut self, other: Self) {
+        match (self, other) {
+            (Self::Person(own), Self::Person(other)) if own.orcid.is_empty() => {
+                own.orcid = other.orcid;
+            }
+            (Self::Institution(own), Self::Institution(other)) if own.ror.is_empty() => {
+                own.ror = other.ror;
+            }
+            _ => {}
+        }
     }
 }
 
@@ -348,9 +382,9 @@ impl Contributor {
 impl Affiliation {
     fn normalize(&mut self) {
         trim(&mut self.name);
-        self.ror = strip_prefixes(&self.ror, &["https://ror.org/", "http://ror.org/"]);
+        self.ror = ror::format(&self.ror);
         if self.name.is_empty() && !self.ror.is_empty() {
-            self.name = format!("https://ror.org/{}", self.ror);
+            self.name = ror::address(&self.ror);
         }
     }
 }

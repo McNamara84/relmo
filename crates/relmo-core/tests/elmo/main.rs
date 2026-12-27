@@ -14,8 +14,8 @@ use std::{env, fs};
 
 use relmo_core::coverage::Coverage;
 use relmo_core::dataset::{
-    Affiliation, Author, Contributor, Dataset, Funding, Party, Person, Reachability, RelatedWork,
-    Title,
+    Affiliation, Author, Contributor, Dataset, Funding, Institution, Party, Person, Reachability,
+    RelatedWork, Title,
 };
 use relmo_core::export::{self, Context};
 use relmo_core::import;
@@ -164,8 +164,11 @@ fn own_files_survive_loading_and_saving() {
 /// Whoever saves a file in the middle of the work gets everything back.
 #[test]
 fn unfinished_entries_survive() {
-    let institution = || Party::Institution {
-        name: String::new(),
+    let institution = |name: &str, ror: &str| {
+        Party::Institution(Institution {
+            name: name.into(),
+            ror: ror.into(),
+        })
     };
     let affiliations = vec![Affiliation {
         name: "GFZ".into(),
@@ -190,19 +193,18 @@ fn unfinished_entries_survive() {
             },
             Author {
                 affiliations: affiliations.clone(),
-                ..Author::new(institution())
+                ..Author::new(institution("", ""))
             },
         ],
         contributors: vec![
             Contributor {
-                party: institution(),
+                party: institution("", ""),
                 affiliations: Vec::new(),
                 roles: vec![Role::Sponsor, Role::ContactPerson],
                 reachability,
             },
-            Contributor::new(Party::Institution {
-                name: "Without a role".into(),
-            }),
+            Contributor::new(institution("Without a role", "04z8jg394")),
+            Contributor::new(institution("", "02feahw73")),
         ],
         related_works: vec![
             RelatedWork {
