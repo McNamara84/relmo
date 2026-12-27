@@ -542,6 +542,14 @@
         "loadFailed": "Le formulaire n’a pas pu être chargé. Veuillez recharger la page.",
         "opensNewTab": "s’ouvre dans un nouvel onglet",
         "required": "obligatoire",
+        "more": "Plus",
+        "overview": {
+            "title": "Sections",
+            "position": "{position} sur {count}",
+            "open": "champs obligatoires à remplir",
+            "complete": "complet",
+            "wrong": "contient une erreur"
+        },
         "entry": {
             "unnamed": "Entrée sans nom",
             "incomplete": "Informations manquantes",

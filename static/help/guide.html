@@ -8,13 +8,23 @@
   <p>Use the <strong>Help</strong> menu to switch the help buttons next to fields and headings off and on. Your choice is saved in this browser. The <strong>Help</strong> menu and the links to this guide always remain available.</p>
   <p>Select the version number at the bottom of the page to open the changelog. Information about the metadata editor is available under <strong>Help → About</strong>.</p>
 </div>
+<div id="help-overview">
+  <h2>Overview of the Sections</h2>
+  <p>The overview lists all sections of the form and leads to each of them. In a wide window, it stands to the left of the form. Otherwise, the bar at the top names the current section and opens the list.</p>
+  <ul>
+    <li><strong>*</strong> means that something required is still missing.</li>
+    <li><strong>✓</strong> means that the section is complete.</li>
+    <li><strong>!</strong> means that the section contains a mistake. The message is below the field.</li>
+  </ul>
+  <p>Sections without a sign are empty and may stay empty.</p>
+</div>
 <div id="help-file-exchange">
   <h2>Save, Load and Submit</h2>
   <p>Use <strong>Save as XML</strong> to download the current state of the form as an XML file. This is the recommended format, because it contains everything that you have entered. The form does not have to be complete.</p>
   <p>Use <strong>Save as JSON-LD</strong> to download the DataCite metadata as JSON-LD. This format only contains what the DataCite linked-data model can represent. Other details are left out and stay empty when you load the file again.<span data-only="gem"> The definition, the characteristics and the data sources of a gravity field model are among them, so please use XML for your model.</span></p>
-  <p>The <strong>Load</strong> dialog accepts both kinds of files. The file replaces everything in the form. If a file contains details for which the form has no field, a list shows what was left out.<span data-only="not-gem"> Only the edition for gravity field models can load files that were written for ICGEM.</span></p>
+  <p>The <strong>Load</strong> dialog accepts both kinds of files. The file replaces everything in the form. On phones, this button and the less frequent ones are under <strong>More</strong>. If a file contains details for which the form has no field, a list shows what was left out.<span data-only="not-gem"> Only the edition for gravity field models can load files that were written for ICGEM.</span></p>
   <h3>Autosave</h3>
-  <p>The editor saves a draft on the server as soon as you pause for three seconds, and at least every ten seconds while you keep typing. The bottom of the page shows when that happened. If your last changes could not be saved, the browser warns you before you leave the page. If you come back with the same browser, you can restore the draft or discard it. This works until you quit the browser completely, so save an XML file before a longer break. Drafts are deleted after 30 days, after a successful submission and when you clear the form.</p>
+  <p>The editor saves a draft on the server as soon as you pause for three seconds, and at least every ten seconds while you keep typing. The bar at the bottom of the page shows when that happened, on phones under <strong>More</strong>. If your last changes could not be saved, the browser warns you before you leave the page. If you come back with the same browser, you can restore the draft or discard it. This works until you quit the browser completely, so save an XML file before a longer break. Drafts are deleted after 30 days, after a successful submission and when you clear the form.</p>
   <h3>Removing entries</h3>
   <p>If you remove an entry by mistake, use <strong>Undo</strong> in the message that appears. It stays for 30 seconds.</p>
   <h3>Submit</h3>

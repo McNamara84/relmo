@@ -1,6 +1,8 @@
 import { GEM } from "./addresses.mjs";
 import {
+  action,
   chosen,
+  clear,
   expect,
   expectAccessible,
   expectNoSidewaysScrolling,
@@ -39,11 +41,6 @@ const sources = (page) => section(page, "Data Sources").getByRole("listitem", { 
 const modelName = (page) => field(section(page, "Definition of the model"), "Model name");
 const fieldNames = (scope) =>
   scope.locator("label").evaluateAll((all) => all.map((label) => label.firstChild.textContent.trim()));
-
-async function clear(page) {
-  await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
-}
 
 async function readHeader(page, text) {
   await page.getByRole("button", { name: "Fill in metadata fields from model file" }).click();
@@ -292,7 +289,7 @@ test("the name of the model comes in front of the title, and only in files", asy
   await load(page, text);
   await expect(title).toHaveValue("A combined gravity field model");
 
-  await page.getByRole("button", { name: "Save as JSON-LD" }).click();
+  await action(page, "save-jsonld");
   await expect(page.getByRole("dialog")).toContainText("only in the XML file");
 });
 

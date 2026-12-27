@@ -162,9 +162,23 @@ export async function fillRequired(page, title = "Seismic data") {
   await expect(chosen(field(page, "License"))).toContainText("CC-BY-4.0");
 }
 
+/** Selects a button in the bar at the bottom. On phones, most of them are in a menu. */
+export async function action(page, name) {
+  await expect(page.locator("#action-submit")).toBeVisible();
+  const button = page.locator(`#action-${name}`);
+  if (!(await button.isVisible())) await page.locator("#action-more").click();
+  await button.click();
+}
+
+/** Empties the form. */
+export async function clear(page) {
+  await action(page, "clear");
+  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+}
+
 /** Saves the form under the name that the dialog suggests and returns the file. */
 export async function save(page, format = "XML") {
-  await page.getByRole("button", { name: `Save as ${format}` }).click();
+  await action(page, format === "XML" ? "save-xml" : "save-jsonld");
   const [download] = await Promise.all([page.waitForEvent("download"), page.keyboard.press("Enter")]);
   const text = readFileSync(await download.path(), "utf8");
   return { name: download.suggestedFilename(), text };
@@ -172,7 +186,7 @@ export async function save(page, format = "XML") {
 
 /** Loads a file with this content into the form. */
 export async function load(page, text, name = "dataset.xml") {
-  await page.locator("#action-load").click();
+  await action(page, "load");
   await page.locator("#load-file").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from(text) });
   await expect(page.getByRole("dialog")).toBeHidden();
 }
@@ -204,8 +218,9 @@ export function authorNames(page) {
  */
 async function releaseBars(page, release) {
   await page.evaluate((position) => {
-    for (const bar of document.querySelectorAll(".page-header, .action-bar")) {
+    for (const bar of document.querySelectorAll(".page-header, .overview, .action-bar")) {
       bar.style.position = position;
+      bar.style.top = position && "0";
     }
   }, release ? "relative" : "");
 }

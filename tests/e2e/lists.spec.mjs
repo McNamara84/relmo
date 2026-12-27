@@ -1,4 +1,4 @@
-import { expect, field, load, open, reference, section, test } from "./helpers.mjs";
+import { clear, expect, field, load, open, reference, section, test } from "./helpers.mjs";
 
 /** Heading, id and name of the button that adds, name of the one that removes, first field. */
 const LISTS = [
@@ -44,8 +44,7 @@ test("lists without entries stay empty after loading and clearing", async ({ pag
   await load(page, reference("authors.xml"));
   await isEmpty();
   await page.locator("#funding-add").click();
-  await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await clear(page);
   await isEmpty();
 });
 

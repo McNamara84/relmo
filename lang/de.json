@@ -542,6 +542,14 @@
         "loadFailed": "Das Formular konnte nicht geladen werden. Bitte laden Sie die Seite neu.",
         "opensNewTab": "öffnet in einem neuen Tab",
         "required": "Pflichtfeld",
+        "more": "Mehr",
+        "overview": {
+            "title": "Abschnitte",
+            "position": "{position} von {count}",
+            "open": "Pflichtangaben fehlen",
+            "complete": "vollständig",
+            "wrong": "enthält einen Fehler"
+        },
         "entry": {
             "unnamed": "Eintrag ohne Namen",
             "incomplete": "Angaben fehlen",

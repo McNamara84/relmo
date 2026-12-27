@@ -9,6 +9,8 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
 | Layout | one or two fields in a row, whatever goes into them | The width of a field follows its content, so short fields share a row. The order is the same. | The form is about half as long. |
+| Finding a section | by scrolling | An overview lists the sections in the order of the form, says which ones are incomplete, complete or wrong, and leads to them. From a window width of 1440 px, it stands next to the form, below that it is a menu under the header. | The form has 12 to 14 sections. |
+| Bar at the bottom | "Clear", "Load", "Save as XML", "Save as JSON-LD", "Submit", "Feedback" | "Submit" comes first and "Clear" is at the other end. Phones show "Submit", "Save" for XML and "More" for the rest. | "Clear" deletes everything, so nobody should hit it by accident. On phones, one row leaves more room for the form. |
 | Coverages, funding and data sources | start with an empty entry | start empty, like authors and contributors, also after clearing the form or loading a file without them. An empty list is a single line with the buttons to add something. | An empty entry took a lot of space and looked like something that has to be filled in. The files are the same, because empty entries are not written. |
 | Keywords from a vocabulary | each one shows its whole path | those with the same path stand together below it | The path is there only once. Screen readers and the tooltip still name it for each keyword. |
 | Labels of the publication year, the language and the embargo | contain the format or a condition | are shorter, the rest is in the hint and the help | They fit above narrow fields. |

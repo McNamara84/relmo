@@ -7,7 +7,7 @@ use relmo_core::export::{self, Context};
 use relmo_core::import::{self, Import, ImportError, LeftOut};
 use relmo_core::submission::{Event, EventKind};
 
-use crate::drafts::{DraftStatus, Drafts};
+use crate::drafts::{DraftNews, DraftStatus, Drafts};
 use crate::feedback::FeedbackDialog;
 use crate::files::FileField;
 use crate::form::Form;
@@ -17,7 +17,7 @@ use crate::laboratories::KnownLaboratories;
 use crate::left_out::LeftOutList;
 use crate::submit::SubmitButton;
 use crate::ui::{
-    Assistant, BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Busy, Dialog, ExternalLink, TextField,
+    Assistant, BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Busy, Dialog, ExternalLink, Popup, TextField,
 };
 use crate::{api, browser, doi};
 
@@ -66,73 +66,100 @@ pub fn ActionBar(config: ClientConfig) -> Element {
     let drafts = use_context::<Drafts>();
     let mut assistant = use_context::<Assistant>();
     let mut open = use_signal(|| Open::Nothing);
-    let mut close = move |button: &str| {
+    let mut more_open = use_signal(|| false);
+    let mut show = move |dialog| {
+        more_open.set(false);
+        open.set(dialog);
+    };
+    let mut close = move |button: &'static str| {
         open.set(Open::Nothing);
-        assistant.focus(button);
+        // On phones, most buttons are in the menu, which is closed by now.
+        let is_there = browser::is_visible(button);
+        assistant.focus(if is_there { button } else { "action-more" });
     };
     let mut ask_for_name = move |format| {
+        more_open.set(false);
         if !form.has_open_input(i18n, assistant) {
             open.set(Open::Save(format));
         }
     };
 
+    let more = i18n.t("relmo.more");
+
     rsx! {
         div { class: "action-bar", role: "region", "aria-label": i18n.t("relmo.actions"),
             div { class: "page-width action-bar-content",
-                div { class: "action-buttons",
-                    button {
-                        id: "action-clear",
-                        r#type: "button",
-                        class: BUTTON_DANGER,
-                        title: i18n.t("buttons.clearTooltip"),
-                        "aria-haspopup": "dialog",
-                        onclick: move |_| open.set(Open::Clear),
-                        Glyph { icon: Icon::Eraser }
-                        {i18n.t("buttons.clear")}
-                    }
-                    button {
-                        id: "action-load",
-                        r#type: "button",
-                        class: BUTTON,
-                        title: i18n.t("buttons.loadTooltip"),
-                        "aria-haspopup": "dialog",
-                        onclick: move |_| open.set(Open::Load),
-                        Glyph { icon: Icon::Upload }
-                        {i18n.t("buttons.load")}
-                    }
-                    button {
-                        id: Format::Xml.button(),
-                        r#type: "button",
-                        class: BUTTON,
-                        title: i18n.t("buttons.saveAsTooltip"),
-                        "aria-haspopup": "dialog",
-                        onclick: move |_| ask_for_name(Format::Xml),
-                        Glyph { icon: Icon::Save }
-                        {i18n.t("buttons.saveAs")}
-                    }
-                    button {
-                        id: Format::JsonLd.button(),
-                        r#type: "button",
-                        class: BUTTON,
-                        title: i18n.t("buttons.saveAsJsonLdTooltip"),
-                        "aria-haspopup": "dialog",
-                        onclick: move |_| ask_for_name(Format::JsonLd),
-                        Glyph { icon: Icon::Save }
-                        {i18n.t("buttons.saveAsJsonLd")}
-                    }
-                    SubmitButton { config: config.clone() }
-                    button {
-                        id: "action-feedback",
-                        r#type: "button",
-                        class: BUTTON,
-                        title: i18n.t("modals.feedback.buttonTooltip"),
-                        "aria-haspopup": "dialog",
-                        onclick: move |_| open.set(Open::Feedback),
-                        Glyph { icon: Icon::Feedback }
-                        {i18n.t("modals.feedback.button")}
+                DraftNews {}
+                SubmitButton { config: config.clone() }
+                button {
+                    id: Format::Xml.button(),
+                    r#type: "button",
+                    class: BUTTON,
+                    title: i18n.t("buttons.saveAsTooltip"),
+                    "aria-label": i18n.t("buttons.saveAs"),
+                    "aria-haspopup": "dialog",
+                    onclick: move |_| ask_for_name(Format::Xml),
+                    Glyph { icon: Icon::Save }
+                    span { class: "md:hidden", {i18n.t("modals.save.save")} }
+                    span { class: "max-md:hidden", {i18n.t("buttons.saveAs")} }
+                }
+                // On phones, the rest is in a menu. Everywhere else, it is in the same row.
+                Popup {
+                    id: "action-more",
+                    class: "action-more",
+                    button_class: "button action-more-button",
+                    open: more_open,
+                    button: rsx! {
+                        "{more}"
+                        Glyph { icon: Icon::ChevronUp }
+                    },
+                    div { id: "action-more-list", class: "action-more-list", "data-open": "{more_open}",
+                        button {
+                            id: Format::JsonLd.button(),
+                            r#type: "button",
+                            class: BUTTON,
+                            title: i18n.t("buttons.saveAsJsonLdTooltip"),
+                            "aria-haspopup": "dialog",
+                            onclick: move |_| ask_for_name(Format::JsonLd),
+                            Glyph { icon: Icon::Save }
+                            {i18n.t("buttons.saveAsJsonLd")}
+                        }
+                        button {
+                            id: "action-load",
+                            r#type: "button",
+                            class: BUTTON,
+                            title: i18n.t("buttons.loadTooltip"),
+                            "aria-haspopup": "dialog",
+                            onclick: move |_| show(Open::Load),
+                            Glyph { icon: Icon::Upload }
+                            {i18n.t("buttons.load")}
+                        }
+                        button {
+                            id: "action-feedback",
+                            r#type: "button",
+                            class: BUTTON,
+                            title: i18n.t("modals.feedback.buttonTooltip"),
+                            "aria-haspopup": "dialog",
+                            onclick: move |_| show(Open::Feedback),
+                            Glyph { icon: Icon::Feedback }
+                            {i18n.t("modals.feedback.button")}
+                        }
+                        div { class: "action-end",
+                            DraftStatus {}
+                            // It deletes everything, so it is far away from the others.
+                            button {
+                                id: "action-clear",
+                                r#type: "button",
+                                class: BUTTON_DANGER,
+                                title: i18n.t("buttons.clearTooltip"),
+                                "aria-haspopup": "dialog",
+                                onclick: move |_| show(Open::Clear),
+                                Glyph { icon: Icon::Eraser }
+                                {i18n.t("buttons.clear")}
+                            }
+                        }
                     }
                 }
-                DraftStatus {}
             }
         }
         match open() {

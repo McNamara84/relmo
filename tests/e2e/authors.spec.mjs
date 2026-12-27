@@ -1,4 +1,4 @@
-import { addPersons, authorNames, expect, field, open, section, suggestions, test } from "./helpers.mjs";
+import { addPersons, authorNames, clear, expect, field, open, section, suggestions, test } from "./helpers.mjs";
 
 test.beforeEach(async ({ page }) => open(page));
 
@@ -213,8 +213,7 @@ test("a removed entry can be brought back", async ({ page }) => {
   // An entry does not come back into another dataset.
   await page.getByRole("button", { name: "Remove author entry: Beta" }).click();
   await expect(undo).toBeVisible();
-  await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await clear(page);
   await expect(undo).toBeHidden();
 });
 

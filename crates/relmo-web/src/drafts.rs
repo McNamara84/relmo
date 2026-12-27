@@ -367,44 +367,64 @@ pub fn RestoreDialog() -> Element {
     }
 }
 
+impl Status {
+    /// What the bar at the bottom says about it, and in which colour.
+    fn describe(&self, i18n: I18n) -> (String, &'static str) {
+        let text = |name: &str| i18n.t(&format!("autosave.status.{name}"));
+        match self {
+            Self::Ready => (text("idle"), "idle"),
+            Self::Waiting => (text("pending"), "idle"),
+            Self::Saving => (text("saving"), "idle"),
+            Self::Saved { at, is_file } => {
+                let time = browser::formatted(at, &i18n.language(), false);
+                let key = match is_file {
+                    true => "autosave.status.manualWithTime",
+                    false => "autosave.status.syncedWithTime",
+                };
+                (i18n.fill(key, &[("time", &time)]), "good")
+            }
+            Self::Failed(detail) => (
+                i18n.fill("autosave.status.error", &[("detail", detail)]),
+                "bad",
+            ),
+            Self::Deleted => (text("cleared"), "idle"),
+        }
+    }
+
+    /// While somebody types, a screen reader should not hear about every key press.
+    fn is_news(&self) -> bool {
+        matches!(self, Self::Saved { .. } | Self::Failed(_) | Self::Deleted)
+    }
+}
+
 /// Says when the last draft was saved.
 #[component]
 pub fn DraftStatus() -> Element {
     let i18n = use_context::<I18n>();
     let drafts = use_context::<Drafts>();
-    let text = |name: &str| i18n.t(&format!("autosave.status.{name}"));
     let status = drafts.status.read();
-    let text = match &*status {
-        Status::Ready => text("idle"),
-        Status::Waiting => text("pending"),
-        Status::Saving => text("saving"),
-        Status::Saved { at, is_file } => {
-            let time = browser::formatted(at, &i18n.language(), false);
-            let key = match is_file {
-                true => "autosave.status.manualWithTime",
-                false => "autosave.status.syncedWithTime",
-            };
-            i18n.fill(key, &[("time", &time)])
-        }
-        Status::Failed(detail) => i18n.fill("autosave.status.error", &[("detail", detail)]),
-        Status::Deleted => text("cleared"),
-    };
-    let tone = match &*status {
-        Status::Saved { .. } => "good",
-        Status::Failed(_) => "bad",
-        _ => "idle",
-    };
-    // While somebody types, a screen reader should not hear about every key press.
-    let is_news = matches!(
-        &*status,
-        Status::Saved { .. } | Status::Failed(_) | Status::Deleted
-    );
+    let (text, tone) = status.describe(i18n);
     rsx! {
-        p { id: "draft-status", class: "draft-status", "data-tone": tone, "aria-hidden": is_news.then_some("true"), "{text}" }
+        p { id: "draft-status", class: "draft-status", "data-tone": tone, "aria-hidden": status.is_news().then_some("true"), "{text}" }
+    }
+}
+
+/// Tells screen readers about the drafts, and everybody if they cannot be saved. On phones,
+/// the rest is only in the menu.
+#[component]
+pub fn DraftNews() -> Element {
+    let i18n = use_context::<I18n>();
+    let drafts = use_context::<Drafts>();
+    let status = drafts.status.read();
+    let (text, tone) = status.describe(i18n);
+    rsx! {
         p { class: "sr-only", role: "status",
-            if is_news {
+            if status.is_news() {
                 "{text}"
             }
+        }
+        if let Status::Failed(_) = &*status {
+            p { class: "draft-status basis-full md:hidden", "data-tone": tone, "aria-hidden": "true", "{text}" }
         }
     }
 }

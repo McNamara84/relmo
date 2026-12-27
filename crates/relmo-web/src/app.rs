@@ -1,9 +1,11 @@
 //! Root of the user interface.
 
 use dioxus::prelude::*;
-
-use relmo_core::config::{ClientConfig, Part};
+use dioxus::web::WebEventExt;
+use relmo_core::config::ClientConfig;
+use relmo_core::overview::Area;
 use relmo_core::submission::{Event, EventKind};
+use wasm_bindgen::JsCast;
 
 use crate::actions::ActionBar;
 use crate::coverage::Coverages;
@@ -23,6 +25,7 @@ use crate::instruments::Instruments;
 use crate::keywords::{MslKeywords, ThesaurusKeywords};
 use crate::laboratories::{KnownLaboratories, Laboratories};
 use crate::lists::Lists;
+use crate::overview::Overview;
 use crate::people::People;
 use crate::related_work::RelatedWorks;
 use crate::resource::ResourceInformation;
@@ -89,41 +92,93 @@ fn FormPage(config: ClientConfig) -> Element {
         })
         .await;
     });
-    let has = |part| form.parts.read().contains(&part);
+    let areas = use_memo(move || Area::shown(&form.parts.read(), form.model().kind));
+    // Nobody wants to hear about a mistake in something that is not finished yet.
+    let mut busy = use_signal(|| None::<String>);
     rsx! {
-        main { id: "form", class: "page-width page-main", tabindex: "-1",
-            p { class: "notice", {i18n.t("alerts.languageWarning")} }
-            ResourceInformation {}
-            People { group: Group::Authors, config: config.clone() }
-            if has(Part::GravityModel) {
-                Definition {}
-                Details {}
-                Characteristics {}
-                DataSources {}
+        div { class: "page-columns",
+            Overview {
+                areas,
+                institutions_as_contact: config.institutions_as_contact,
+                busy,
             }
-            People { group: Group::Contributors, config: config.clone() }
-            if has(Part::Laboratories) {
-                Laboratories {}
+            main {
+                id: "form",
+                class: "page-main",
+                tabindex: "-1",
+                onfocusin: move |event| {
+                    let field = event.as_web_event().target().and_then(|it| it.dyn_into::<web_sys::Element>().ok());
+                    busy.set(field.map(|field| field.id()));
+                },
+                onfocusout: move |_| busy.set(None),
+                p { class: "notice", {i18n.t("alerts.languageWarning")} }
+                for area in areas() {
+                    FormSection { key: "{area.id()}", area, config: config.clone() }
+                }
             }
-            Descriptions {}
-            if has(Part::MslKeywords) {
-                MslKeywords {}
-            }
-            ThesaurusKeywords {}
-            FreeKeywords {}
-            Dates {}
-            if has(Part::Coverage) {
-                Coverages { config: config.clone() }
-            }
-            if has(Part::Instruments) {
-                Instruments {}
-            }
-            RelatedWorks {}
-            FundingReferences { config: config.clone() }
-            LicensesAndRights {}
         }
         ActionBar { config: config.clone() }
         RestoreDialog {}
         HelpDialog { config }
+    }
+}
+
+#[component]
+fn FormSection(area: Area, config: ClientConfig) -> Element {
+    match area {
+        Area::Resource => rsx! {
+            ResourceInformation {}
+        },
+        Area::Authors => rsx! {
+            People { group: Group::Authors, config }
+        },
+        Area::Model => rsx! {
+            Definition {}
+        },
+        Area::ModelDetails => rsx! {
+            Details {}
+        },
+        Area::Characteristics => rsx! {
+            Characteristics {}
+        },
+        Area::DataSources => rsx! {
+            DataSources {}
+        },
+        Area::Contributors => rsx! {
+            People { group: Group::Contributors, config }
+        },
+        Area::Laboratories => rsx! {
+            Laboratories {}
+        },
+        Area::Descriptions => rsx! {
+            Descriptions {}
+        },
+        Area::MslKeywords => rsx! {
+            MslKeywords {}
+        },
+        Area::Thesauri => rsx! {
+            ThesaurusKeywords {}
+        },
+        Area::FreeKeywords => rsx! {
+            FreeKeywords {}
+        },
+        Area::Dates => rsx! {
+            Dates {}
+        },
+        Area::Coverage => rsx! {
+            Coverages { config }
+        },
+        Area::Instruments => rsx! {
+            Instruments {}
+        },
+        Area::RelatedWork => rsx! {
+            RelatedWorks {}
+        },
+        Area::Funding => rsx! {
+            FundingReferences { config }
+        },
+        Area::Rights => rsx! {
+            LicensesAndRights {}
+        },
     }
 }

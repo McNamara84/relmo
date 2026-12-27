@@ -542,6 +542,14 @@
         "loadFailed": "The form could not be loaded. Please reload the page.",
         "opensNewTab": "opens in a new tab",
         "required": "required",
+        "more": "More",
+        "overview": {
+            "title": "Sections",
+            "position": "{position} of {count}",
+            "open": "required, still open",
+            "complete": "complete",
+            "wrong": "has a mistake"
+        },
         "entry": {
             "unnamed": "Entry without a name",
             "incomplete": "Details missing",

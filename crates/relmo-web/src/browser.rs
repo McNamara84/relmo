@@ -37,6 +37,19 @@ extern "C" {
     #[wasm_bindgen(js_name = keepInPlace)]
     pub fn keep_in_place(id: &str);
 
+    /// Scrolls to a section of the form and moves the focus to its heading.
+    #[wasm_bindgen(js_name = showSection)]
+    pub fn show_section(id: &str);
+
+    /// Calls `report` with the id of the section that somebody is looking at, whenever it is
+    /// a different one.
+    #[wasm_bindgen(js_name = watchSections)]
+    pub fn watch_sections(report: &Closure<dyn FnMut(String)>);
+
+    /// Scrolls the overview to the current section, but never the page.
+    #[wasm_bindgen(js_name = revealCurrent)]
+    pub fn reveal_current();
+
     /// The content of a file that somebody chose.
     #[wasm_bindgen(js_name = textOf)]
     async fn text_of_js(file: &web_sys::Blob) -> JsValue;
@@ -71,6 +84,11 @@ pub fn document() -> Document {
 
 pub fn element(id: &str) -> Option<Element> {
     document().get_element_by_id(id)
+}
+
+/// Whether an element takes up space on the page.
+pub fn is_visible(id: &str) -> bool {
+    element(id).is_some_and(|element| element.get_client_rects().length() > 0)
 }
 
 pub fn scroll_to_top() {

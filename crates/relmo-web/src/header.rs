@@ -1,18 +1,15 @@
 //! Head of the page: logos and menus, arranged as in ELMO.
 
 use dioxus::prelude::*;
-use dioxus::web::WebEventExt;
 use relmo_core::config::{ClientConfig, Variant};
-use wasm_bindgen::JsCast;
 
-use crate::browser;
 use crate::egg::use_egg;
 use crate::guide::Text;
 use crate::help::Help;
 use crate::i18n::{I18n, language_name};
 use crate::icons::{Glyph, Icon};
 use crate::theme::Theme;
-use crate::ui::{Assistant, BUTTON_PRIMARY, Dialog, Rich};
+use crate::ui::{Assistant, BUTTON_PRIMARY, Dialog, Popup, Rich};
 
 #[component]
 pub fn Header(config: ClientConfig, text: Option<Text>) -> Element {
@@ -68,7 +65,7 @@ pub fn Header(config: ClientConfig, text: Option<Text>) -> Element {
                 }
             }
             div { class: "page-subheader",
-                div { class: "page-width flex flex-wrap items-center gap-x-3 gap-y-1 py-3",
+                div { class: "page-width page-subheader-content", "data-form": "{text.is_none()}",
                     h1 { class: "text-lg font-semibold",
                         match text {
                             Some(text) => i18n.t(text.title()),
@@ -128,8 +125,7 @@ fn variant_name(variant: Variant) -> Option<&'static str> {
     }
 }
 
-/// A button that opens a short list. Closes on a choice, on Escape, on a click
-/// elsewhere and when the focus leaves it.
+/// A button that opens a short list. It also closes on a choice.
 #[component]
 fn Menu(
     id: &'static str,
@@ -138,42 +134,18 @@ fn Menu(
     open: Signal<bool>,
     children: Element,
 ) -> Element {
-    let mut open = open;
-    let mut assistant = use_context::<Assistant>();
     rsx! {
-        div {
-            id: "{id}-area",
+        Popup {
+            id,
             class: "menu",
-            onkeydown: move |event| {
-                if event.key() == Key::Escape && open() {
-                    event.stop_propagation();
-                    open.set(false);
-                    assistant.focus(id);
-                }
-            },
-            onfocusout: move |event| {
-                let menu = browser::element(&format!("{id}-area"));
-                let next = event.as_web_event().related_target().and_then(|it| it.dyn_into::<web_sys::Node>().ok());
-                // Without a new target the window lost the focus or an empty spot was clicked.
-                if let (Some(menu), Some(next)) = (menu, next)
-                    && !menu.contains(Some(&next))
-                {
-                    open.set(false);
-                }
-            },
-            button {
-                id,
-                r#type: "button",
-                class: "menu-button",
-                "aria-expanded": "{open}",
-                "aria-controls": "{id}-list",
-                onclick: move |_| open.toggle(),
+            button_class: "menu-button",
+            open,
+            button: rsx! {
                 Glyph { icon }
                 span { "{label}" }
                 Glyph { icon: Icon::ChevronDown, class: "size-4" }
-            }
+            },
             if open() {
-                div { class: "menu-backdrop", onclick: move |_| open.set(false) }
                 ul { id: "{id}-list", class: "menu-list", {children} }
             }
         }

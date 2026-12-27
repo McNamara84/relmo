@@ -1,4 +1,17 @@
-import { expect, expectAccessible, field, fillRequired, load, open, reference, save, section, test } from "./helpers.mjs";
+import {
+  action,
+  clear,
+  expect,
+  expectAccessible,
+  field,
+  fillRequired,
+  load,
+  open,
+  reference,
+  save,
+  section,
+  test,
+} from "./helpers.mjs";
 
 test.beforeEach(async ({ page }) => open(page));
 
@@ -33,8 +46,7 @@ for (const name of ["full", "authors", "contributors", "coverages", "funding", "
   test(`saving, loading and saving again changes nothing (${name})`, async ({ page }) => {
     await load(page, reference(`${name}.xml`));
     const first = await save(page);
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+    await clear(page);
     await expect(title(page)).toHaveValue("");
     await load(page, first.text);
     const second = await save(page);
@@ -76,7 +88,7 @@ test("JSON-LD can be loaded again", async ({ page }) => {
 
 test("files that do not fit are refused", async ({ page }) => {
   await title(page).fill("Stays");
-  await page.getByRole("button", { name: "Load", exact: true }).click();
+  await action(page, "load");
   const dialog = page.getByRole("dialog");
   const choose = (name, text) =>
     page.locator("#load-file").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from(text) });
@@ -101,7 +113,7 @@ test("files that do not fit are refused", async ({ page }) => {
 });
 
 test("whatever the form cannot take over is listed", async ({ page }) => {
-  await page.locator("#action-load").click();
+  await action(page, "load");
   const text = `<?xml version="1.0"?><resource xmlns="http://datacite.org/schema/kernel-4">
     <titles><title>From elsewhere</title></titles><publisher>Another Publisher</publisher>
     <sizes><size>15 pages</size><size>6 MB</size></sizes><version>1</version>
@@ -150,15 +162,14 @@ test("400 related works load quickly and without a request for each", async ({ p
   expect(requests.filter((url) => url.includes("identifier-type"))).toEqual([]);
 });
 
-test("clearing asks first", async ({ page }) => {
+test("clearing asks first", async ({ page, isMobile }) => {
   await fillRequired(page);
-  const button = page.getByRole("button", { name: "Clear", exact: true });
-  await button.click();
+  await action(page, "clear");
   await page.keyboard.press("Escape");
-  await expect(button).toBeFocused();
+  // On phones, the button is in a menu that is closed again.
+  await expect(page.locator(isMobile ? "#action-more" : "#action-clear")).toBeFocused();
   await expect(title(page)).toHaveValue("Seismic data");
-  await button.click();
-  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await clear(page);
   await expect(title(page)).toHaveValue("");
   await expect(section(page, "Authors").locator("ol > li")).toHaveCount(0);
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);

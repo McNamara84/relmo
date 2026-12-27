@@ -6,13 +6,23 @@
   <p>Le menu <strong>Aide</strong> permet de masquer et d’afficher les boutons d’aide à côté des champs et des titres. Votre choix est enregistré dans ce navigateur. Le menu <strong>Aide</strong> et les liens vers ce guide restent toujours disponibles.</p>
   <p>Cliquez sur le numéro de version en bas de la page pour ouvrir le journal des modifications. Des informations sur l’éditeur de métadonnées se trouvent sous <strong>Aide → À propos</strong>.</p>
 </div>
+<div id="help-overview">
+  <h2>Vue d’ensemble des sections</h2>
+  <p>La vue d’ensemble énumère toutes les sections du formulaire et mène à chacune d’elles. Dans une fenêtre large, elle se trouve à gauche du formulaire. Sinon, la barre en haut indique la section actuelle et ouvre la liste.</p>
+  <ul>
+    <li><strong>*</strong> signifie qu’il manque encore des informations obligatoires.</li>
+    <li><strong>✓</strong> signifie que la section est complète.</li>
+    <li><strong>!</strong> signifie que la section contient une erreur. Le message se trouve sous le champ.</li>
+  </ul>
+  <p>Les sections sans signe sont vides et peuvent le rester.</p>
+</div>
 <div id="help-file-exchange">
   <h2>Enregistrer, charger et soumettre</h2>
   <p><strong>Enregistrer en XML</strong> télécharge l’état actuel du formulaire sous forme de fichier XML. C’est le format recommandé, car il contient tout ce que vous avez saisi. Le formulaire n’a pas besoin d’être complet.</p>
   <p><strong>Enregistrer en JSON-LD</strong> télécharge les métadonnées DataCite au format JSON-LD. Ce format ne contient que ce que le modèle de données liées de DataCite peut représenter. Les autres informations n’y figurent pas et restent vides lorsque vous chargez de nouveau le fichier.<span data-only="gem"> La définition, les caractéristiques et les sources de données d’un modèle de champ de gravité en font partie ; utilisez donc XML pour votre modèle.</span></p>
-  <p>La fenêtre <strong>Charger</strong> accepte les deux types de fichiers. Le fichier remplace tout ce qui se trouve dans le formulaire. Si un fichier contient des informations pour lesquelles le formulaire n’a pas de champ, une liste indique ce qui n’a pas été repris.<span data-only="not-gem"> Seule l’édition pour les modèles de champ de gravité peut charger les fichiers écrits pour ICGEM.</span></p>
+  <p>La fenêtre <strong>Charger</strong> accepte les deux types de fichiers. Le fichier remplace tout ce qui se trouve dans le formulaire. Sur téléphone, ce bouton et les moins fréquents se trouvent sous <strong>Plus</strong>. Si un fichier contient des informations pour lesquelles le formulaire n’a pas de champ, une liste indique ce qui n’a pas été repris.<span data-only="not-gem"> Seule l’édition pour les modèles de champ de gravité peut charger les fichiers écrits pour ICGEM.</span></p>
   <h3>Sauvegarde automatique</h3>
-  <p>L’éditeur enregistre un brouillon sur le serveur dès que vous faites une pause de trois secondes, et au moins toutes les dix secondes pendant que vous continuez à écrire. Le bas de la page indique quand cela a eu lieu. Si vos dernières modifications n’ont pas pu être enregistrées, le navigateur vous avertit avant que vous ne quittiez la page. Si vous revenez avec le même navigateur, vous pouvez restaurer le brouillon ou le supprimer. Cela fonctionne jusqu’à ce que vous quittiez complètement le navigateur ; enregistrez donc un fichier XML avant une pause plus longue. Les brouillons sont effacés au bout de 30 jours, après une soumission réussie et lorsque vous réinitialisez le formulaire.</p>
+  <p>L’éditeur enregistre un brouillon sur le serveur dès que vous faites une pause de trois secondes, et au moins toutes les dix secondes pendant que vous continuez à écrire. La barre en bas de la page indique quand cela a eu lieu, sur téléphone sous <strong>Plus</strong>. Si vos dernières modifications n’ont pas pu être enregistrées, le navigateur vous avertit avant que vous ne quittiez la page. Si vous revenez avec le même navigateur, vous pouvez restaurer le brouillon ou le supprimer. Cela fonctionne jusqu’à ce que vous quittiez complètement le navigateur ; enregistrez donc un fichier XML avant une pause plus longue. Les brouillons sont effacés au bout de 30 jours, après une soumission réussie et lorsque vous réinitialisez le formulaire.</p>
   <h3>Supprimer des entrées</h3>
   <p>Si vous supprimez une entrée par erreur, choisissez <strong>Annuler</strong> dans le message qui apparaît. Il reste affiché pendant 30 secondes.</p>
   <h3>Soumettre</h3>

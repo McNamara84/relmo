@@ -1,5 +1,7 @@
 import { PROXY } from "./addresses.mjs";
 import {
+  action,
+  clear,
   expect,
   expectAccessible,
   expectNoSidewaysScrolling,
@@ -27,7 +29,7 @@ const UNKNOWN = "This laboratory is not in the current list.";
 
 /** Loads a file with laboratories that somebody has to check. */
 async function loadWithDoubts(page, text, ...doubts) {
-  await page.locator("#action-load").click();
+  await action(page, "load");
   await page.locator("#load-file").setInputFiles({
     name: "dataset.xml",
     mimeType: "text/plain",
@@ -184,7 +186,7 @@ test.describe("MSL", () => {
       await page.getByRole("button", { name: button }).click();
       await expect(page.getByRole("dialog")).toBeHidden();
       await expect(input).toBeFocused();
-      await page.locator("#action-load").focus();
+      await page.locator("#action-save-xml").focus();
     }
     await input.fill("");
     await expect(input).not.toHaveAttribute("aria-invalid", "true");
@@ -249,8 +251,7 @@ test.describe("MSL", () => {
     await expect(freeKeywords(page)).toHaveText(["basalt", ...DEFAULTS]);
     // The field stays filled, so everybody can see where the metadata come from.
     await expect(source).toHaveValue("10.5880/fidgeo.2024.048");
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+    await clear(page);
     await expect(source).toHaveValue("");
   });
 
@@ -321,8 +322,7 @@ test.describe("MSL", () => {
     await freeKeywords(page).first().getByRole("button").click();
     await field(page, "Free Keywords").fill("basalt,");
     await expect(freeKeywords(page)).toHaveText(["multi-scale laboratories", "basalt"]);
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+    await clear(page);
     await expect(freeKeywords(page)).toHaveText(DEFAULTS);
     // Files stay as they are.
     await load(page, reference("minimal.xml"));
@@ -448,8 +448,7 @@ test("the standard edition shows everything that a file for MSL contains", async
   await page.getByRole("button", { name: "Help: Originating Laboratories" }).click();
   await expect(page.locator("#help .guide")).toHaveText(/\w{3}/);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Clear", exact: true }).click();
+  await clear(page);
   await expect(page.locator("#laboratories")).toHaveCount(0);
   expect(await sections(page)).toEqual(STANDARD);
 
