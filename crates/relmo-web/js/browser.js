@@ -26,6 +26,22 @@ export function pointerReleased() {
   return pressed ? new Promise((resolve) => waiting.push(resolve)) : Promise.resolve();
 }
 
+// What gets the focus has to be visible. Safari overlooks that the bars cover a part of the
+// page, and Firefox is content with a part of the element. With a mouse or a finger, nothing
+// may move before the click has arrived.
+
+let isPointing = false;
+addEventListener("pointerdown", () => (isPointing = true), true);
+for (const name of ["click", "keydown"]) {
+  addEventListener(name, () => (isPointing = false), true);
+}
+
+addEventListener("focusin", ({ target }) => {
+  if (isPointing || target.matches("main") || target.closest("dialog")) return;
+  if (target.closest("#overview-list")) revealEntry(target);
+  else target.scrollIntoView({ block: "nearest", behavior: "instant" });
+});
+
 /** Whether the whole text fits to a regular expression from ERNIE. */
 export function fits(pattern, text) {
   if (!pattern) return false;
@@ -205,14 +221,20 @@ export function watchSections(report) {
   new ResizeObserver(lookSoon).observe(form);
 }
 
-/** Scrolls the overview to the current section, but never the page. */
+/** Scrolls the overview to the current section. */
 export function revealCurrent() {
+  const entry = document.querySelector("#overview-list [aria-current]");
+  if (entry) revealEntry(entry);
+}
+
+/** Scrolls the overview to one of its entries, but never the page. */
+function revealEntry(entry) {
   const list = document.getElementById("overview-list");
-  const entry = list?.querySelector("[aria-current]")?.getBoundingClientRect();
-  if (!entry) return;
-  const { top, bottom } = list.getBoundingClientRect();
-  if (entry.top < top) list.scrollTop -= top - entry.top;
-  if (entry.bottom > bottom) list.scrollTop += entry.bottom - bottom;
+  const top = list.getBoundingClientRect().top + list.clientTop;
+  const bottom = top + list.clientHeight;
+  const place = entry.getBoundingClientRect();
+  if (place.top < top) list.scrollTop -= top - place.top;
+  if (place.bottom > bottom) list.scrollTop += place.bottom - bottom;
 }
 
 function sectionInView(form) {

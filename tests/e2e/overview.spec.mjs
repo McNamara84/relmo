@@ -142,20 +142,23 @@ for (const [size, isWide] of [
 }
 
 test("the overview follows the page", async ({ page }) => {
+  // Without a graphics card, WebKit needs up to 0.1 seconds to draw each step.
+  test.slow();
   await open(page);
   await load(page, reference("full.xml"));
   await expect(toggle(page)).toContainText(/Resource Information\s*1 of 12/);
-  const names = new Set();
-  const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-  for (let place = 0; place < end + 50; place += 50) {
-    await page.evaluate(async (place) => {
+  const names = await page.evaluate(async () => {
+    const names = new Set();
+    const end = document.documentElement.scrollHeight - innerHeight;
+    for (let place = 0; place < end + 50; place += 50) {
       scrollTo({ top: place, behavior: "instant" });
       for (let frame = 0; frame < 2; frame += 1) await new Promise(requestAnimationFrame);
-    }, place);
-    names.add(await overview(page).locator(".overview-name").innerText());
-  }
+      names.add(document.querySelector(".overview-name").textContent.trim());
+    }
+    return [...names];
+  });
   // Everything had its turn, also what never gets to the top.
-  expect([...names]).toEqual(await page.locator("main > section h2").allInnerTexts());
+  expect(names).toEqual(await page.locator("main > section h2").allInnerTexts());
   await expect(toggle(page)).toContainText("12 of 12");
 });
 
@@ -250,6 +253,21 @@ test("the page stays where it is while the focus is in the bars", async ({ page,
     await page.setViewportSize({ width, height: 520 });
     await walk(".logo-gfz", 2);
     await walk("#action-submit", 2);
+  }
+  // Open menus reach far over the page.
+  for (const [width, menu, steps] of [
+    [1440, "#menu-help", 2],
+    [500, "#action-more", 2],
+    [500, ".menu-toggle", 5],
+  ]) {
+    await page.setViewportSize({ width, height: 520 });
+    await page.locator(menu).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(menu)).toHaveAttribute("aria-expanded", "true");
+    await walk(menu, steps);
+    await expect(page.locator(menu)).toHaveAttribute("aria-expanded", "true");
+    await page.locator(menu).press("Enter");
+    await expect(page.locator(menu)).toHaveAttribute("aria-expanded", "false");
   }
   // The list with the sections scrolls on its own.
   await toggle(page).focus();

@@ -55,6 +55,9 @@
   --head: calc(max(2.75rem, min(0.6rem + 4vw, 3.5rem)) + 1rem);
   --sections: 0rem;
   --actions: 4rem;
+  /* What the bars cover, with some space. */
+  --above: calc(var(--head) + var(--sections) + 0.75rem);
+  --below: calc(var(--actions) + 0.75rem);
   color-scheme: light;
 }
 
@@ -88,6 +91,19 @@
     --head: 0rem;
     --sections: 0rem;
     --actions: 0rem;
+  }
+}
+
+/* An open menu is in front of the bars. In a wide window, the overview is not a menu. */
+:root:has(:is(.page-header, .action-bar) .menu-backdrop) {
+  --above: 0rem;
+  --below: 0rem;
+}
+
+@media (width < 90rem) {
+  :root:has(.overview .menu-backdrop) {
+    --above: 0rem;
+    --below: 0rem;
   }
 }
 
@@ -163,15 +179,18 @@
   /* What the page scrolls to must not hide below the bars. This also works for the parts of a
      date field, which no style sheet can reach. */
   html {
-    scroll-padding-block: calc(var(--head) + var(--sections) + 0.75rem) calc(var(--actions) + 0.75rem);
+    scroll-padding-block: var(--above) var(--below);
   }
 
   /* The bars are always in view. Without this, the page would scroll whenever something in
      them gets the focus. */
   .page-header *,
-  .overview-toggle,
+  .overview-toggle {
+    scroll-margin-block: calc(-1 * var(--above)) var(--above);
+  }
+
   .action-bar * {
-    scroll-margin-block: -9rem;
+    scroll-margin-block: var(--below) calc(-1 * var(--below));
   }
 
   main:focus {
@@ -561,11 +580,6 @@
   @media (width < 90rem) {
     .overview-list[data-open="false"] {
       display: none;
-    }
-
-    /* The open list is in front of the bars. */
-    html:has(.overview-list[data-open="true"]) {
-      scroll-padding-block: 0;
     }
   }
 
