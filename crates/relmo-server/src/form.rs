@@ -428,7 +428,7 @@ fn spoken_name(party: &Party) -> String {
         Party::Person(person) => format!("{} {}", person.first_name, person.last_name)
             .trim()
             .to_owned(),
-        Party::Institution { name } => name.clone(),
+        Party::Institution(institution) => institution.name.clone(),
     }
 }
 

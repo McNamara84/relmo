@@ -74,14 +74,19 @@ fn contacts(dataset: &Dataset) -> Option<Element> {
     (!contacts.is_empty()).then(|| Element::new("contacts").children(contacts))
 }
 
-/// `ror` identifies an institution. A person has an ORCID.
+/// `ror` is the identifier of the first affiliation. It stands for an institution that has
+/// none of its own. A person has an ORCID.
 fn contact(party: &Party, ror: &str, reachability: &Reachability) -> Option<Element> {
     if reachability.email.is_empty() {
         return None;
     }
     let (name_type, id, id_type) = match party {
         Party::Person(person) => ("Personal", person.orcid.as_str(), "ORCID"),
-        Party::Institution { .. } => ("Organizational", ror, "ROR"),
+        Party::Institution(institution) => {
+            let own = institution.ror.as_str();
+            let ror = if own.is_empty() { ror } else { own };
+            ("Organizational", ror, "ROR")
+        }
     };
     let name = match party.display_name() {
         name if name.is_empty() => id.to_owned(),

@@ -157,7 +157,7 @@
         "person": "Person",
         "institution": "Institution",
         "typeSwitcherLabel": "Autorentyp",
-        "typeSwitchLocked": "Entfernen Sie Namen, ORCID und Kontaktangaben, um den Typ zu ändern. Affiliations bleiben erhalten.",
+        "typeSwitchLocked": "Entfernen Sie Namen, ORCID oder ROR-ID und Kontaktangaben, um den Typ zu ändern. Affiliations bleiben erhalten.",
         "addPerson": "Person hinzufügen",
         "addInstitution": "Institution hinzufügen",
         "dragHandle": "Reihenfolge per Drag & Drop ändern",
@@ -637,6 +637,13 @@
             "hint": "Name und Affiliationen werden aus ORCID übernommen.",
             "applied": "Name und Affiliationen wurden aus ORCID übernommen."
         },
+        "institution": {
+            "ror": "ROR-ID der Institution",
+            "rorHint": "Wird ausgefüllt, wenn Sie beim Namen einen Vorschlag auswählen. Sie bleibt, wenn Sie den Namen ändern.",
+            "rorInvalid": "Bitte geben Sie eine gültige ROR-ID ein, zum Beispiel https://ror.org/04z8jg394.",
+            "none": "Keine Institution mit diesem Namen in ROR. Der Name kann so stehen bleiben.",
+            "failed": "Die Suche in ROR ist nicht verfügbar. Sie können den Namen trotzdem eingeben."
+        },
         "csv": {
             "found": "{count} Schlagwörter bereit zum Import",
             "added": "{count} Schlagwörter importiert",
@@ -778,7 +785,7 @@
             "formats": "Dateiformate",
             "licenses": "Weitere Lizenzen",
             "descriptions": "Beschreibungen eines anderen Typs",
-            "nameIdentifiers": "Kennungen von Personen außer ORCID und Kennungen von Institutionen",
+            "nameIdentifiers": "Kennungen von Personen außer ORCID und von Institutionen außer ROR-IDs",
             "affiliationIdentifiers": "Kennungen von Affiliationen, die nicht von ROR stammen",
             "classificationCodes": "Klassifikationscodes von Schlagwörtern",
             "shapes": "Polygone und weitere Formen eines Ortes",

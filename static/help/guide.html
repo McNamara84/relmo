@@ -108,7 +108,7 @@
   <div id="help-authors-fg">
     <h2>Author(s)</h2>
     <p>Please enter all authors of the dataset in this list. Persons need a last name; a first name and an ORCID are optional. Entering an ORCID fills in name and affiliations from the ORCID profile when available. Institutions need a name.</p>
-    <p>Use <strong>Add person</strong> and <strong>Add institution</strong> to add entries. The small arrow at the end of an entry opens it and closes it again. As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID and contact details lock the type to protect these fields.</p>
+    <p>Use <strong>Add person</strong> and <strong>Add institution</strong> to add entries. The small arrow at the end of an entry opens it and closes it again. As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID, a ROR ID and contact details lock the type to protect these fields.</p>
     <p>You can change the order by dragging an entry or with its arrow buttons. The dataset citation uses this order.</p>
     <p><strong>Please provide at least one contact in Authors or Contributors.</strong> A person author becomes a contact with the option <strong>Contact person</strong>. Contributors become a contact with the role Contact Person.</p>
   </div>
@@ -131,6 +131,13 @@
     <h3>Institution author(s)</h3>
     <p>Institution authors are organizations, projects, or groups that should appear as authors of the dataset. Add them with <strong>Add institution</strong>. The institution name identifies the author; affiliations describe related departments, institutes, or subunits.</p>
     <p><strong>Note on the difference between Organization Name and Affiliation:</strong><br> The <strong>Organization Name</strong> refers to the institution or organization listed as the author. An <strong>Affiliation</strong>, on the other hand, describes a specific connection within or between organizations. Multiple organizations can be represented by the same affiliation, and one organization can have several affiliations.</p>
+  </div>
+  <div id="help-author-institution-ror">
+    <h3>ROR ID of the institution</h3>
+    <p>Uniquely identifies the institution itself in the <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. While you type the name, suggestions from ROR appear after two characters. If you choose one, its name and its ROR ID are filled in. You can also enter the ROR ID yourself or paste its address, such as https://ror.org/04z8jg394.</p>
+    <p>Projects and groups usually have no ROR ID. In this case, keep the name as you have typed it and leave this field empty. The ROR ID of a parent organisation belongs to the affiliation.</p>
+    <p>The ROR ID stays when you change the name. If the new name stands for another institution, please change or remove the ROR ID as well.</p>
+    <p><strong>Optional field.</strong></p>
   </div>
   <div id="help-contactperson-email">
     <h3>Contact Person(s)</h3>
@@ -166,7 +173,7 @@
   <div id="help-contributors-fg">
     <h2>Contributors</h2>
     <p>Use <strong>Add Person</strong> or <strong>Add Institution</strong> to add contributors in the order in which they should appear in the metadata. You can reorder, edit or remove each entry. This section is optional.</p>
-    <p>As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID, contact details and roles lock the type.</p>
+    <p>As long as an entry only contains affiliations, you can switch it between person and institution. A name, an ORCID, a ROR ID, contact details and roles lock the type.</p>
     <p>Choose the Contact Person role for a contributor person to make them a contact. A contact needs a name and valid email address before submission. The contact requirement is shared with Authors.</p>
     <div data-only="institution-contact">
       <p>Contributor institutions may also have the Contact Person role.</p>
@@ -227,6 +234,7 @@
   <div id="help-contributorinstitutions-organisationname">
     <h3>Organisation Name</h3>
     <p>The name of the institution.</p>
+    <p>Suggestions from ROR appear while you type. If you choose one, its ROR ID is filled in as well. The field for the ROR ID works in the same way as for institution authors.</p>
   </div>
   <div id="help-contributorinstitutions-organisationrole">
     <h3>Roles</h3>

@@ -157,7 +157,7 @@
         "person": "Person",
         "institution": "Institution",
         "typeSwitcherLabel": "Author type",
-        "typeSwitchLocked": "Clear the name, ORCID and contact details to change the type. Affiliations will be kept.",
+        "typeSwitchLocked": "Clear the name, ORCID or ROR ID and contact details to change the type. Affiliations will be kept.",
         "addPerson": "Add person",
         "addInstitution": "Add institution",
         "dragHandle": "Drag & drop to change order",
@@ -637,6 +637,13 @@
             "hint": "Name and affiliations are filled in from ORCID.",
             "applied": "Name and affiliations were taken from ORCID."
         },
+        "institution": {
+            "ror": "ROR ID of the institution",
+            "rorHint": "Filled in when you choose a suggestion for the name. It stays when you change the name.",
+            "rorInvalid": "Please enter a valid ROR ID, for example https://ror.org/04z8jg394.",
+            "none": "No institution with this name in ROR. You can keep the name as it is.",
+            "failed": "The search in ROR is unavailable. You can still type the name."
+        },
         "csv": {
             "found": "{count} keywords ready to import",
             "added": "{count} keywords imported",
@@ -778,7 +785,7 @@
             "formats": "File formats",
             "licenses": "Further licenses",
             "descriptions": "Descriptions of another type",
-            "nameIdentifiers": "Identifiers of persons other than ORCID, and of institutions",
+            "nameIdentifiers": "Identifiers of persons other than ORCID, and of institutions other than ROR IDs",
             "affiliationIdentifiers": "Identifiers of affiliations that are not from ROR",
             "classificationCodes": "Classification codes of keywords",
             "shapes": "Polygons and further shapes of a place",

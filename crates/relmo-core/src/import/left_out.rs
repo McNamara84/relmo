@@ -7,6 +7,7 @@ use super::time;
 use crate::dataset::Dataset;
 use crate::export::{self, PUBLISHER};
 use crate::gravity;
+use crate::ror;
 use crate::vocabulary::{KeywordThesaurus, RelationType, ResourceType, TitleType, same_name};
 use crate::xml::Element;
 
@@ -44,7 +45,7 @@ details! {
     Formats => "relmo.leftOut.formats",
     Licenses => "relmo.leftOut.licenses",
     Descriptions => "relmo.leftOut.descriptions",
-    /// Identifiers of persons other than an ORCID, and all of institutions.
+    /// Identifiers of persons other than an ORCID, and of institutions other than a ROR ID.
     NameIdentifiers => "relmo.leftOut.nameIdentifiers",
     /// Identifiers of affiliations other than those from ROR.
     AffiliationIdentifiers => "relmo.leftOut.affiliationIdentifiers",
@@ -201,12 +202,18 @@ pub(super) fn find(resource: &Element, dataset: &Dataset) -> Vec<LeftOut> {
         }
     }
 
-    let people = entries("creators", "creator").chain(entries("contributors", "contributor"));
-    for entry in people {
+    let creators = entries("creators", "creator").map(|entry| (entry, "creatorName"));
+    let contributors = entries("contributors", "contributor");
+    let contributors = contributors.map(|entry| (entry, "contributorName"));
+    for (entry, name) in creators.chain(contributors) {
+        let is_institution =
+            super::laboratory(entry).is_none() && !super::party(entry, name).is_person();
+        let own_ror = super::own_ror(entry).filter(|_| is_institution);
         for id in entry.all("nameIdentifier") {
             let scheme = id.get("nameIdentifierScheme");
+            let is_own_ror = own_ror.as_ref() == Some(&ror::format(&id.content()));
             // An ORCID only makes sense for a person.
-            if !super::is_orcid(id) && scheme != "labid" {
+            if !super::is_orcid(id) && scheme != "labid" && !is_own_ror {
                 add(Detail::NameIdentifiers, with_note(id.content(), scheme));
             }
         }
@@ -394,13 +401,6 @@ mod tests {
         );
         assert_eq!(values(Detail::Sizes), ["1 MB", "90 pages"]);
         assert_eq!(values(Detail::Formats), ["application/xml", "text/plain"]);
-        assert_eq!(
-            values(Detail::NameIdentifiers),
-            [
-                "https://ror.org/04wxnsj81 (ROR)",
-                "https://ror.org/03yrm5c26 (ROR)"
-            ]
-        );
         assert_eq!(values(Detail::KeywordSchemes).len(), 2);
         assert_eq!(
             values(Detail::Shapes),

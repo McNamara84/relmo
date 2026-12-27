@@ -157,7 +157,7 @@
         "person": "Personne",
         "institution": "Institution",
         "typeSwitcherLabel": "Type d'auteur",
-        "typeSwitchLocked": "Effacez le nom, l’ORCID et les coordonnées pour changer de type. Les affiliations seront conservées.",
+        "typeSwitchLocked": "Effacez le nom, l’ORCID ou l’identifiant ROR et les coordonnées pour changer de type. Les affiliations seront conservées.",
         "addPerson": "Ajouter une personne",
         "addInstitution": "Ajouter une institution",
         "dragHandle": "Modifier l'ordre par glisser-déposer",
@@ -637,6 +637,13 @@
             "hint": "Le nom et les affiliations sont repris d’ORCID.",
             "applied": "Le nom et les affiliations ont été repris d’ORCID."
         },
+        "institution": {
+            "ror": "Identifiant ROR de l’institution",
+            "rorHint": "Rempli lorsque vous choisissez une suggestion pour le nom. Il est conservé lorsque vous modifiez le nom.",
+            "rorInvalid": "Veuillez saisir un identifiant ROR valide, par exemple https://ror.org/04z8jg394.",
+            "none": "Aucune institution de ce nom dans ROR. Vous pouvez conserver le nom tel quel.",
+            "failed": "La recherche dans ROR est indisponible. Vous pouvez tout de même saisir le nom."
+        },
         "csv": {
             "found": "{count} mots-clés prêts à être importés",
             "added": "{count} mots-clés importés",
@@ -778,7 +785,7 @@
             "formats": "Formats de fichier",
             "licenses": "Autres licences",
             "descriptions": "Descriptions d'un autre type",
-            "nameIdentifiers": "Identifiants de personnes autres qu'ORCID et identifiants d'institutions",
+            "nameIdentifiers": "Identifiants de personnes autres qu'ORCID et d'institutions autres que ROR",
             "affiliationIdentifiers": "Identifiants d'affiliations ne provenant pas de ROR",
             "classificationCodes": "Codes de classification des mots-clés",
             "shapes": "Polygones et autres formes d'un lieu",

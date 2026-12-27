@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 use relmo_core::dataset::Affiliation;
+use relmo_core::ror;
 
 use crate::api::{self, Failure};
 use crate::combobox::{Combobox, Suggestion};
@@ -155,7 +156,7 @@ pub fn Affiliations(here: Entry, affiliations: Vec<Affiliation>) -> Element {
     let found = search.read().found().to_vec();
     let suggestions = found.iter().map(|affiliation| Suggestion {
         text: affiliation.name.clone(),
-        detail: format!("https://ror.org/{}", affiliation.ror),
+        detail: ror::address(&affiliation.ror),
         is_chosen: None,
         ..Suggestion::default()
     });

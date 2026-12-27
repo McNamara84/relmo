@@ -5,9 +5,9 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 use relmo_core::config::ClientConfig;
 use relmo_core::dataset::Funding;
-use relmo_core::search;
 use relmo_core::validation::Mistake;
 use relmo_core::vocabulary::FunderIdType;
+use relmo_core::{ror, search};
 use serde::Deserialize;
 
 use crate::affiliations::{Search, use_ror};
@@ -231,7 +231,7 @@ fn RorFunder(id: u32, entry: Funding, is_required: bool, error: Option<String>) 
     let search = search.read();
     let funder = |found: &relmo_core::dataset::Affiliation| Funder {
         name: found.name.clone(),
-        id: format!("https://ror.org/{}", found.ror),
+        id: ror::address(&found.ror),
         id_type: FunderIdType::Ror,
     };
     rsx! {

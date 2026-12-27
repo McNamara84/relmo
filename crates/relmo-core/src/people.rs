@@ -3,7 +3,7 @@
 //! Both lists look the same in the form, so both hold a [`Contributor`]. An author has
 //! no roles, except that of the contact person.
 
-use crate::dataset::{Affiliation, Author, Contributor, Party, Person, Reachability};
+use crate::dataset::{Affiliation, Author, Contributor, Institution, Party, Person, Reachability};
 use crate::vocabulary::Role;
 
 impl From<Author> for Contributor {
@@ -30,9 +30,7 @@ impl From<Contributor> for Author {
 
 impl Party {
     pub fn institution() -> Self {
-        Self::Institution {
-            name: String::new(),
-        }
+        Self::Institution(Institution::default())
     }
 
     /// Up to two letters for the round badge in front of the name.
@@ -44,7 +42,7 @@ impl Party {
                 .filter_map(|name| first_letter(name))
                 .collect::<String>()
                 .to_uppercase(),
-            Self::Institution { name } => name
+            Self::Institution(institution) => (institution.name)
                 .split_whitespace()
                 .filter_map(first_letter)
                 .take(2)
@@ -141,9 +139,17 @@ mod tests {
         assert!(!entry.party.is_person());
         assert_eq!(entry.affiliations, [gfz]);
 
-        entry.party = Party::Institution { name: "GFZ".into() };
-        entry.switch_type();
-        assert_eq!(entry.party.display_name(), "GFZ");
+        let institution = |name: &str, ror: &str| {
+            Party::Institution(Institution {
+                name: name.into(),
+                ror: ror.into(),
+            })
+        };
+        for party in [institution("GFZ", ""), institution("", "04z8jg394")] {
+            entry.party = party.clone();
+            entry.switch_type();
+            assert_eq!(entry.party, party);
+        }
 
         let mut contact = Contributor::new(Party::Person(Person::default()));
         contact.set_role(Role::ContactPerson, true);
@@ -178,9 +184,10 @@ mod tests {
         assert_eq!(party.display_name(), "Muster, Erika");
         assert_eq!(party.initials(), "EM");
         assert_eq!(Party::institution().initials(), "");
-        let institution = Party::Institution {
+        let institution = Party::Institution(Institution {
             name: "GFZ Data Services".into(),
-        };
+            ..Institution::default()
+        });
         assert_eq!(institution.initials(), "GD");
     }
 }

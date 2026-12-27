@@ -106,7 +106,7 @@
   <div id="help-authors-fg">
     <h2>Autorinnen und Autoren</h2>
     <p>Bitte geben Sie in dieser Liste alle Autorinnen und Autoren des Datensatzes an. Personen brauchen einen Nachnamen; Vorname und ORCID sind freiwillig. Wenn Sie eine ORCID eingeben, werden Name und Affiliationen aus dem ORCID-Profil übernommen, sofern sie dort stehen. Institutionen brauchen einen Namen.</p>
-    <p>Mit <strong>Person hinzufügen</strong> und <strong>Institution hinzufügen</strong> legen Sie Einträge an. Der kleine Pfeil am Ende eines Eintrags öffnet und schließt ihn. Solange ein Eintrag nur Affiliationen enthält, können Sie zwischen Person und Institution wechseln. Name, ORCID und Kontaktdaten sperren den Typ, um diese Felder zu schützen.</p>
+    <p>Mit <strong>Person hinzufügen</strong> und <strong>Institution hinzufügen</strong> legen Sie Einträge an. Der kleine Pfeil am Ende eines Eintrags öffnet und schließt ihn. Solange ein Eintrag nur Affiliationen enthält, können Sie zwischen Person und Institution wechseln. Name, ORCID, ROR-ID und Kontaktdaten sperren den Typ, um diese Felder zu schützen.</p>
     <p>Die Reihenfolge ändern Sie durch Ziehen eines Eintrags oder mit seinen Pfeilknöpfen. In dieser Reihenfolge erscheinen die Namen in der Zitation.</p>
     <p><strong>Bitte geben Sie bei den Autorinnen und Autoren oder bei den Beitragenden mindestens einen Kontakt an.</strong> Eine Person bei den Autorinnen und Autoren wird mit der Option <strong>Kontaktperson</strong> zum Kontakt, Beitragende mit der Rolle <span lang="en">Contact Person</span>.</p>
   </div>
@@ -129,6 +129,13 @@
     <h3>Institutionen als Autoren</h3>
     <p>Das sind Organisationen, Projekte oder Gruppen, die als Autoren des Datensatzes erscheinen sollen. Fügen Sie sie mit <strong>Institution hinzufügen</strong> hinzu. Der Name der Institution bezeichnet den Autor; Affiliationen beschreiben zugehörige Abteilungen, Institute oder Untereinheiten.</p>
     <p><strong>Hinweis zum Unterschied zwischen Name der Institution und Affiliation:</strong><br> Der <strong>Name der Institution</strong> bezeichnet die Institution oder Organisation, die als Autor aufgeführt wird. Eine <strong>Affiliation</strong> beschreibt dagegen eine bestimmte Verbindung innerhalb von oder zwischen Organisationen. Mehrere Organisationen können dieselbe Affiliation haben, und eine Organisation kann mehrere Affiliationen haben.</p>
+  </div>
+  <div id="help-author-institution-ror">
+    <h3>ROR-ID der Institution</h3>
+    <p>Bezeichnet die Institution selbst eindeutig in der <a href="https://ror.org" target="_blank" rel="noopener noreferrer">Research Organization Registry (ROR)</a>. Während Sie den Namen eingeben, erscheinen nach zwei Zeichen Vorschläge aus ROR. Wenn Sie einen auswählen, werden der Name und die ROR-ID eingetragen. Sie können die ROR-ID auch selbst eingeben oder ihre Adresse einfügen, zum Beispiel https://ror.org/04z8jg394.</p>
+    <p>Projekte und Gruppen haben meist keine ROR-ID. Lassen Sie dann den Namen so, wie Sie ihn eingegeben haben, und dieses Feld leer. Die ROR-ID einer übergeordneten Organisation gehört zur Affiliation.</p>
+    <p>Die ROR-ID bleibt, wenn Sie den Namen ändern. Steht der neue Name für eine andere Institution, ändern oder entfernen Sie bitte auch die ROR-ID.</p>
+    <p><strong>Freiwillige Angabe.</strong></p>
   </div>
   <div id="help-contactperson-email">
     <h3>Kontaktperson(en)</h3>
@@ -164,7 +171,7 @@
   <div id="help-contributors-fg">
     <h2>Beitragende</h2>
     <p>Mit <strong>Person hinzufügen</strong> oder <strong>Institution hinzufügen</strong> legen Sie Beitragende in der Reihenfolge an, in der sie in den Metadaten erscheinen sollen. Sie können jeden Eintrag verschieben, bearbeiten oder entfernen. Dieser Abschnitt ist freiwillig.</p>
-    <p>Solange ein Eintrag nur Affiliationen enthält, können Sie zwischen Person und Institution wechseln. Name, ORCID, Kontaktdaten und Rollen sperren den Typ.</p>
+    <p>Solange ein Eintrag nur Affiliationen enthält, können Sie zwischen Person und Institution wechseln. Name, ORCID, ROR-ID, Kontaktdaten und Rollen sperren den Typ.</p>
     <p>Wählen Sie für eine beitragende Person die Rolle <span lang="en">Contact Person</span>, um sie zum Kontakt zu machen. Ein Kontakt braucht vor dem Absenden einen Namen und eine gültige E-Mail-Adresse. Es genügt ein Kontakt bei den Autorinnen und Autoren oder bei den Beitragenden.</p>
     <div data-only="institution-contact">
       <p>Auch beitragende Institutionen können die Rolle <span lang="en">Contact Person</span> haben.</p>
@@ -225,6 +232,7 @@
   <div id="help-contributorinstitutions-organisationname">
     <h3>Name der Institution</h3>
     <p>Der Name der Institution.</p>
+    <p>Während der Eingabe erscheinen Vorschläge aus ROR. Wenn Sie einen auswählen, wird auch die ROR-ID eingetragen. Das Feld für die ROR-ID funktioniert wie bei Institutionen als Autoren.</p>
   </div>
   <div id="help-contributorinstitutions-organisationrole">
     <h3>Rollen</h3>
