@@ -105,14 +105,13 @@
         }
     },
     "resourceInfo": {
-        "introduction": "Bitte geben Sie hier allgemeine Metadaten zu den Daten an",
         "sourceDoi": "Metadaten einer bestehenden DOI übernehmen, um die Eingabe zu beschleunigen",
         "prefillFromDoi": "Metadaten einer bestehenden DOI importieren",
         "sourceDoiInvalid": "Bitte geben Sie eine gültige DOI für den Metadatenimport ein.",
         "sourceDoiNotFound": "Für diese DOI wurde kein öffentlicher DataCite-Eintrag gefunden.",
         "sourceDoiLookupFailed": "DataCite ist nicht erreichbar. Bitte versuchen Sie es erneut.",
         "editDoi": "DOI der Einreichung bearbeiten",
-        "newDoiNotice": "GFZ Data Services wird eine neue DOI registrieren.",
+        "newDoiNotice": "Es wird eine neue DOI registriert.",
         "invalidSubmissionDoi": "Bitte geben Sie eine gültige DOI ein oder leeren Sie das Feld für eine neue DOI.",
         "externalDoiBlocked": "Nur eine bestehende DOI mit 10.5880 kann übernommen werden. Entfernen Sie diese DOI, um eine neue anzufordern.",
         "verifyingDoi": "Diese DOI wird bei DataCite geprüft…",
@@ -127,14 +126,14 @@
         "doi": "DOI",
         "doiValid": "Das DOI-Format ist gültig.",
         "doiInvalid": "Bitte verwenden Sie das Format 10.ORGANISATION/ID (z.B.: 10.57757/IUGG23-3081) oder lassen Sie es leer.",
-        "publicationYear": "Erscheinungsjahr (JJJJ)",
+        "publicationYear": "Erscheinungsjahr",
         "yearPlaceholder": "JJJJ",
         "publicationYearInvalid": "Bitte geben Sie ein gültiges Jahr zwischen 1901-2155 ein (4 Ziffern im Format JJJJ).",
         "resourceType": "Ressourcentyp",
         "version": "Version",
-        "versionHint": "Optional: Hauptversion.Nebenversion, z. B. 1.4 oder 12.3.",
+        "versionHint": "Optional, z. B. 1.4",
         "versionInvalid": "Bitte geben Sie die Version im Format Hauptversion.Nebenversion ein, z. B. 1.4 oder 12.3, oder lassen Sie das Feld leer.",
-        "datasetLanguage": "Sprache des Datensatzes",
+        "datasetLanguage": "Sprache",
         "resourceTitle": "Titel",
         "resourceTitleInvalid": "Bitte geben Sie einen beschreibenden Titel an (der nicht den Titel der Arbeit wiederholt, sondern die Daten beschreibt).",
         "titleType": "Titeltyp"
@@ -259,7 +258,7 @@
         "thesaurus": {
             "title": "Thesauri",
             "name": "Schlagwörter aus Thesauri",
-            "label": "Öffnen Sie den Thesaurus zur Auswahl von Schlagwörtern oder beginnen Sie mit der Eingabe...",
+            "label": "Zum Suchen tippen...",
             "unavailable": "Thesaurus-Daten sind derzeit nicht verfügbar.",
             "button": "Thesaurus öffnen"
         },
@@ -282,7 +281,7 @@
         "title": "Daten",
         "created": "Erstellungsdatum",
         "dateInvalid": "Bitte geben Sie ein gültiges Datum zwischen 01.01.1900 und 31.12.2100 ein!",
-        "embargoUntil": "Embargo bis (nur nach Absprache)",
+        "embargoUntil": "Embargo bis",
         "embargoDateError": "Das Embargodatum muss nach oder gleich dem Erstellungsdatum sein, wenn ein Erstellungsdatum angegeben wurde."
     },
     "coverage": {

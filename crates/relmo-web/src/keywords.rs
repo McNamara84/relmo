@@ -20,7 +20,7 @@ use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{Lists, entries};
 use crate::thesaurus::{Shared, TreeDialog};
-use crate::ui::{Assistant, BUTTON, Section, described_by, use_visit};
+use crate::ui::{Assistant, BUTTON, ErrorText, Section, described_by, use_visit};
 
 /// Shorter texts fit to too much.
 const SHORTEST_SEARCH: usize = 3;
@@ -212,10 +212,11 @@ pub fn ThesaurusKeywords() -> Element {
             if has_arrived && offered.is_empty() {
                 p { class: "empty", {i18n.t("keywords.thesaurus.unavailable")} }
             }
-            div { class: "flex flex-col gap-6",
+            div { class: "fields",
                 for row in offered.iter() {
                     ThesaurusField {
                         key: "{row.file}",
+                        class: "lg:col-span-6",
                         basket: Basket::Keywords(row.thesaurus),
                         name: row.name.clone(),
                         address: "{THESAURI_ADDRESS}{row.file}",
@@ -235,14 +236,16 @@ fn Others(keywords: Vec<Keyword>) -> Element {
     let i18n = use_context::<I18n>();
     let mut form = use_context::<Form>();
     rsx! {
-        div {
-            h3 { class: "field-label mb-2", {i18n.t("relmo.tree.others")} }
-            Tags {
-                tags: keywords.iter().map(tag).collect::<Vec<_>>(),
-                onremove: move |index: usize| {
-                    let removed = keywords[index].clone();
-                    form.keywords.write().retain(|keyword| *keyword != removed);
-                },
+        div { class: "field",
+            h3 { class: "field-label", {i18n.t("relmo.tree.others")} }
+            div {
+                Tags {
+                    tags: keywords.iter().map(tag).collect::<Vec<_>>(),
+                    onremove: move |index: usize| {
+                        let removed = keywords[index].clone();
+                        form.keywords.write().retain(|keyword| *keyword != removed);
+                    },
+                }
             }
         }
     }
@@ -253,6 +256,7 @@ pub fn ThesaurusField(
     basket: Basket,
     name: String,
     address: String,
+    #[props(default)] class: &'static str,
     /// Whether the heading of the section already says all that this field could.
     #[props(default)]
     is_alone: bool,
@@ -355,15 +359,15 @@ pub fn ThesaurusField(
     let is_invalid = query.is_pending() || error.is_some();
 
     rsx! {
-        div { class: "field",
+        div { class: "field {class}",
             if !is_alone {
                 div { class: "field-head",
                     label { r#for: "{id}", class: "field-label", "{name}" }
                     HelpButton { section: help, about: name.clone() }
                 }
             }
-            div { class: "flex flex-wrap gap-2",
-                div { class: "flex-1 min-w-60",
+            div { class: "flex gap-2",
+                div { class: "flex-1 min-w-0",
                     Combobox {
                         id: "{id}",
                         label: "{name}",
@@ -392,9 +396,10 @@ pub fn ThesaurusField(
                 button {
                     id: "{id}-open",
                     r#type: "button",
-                    class: BUTTON,
+                    class: "{BUTTON} max-sm:px-2.5",
                     "aria-haspopup": "dialog",
                     "aria-label": "{button}: {name}",
+                    title: "{button}",
                     onclick: move |_| {
                         is_wanted.set(true);
                         is_open.set(true);
@@ -402,17 +407,14 @@ pub fn ThesaurusField(
                         query.write(String::new());
                     },
                     Glyph { icon: Icon::Tree }
-                    "{button}"
+                    span { class: "max-sm:sr-only", "{button}" }
                 }
             }
-            PendingSearch { text: query }
-            if let Some(error) = error {
-                p { id: "{id}-error", class: "field-error",
-                    Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
-                    span { "{error}" }
+            div { class: "field-notes",
+                PendingSearch { text: query }
+                if let Some(error) = error {
+                    ErrorText { id: "{id}", text: error }
                 }
-            }
-            div { class: "mt-2",
                 Tags {
                     tags,
                     onremove: move |index: usize| {

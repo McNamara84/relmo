@@ -103,7 +103,7 @@ pub fn Descriptions() -> Element {
 
     rsx! {
         Section { id: "descriptions", title: i18n.t("descriptions.title"), help: "help-descriptions-fg",
-            div { class: "flex flex-col gap-3",
+            div { class: "flex flex-col gap-1.5",
                 Usual { kind: DescriptionType::Abstract, error: message(i18n, &mistakes, &[Mistake::Abstract]) }
                 for (id , name , field , text) in of_model.into_iter().filter(|_| is_gem) {
                     Text {
@@ -184,7 +184,7 @@ fn Text(
                 h3 { class: "flex-1 min-w-0",
                     button {
                         r#type: "button",
-                        class: "flex items-center gap-2 w-full text-left font-semibold",
+                        class: "flex items-center gap-2 w-full min-h-(--size) text-left font-semibold",
                         "aria-expanded": "{is_open_now}",
                         "aria-controls": "{id}-area",
                         onclick: move |_| is_open.set(!is_open_now),
@@ -208,7 +208,7 @@ fn Text(
                 }
                 HelpButton { section: help, about: name.clone() }
             }
-            div { id: "{id}-area", class: "p-4 pt-0", hidden: !is_open_now,
+            div { id: "{id}-area", class: "px-3 pb-3", hidden: !is_open_now,
                 if is_open_now {
                     TextArea {
                         id: "{id}",

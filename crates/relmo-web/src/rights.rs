@@ -170,6 +170,7 @@ pub fn LicensesAndRights() -> Element {
         Section { id: "rights", title: i18n.t("rights.title"), help: "help-rights",
             Select {
                 id: "license",
+                class: "lg:max-w-3xl",
                 label: i18n.t("rights.licenseTitle"),
                 value: match chosen {
                     Some(index) => index.to_string(),
@@ -181,18 +182,20 @@ pub fn LicensesAndRights() -> Element {
                 required: true,
                 disabled: matches!(offer, Offer::ChooseType | Offer::Loading),
                 error: license.is_none().then(|| i18n.t("general.pleaseChoose")),
+                notes: rsx! {
+                    p { class: "field-hint", role: "status",
+                        // Otherwise the field itself says so.
+                        if license.is_some() && state != "choose" {
+                            {text(state)}
+                        }
+                    }
+                },
                 onchange: move |value: String| {
                     if value != RETAINED {
                         let license = value.parse::<usize>().ok().and_then(|index| allowed.get(index));
                         general.write().license = license.cloned();
                     }
                 },
-            }
-            p { class: "field-hint", role: "status",
-                // Otherwise the field itself says so.
-                if license.is_some() && state != "choose" {
-                    {text(state)}
-                }
             }
         }
     }

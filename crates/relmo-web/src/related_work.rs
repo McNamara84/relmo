@@ -175,7 +175,7 @@ pub fn RelatedWorks() -> Element {
             if count == 0 {
                 p { class: "empty", {i18n.t("relmo.empty.relatedWork")} }
             } else {
-                ol { class: "flex flex-col gap-3", role: "list",
+                ol { class: "flex flex-col gap-2", role: "list",
                     for (index , work) in works.read().iter().cloned().enumerate() {
                         WorkCard {
                             key: "{work.id}",
@@ -191,7 +191,7 @@ pub fn RelatedWorks() -> Element {
             button {
                 id: "related-add",
                 r#type: "button",
-                class: "{BUTTON} mt-4",
+                class: "{BUTTON} mt-2.5",
                 onclick: move |_| {
                     let id = works.write().push(RelatedWork::default());
                     cards.begin(id, "relation");
@@ -259,7 +259,7 @@ fn WorkCard(cards: Cards, id: u32, index: usize, count: usize, work: RelatedWork
         Card { cards, id, index, count, name: name.clone(), summary,
             Select {
                 id: "related-{id}-relation",
-                class: "sm:col-span-2",
+                class: "lg:col-span-4",
                 label: i18n.t("relatedWork.relation"),
                 help: "help-relatedwork-relation",
                 value: work.relation.map_or("", RelationType::as_str),
@@ -276,6 +276,7 @@ fn WorkCard(cards: Cards, id: u32, index: usize, count: usize, work: RelatedWork
             }
             TextField {
                 id: "related-{id}-identifier",
+                class: "md:col-span-5",
                 label: i18n.t("relatedWork.identifier"),
                 help: "help-relatedwork-identifier",
                 value: work.identifier.clone(),
@@ -289,24 +290,25 @@ fn WorkCard(cards: Cards, id: u32, index: usize, count: usize, work: RelatedWork
                     detection.start(&identifier);
                 },
             }
-            div {
-                Select {
-                    id: "related-{id}-type",
-                    label: i18n.t("relatedWork.identifierType"),
-                    help: "help-relatedwork-identifiertype",
-                    value: work.identifier_type.map_or("", IdentifierType::as_str),
-                    options: type_choices(&kinds, work.identifier_type),
-                    placeholder: i18n.t("general.choose"),
-                    required: true,
-                    error: error(&[Mistake::RelatedIdentifierType]).filter(|_| !is_searching),
-                    onchange: move |kind: String| {
-                        detection.stop();
-                        if let Some(work) = works.write().get_mut(id) {
-                            work.identifier_type = IdentifierType::parse(&kind);
-                        }
-                    },
-                }
-                p { class: "field-hint", role: "status", {detection.status(i18n)} }
+            Select {
+                id: "related-{id}-type",
+                class: "md:col-span-3",
+                label: i18n.t("relatedWork.identifierType"),
+                help: "help-relatedwork-identifiertype",
+                value: work.identifier_type.map_or("", IdentifierType::as_str),
+                options: type_choices(&kinds, work.identifier_type),
+                placeholder: i18n.t("general.choose"),
+                required: true,
+                error: error(&[Mistake::RelatedIdentifierType]).filter(|_| !is_searching),
+                notes: rsx! {
+                    p { class: "field-hint", role: "status", {detection.status(i18n)} }
+                },
+                onchange: move |kind: String| {
+                    detection.stop();
+                    if let Some(work) = works.write().get_mut(id) {
+                        work.identifier_type = IdentifierType::parse(&kind);
+                    }
+                },
             }
         }
     }

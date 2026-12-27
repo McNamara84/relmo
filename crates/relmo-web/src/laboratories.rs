@@ -15,7 +15,7 @@ use crate::help::HelpButton;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{LaboratoryRow, laboratories};
-use crate::ui::{Assistant, BUTTON, ICON_BUTTON, Section, described_by};
+use crate::ui::{Assistant, BUTTON, ErrorText, ICON_BUTTON, Section, described_by};
 
 const ID: &str = "laboratory";
 
@@ -219,7 +219,7 @@ pub fn Laboratories() -> Element {
                 p { id: "{ID}-hint", class: "field-hint", {i18n.t("relmo.laboratories.hint")} }
             }
             if !chosen.read().is_empty() {
-                ul { class: "mt-3 flex flex-col gap-2", role: "list",
+                ul { class: "mt-2 flex flex-col gap-1.5", role: "list",
                     for (index , laboratory) in chosen.read().iter().cloned().enumerate() {
                         Line { key: "{index}-{laboratory.id}", index, laboratory }
                     }
@@ -264,10 +264,7 @@ fn Line(index: usize, laboratory: Laboratory) -> Element {
             }
             if let Some(doubt) = &doubt {
                 div { class: "basis-full pb-2",
-                    p { id: "{id}-error", class: "field-error",
-                        Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
-                        span { {doubt.text(i18n)} }
-                    }
+                    ErrorText { id: "{id}", text: doubt.text(i18n) }
                     if let Some(known) = known {
                         button {
                             r#type: "button",

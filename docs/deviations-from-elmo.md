@@ -8,6 +8,9 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
+| Layout | one or two fields in a row, whatever goes into them | The width of a field follows its content, so short fields share a row. The order is the same. | The form is about a third shorter. |
+| Labels of the publication year, the language and the embargo | contain the format or a condition | are shorter, the rest is in the hint and the help | They fit above narrow fields. |
+| Title | a single line that cuts off long titles | grows with the title | |
 | Map, "Cancel" | clears the coordinates of the row | leaves them unchanged | "Cancel" should not delete anything. There is a separate button for clearing. |
 | Map, drawing | writes to the form immediately | only writes on "Accept" | same reason |
 | Map, tools | point (default) and rectangle | additionally "Move" as the default | On a phone, every tap would set a point otherwise. |

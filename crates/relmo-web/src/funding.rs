@@ -79,7 +79,7 @@ pub fn FundingReferences(config: ClientConfig) -> Element {
             if funding.read().is_empty() {
                 p { class: "empty", {i18n.t("relmo.empty.funding")} }
             }
-            ol { class: "flex flex-col gap-3", role: "list",
+            ol { class: "flex flex-col gap-2", role: "list",
                 for (index , entry) in funding.read().iter().cloned().enumerate() {
                     FundingCard {
                         key: "{entry.id}",
@@ -93,7 +93,7 @@ pub fn FundingReferences(config: ClientConfig) -> Element {
             button {
                 id: "funding-add",
                 r#type: "button",
-                class: "{BUTTON} mt-4",
+                class: "{BUTTON} mt-2.5",
                 onclick: move |_| {
                     let id = funding.write().push(Funding::default());
                     assistant.focus(format!("funding-{id}-funder"));
@@ -143,34 +143,39 @@ fn FundingCard(id: u32, position: usize, entry: Funding, from_ror: bool) -> Elem
                     Glyph { icon: Icon::Trash }
                 }
             }
-            div { class: "p-4 grid gap-4 sm:grid-cols-2",
-                if from_ror {
-                    RorFunder { id, entry: entry.clone(), is_required: has_award, error: message(i18n, &mistakes, &[Mistake::Funder]) }
-                } else {
-                    CrossrefFunder { id, entry: entry.clone(), is_required: has_award, error: message(i18n, &mistakes, &[Mistake::Funder]) }
-                }
-                TextField {
-                    id: "funding-{id}-number",
-                    label: i18n.t("funding.grantNumber"),
-                    help: "help-fundingreference-grantnumber",
-                    value: entry.award_number,
-                    oninput: move |value| edit(|entry, value| entry.award_number = value, value),
-                }
-                TextField {
-                    id: "funding-{id}-title",
-                    label: i18n.t("funding.grantName"),
-                    help: "help-fundingreference-grantname",
-                    value: entry.award_title,
-                    oninput: move |value| edit(|entry, value| entry.award_title = value, value),
-                }
-                TextField {
-                    id: "funding-{id}-uri",
-                    kind: Input::Url,
-                    label: i18n.t("funding.awardURI"),
-                    help: "help-fundingreference-awarduri",
-                    value: entry.award_uri,
-                    error: message(i18n, &mistakes, &[Mistake::AwardUri]),
-                    oninput: move |value| edit(|entry, value| entry.award_uri = value, value),
+            div { class: "card-details",
+                div { class: "fields",
+                    if from_ror {
+                        RorFunder { id, entry: entry.clone(), is_required: has_award, error: message(i18n, &mistakes, &[Mistake::Funder]) }
+                    } else {
+                        CrossrefFunder { id, entry: entry.clone(), is_required: has_award, error: message(i18n, &mistakes, &[Mistake::Funder]) }
+                    }
+                    TextField {
+                        id: "funding-{id}-number",
+                        class: "md:col-span-3",
+                        label: i18n.t("funding.grantNumber"),
+                        help: "help-fundingreference-grantnumber",
+                        value: entry.award_number,
+                        oninput: move |value| edit(|entry, value| entry.award_number = value, value),
+                    }
+                    TextField {
+                        id: "funding-{id}-title",
+                        class: "md:col-span-4 lg:col-span-6",
+                        label: i18n.t("funding.grantName"),
+                        help: "help-fundingreference-grantname",
+                        value: entry.award_title,
+                        oninput: move |value| edit(|entry, value| entry.award_title = value, value),
+                    }
+                    TextField {
+                        id: "funding-{id}-uri",
+                        class: "md:col-span-4 lg:col-span-6",
+                        kind: Input::Url,
+                        label: i18n.t("funding.awardURI"),
+                        help: "help-fundingreference-awarduri",
+                        value: entry.award_uri,
+                        error: message(i18n, &mistakes, &[Mistake::AwardUri]),
+                        oninput: move |value| edit(|entry, value| entry.award_uri = value, value),
+                    }
                 }
             }
         }
@@ -285,6 +290,7 @@ fn FunderField(
     rsx! {
         Field {
             id: "{field}",
+            class: "md:col-span-5 lg:col-span-9",
             label: i18n.t("funding.funder"),
             help: "help-fundingreference-funder",
             required: is_required,

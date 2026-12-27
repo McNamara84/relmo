@@ -16,9 +16,10 @@ pub fn Dates() -> Element {
     let mistakes = form.general_mistakes();
     rsx! {
         Section { id: "dates", title: i18n.t("dates.title"), help: "help-dates-fg",
-            div { class: "grid gap-4 sm:grid-cols-2",
+            div { class: "fields",
                 TextField {
                     id: "date-created",
+                    class: "xs:col-span-2 lg:col-span-3",
                     kind: Input::Date,
                     label: i18n.t("dates.created"),
                     help: "help-date-created",
@@ -28,6 +29,7 @@ pub fn Dates() -> Element {
                 }
                 TextField {
                     id: "embargo-until",
+                    class: "xs:col-span-2 lg:col-span-3",
                     kind: Input::Date,
                     label: i18n.t("dates.embargoUntil"),
                     help: "help-date-embargo",

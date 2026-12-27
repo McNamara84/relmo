@@ -60,8 +60,8 @@ pub fn FreeKeywords() -> Element {
 
     rsx! {
         Section { id: "free-keywords", title: title.clone(), help: "help-freeKeywords",
-            div { class: "flex flex-wrap gap-2",
-                div { class: "flex-1 min-w-60",
+            div { class: "flex gap-2",
+                div { class: "flex-1 min-w-0",
                     Combobox {
                         id: "free-keyword",
                         label: title,
@@ -98,21 +98,20 @@ pub fn FreeKeywords() -> Element {
                 button {
                     id: "free-keywords-csv",
                     r#type: "button",
-                    class: BUTTON,
+                    class: "{BUTTON} max-sm:px-2.5",
                     "aria-haspopup": "dialog",
+                    title: i18n.t("keywords.free.addCsv"),
                     onclick: move |_| is_open.set(true),
                     Glyph { icon: Icon::Upload }
-                    {i18n.t("keywords.free.addCsv")}
+                    span { class: "max-sm:sr-only", {i18n.t("keywords.free.addCsv")} }
                 }
             }
-            div { class: "mt-3",
-                Tags {
-                    tags,
-                    onremove: move |index: usize| {
-                        keywords.write().remove(index);
-                        assistant.focus("free-keyword");
-                    },
-                }
+            Tags {
+                tags,
+                onremove: move |index: usize| {
+                    keywords.write().remove(index);
+                    assistant.focus("free-keyword");
+                },
             }
         }
         if is_open() {

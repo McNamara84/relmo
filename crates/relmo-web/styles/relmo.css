@@ -48,7 +48,16 @@
   --warning: #6a4700;
   --warning-soft: #fdf0cf;
   --shadow: 0 1px 2px rgb(12 40 66 / 0.08), 0 4px 16px rgb(12 40 66 / 0.06);
+  /* How high a field or button is. */
+  --size: 2.5rem;
   color-scheme: light;
+}
+
+/* A finger needs more space than a mouse. */
+@media (pointer: coarse) {
+  :root {
+    --size: 2.75rem;
+  }
 }
 
 :root[data-theme="dark"] {
@@ -72,6 +81,11 @@
   --warning-soft: #443618;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.25);
   color-scheme: dark;
+}
+
+@theme {
+  /* From here on, two short fields fit next to each other. */
+  --breakpoint-xs: 22rem;
 }
 
 @theme inline {
@@ -366,8 +380,8 @@
   .page-main {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-    padding-block: 1.5rem 4rem;
+    gap: 0.75rem;
+    padding-block: 1rem 2rem;
   }
 
   /* ----------------------------------------------------------- Sections ---- */
@@ -380,16 +394,18 @@
   }
 
   .section-header {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.75rem;
-    padding: 1rem 1.25rem 0;
+    gap: 0.25rem 0.75rem;
+    padding: 0.6rem 3.25rem 0 1rem;
   }
 
-  /* Stays at the right edge, even in a line of its own. */
   .section-header > .help-button {
-    margin-left: auto;
+    position: absolute;
+    top: 0.65rem;
+    right: 1rem;
   }
 
   .section-title {
@@ -400,18 +416,18 @@
   }
 
   .section-body {
-    padding: 1rem 1.25rem 1.25rem;
+    padding: 0.4rem 1rem 0.75rem;
   }
 
   .empty {
-    padding: 1.25rem;
+    padding: 0.5rem 1rem;
     border: 1px dashed var(--control);
     border-radius: 0.75rem;
     color: var(--muted);
   }
 
   .notice {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 1rem;
     border-radius: 0.75rem;
     background: var(--brand-soft);
   }
@@ -448,7 +464,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.75rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.3rem 0.75rem;
   }
 
   /* On phones the buttons get their own row, or no space would be left for the name. */
@@ -459,9 +475,7 @@
   }
 
   .card-details {
-    display: grid;
-    gap: 1rem;
-    padding: 1rem;
+    padding: 0.5rem 0.75rem 0.75rem;
     border-top: 1px solid var(--line);
   }
 
@@ -473,18 +487,14 @@
     .card-actions {
       flex: none;
     }
-
-    .card-details {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 
   .avatar {
     display: grid;
     place-items: center;
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2rem;
+    height: 2rem;
     border-radius: 50%;
     background: var(--brand);
     color: #fff;
@@ -496,7 +506,7 @@
     place-items: center;
     flex: none;
     width: 2.25rem;
-    height: 2.75rem;
+    height: var(--size);
     border-radius: 0.5rem;
     color: var(--muted);
     cursor: grab;
@@ -546,8 +556,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.35rem 1rem;
+    min-height: var(--size);
+    padding: 0.25rem 1rem;
     border: 1px solid var(--accent);
     border-radius: 0.6rem;
     background: var(--surface);
@@ -562,6 +572,13 @@
   .button:disabled,
   .icon-button:disabled {
     opacity: 0.45;
+  }
+
+  /* For a button next to a label. */
+  .button-small {
+    min-height: calc(var(--size) - 0.75rem);
+    padding: 0 0.6rem;
+    font-size: 0.9375rem;
   }
 
   .button-primary {
@@ -591,8 +608,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--size);
+    height: var(--size);
     border-radius: 0.5rem;
     color: var(--muted);
   }
@@ -607,6 +624,49 @@
     color: var(--danger);
   }
 
+  /* Fields next to each other. The width of a field follows what goes into it, so each
+     one says how many columns it gets. Without that, it has a row for itself. */
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    margin-top: -0.6rem;
+  }
+
+  @media (min-width: 48rem) {
+    .fields {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .fields {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
+  /* Label, input and messages have rows that all neighbours share. So the inputs stay in
+     line, even if one label needs two lines or one field has a message. */
+  .fields > .field {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    row-gap: 0;
+    padding-top: 0.6rem;
+  }
+
+  .fields > .field > .field-head {
+    align-self: end;
+  }
+
+  /* Stands in line with the inputs, although there is no label above it. */
+  .field-body {
+    grid-row: 2;
+  }
+
   .field {
     min-width: 0;
   }
@@ -615,15 +675,19 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.15rem;
   }
 
   .field-label {
     font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   /* The visible circle is smaller than what a finger has to hit. */
   .help-button {
+    position: relative;
     display: grid;
     place-items: center;
     flex: none;
@@ -635,6 +699,14 @@
 
   .help-button:hover {
     background: var(--tree-hover);
+  }
+
+  @media (pointer: coarse) {
+    .help-button::after {
+      content: "";
+      position: absolute;
+      inset: -0.9rem -0.6rem -0.35rem;
+    }
   }
 
   .link {
@@ -652,27 +724,47 @@
   }
 
   .field-hint {
-    margin-top: 0.25rem;
+    margin-top: 0.15rem;
     color: var(--muted);
     font-size: 0.9375rem;
+    line-height: 1.35;
   }
 
   .field-error {
     display: flex;
     gap: 0.4rem;
-    margin-top: 0.25rem;
+    margin-top: 0.15rem;
     color: var(--danger);
     font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .field-notes {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .field-hint:empty {
+    margin: 0;
   }
 
   .input {
     width: 100%;
     min-width: 0;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.75rem;
+    min-height: var(--size);
+    padding: 0.25rem 0.65rem;
     border: 1px solid var(--control);
     border-radius: 0.6rem;
     background: var(--field);
+  }
+
+  /* Browsers add a little space of their own. */
+  select.input {
+    padding-inline-start: 0.4rem;
+  }
+
+  .input:is([type="date"], [type="time"]) {
+    padding-inline: 0.5rem 0.35rem;
   }
 
   .input::placeholder {
@@ -709,14 +801,44 @@
     field-sizing: content;
     min-height: calc(var(--rows) * 1lh + 0.9rem);
     max-height: 30rem;
+    padding-block: 0.4rem;
+  }
+
+  /* A line that wraps instead of cutting off long text. The hidden copy of the text gives
+     the field its height, because not all browsers know "field-sizing" yet. */
+  .growing {
+    display: grid;
+    min-width: 0;
+  }
+
+  .growing::after,
+  .growing > .input {
+    grid-area: 1 / 1;
+    min-height: var(--size);
+    max-height: none;
+    padding: calc((var(--size) - 1lh) / 2 - 1px) 0.65rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .growing::after {
+    content: attr(data-text) " ";
+    border: 1px solid transparent;
+    visibility: hidden;
+  }
+
+  .growing > .input {
+    overflow: hidden;
+    resize: none;
   }
 
   .check {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    min-height: 2.75rem;
+    min-height: var(--size);
     font-weight: 600;
+    line-height: 1.3;
   }
 
   .check input {
@@ -728,10 +850,10 @@
   .segments {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
-    padding: 0.25rem;
+    gap: 0.15rem;
+    padding: 0.15rem;
     border: 1px solid var(--control);
-    border-radius: 0.75rem;
+    border-radius: 0.6rem;
     background: var(--field);
   }
 
@@ -740,9 +862,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    min-height: 2.25rem;
-    padding: 0.15rem 0.9rem;
-    border-radius: 0.5rem;
+    min-height: calc(var(--size) - 0.3rem - 2px);
+    padding: 0.1rem 0.75rem;
+    border-radius: 0.45rem;
     font-weight: 600;
   }
 
@@ -765,6 +887,13 @@
     outline-offset: 2px;
   }
 
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+
   .tag {
     display: inline-flex;
     align-items: center;
@@ -784,8 +913,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: calc(var(--size) - 0.5rem);
+    height: calc(var(--size) - 0.5rem);
     border-radius: 0.6rem;
   }
 
@@ -798,11 +927,20 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.75rem;
-    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    gap: 0 0.5rem;
+    min-height: var(--size);
+    padding-left: 0.65rem;
     border: 1px solid var(--line);
     border-radius: 0.6rem;
     background: var(--surface);
+  }
+
+  .affiliations {
+    display: flex;
+    flex: 1 1 24rem;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
   }
 
   .dropzone {

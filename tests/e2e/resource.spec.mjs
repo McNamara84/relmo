@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => open(page));
 const resource = (page) => section(page, "Resource Information");
 
 test("the year lies between 1901 and 2155", async ({ page }) => {
-  const year = field(page, "Publication Year (YYYY)");
+  const year = field(page, "Publication Year");
   for (const [value, isRight] of [
     ["1900", false],
     ["1901", true],
@@ -39,6 +39,20 @@ test("further titles have a type and can be removed", async ({ page }) => {
   await page.getByRole("button", { name: "Remove additional title" }).click();
   await expect(field(page, "Additional title")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add another title" })).toBeFocused();
+});
+
+test("a long title is visible as a whole and stays one line of text", async ({ page }) => {
+  const title = field(page, "Title");
+  const height = (await title.boundingBox()).height;
+  await title.fill("A long title");
+  expect((await title.boundingBox()).height).toBe(height);
+  await title.press("Enter");
+  await expect(title).toHaveValue("A long title");
+  const words = Array(12).fill("Geochemistry of the drill core\n").join("");
+  await title.fill(words);
+  await expect(title).toHaveValue(words.replaceAll("\n", " "));
+  expect((await title.boundingBox()).height).toBeGreaterThan(height * 1.5);
+  expect(await title.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(0);
 });
 
 test("the licenses depend on the type of the resource", async ({ page }) => {
@@ -98,7 +112,7 @@ test("metadata of a published dataset can be used again", async ({ page }) => {
 
   await expect(field(page, "Title")).toHaveValue("A published dataset");
   await expect(field(page, "Additional title")).toHaveValue("Its subtitle");
-  await expect(field(page, "Publication Year (YYYY)")).toHaveValue("2024");
+  await expect(field(page, "Publication Year")).toHaveValue("2024");
   await expect(page.getByRole("textbox", { name: "Abstract" })).toHaveValue("What was measured.\n\nAnd why.");
   await expect(page.locator("#authors")).toContainText("Institute without a ROR");
   await expect(chosen(field(page, "License"))).toContainText("CC-BY-4.0");

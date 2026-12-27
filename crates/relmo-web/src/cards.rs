@@ -318,7 +318,9 @@ pub fn Card(
             }
             div { id: cards.part(id, "details"), hidden: !is_open,
                 if is_open {
-                    div { class: "card-details", {children} }
+                    div { class: "card-details",
+                        div { class: "fields", {children} }
+                    }
                 }
             }
         }

@@ -29,9 +29,10 @@ pub fn Definition() -> Element {
     let choose = i18n.t("general.choose");
     rsx! {
         Section { id: "model", title: i18n.t("relmo.gravity.definition"), help: "help-model-characteristics-fg",
-            div { class: "grid gap-4 sm:grid-cols-2",
+            div { class: "fields",
                 Select {
                     id: "model-type",
+                    class: "md:col-span-3 lg:col-span-2",
                     label: i18n.t("relmo.gravity.type"),
                     help: "help-model-type",
                     value: model.kind.map_or("", ModelType::as_str),
@@ -43,6 +44,7 @@ pub fn Definition() -> Element {
                 }
                 Select {
                     id: "model-representation",
+                    class: "md:col-span-5 lg:col-span-3",
                     label: i18n.t("relmo.gravity.representation"),
                     help: "help-math-representation",
                     value: model.representation.map_or("", Representation::as_str),
@@ -54,6 +56,7 @@ pub fn Definition() -> Element {
                 }
                 Select {
                     id: "model-file-format",
+                    class: "xs:col-span-2",
                     label: i18n.t("relmo.gravity.fileFormat"),
                     help: "help-file-format",
                     value: model.file_format.map_or("", FileFormat::as_str),
@@ -65,6 +68,7 @@ pub fn Definition() -> Element {
                 }
                 Select {
                     id: "model-body",
+                    class: "xs:col-span-2",
                     label: i18n.t("relmo.gravity.celestialBody"),
                     help: "help-celestial-body",
                     value: model.celestial_body.as_str(),
@@ -76,7 +80,7 @@ pub fn Definition() -> Element {
                 }
                 TextField {
                     id: "model-name",
-                    class: "sm:col-span-2",
+                    class: "md:col-span-4 lg:col-span-3",
                     label: i18n.t("relmo.gravity.name"),
                     help: "help-model-name",
                     value: model.name,
@@ -131,7 +135,7 @@ fn StaticFields() -> Element {
     let mut assistant = use_context::<Assistant>();
     let description = form.model().time_variable_coefficients;
     rsx! {
-        div { class: "flex flex-col gap-4",
+        div { class: "flex flex-col gap-2",
             Check {
                 id: "model-time-variable",
                 label: i18n.t("relmo.gravity.timeVariable"),
@@ -179,15 +183,15 @@ fn TemporalFields() -> Element {
     let days = temporal.resolution.trim();
     let is_usual = days.is_empty() || RESOLUTIONS.iter().any(|(usual, _)| *usual == days);
     let has_days = !is_usual || wants_days() == Some((form.generation)());
-    let width = if has_days { "" } else { "sm:col-span-2" };
     let resolutions = RESOLUTIONS.iter();
     let resolutions = resolutions.chain([&(OTHER, "relmo.gravity.resolutions.other")]);
     let resolutions = resolutions.map(|(days, name)| ((*days).to_owned(), i18n.t(name)));
 
     rsx! {
-        div { class: "grid gap-4 sm:grid-cols-2",
+        div { class: "fields",
             TextField {
                 id: "model-start",
+                class: "xs:col-span-2 lg:col-span-3",
                 kind: Input::Date,
                 label: i18n.t("relmo.coverage.dateStart"),
                 help: "help-temporal-time-coverage",
@@ -197,6 +201,7 @@ fn TemporalFields() -> Element {
             }
             TextField {
                 id: "model-end",
+                class: "xs:col-span-2 lg:col-span-3",
                 kind: Input::Date,
                 label: i18n.t("relmo.coverage.dateEnd"),
                 help: "help-temporal-time-coverage",
@@ -206,7 +211,7 @@ fn TemporalFields() -> Element {
             }
             Select {
                 id: "model-resolution",
-                class: width,
+                class: "lg:col-span-6",
                 label: i18n.t("relmo.gravity.resolution"),
                 help: "help-temporal-release-frequency",
                 value: if has_days { OTHER } else { days },
@@ -225,6 +230,7 @@ fn TemporalFields() -> Element {
             if has_days {
                 TextField {
                     id: "model-days",
+                    class: "xs:col-span-2 lg:col-span-3",
                     kind: Input::Digits,
                     label: i18n.t("relmo.gravity.resolutionDays"),
                     value: temporal.resolution.clone(),
@@ -238,12 +244,14 @@ fn TemporalFields() -> Element {
             }
             TextField {
                 id: "model-institution",
+                class: "md:col-span-5 lg:col-span-6",
                 label: i18n.t("relmo.gravity.institution"),
                 value: temporal.institution,
                 oninput: move |name| form.edit_model(|model| model.temporal.institution = name),
             }
             TextField {
                 id: "model-release",
+                class: "md:col-span-3",
                 label: i18n.t("relmo.gravity.release"),
                 value: temporal.release,
                 placeholder: "RL06",
@@ -270,10 +278,11 @@ fn TopographicFields() -> Element {
     let error = |mistake| message(i18n, &mistakes, &[mistake]);
     let choose = i18n.t("general.choose");
     rsx! {
-        div { class: "flex flex-col gap-4",
-            div { class: "grid gap-4 sm:grid-cols-3",
+        div { class: "flex flex-col gap-2",
+            div { class: "fields",
                 Select {
                     id: "model-layers",
+                    class: "md:col-span-4",
                     label: i18n.t("relmo.gravity.layers"),
                     value: topography.layers.map_or("", LayerApproach::as_str),
                     options: choices(LayerApproach::ALL.iter().map(|it| it.as_str())),
@@ -284,6 +293,7 @@ fn TopographicFields() -> Element {
                 }
                 Select {
                     id: "model-domain",
+                    class: "md:col-span-4",
                     label: i18n.t("relmo.gravity.domain"),
                     value: topography.domain.map_or("", ModellingDomain::as_str),
                     options: choices(ModellingDomain::ALL.iter().map(|it| it.as_str())),
@@ -294,6 +304,7 @@ fn TopographicFields() -> Element {
                 }
                 Select {
                     id: "model-approximation",
+                    class: "md:col-span-4",
                     label: i18n.t("relmo.gravity.approximation"),
                     value: topography.approximation.map_or("", Approximation::as_str),
                     options: choices(Approximation::ALL.iter().map(|it| it.as_str())),
@@ -341,9 +352,10 @@ fn DensityFields(part: Part, density: Density, error: Option<String>) -> Element
         });
     };
     rsx! {
-        div { class: "grid gap-4 sm:grid-cols-[1fr_2fr]",
+        div { class: "fields",
             Select {
                 id,
+                class: "md:col-span-3 lg:col-span-4",
                 label: label("relmo.gravity.density"),
                 value: density.kind.map_or("", DensityType::as_str),
                 options: choices(DensityType::ALL.iter().map(|it| it.as_str())),
@@ -353,6 +365,7 @@ fn DensityFields(part: Part, density: Density, error: Option<String>) -> Element
             }
             TextField {
                 id: "{id}-details",
+                class: "md:col-span-5 lg:col-span-8",
                 label: label("relmo.gravity.densityDetails"),
                 value: density.details,
                 oninput: move |text: String| edit(&|density| density.details.clone_from(&text)),
@@ -402,9 +415,10 @@ pub fn Characteristics() -> Element {
     rsx! {
         Section { id: "characteristics", title: i18n.t("relmo.gravity.characteristics"), help: "help-technical",
             ModelFile {}
-            div { class: "mt-4 grid gap-4 sm:grid-cols-2",
+            div { class: "fields mt-0",
                 Select {
                     id: "model-tide-system",
+                    class: "xs:col-span-2 md:col-span-3 lg:col-span-2",
                     label: i18n.t("technical.tideSystem"),
                     help: "help-tide-system",
                     value: model.tide_system.map_or("", TideSystem::as_str),
@@ -416,6 +430,7 @@ pub fn Characteristics() -> Element {
                 }
                 TextField {
                     id: "model-degree",
+                    class: "xs:col-span-2",
                     kind: Input::Digits,
                     label: i18n.t("technical.degree"),
                     help: "help-degree",
@@ -426,6 +441,7 @@ pub fn Characteristics() -> Element {
                 }
                 Select {
                     id: "model-errors",
+                    class: "xs:col-span-2 md:col-span-3 lg:col-span-2",
                     label: i18n.t("technical.errors"),
                     help: "help-errors",
                     value: model.errors.map_or("", Errors::as_str),
@@ -438,7 +454,6 @@ pub fn Characteristics() -> Element {
                 if is_calibrated {
                     TextArea {
                         id: "model-error-handling",
-                        class: "sm:col-span-2",
                         label: i18n.t("technical.errorHandling"),
                         value: model.error_handling,
                         required: true,
@@ -449,6 +464,7 @@ pub fn Characteristics() -> Element {
                 if is_ellipsoidal {
                     TextField {
                         id: "model-semimajor-axis",
+                        class: "md:col-span-4 lg:col-span-3",
                         label: i18n.t("technical.referenceEllipsoid"),
                         help: "help-reference-ellipsoid",
                         value: model.ellipsoid.semimajor_axis,
@@ -459,6 +475,7 @@ pub fn Characteristics() -> Element {
                     }
                     Select {
                         id: "model-parameter",
+                        class: "md:col-span-4 lg:col-span-3",
                         label: i18n.t("technical.secondVariable"),
                         help: "help-second-variable",
                         value: model.ellipsoid.parameter.map_or("", EllipsoidParameter::as_str),
@@ -476,6 +493,7 @@ pub fn Characteristics() -> Element {
                     }
                     TextField {
                         id: "model-parameter-value",
+                        class: "md:col-span-4 lg:col-span-3",
                         label: i18n.t("relmo.gravity.ellipsoidValue"),
                         help: "help-second-variable",
                         value: model.ellipsoid.value,
@@ -493,6 +511,7 @@ pub fn Characteristics() -> Element {
                 } else {
                     TextField {
                         id: "model-radius",
+                        class: "xs:col-span-2 md:col-span-4 lg:col-span-3",
                         label: i18n.t("relmo.gravity.radius"),
                         help: "help-radius",
                         value: model.radius,
@@ -504,6 +523,7 @@ pub fn Characteristics() -> Element {
                 }
                 TextField {
                     id: "model-gravity-constant",
+                    class: "xs:col-span-2 md:col-span-4 lg:col-span-3",
                     label: i18n.t("technical.earthGravityConstant"),
                     help: "help-gravity-constant",
                     value: model.gravity_constant,

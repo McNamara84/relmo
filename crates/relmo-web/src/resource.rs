@@ -17,8 +17,8 @@ use crate::laboratories::KnownLaboratories;
 use crate::left_out::LeftOutList;
 use crate::lists::{Lists, entries};
 use crate::ui::{
-    Assistant, BUTTON, BUTTON_PRIMARY, Dialog, ICON_BUTTON, Input, Section, Select, TextField,
-    message,
+    Assistant, BUTTON, BUTTON_PRIMARY, Dialog, ICON_BUTTON, Input, LongField, Section, Select,
+    TextField, message,
 };
 
 /// As in ELMO. Files may contain more titles.
@@ -64,13 +64,12 @@ pub fn ResourceInformation() -> Element {
 
     rsx! {
         Section { id: "resource", title: i18n.t("resourceInfo.title"), help: "help-resourceinformation-fg",
-            p { class: "mb-4 text-muted", {i18n.t("resourceInfo.introduction")} }
-            SourceDoi {}
-            div { class: "mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6",
+            div { class: "fields",
+                SourceDoi {}
                 SubmissionDoi { mistakes: mistakes.clone() }
                 TextField {
                     id: "year",
-                    class: "lg:col-span-2",
+                    class: "xs:col-span-2 md:col-span-3 lg:col-span-2",
                     kind: Input::Digits,
                     label: i18n.t("resourceInfo.publicationYear"),
                     help: "help-resourceinformation-publicationyear",
@@ -82,7 +81,7 @@ pub fn ResourceInformation() -> Element {
                 }
                 Select {
                     id: "resource-type",
-                    class: "lg:col-span-2",
+                    class: "xs:col-span-2 md:col-span-4 lg:col-span-3",
                     label: i18n.t("resourceInfo.resourceType"),
                     help: "help-resourceinformation-resourcetype",
                     value: dataset.resource_type.map_or("", ResourceType::as_str),
@@ -94,7 +93,7 @@ pub fn ResourceInformation() -> Element {
                 }
                 TextField {
                     id: "version",
-                    class: "lg:col-span-3",
+                    class: "xs:col-span-2",
                     label: i18n.t("resourceInfo.version"),
                     help: "help-resourceinformation-version",
                     value: dataset.version,
@@ -109,8 +108,9 @@ pub fn ResourceInformation() -> Element {
                 }
                 Select {
                     id: "language",
-                    class: "lg:col-span-3",
+                    class: "xs:col-span-2",
                     label: i18n.t("resourceInfo.datasetLanguage"),
+                    help: "help-resourceinformation-language",
                     value: dataset.language,
                     options: languages,
                     placeholder: i18n.t("general.choose"),
@@ -118,8 +118,8 @@ pub fn ResourceInformation() -> Element {
                     error: message(i18n, &mistakes, &[Mistake::Language]),
                     onchange: move |language| general.write().language = language,
                 }
+                Titles {}
             }
-            Titles {}
         }
     }
 }
@@ -141,62 +141,63 @@ fn SubmissionDoi(mistakes: Vec<Mistake>) -> Element {
     let mut blocked = None;
     let (tone, status) = match &*state.read() {
         _ if error.is_some() => ("", String::new()),
-        DoiState::New if doi.is_empty() => ("notice", i18n.t("resourceInfo.newDoiNotice")),
+        DoiState::New if doi.is_empty() => ("field-hint", i18n.t("resourceInfo.newDoiNotice")),
         DoiState::New => ("", String::new()),
-        DoiState::Checking => ("notice", i18n.t("resourceInfo.verifyingDoi")),
+        DoiState::Checking => ("field-hint", i18n.t("resourceInfo.verifyingDoi")),
         DoiState::Blocked(key) => {
             blocked = Some(i18n.t(key));
             // The field shows it, but nobody would hear it there.
             ("sr-only", i18n.t(key))
         }
         DoiState::Published { .. } => (
-            "notice notice-warning",
+            "notice notice-warning mt-1 text-sm",
             i18n.t("resourceInfo.existingDoiCuration"),
         ),
     };
 
     rsx! {
-        div { class: "lg:col-span-2",
-            TextField {
-                id: "doi",
-                label: i18n.t("resourceInfo.doi"),
-                help: "help-resourceinformation-doi",
-                value: doi.clone(),
-                readonly: is_locked,
-                error,
-                finding: blocked,
-                oninput: move |value: String| {
-                    // What is known about the DOI is not true for another one.
-                    state.set(DoiState::New);
-                    checked.set(String::new());
-                    let mut general = general.write();
-                    // Nobody has to remove the address in front of the DOI.
-                    general.doi = bare_doi(&value).unwrap_or(value);
-                },
-                onleave: move |()| async move {
-                    let doi = general.peek().doi.clone();
-                    if *checked.peek() != doi {
-                        checked.set(doi);
-                        doi::check_and_fill(form).await;
-                    }
-                },
-                if is_locked {
-                    button {
-                        r#type: "button",
-                        class: BUTTON,
-                        "aria-label": i18n.t("resourceInfo.editDoi"),
-                        title: i18n.t("resourceInfo.editDoi"),
-                        onclick: move |_| {
-                            is_editable.set(true);
-                            assistant.focus("doi");
-                        },
-                        Glyph { icon: Icon::Pencil }
+        TextField {
+            id: "doi",
+            class: "md:col-span-5 lg:col-span-3",
+            label: i18n.t("resourceInfo.doi"),
+            help: "help-resourceinformation-doi",
+            value: doi.clone(),
+            readonly: is_locked,
+            error,
+            finding: blocked,
+            notes: rsx! {
+                div { role: "status",
+                    if !status.is_empty() {
+                        p { class: "{tone}", "{status}" }
                     }
                 }
-            }
-            div { role: "status",
-                if !status.is_empty() {
-                    p { class: "{tone} mt-2 text-sm", "{status}" }
+            },
+            oninput: move |value: String| {
+                // What is known about the DOI is not true for another one.
+                state.set(DoiState::New);
+                checked.set(String::new());
+                let mut general = general.write();
+                // Nobody has to remove the address in front of the DOI.
+                general.doi = bare_doi(&value).unwrap_or(value);
+            },
+            onleave: move |()| async move {
+                let doi = general.peek().doi.clone();
+                if *checked.peek() != doi {
+                    checked.set(doi);
+                    doi::check_and_fill(form).await;
+                }
+            },
+            if is_locked {
+                button {
+                    r#type: "button",
+                    class: BUTTON,
+                    "aria-label": i18n.t("resourceInfo.editDoi"),
+                    title: i18n.t("resourceInfo.editDoi"),
+                    onclick: move |_| {
+                        is_editable.set(true);
+                        assistant.focus("doi");
+                    },
+                    Glyph { icon: Icon::Pencil }
                 }
             }
         }
@@ -242,76 +243,76 @@ fn Titles() -> Element {
     };
 
     rsx! {
-        div { class: "mt-4 flex flex-col gap-4",
-            for (index , row) in rows.iter().cloned().enumerate() {
-                if index == 0 {
-                    TextField {
-                        key: "{row.id}",
-                        id: "title-{row.id}-text",
-                        label: i18n.t("resourceInfo.resourceTitle"),
-                        help: "help-resourceinformation-title",
-                        value: row.value.text,
-                        required: true,
-                        hint: title_in_file.clone(),
-                        error: is_missing.then(|| i18n.t("resourceInfo.resourceTitleInvalid")),
-                        oninput: move |text| {
-                            if let Some(title) = titles.write().get_mut(row.id) {
-                                title.text = text;
-                            }
-                        },
-                    }
-                } else {
-                    div { key: "{row.id}", class: "grid gap-4 sm:grid-cols-[2fr_1fr]",
-                        TextField {
-                            id: "title-{row.id}-text",
-                            label: i18n.t("relmo.title.further"),
-                            value: row.value.text.clone(),
-                            oninput: move |text| {
-                                if let Some(title) = titles.write().get_mut(row.id) {
-                                    title.text = text;
-                                }
-                            },
+        for (index , row) in rows.iter().cloned().enumerate() {
+            if index == 0 {
+                LongField {
+                    key: "{row.id}",
+                    id: "title-{row.id}-text",
+                    label: i18n.t("resourceInfo.resourceTitle"),
+                    help: "help-resourceinformation-title",
+                    value: row.value.text,
+                    required: true,
+                    hint: title_in_file.clone(),
+                    error: is_missing.then(|| i18n.t("resourceInfo.resourceTitleInvalid")),
+                    oninput: move |text| {
+                        if let Some(title) = titles.write().get_mut(row.id) {
+                            title.text = text;
                         }
-                        div { class: "flex items-end gap-2",
-                            Select {
-                                id: "title-{row.id}-type",
-                                class: "flex-1",
-                                label: i18n.t("resourceInfo.titleType"),
-                                help: "help-resourceinformation-titletype",
-                                value: row.value.kind.as_str(),
-                                options: kinds(row.value.kind),
-                                onchange: move |kind: String| {
-                                    if let (Some(title), Some(kind)) = (titles.write().get_mut(row.id), TitleType::parse(&kind)) {
-                                        title.kind = kind;
-                                    }
-                                },
-                            }
+                    },
+                    aside: rsx! {
+                        if rows.len() < MOST_TITLES {
                             button {
+                                id: "title-add",
                                 r#type: "button",
-                                class: "{ICON_BUTTON} icon-button-danger mb-0.5",
-                                "aria-label": i18n.t("relmo.title.remove"),
-                                title: i18n.t("relmo.title.remove"),
-                                onclick: move |_| {
-                                    let name = match row.value.text.trim() {
-                                        "" => i18n.t("relmo.title.further"),
-                                        text => text.to_owned(),
-                                    };
-                                    let text = i18n.fill("relmo.entry.removed", &[("name", &name)]);
-                                    let field = format!("title-{}-text", row.id);
-                                    assistant.remove_entry(form, titles, row.id, text, field);
-                                    assistant.focus("title-add");
-                                },
-                                Glyph { icon: Icon::Trash }
+                                class: "button button-small ml-auto",
+                                onclick: add,
+                                Glyph { icon: Icon::Plus, class: "size-4" }
+                                {i18n.t("relmo.title.add")}
                             }
                         }
-                    }
+                    },
                 }
-            }
-            if rows.len() < MOST_TITLES {
-                div {
-                    button { id: "title-add", r#type: "button", class: BUTTON, onclick: add,
-                        Glyph { icon: Icon::Plus }
-                        {i18n.t("relmo.title.add")}
+            } else {
+                LongField {
+                    key: "{row.id}",
+                    id: "title-{row.id}-text",
+                    class: "md:col-span-5 lg:col-span-8",
+                    label: i18n.t("relmo.title.further"),
+                    value: row.value.text.clone(),
+                    oninput: move |text| {
+                        if let Some(title) = titles.write().get_mut(row.id) {
+                            title.text = text;
+                        }
+                    },
+                }
+                Select {
+                    id: "title-{row.id}-type",
+                    class: "md:col-span-3 lg:col-span-4",
+                    label: i18n.t("resourceInfo.titleType"),
+                    help: "help-resourceinformation-titletype",
+                    value: row.value.kind.as_str(),
+                    options: kinds(row.value.kind),
+                    onchange: move |kind: String| {
+                        if let (Some(title), Some(kind)) = (titles.write().get_mut(row.id), TitleType::parse(&kind)) {
+                            title.kind = kind;
+                        }
+                    },
+                    button {
+                        r#type: "button",
+                        class: "{ICON_BUTTON} icon-button-danger",
+                        "aria-label": i18n.t("relmo.title.remove"),
+                        title: i18n.t("relmo.title.remove"),
+                        onclick: move |_| {
+                            let name = match row.value.text.trim() {
+                                "" => i18n.t("relmo.title.further"),
+                                text => text.to_owned(),
+                            };
+                            let text = i18n.fill("relmo.entry.removed", &[("name", &name)]);
+                            let field = format!("title-{}-text", row.id);
+                            assistant.remove_entry(form, titles, row.id, text, field);
+                            assistant.focus("title-add");
+                        },
+                        Glyph { icon: Icon::Trash }
                     }
                 }
             }
@@ -387,7 +388,9 @@ fn SourceDoi() -> Element {
 
     rsx! {
         div { class: "field",
-            label { r#for: "source-doi", class: "field-label", {i18n.t("resourceInfo.sourceDoi")} }
+            div { class: "field-head",
+                label { r#for: "source-doi", class: "field-label", {i18n.t("resourceInfo.sourceDoi")} }
+            }
             div { class: "flex gap-2",
                 input {
                     id: "source-doi",

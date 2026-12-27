@@ -100,14 +100,12 @@ pub fn Instruments() -> Element {
                 },
             }
             PendingSearch { text: query }
-            div { class: "mt-3",
-                Tags {
-                    tags,
-                    onremove: move |index: usize| {
-                        instruments.write().remove(index);
-                        assistant.focus(ID);
-                    },
-                }
+            Tags {
+                tags,
+                onremove: move |index: usize| {
+                    instruments.write().remove(index);
+                    assistant.focus(ID);
+                },
             }
         }
     }

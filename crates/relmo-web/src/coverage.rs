@@ -43,7 +43,7 @@ pub fn Coverages(config: ClientConfig) -> Element {
             if entries.read().is_empty() {
                 p { class: "empty", {i18n.t("relmo.empty.coverage")} }
             }
-            ol { class: "flex flex-col gap-3", role: "list",
+            ol { class: "flex flex-col gap-2", role: "list",
                 for (index , entry) in entries.read().iter().cloned().enumerate() {
                     CoverageCard {
                         key: "{entry.id}",
@@ -59,7 +59,7 @@ pub fn Coverages(config: ClientConfig) -> Element {
                     }
                 }
             }
-            button { id: "coverage-add", r#type: "button", class: "{BUTTON} mt-4", onclick: add,
+            button { id: "coverage-add", r#type: "button", class: "{BUTTON} mt-2.5", onclick: add,
                 Glyph { icon: Icon::Plus }
                 {i18n.t("relmo.map.add")}
             }
@@ -120,17 +120,7 @@ fn CoverageCard(
             div { class: "card-header",
                 span { class: "avatar", "aria-hidden": "true", "{position}" }
                 span { class: "flex-1 font-semibold", "{title}" }
-                button {
-                    r#type: "button",
-                    class: "{ICON_BUTTON} icon-button-danger",
-                    "aria-label": "{remove}",
-                    title: "{remove}",
-                    onclick: move |_| onremove.call(removed.clone()),
-                    Glyph { icon: Icon::Trash }
-                }
-            }
-            div { class: "p-4 grid gap-4 lg:grid-cols-4",
-                div { class: "flex items-center gap-1 lg:col-span-4",
+                div { class: "card-actions flex-wrap items-center gap-1",
                     button {
                         id: "coverage-{id}-map",
                         r#type: "button",
@@ -141,108 +131,127 @@ fn CoverageCard(
                         {i18n.t("relmo.map.open")}
                     }
                     HelpButton { section: "help-stc-fg-map", about: i18n.t("coverage.map") }
+                    button {
+                        r#type: "button",
+                        class: "{ICON_BUTTON} icon-button-danger ml-auto",
+                        "aria-label": "{remove}",
+                        title: "{remove}",
+                        onclick: move |_| onremove.call(removed.clone()),
+                        Glyph { icon: Icon::Trash }
+                    }
                 }
-                TextField {
-                    id: "coverage-{id}-lat-min",
-                    kind: Input::Degrees,
-                    label: i18n.t("relmo.map.latMin"),
-                    help: "help-tsc-geographicalcoverage",
-                    error: error(&[Mistake::LatitudeMin]),
-                    value: entry.lat_min.clone(),
-                    oninput: move |value| edit(|entry, value| entry.lat_min = value, value),
-                }
-                TextField {
-                    id: "coverage-{id}-lat-max",
-                    kind: Input::Degrees,
-                    label: i18n.t("relmo.map.latMax"),
-                    help: "help-tsc-geographicalcoverage",
-                    error: error(&[Mistake::LatitudeMax, Mistake::LatitudeOrder]),
-                    value: entry.lat_max.clone(),
-                    oninput: move |value| edit(|entry, value| entry.lat_max = value, value),
-                }
-                TextField {
-                    id: "coverage-{id}-lng-min",
-                    kind: Input::Degrees,
-                    label: i18n.t("relmo.map.lngMin"),
-                    help: "help-tsc-geographicalcoverage",
-                    error: error(&[Mistake::LongitudeMin]),
-                    value: entry.lng_min.clone(),
-                    oninput: move |value| edit(|entry, value| entry.lng_min = value, value),
-                }
-                TextField {
-                    id: "coverage-{id}-lng-max",
-                    kind: Input::Degrees,
-                    label: i18n.t("relmo.map.lngMax"),
-                    help: "help-tsc-geographicalcoverage",
-                    error: error(&[Mistake::LongitudeMax]),
-                    value: entry.lng_max.clone(),
-                    oninput: move |value| edit(|entry, value| entry.lng_max = value, value),
-                }
-                TextArea {
-                    id: "coverage-{id}-description",
-                    class: "lg:col-span-4",
-                    label: i18n.t("coverage.description"),
-                    help: "help-tsc-description",
-                    value: entry.description.clone(),
-                    placeholder: i18n.t("coverage.descriptionPlaceholder"),
-                    rows: 2,
-                    oninput: move |value| edit(|entry, value| entry.description = value, value),
-                }
-                TextField {
-                    id: "coverage-{id}-date-start",
-                    kind: Input::Date,
-                    label: i18n.t("relmo.coverage.dateStart"),
-                    help: "help-tsc-temporalcoverage",
-                    error: error(&[Mistake::DateStart]),
-                    value: entry.date_start.clone(),
-                    oninput: move |value| edit_period(|entry, value| entry.date_start = value, value),
-                }
-                TextField {
-                    id: "coverage-{id}-time-start",
-                    kind: Input::Time,
-                    label: i18n.t("relmo.coverage.timeStart"),
-                    help: "help-tsc-temporalcoverage",
-                    error: error(&[Mistake::TimeStart]),
-                    value: entry.time_start.clone(),
-                    oninput: move |value| edit_period(|entry, value| entry.time_start = value, value),
-                }
-                TextField {
-                    id: "coverage-{id}-date-end",
-                    kind: Input::Date,
-                    label: i18n.t("relmo.coverage.dateEnd"),
-                    help: "help-tsc-temporalcoverage",
-                    error: error(&[Mistake::DateEnd, Mistake::EndDateBeforeStart]),
-                    value: entry.date_end.clone(),
-                    oninput: move |value| edit_period(|entry, value| entry.date_end = value, value),
-                }
-                TextField {
-                    id: "coverage-{id}-time-end",
-                    kind: Input::Time,
-                    label: i18n.t("relmo.coverage.timeEnd"),
-                    help: "help-tsc-temporalcoverage",
-                    error: error(&[Mistake::TimeEnd, Mistake::EndTimeBeforeStart]),
-                    value: entry.time_end.clone(),
-                    oninput: move |value| edit_period(|entry, value| entry.time_end = value, value),
-                }
-                Zone {
-                    id: "coverage-{id}-zone",
-                    zone: entry.zone.clone(),
-                    offset: entry.timezone.clone(),
-                    offset_end: entry.timezone_end.clone(),
-                    date: entry.date_start.clone(),
-                    time: entry.time_start.clone(),
-                    error: error(&[Mistake::Timezone]),
-                    onchange: move |value: String| {
-                        if let Some(entry) = entries.write().get_mut(id) {
-                            if value.contains(':') {
-                                entry.zone = String::new();
-                                entry.timezone = value;
-                                entry.timezone_end = String::new();
-                            } else {
-                                set_zone(entry, value);
+            }
+            div { class: "card-details",
+                div { class: "fields",
+                    TextField {
+                        id: "coverage-{id}-lat-min",
+                        class: "xs:col-span-2 lg:col-span-3",
+                        kind: Input::Degrees,
+                        label: i18n.t("relmo.map.latMin"),
+                        help: "help-tsc-geographicalcoverage",
+                        error: error(&[Mistake::LatitudeMin]),
+                        value: entry.lat_min.clone(),
+                        oninput: move |value| edit(|entry, value| entry.lat_min = value, value),
+                    }
+                    TextField {
+                        id: "coverage-{id}-lat-max",
+                        class: "xs:col-span-2 lg:col-span-3",
+                        kind: Input::Degrees,
+                        label: i18n.t("relmo.map.latMax"),
+                        help: "help-tsc-geographicalcoverage",
+                        error: error(&[Mistake::LatitudeMax, Mistake::LatitudeOrder]),
+                        value: entry.lat_max.clone(),
+                        oninput: move |value| edit(|entry, value| entry.lat_max = value, value),
+                    }
+                    TextField {
+                        id: "coverage-{id}-lng-min",
+                        class: "xs:col-span-2 lg:col-span-3",
+                        kind: Input::Degrees,
+                        label: i18n.t("relmo.map.lngMin"),
+                        help: "help-tsc-geographicalcoverage",
+                        error: error(&[Mistake::LongitudeMin]),
+                        value: entry.lng_min.clone(),
+                        oninput: move |value| edit(|entry, value| entry.lng_min = value, value),
+                    }
+                    TextField {
+                        id: "coverage-{id}-lng-max",
+                        class: "xs:col-span-2 lg:col-span-3",
+                        kind: Input::Degrees,
+                        label: i18n.t("relmo.map.lngMax"),
+                        help: "help-tsc-geographicalcoverage",
+                        error: error(&[Mistake::LongitudeMax]),
+                        value: entry.lng_max.clone(),
+                        oninput: move |value| edit(|entry, value| entry.lng_max = value, value),
+                    }
+                    TextArea {
+                        id: "coverage-{id}-description",
+                        label: i18n.t("coverage.description"),
+                        help: "help-tsc-description",
+                        value: entry.description.clone(),
+                        placeholder: i18n.t("coverage.descriptionPlaceholder"),
+                        rows: 2,
+                        oninput: move |value| edit(|entry, value| entry.description = value, value),
+                    }
+                    TextField {
+                        id: "coverage-{id}-date-start",
+                        class: "xs:col-span-2",
+                        kind: Input::Date,
+                        label: i18n.t("relmo.coverage.dateStart"),
+                        help: "help-tsc-temporalcoverage",
+                        error: error(&[Mistake::DateStart]),
+                        value: entry.date_start.clone(),
+                        oninput: move |value| edit_period(|entry, value| entry.date_start = value, value),
+                    }
+                    TextField {
+                        id: "coverage-{id}-time-start",
+                        class: "xs:col-span-2",
+                        kind: Input::Time,
+                        label: i18n.t("relmo.coverage.timeStart"),
+                        help: "help-tsc-temporalcoverage",
+                        error: error(&[Mistake::TimeStart]),
+                        value: entry.time_start.clone(),
+                        oninput: move |value| edit_period(|entry, value| entry.time_start = value, value),
+                    }
+                    TextField {
+                        id: "coverage-{id}-date-end",
+                        class: "xs:col-span-2",
+                        kind: Input::Date,
+                        label: i18n.t("relmo.coverage.dateEnd"),
+                        help: "help-tsc-temporalcoverage",
+                        error: error(&[Mistake::DateEnd, Mistake::EndDateBeforeStart]),
+                        value: entry.date_end.clone(),
+                        oninput: move |value| edit_period(|entry, value| entry.date_end = value, value),
+                    }
+                    TextField {
+                        id: "coverage-{id}-time-end",
+                        class: "xs:col-span-2",
+                        kind: Input::Time,
+                        label: i18n.t("relmo.coverage.timeEnd"),
+                        help: "help-tsc-temporalcoverage",
+                        error: error(&[Mistake::TimeEnd, Mistake::EndTimeBeforeStart]),
+                        value: entry.time_end.clone(),
+                        oninput: move |value| edit_period(|entry, value| entry.time_end = value, value),
+                    }
+                    Zone {
+                        id: "coverage-{id}-zone",
+                        zone: entry.zone.clone(),
+                        offset: entry.timezone.clone(),
+                        offset_end: entry.timezone_end.clone(),
+                        date: entry.date_start.clone(),
+                        time: entry.time_start.clone(),
+                        error: error(&[Mistake::Timezone]),
+                        onchange: move |value: String| {
+                            if let Some(entry) = entries.write().get_mut(id) {
+                                if value.contains(':') {
+                                    entry.zone = String::new();
+                                    entry.timezone = value;
+                                    entry.timezone_end = String::new();
+                                } else {
+                                    set_zone(entry, value);
+                                }
                             }
-                        }
-                    },
+                        },
+                    }
                 }
             }
         }
@@ -282,7 +291,7 @@ fn Zone(
     rsx! {
         Select {
             id,
-            class: "lg:col-span-2",
+            class: "lg:col-span-4",
             label: i18n.t("coverage.timezone"),
             help: "help-tsc-timezone",
             value,
