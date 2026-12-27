@@ -10,8 +10,8 @@ use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::ui::{Assistant, ICON_BUTTON};
 
-/// Space between two cards in pixels, `gap-3` in the style sheet.
-const GAP: f64 = 12.0;
+/// Space between two cards in pixels, `gap-2` in the list.
+const GAP: f64 = 8.0;
 /// Closer to the edge of the window than this, dragging scrolls the page.
 const SCROLL_EDGE: f64 = 80.0;
 
