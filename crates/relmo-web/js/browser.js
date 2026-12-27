@@ -167,3 +167,20 @@ export function formatted(moment, language, withDay) {
   const style = withDay ? { dateStyle: "medium", timeStyle: "short" } : { timeStyle: "short" };
   return Number.isNaN(date.valueOf()) ? "" : new Intl.DateTimeFormat(language, style).format(date);
 }
+
+/** Keeps an element where it is on the screen while the page changes above it. Call this
+ * right before the change.
+ *
+ * Browsers try the same on their own, but not all of them, and not always with the element
+ * that somebody has just used. */
+export function keepInPlace(id) {
+  const top = () => document.getElementById(id)?.getBoundingClientRect().top;
+  const before = top();
+  let frames = 3;
+  const correct = () => {
+    const moved = top() - before;
+    if (Math.abs(moved) >= 1) scrollBy({ top: moved, behavior: "instant" });
+    if (--frames > 0) requestAnimationFrame(correct);
+  };
+  requestAnimationFrame(correct);
+}

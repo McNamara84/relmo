@@ -61,6 +61,7 @@ pub fn SubmitButton(config: ClientConfig) -> Element {
     let mut step = use_signal(|| Step::Editing);
     let mut close = move |next: &str| {
         step.set(Step::Editing);
+        form.show(next);
         assistant.focus(next);
     };
     let institutions_as_contact = config.institutions_as_contact;

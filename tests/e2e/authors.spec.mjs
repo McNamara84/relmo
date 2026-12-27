@@ -109,11 +109,12 @@ test("an ORCID with a wrong check digit is reported", async ({ page }) => {
 
 test("the type is locked as soon as something would get lost", async ({ page }) => {
   await add(page, "person");
-  await page.getByText("Institution", { exact: true }).click();
+  const card = page.locator("#author-0");
+  await card.getByText("Institution", { exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Author Institution Name" })).toBeVisible();
-  await page.getByText("Person", { exact: true }).last().click();
+  await card.getByText("Person", { exact: true }).last().click();
   await page.getByLabel("Last Name").fill("Sample");
-  await expect(page.getByRole("radio", { name: "Institution" })).toBeDisabled();
+  await expect(card.getByRole("radio", { name: "Institution" })).toBeDisabled();
 });
 
 test("sorting with the keyboard keeps the focus and is announced", async ({ page }) => {

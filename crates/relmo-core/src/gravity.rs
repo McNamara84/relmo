@@ -337,14 +337,6 @@ fn normalize_number(value: &mut String) {
 }
 
 impl GravityModel {
-    /// A new model, with a first source to fill in as in ELMO.
-    pub fn new() -> Self {
-        Self {
-            sources: vec![DataSource::default()],
-            ..Self::default()
-        }
-    }
-
     /// The main title as catalogues show it. It names the model.
     pub fn title(&self, title: &str) -> String {
         if title.to_lowercase().contains(&self.name.to_lowercase()) {

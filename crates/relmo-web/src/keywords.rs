@@ -130,7 +130,7 @@ pub const PLATFORMS_ADDRESS: &str = "api/v2/vocabs/thesauri/gcmd-platforms";
 /// Splits the path to a concept into the way to it and its own name.
 pub fn tag(keyword: &Keyword) -> Tag {
     let (path, text) = match keyword.text.rsplit_once(SEPARATOR) {
-        Some((path, text)) => (format!("{} ›", path.replace(SEPARATOR, " › ")), text),
+        Some((path, text)) => (path.replace(SEPARATOR, " › "), text),
         None => (String::new(), keyword.text.as_str()),
     };
     Tag {

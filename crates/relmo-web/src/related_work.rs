@@ -13,7 +13,7 @@ use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::lists::{IdentifierKind, Lists, entries};
-use crate::ui::{BUTTON, Choice, Section, Select, TextField, message};
+use crate::ui::{AddButton, Choice, Entries, LONG_LIST, Section, Select, TextField, message};
 use crate::{api, browser};
 
 /// Milliseconds without a key press before the type is worked out.
@@ -159,45 +159,44 @@ pub fn RelatedWorks() -> Element {
         work.identifier.trim().to_owned()
     });
     let count = works.read().len();
-    let entries = i18n.count(
-        count,
-        "relatedWork.entrySingular",
-        "relatedWork.entryPlural",
-    );
+    let add = move |()| {
+        let id = works.write().push(RelatedWork::default());
+        cards.begin(id, "relation");
+    };
+    let button = |id: Option<&'static str>| {
+        rsx! {
+            AddButton {
+                id,
+                text: i18n.t("relmo.add.relatedWork"),
+                label: i18n.t("relatedWork.addEntry"),
+                onclick: add,
+            }
+        }
+    };
     rsx! {
         Section {
             id: "related",
             title: i18n.t("relatedWork.title"),
             help: "help-relatedwork-fg",
             meta: rsx! {
-                span { class: "badge", "{entries}" }
+                Entries { count }
             },
-            if count == 0 {
-                p { class: "empty", {i18n.t("relmo.empty.relatedWork")} }
-            } else {
-                ol { class: "flex flex-col gap-2", role: "list",
-                    for (index , work) in works.read().iter().cloned().enumerate() {
-                        WorkCard {
-                            key: "{work.id}",
-                            cards,
-                            id: work.id,
-                            index,
-                            count,
-                            work: work.value,
-                        }
+            actions: button(Some("related-add")),
+            is_empty: count == 0,
+            ol { class: "flex flex-col gap-2", role: "list",
+                for (index , work) in works.read().iter().cloned().enumerate() {
+                    WorkCard {
+                        key: "{work.id}",
+                        cards,
+                        id: work.id,
+                        index,
+                        count,
+                        work: work.value,
                     }
                 }
             }
-            button {
-                id: "related-add",
-                r#type: "button",
-                class: "{BUTTON} mt-2.5",
-                onclick: move |_| {
-                    let id = works.write().push(RelatedWork::default());
-                    cards.begin(id, "relation");
-                },
-                Glyph { icon: Icon::Plus }
-                {i18n.t("relatedWork.addEntry")}
+            if count >= LONG_LIST {
+                div { class: "list-end", {button(None)} }
             }
         }
     }

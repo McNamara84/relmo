@@ -813,7 +813,7 @@ mod tests {
             errors: Some(Errors::Formal),
             radius: "6378136.3".into(),
             gravity_constant: "0.3986004415E+15".into(),
-            ..GravityModel::new()
+            ..GravityModel::default()
         }
     }
 
@@ -827,7 +827,7 @@ mod tests {
     fn models_need_their_characteristics() {
         assert_eq!(model_after(|_| {}), []);
         assert_eq!(
-            model_after(|model| *model = GravityModel::new()),
+            model_after(|model| *model = GravityModel::default()),
             [
                 Mistake::ModelType,
                 Mistake::Representation,
@@ -1025,7 +1025,7 @@ mod tests {
 
         let mut dataset = complete();
         let mut model = model();
-        model.sources.push(source(SourceType::Altimetry));
+        model.sources = vec![DataSource::default(), source(SourceType::Altimetry)];
         dataset.gravity = Some(model);
         let issues = issues(&dataset, Rules::default());
         assert_eq!(issues[0].place, Place::DataSource(1));

@@ -1,5 +1,13 @@
 import { NO_KEY } from "./addresses.mjs";
-import { expect, field, open, test } from "./helpers.mjs";
+import { expect, field, open as openForm, test } from "./helpers.mjs";
+
+const add = (page) => page.getByRole("button", { name: "Add coverage" }).click();
+
+/** Opens the form with a first coverage. */
+async function open(page, address) {
+  await openForm(page, address);
+  await add(page);
+}
 
 const openMap = (page, index = 0) => page.getByRole("button", { name: "Choose on the map" }).nth(index).click();
 const coordinates = (page, id = 0) =>
@@ -126,7 +134,7 @@ test("the map shows the other entries with their numbers", async ({ page }) => {
   await open(page);
   await field(page, "Latitude min").fill("1");
   await field(page, "Longitude min").fill("2");
-  await page.getByRole("button", { name: "Add coverage" }).click();
+  await add(page);
   await openMap(page, 1);
   await page.getByRole("button", { name: "Point at map centre" }).click();
   await expect(page.locator(".map-pin")).toHaveText(["1", "2"]);

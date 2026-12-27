@@ -12,7 +12,10 @@ use crate::icons::{Glyph, Icon};
 use crate::keywords::{Basket, PLATFORMS_ADDRESS, ThesaurusField};
 use crate::lists::{Lists, entries};
 use crate::related_work::{has_format, type_choices, use_detection};
-use crate::ui::{Assistant, BUTTON, ICON_BUTTON, Section, Select, TextArea, TextField, message};
+use crate::ui::{
+    AddButton, Assistant, Entries, ICON_BUTTON, LONG_LIST, Section, Select, TextArea, TextField,
+    message,
+};
 
 /// The name of a type in the form. ELMO calls models "reference models" there.
 fn type_name(kind: SourceType) -> String {
@@ -28,11 +31,31 @@ pub fn DataSources() -> Element {
     let form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
     let mut sources = form.sources;
-    rsx! {
-        Section { id: "sources", title: i18n.t("dataSources.title"), help: "help-datasources-fg",
-            if sources.read().is_empty() {
-                p { class: "empty", {i18n.t("relmo.empty.dataSources")} }
+    let count = sources.read().len();
+    let add = move |()| {
+        let id = sources.write().push(DataSource::default());
+        assistant.focus(format!("source-{id}-type"));
+    };
+    let button = |id: Option<&'static str>| {
+        rsx! {
+            AddButton {
+                id,
+                text: i18n.t("relmo.add.dataSource"),
+                label: i18n.t("dataSources.addEntry"),
+                onclick: add,
             }
+        }
+    };
+    rsx! {
+        Section {
+            id: "sources",
+            title: i18n.t("dataSources.title"),
+            help: "help-datasources-fg",
+            meta: rsx! {
+                Entries { count }
+            },
+            actions: button(Some("source-add")),
+            is_empty: count == 0,
             ol { class: "flex flex-col gap-2", role: "list",
                 for (index , source) in sources.read().iter().cloned().enumerate() {
                     SourceCard {
@@ -43,16 +66,8 @@ pub fn DataSources() -> Element {
                     }
                 }
             }
-            button {
-                id: "source-add",
-                r#type: "button",
-                class: "{BUTTON} mt-2.5",
-                onclick: move |_| {
-                    let id = sources.write().push(DataSource::default());
-                    assistant.focus(format!("source-{id}-type"));
-                },
-                Glyph { icon: Icon::Plus }
-                {i18n.t("dataSources.addEntry")}
+            if count >= LONG_LIST {
+                div { class: "list-end", {button(None)} }
             }
         }
     }

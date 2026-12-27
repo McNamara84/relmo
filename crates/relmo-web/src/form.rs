@@ -76,6 +76,8 @@ pub struct Form {
     pub searches: Signal<BTreeMap<String, String>>,
     /// The ids of the cards that show all their fields.
     pub opened: Signal<HashSet<String>>,
+    /// The id of the description that shows its text. The others are closed.
+    pub open_description: Signal<Option<String>>,
     /// What the registry says about the DOI of the submission.
     pub doi_state: Signal<DoiState>,
     /// Whether the form started empty and not with a file, a draft or a published dataset.
@@ -86,6 +88,9 @@ pub struct Form {
     /// has been there.
     pub generation: Signal<u32>,
 }
+
+/// The id of the only description that is required.
+const ABSTRACT: &str = "description-Abstract";
 
 impl Form {
     /// Sets up the context. Call once, in the root component.
@@ -109,6 +114,7 @@ impl Form {
             open_inputs: Signal::default(),
             searches: Signal::default(),
             opened: Signal::default(),
+            open_description: Signal::default(),
             doi_state: Signal::default(),
             is_new: Signal::default(),
             is_checked: Signal::default(),
@@ -141,7 +147,7 @@ impl Form {
     /// Puts a dataset in place of everything that was entered.
     pub fn fill(&mut self, mut dataset: Dataset) {
         if self.variant == Variant::Gem {
-            dataset.gravity.get_or_insert_with(GravityModel::new);
+            dataset.gravity.get_or_insert_default();
         }
         self.parts.set(Part::needed(self.variant, &dataset));
         let is_main = |title: &Title| title.kind == TitleType::MainTitle;
@@ -163,13 +169,6 @@ impl Form {
                     coverage.zone.clear();
                 }
             }
-        }
-        // As in ELMO, the first entries of these two are there without a click.
-        if dataset.coverages.is_empty() {
-            dataset.coverages.push(new_coverage(None));
-        }
-        if dataset.funding.is_empty() {
-            dataset.funding.push(Funding::default());
         }
 
         let authors = take(&mut dataset.authors).into_iter();
@@ -195,6 +194,7 @@ impl Form {
         self.open_inputs.write().clear();
         self.searches.write().clear();
         self.opened.write().clear();
+        self.show(ABSTRACT);
         self.doi_state.set(DoiState::New);
         self.is_new.set(false);
         self.is_checked.set(false);
@@ -254,6 +254,14 @@ impl Form {
                 self.open(group.prefix(), id);
                 self.open_inputs.write().insert((group, id), input.text);
             }
+        }
+    }
+
+    /// Makes sure that a field is on the page before it gets the focus.
+    pub fn show(&mut self, field: &str) {
+        // Everything else is open already when somebody hears about a mistake in it.
+        if field == ABSTRACT {
+            self.open_description.set(Some(ABSTRACT.to_owned()));
         }
     }
 
@@ -447,7 +455,7 @@ fn part(mistake: Mistake) -> &'static str {
         Mistake::SourceIdentifierType => "identifier-type",
         Mistake::Email => "email",
         Mistake::Website => "website",
-        Mistake::Abstract => "description-Abstract",
+        Mistake::Abstract => ABSTRACT,
         Mistake::DateCreated => "date-created",
         Mistake::EmbargoUntil | Mistake::EmbargoBeforeCreated => "embargo-until",
         Mistake::LatitudeMin => "lat-min",

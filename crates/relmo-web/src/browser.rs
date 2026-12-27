@@ -33,6 +33,10 @@ extern "C" {
     #[wasm_bindgen(js_name = openDialog)]
     pub fn open_dialog(dialog: &Element);
 
+    /// Keeps an element where it is on the screen while the page changes above it.
+    #[wasm_bindgen(js_name = keepInPlace)]
+    pub fn keep_in_place(id: &str);
+
     /// The content of a file that somebody chose.
     #[wasm_bindgen(js_name = textOf)]
     async fn text_of_js(file: &web_sys::Blob) -> JsValue;

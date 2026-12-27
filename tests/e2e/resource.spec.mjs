@@ -174,6 +174,27 @@ test("descriptions open and close", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Methods/ })).toHaveAccessibleName("Methods filled in");
 });
 
+test("only one description is open, and its heading stays in place", async ({ page }) => {
+  const descriptions = section(page, "Descriptions");
+  const heading = (name) => descriptions.getByRole("button", { name: new RegExp(`^${name}`) });
+  const open = descriptions.locator('[aria-expanded="true"]');
+  await expect(open).toHaveText(/^Abstract/);
+  // The abstract above is high now, and closes.
+  await page.getByRole("textbox", { name: "Abstract" }).evaluate((text) => (text.style.height = "700px"));
+  for (const name of ["Methods", "Abstract"]) {
+    await heading(name).scrollIntoViewIfNeeded();
+    const top = async () => (await heading(name).boundingBox()).y;
+    const before = await top();
+    await heading(name).click();
+    await expect(open).toHaveText(new RegExp(`^${name}`));
+    await expect(descriptions.getByRole("textbox")).toHaveCount(1);
+    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThan(2);
+  }
+  await heading("Abstract").click();
+  await expect(open).toHaveCount(0);
+  await expect(heading("Abstract")).toHaveAccessibleName("Abstract Details missing");
+});
+
 test("the embargo cannot end before the data exist", async ({ page }) => {
   const embargo = page.getByLabel(/^Embargo until/);
   await field(page, "Date created").fill("2025-06-30");

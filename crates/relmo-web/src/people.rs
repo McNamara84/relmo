@@ -18,7 +18,8 @@ use crate::icons::{Glyph, Icon};
 use crate::lists::{Lists, entries};
 use crate::orcid_search::OrcidSearch;
 use crate::ui::{
-    Assistant, BUTTON, Field, Input, Section, TextField, described_by, message, use_visit,
+    AddButton, Assistant, BUTTON, Entries, Field, Input, LONG_LIST, Section, TextField,
+    described_by, message, use_visit,
 };
 use crate::{api, browser};
 
@@ -65,11 +66,6 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
             problems.push(i18n.t(Mistake::ContactMissing.message_key()));
         }
     }
-    let entries = i18n.count(
-        count,
-        &format!("{texts}.entrySingular"),
-        &format!("{texts}.entryPlural"),
-    );
     let mut add = move |party: Party| {
         let field = if party.is_person() {
             "last-name"
@@ -79,6 +75,25 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
         let id = list.write().push(Contributor::new(party));
         cards.begin(id, field);
     };
+    let buttons = |id: Option<&'static str>, described_by: Option<String>| {
+        rsx! {
+            AddButton {
+                id,
+                icon: Icon::AddPerson,
+                text: i18n.t(&format!("{texts}.person")),
+                label: i18n.t(&format!("{texts}.addPerson")),
+                described_by,
+                onclick: move |()| add(Party::Person(Person::default())),
+            }
+            AddButton {
+                icon: Icon::Institution,
+                text: i18n.t(&format!("{texts}.institution")),
+                label: i18n.t(&format!("{texts}.addInstitution")),
+                onclick: move |()| add(Party::institution()),
+            }
+        }
+    };
+    let described_by = (!problems.is_empty()).then(|| format!("{add_button}-error"));
 
     rsx! {
         Section {
@@ -92,7 +107,7 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
                 Group::Contributors => "help-contributors",
             },
             meta: rsx! {
-                span { class: "badge", "{entries}" }
+                Entries { count }
                 if contacts > 0 {
                     span { class: "badge badge-brand",
                         Glyph { icon: Icon::Mail, class: "size-4" }
@@ -106,9 +121,9 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
                     }
                 }
             },
-            if count == 0 {
-                p { class: "empty", {i18n.t(&format!("relmo.empty.{texts}"))} }
-            } else {
+            actions: buttons(Some(add_button), described_by),
+            is_empty: count == 0 && problems.is_empty(),
+            if count > 0 {
                 ol { class: "flex flex-col gap-2", role: "list",
                     for (index , entry) in list.read().iter().cloned().enumerate() {
                         PersonCard {
@@ -124,29 +139,17 @@ pub fn People(group: Group, config: ClientConfig) -> Element {
                     }
                 }
             }
+            if count >= LONG_LIST {
+                div { class: "list-end", {buttons(None, None)} }
+            }
             if !problems.is_empty() {
-                div { id: "{add_button}-error", class: "mt-2.5 flex flex-col gap-1",
+                div { id: "{add_button}-error", class: "flex flex-col gap-1",
                     for problem in problems.iter() {
                         p { key: "{problem}", class: "field-error",
                             Glyph { icon: Icon::Warning, class: "size-4 mt-0.5" }
                             span { "{problem}" }
                         }
                     }
-                }
-            }
-            div { class: "mt-2.5 flex flex-wrap gap-2",
-                button {
-                    id: add_button,
-                    r#type: "button",
-                    class: BUTTON,
-                    "aria-describedby": (!problems.is_empty()).then(|| format!("{add_button}-error")),
-                    onclick: move |_| add(Party::Person(Person::default())),
-                    Glyph { icon: Icon::AddPerson }
-                    {i18n.t(&format!("{texts}.addPerson"))}
-                }
-                button { r#type: "button", class: BUTTON, onclick: move |_| add(Party::institution()),
-                    Glyph { icon: Icon::Institution }
-                    {i18n.t(&format!("{texts}.addInstitution"))}
                 }
             }
         }

@@ -8,7 +8,9 @@ RELMO should be able to do the same as ELMO. This page lists where it behaves di
 
 | Area | ELMO | RELMO | Reason |
 | --- | --- | --- | --- |
-| Layout | one or two fields in a row, whatever goes into them | The width of a field follows its content, so short fields share a row. The order is the same. | The form is about a third shorter. |
+| Layout | one or two fields in a row, whatever goes into them | The width of a field follows its content, so short fields share a row. The order is the same. | The form is about half as long. |
+| Coverages, funding and data sources | start with an empty entry | start empty, like authors and contributors, also after clearing the form or loading a file without them. An empty list is a single line with the buttons to add something. | An empty entry took a lot of space and looked like something that has to be filled in. The files are the same, because empty entries are not written. |
+| Keywords from a vocabulary | each one shows its whole path | those with the same path stand together below it | The path is there only once. Screen readers and the tooltip still name it for each keyword. |
 | Labels of the publication year, the language and the embargo | contain the format or a condition | are shorter, the rest is in the hint and the help | They fit above narrow fields. |
 | Title | a single line that cuts off long titles | grows with the title | |
 | Map, "Cancel" | clears the coordinates of the row | leaves them unchanged | "Cancel" should not delete anything. There is a separate button for clearing. |

@@ -17,8 +17,8 @@ use crate::form::Form;
 use crate::i18n::I18n;
 use crate::icons::{Glyph, Icon};
 use crate::ui::{
-    Assistant, BUTTON, Field, ICON_BUTTON, Input, Section, TextField, described_by, message,
-    use_visit,
+    AddButton, Assistant, Entries, Field, ICON_BUTTON, Input, LONG_LIST, Section, TextField,
+    described_by, message, use_visit,
 };
 
 const SHORTEST_SEARCH: usize = 2;
@@ -74,11 +74,31 @@ pub fn FundingReferences(config: ClientConfig) -> Element {
     let form = use_context::<Form>();
     let mut assistant = use_context::<Assistant>();
     let mut funding = form.funding;
-    rsx! {
-        Section { id: "funding", title: i18n.t("funding.title"), help: "help-fundingreference-fg",
-            if funding.read().is_empty() {
-                p { class: "empty", {i18n.t("relmo.empty.funding")} }
+    let count = funding.read().len();
+    let add = move |()| {
+        let id = funding.write().push(Funding::default());
+        assistant.focus(format!("funding-{id}-funder"));
+    };
+    let button = |id: Option<&'static str>| {
+        rsx! {
+            AddButton {
+                id,
+                text: i18n.t("relmo.add.funding"),
+                label: i18n.t("relmo.funding.add"),
+                onclick: add,
             }
+        }
+    };
+    rsx! {
+        Section {
+            id: "funding",
+            title: i18n.t("funding.title"),
+            help: "help-fundingreference-fg",
+            meta: rsx! {
+                Entries { count }
+            },
+            actions: button(Some("funding-add")),
+            is_empty: count == 0,
             ol { class: "flex flex-col gap-2", role: "list",
                 for (index , entry) in funding.read().iter().cloned().enumerate() {
                     FundingCard {
@@ -90,16 +110,8 @@ pub fn FundingReferences(config: ClientConfig) -> Element {
                     }
                 }
             }
-            button {
-                id: "funding-add",
-                r#type: "button",
-                class: "{BUTTON} mt-2.5",
-                onclick: move |_| {
-                    let id = funding.write().push(Funding::default());
-                    assistant.focus(format!("funding-{id}-funder"));
-                },
-                Glyph { icon: Icon::Plus }
-                {i18n.t("relmo.funding.add")}
+            if count >= LONG_LIST {
+                div { class: "list-end", {button(None)} }
             }
         }
     }
