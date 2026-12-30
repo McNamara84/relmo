@@ -224,14 +224,15 @@ test("the focus never hides behind the bars", async ({ page, isMobile }) => {
       await page.locator(key === "Tab" ? "#source-doi" : "#license").focus();
       for (let step = 0; step < 45; step += 1) {
         await page.keyboard.press(key);
-        const hidden = await page.evaluate(() => {
+        const hidden = () => page.evaluate(() => {
           const element = document.activeElement;
           if (!element.closest("main")) return null;
           const { left, top, width, height } = element.getBoundingClientRect();
           const above = document.elementFromPoint(left + width / 2, top + Math.min(height / 2, 20));
           return element.contains(above) ? null : `${element.id || element.outerHTML} below ${above?.className}`;
         });
-        expect(hidden, `${key} at ${width} px`).toBeNull();
+        // In a date field, Safari reports the focus a moment later, and only then the page scrolls.
+        await expect.poll(hidden, { message: `${key} at ${width} px`, timeout: 2000 }).toBeNull();
       }
     }
   }
