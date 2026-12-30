@@ -266,6 +266,8 @@ test.describe("drafts", () => {
     await page.route("**/api/v2/drafts/**", (route) => route.abort());
     await title(page).fill("Not saved yet");
     expect(await warns()).toBe(true);
+    // The question has started an attempt. Only after it has failed, the time until the next one runs.
+    await expect(status(page)).toContainText("Autosave failed");
     await page.unroute("**/api/v2/drafts/**");
     // Without another change, the editor tries again on its own.
     await page.clock.runFor(60_000);
